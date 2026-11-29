@@ -83,8 +83,8 @@ public class GasRecipeSlotWidget extends Widget<GasRecipeSlotWidget> implements 
     }
 
     @Override
-    protected WidgetThemeEntry<?> getWidgetThemeInternal(ITheme theme) {
-        return theme.getFluidSlotTheme();
+    protected WidgetThemeEntry<?> getWidgetThemeEntryInternal(ITheme theme) {
+        return theme.getFluidSlotThemeEntry();
     }
 
     @OnlyIn(Dist.CLIENT)

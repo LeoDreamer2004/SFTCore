@@ -75,6 +75,8 @@ public class ConfigurableAutoMaintenanceHatchPartMachine extends MaintenanceHatc
         ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
         UISettings settings
     ) {
+        var duration = new FloatSyncValue(this::getDurationMultiplier, this::setDurationMultiplier).allowC2S();
+        syncManager.syncValue("durationMultiplier", duration);
         mainWidget.child(
             Flow.col()
                 .width(150)
@@ -83,7 +85,7 @@ public class ConfigurableAutoMaintenanceHatchPartMachine extends MaintenanceHatc
                 .padding(5)
                 .childPadding(5)
                 .background(GTGuiTextures.DISPLAY)
-                .child(new TextWidget<>(Text.dynamic(this::getTimeWidget)))
+                .child(new TextWidget<>(Text.dynamic(() -> getTimeWidget(duration.getFloatValue()))))
                 .child(
                     Flow.row()
                         .coverChildren()
@@ -95,7 +97,7 @@ public class ConfigurableAutoMaintenanceHatchPartMachine extends MaintenanceHatc
                                 .height(18)
                                 .setNumbersDouble(() -> MIN_DURATION_MULTIPLIER, () -> MAX_DURATION_MULTIPLIER)
                                 .setDefaultNumber(1)
-                                .value(new FloatSyncValue(this::getDurationMultiplier, this::setDurationMultiplier))
+                                .value(duration)
                         )
                 )
         );
@@ -110,9 +112,8 @@ public class ConfigurableAutoMaintenanceHatchPartMachine extends MaintenanceHatc
         );
     }
 
-    private Component getTimeWidget() {
+    private Component getTimeWidget(float durationMultiplier) {
         Component tooltip;
-        float durationMultiplier = getDurationMultiplier();
         if (durationMultiplier == 1.0) {
             tooltip = Component.translatable("gtceu.maintenance.configurable_duration.unchanged_description");
         } else {

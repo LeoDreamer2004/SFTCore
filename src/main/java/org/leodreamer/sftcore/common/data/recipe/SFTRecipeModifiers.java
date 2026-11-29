@@ -11,6 +11,8 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 
+import net.minecraft.network.chat.Component;
+
 import org.jetbrains.annotations.NotNull;
 
 import static com.gregtechceu.gtceu.api.recipe.OverclockingLogic.STD_VOLTAGE_FACTOR;
@@ -94,7 +96,7 @@ public final class SFTRecipeModifiers {
             return RecipeModifier.nullWrongType(CommonFactoryMachine.class, machine);
         }
         if (!cMachine.isVoltageValid()) {
-            return ModifierFunction.NULL;
+            return ModifierFunction.cancel(Component.translatable(CommonFactoryMachine.VOLTAGE_INVALID));
         }
 
         int maxParallels = cMachine.getMaxParallels();

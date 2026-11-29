@@ -190,7 +190,7 @@ public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine 
     }
 
     @RegisterLanguage("The voltage of energy hatch and machine don't match!")
-    static final String VOLTAGE_INVALID = "sftcore.machine.common_factory.voltage_invalid";
+    public static final String VOLTAGE_INVALID = "sftcore.machine.common_factory.voltage_invalid";
 
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {

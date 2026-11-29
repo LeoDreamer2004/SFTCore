@@ -259,6 +259,7 @@ dependencies {
     modImplementation "org.appliedenergistics:guideme:${guideme_version}"
     modImplementation "appeng:appliedenergistics2-forge:${ae2_version}"
     modImplementation "mezz.jei:jei-${mc_version}-forge:${jei_version}"
+    modLocalRuntime "net.mezzdev.config:mezz_config-${mc_version}-forge:0.7.1"
     modImplementation "dev.emi:emi-forge:${emi_version}"
     modImplementation "curse.maven:ex-pattern-provider-892005:9304849"
     modImplementation "curse.maven:ae2addonlib-1366135:7668681"

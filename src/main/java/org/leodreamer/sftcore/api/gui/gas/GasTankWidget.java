@@ -102,8 +102,8 @@ public class GasTankWidget extends Widget<GasTankWidget> implements Interactable
     }
 
     @Override
-    protected WidgetThemeEntry<?> getWidgetThemeInternal(ITheme theme) {
-        return theme.getFluidSlotTheme();
+    protected WidgetThemeEntry<?> getWidgetThemeEntryInternal(ITheme theme) {
+        return theme.getFluidSlotThemeEntry();
     }
 
     @Override
@@ -163,7 +163,7 @@ public class GasTankWidget extends Widget<GasTankWidget> implements Interactable
     }
 
     private int getSlotHoverColor() {
-        var theme = getWidgetTheme(getPanel().getTheme(), SlotTheme.class);
+        var theme = getWidgetThemeEntry(getTheme(), SlotTheme.class);
         return theme.theme().getSlotHoverColor();
     }
 

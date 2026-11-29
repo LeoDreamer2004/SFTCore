@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LargeCombustionEngineMachineMixin {
 
     @Shadow
-    private boolean isOxygenBoosted;
+    private boolean isBoosted;
 
     @Unique
     private boolean sftcore$wasOxygenBoosted;
@@ -23,16 +23,16 @@ public abstract class LargeCombustionEngineMachineMixin {
     @Inject(method = "onWorking", at = @At("RETURN"))
     private void sftcore$triggerWhenOxygenBoosted(CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValueZ()) {
-            this.sftcore$wasOxygenBoosted = this.isOxygenBoosted;
+            this.sftcore$wasOxygenBoosted = this.isBoosted;
             return;
         }
 
-        if (!this.sftcore$wasOxygenBoosted && this.isOxygenBoosted) {
+        if (!this.sftcore$wasOxygenBoosted && this.isBoosted) {
             SFTCriteriaTriggers.OXYGEN_BOOSTED_COMBUSTION.trigger(
                 (LargeCombustionEngineMachine) (Object) this
             );
         }
 
-        this.sftcore$wasOxygenBoosted = this.isOxygenBoosted;
+        this.sftcore$wasOxygenBoosted = this.isBoosted;
     }
 }
