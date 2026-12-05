@@ -55,6 +55,13 @@ configurations {
 
 sourceSets.main.runtimeClasspath += configurations.localRuntime
 
+// Match GTM's Java 21-compatible LWJGL runtime.
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == 'org.lwjgl') useVersion('3.3.2')
+    }
+}
+
 mixin {
     add sourceSets.main, "sftcore.refmap.json"
     config "sftcore.mixins.json"
@@ -259,7 +266,6 @@ dependencies {
     modImplementation "org.appliedenergistics:guideme:${guideme_version}"
     modImplementation "appeng:appliedenergistics2-forge:${ae2_version}"
     modImplementation "mezz.jei:jei-${mc_version}-forge:${jei_version}"
-    modLocalRuntime "net.mezzdev.config:mezz_config-${mc_version}-forge:0.7.1"
     modImplementation "dev.emi:emi-forge:${emi_version}"
     modImplementation "curse.maven:ex-pattern-provider-892005:9304849"
     modImplementation "curse.maven:ae2addonlib-1366135:7668681"
@@ -287,7 +293,7 @@ dependencies {
     modImplementation("dev.toma.configuration:configuration-1.20.1:${configuration_version}-forge") { transitive = false }
     modRuntimeOnly "top.theillusivec4.curios:curios-forge:${curios_version}"
     modRuntimeOnly "dev.engine-room.flywheel:flywheel-forge-${mc_version}:${flywheel_version}"
-    modRuntimeOnly "curse.maven:just-enough-characters-250702:9163762"
+    modRuntimeOnly "curse.maven:just-enough-characters-250702:7411324"
     modRuntimeOnly "curse.maven:architectury-api-419699:5137938"
     modRuntimeOnly "curse.maven:ftb-teams-forge-404468:7499810"
     modRuntimeOnly "curse.maven:ftb-library-forge-404465:8226927"

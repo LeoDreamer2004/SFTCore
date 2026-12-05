@@ -11,8 +11,10 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.integration.ae2.gui.AEKeyStorageSyncHandler;
 import com.gregtechceu.gtceu.integration.ae2.gui.ScrollPreservingGrid;
 import com.gregtechceu.gtceu.integration.ae2.utils.KeyStorage;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 import brachy.modularui.api.drawable.Text;
@@ -23,7 +25,6 @@ import brachy.modularui.value.sync.DynamicLinkedSyncHandler;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widget.scroll.VerticalScrollData;
-import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import mekanism.api.chemical.gas.GasStack;
@@ -108,14 +109,29 @@ public class MEGasOutputHatchPartMachine extends MEGasHatchPartMachine {
                 var col = Flow.col().leftRel(0.5f).coverChildrenHeight();
                 var list = value.getValue();
                 if (list.isEmpty()) {
-                    return col.child(new TextWidget<>(Text.lang("gtceu.gui.waiting_list_empty")));
+                    return col.child(Text.lang("gtceu.gui.waiting_list_empty").asWidget());
                 }
-                col.child(new TextWidget<>(Text.lang("gtceu.gui.waiting_list")).margin(0, 2));
+                col.child(Text.lang("gtceu.gui.waiting_list").asWidget().margin(0, 2));
                 col.child(
                     new ScrollPreservingGrid(savedScroll)
-                        .size(167, 80)
+                        .size(167, 67)
                         .scrollable(new VerticalScrollData())
-                        .gridOfSizeWidth(9, 1, (x, y, index) -> new AEGasStackDisplayWidget(list, index))
+                        .gridOfSizeWidth(list.size(), 1, (x, y, index) -> {
+                            var entry = list.get(index);
+                            return Flow.row().coverChildrenHeight()
+                                .child(new AEGasStackDisplayWidget(list, index))
+                                .child(
+                                    Text.comp(
+                                        Component.translatable(
+                                            "gtceu.universal.liters",
+                                            FormattingUtil.formatNumbers(entry.amount())
+                                        )
+                                            .append(CommonComponents.SPACE)
+                                            .append(entry.what().getDisplayName())
+                                    )
+                                        .asWidget().width(140).marginLeft(3)
+                                );
+                        })
                 );
                 return col;
             });

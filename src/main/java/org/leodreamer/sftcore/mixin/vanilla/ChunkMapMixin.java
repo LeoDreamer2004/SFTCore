@@ -39,6 +39,7 @@ public abstract class ChunkMapMixin implements IChunkMap {
         }
     }
 
+    @Override
     public void sftcore$setSkipTick(boolean skip) {
         sftcore$skip = skip;
     }

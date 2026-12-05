@@ -6,6 +6,7 @@ import org.leodreamer.sftcore.common.data.*;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeCapabilities;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
+import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler;
 
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
@@ -40,6 +41,7 @@ public class SFTCore {
 
     public SFTCore(FMLJavaModLoadingContext context) {
         context.registerConfig(ModConfig.Type.COMMON, SFTConfig.SPEC);
+        SFTPacketHandler.init();
 
         var bus = context.getModEventBus();
         REGISTRATE.registerEventListeners(bus);

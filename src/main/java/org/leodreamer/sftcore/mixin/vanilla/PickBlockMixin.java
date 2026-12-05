@@ -1,13 +1,13 @@
 package org.leodreamer.sftcore.mixin.vanilla;
 
 import org.leodreamer.sftcore.integration.ae2.sync.PickBlockAERequestPacket;
+import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 
-import appeng.core.sync.network.NetworkHandler;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,7 +37,7 @@ public class PickBlockMixin {
             return slot;
         }
 
-        NetworkHandler.instance().sendToServer(new PickBlockAERequestPacket(stack));
+        SFTPacketHandler.sendToServer(new PickBlockAERequestPacket(stack));
         return slot;
     }
 }

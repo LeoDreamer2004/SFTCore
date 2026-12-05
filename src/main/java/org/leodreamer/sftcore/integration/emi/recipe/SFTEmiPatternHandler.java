@@ -1,8 +1,7 @@
-package org.leodreamer.sftcore.integration.emi.auto;
+package org.leodreamer.sftcore.integration.emi.recipe;
 
 import org.leodreamer.sftcore.integration.ae2.feature.ISendToGTMachine;
 import org.leodreamer.sftcore.integration.ae2.feature.IVirtualCatalystEncoding;
-import org.leodreamer.sftcore.integration.emi.recipe.IGTEmiRecipe;
 import org.leodreamer.sftcore.util.ReflectUtils;
 
 import com.gregtechceu.gtceu.api.recipe.ingredient.IntCircuitIngredient;

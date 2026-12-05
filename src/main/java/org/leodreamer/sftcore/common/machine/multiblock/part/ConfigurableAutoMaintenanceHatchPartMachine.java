@@ -3,8 +3,8 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanel;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
+import brachy.modularui.utils.Alignment;
 import brachy.modularui.value.sync.FloatSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
@@ -79,25 +80,24 @@ public class ConfigurableAutoMaintenanceHatchPartMachine extends MaintenanceHatc
         syncManager.syncValue("durationMultiplier", duration);
         mainWidget.child(
             Flow.col()
-                .width(150)
-                .coverChildrenHeight()
-                .center()
-                .padding(5)
-                .childPadding(5)
-                .background(GTGuiTextures.DISPLAY)
-                .child(new TextWidget<>(Text.dynamic(() -> getTimeWidget(duration.getFloatValue()))))
+                .coverChildren(MachineUIPanel.DEFAULT_CONTENT_WIDTH, MachineUIPanel.DEFAULT_CONTENT_HEIGHT)
+                .crossAxisAlignment(Alignment.CrossAxis.START)
                 .child(
-                    Flow.row()
+                    Flow.col()
                         .coverChildren()
-                        .childPadding(5)
-                        .child(new TextWidget<>(Text.lang("gtceu.maintenance.configurable_duration.modify")))
+                        .padding(5).paddingLeft(0).marginLeft(5)
                         .child(
-                            new TextFieldWidget()
-                                .width(45)
-                                .height(18)
-                                .setNumbersDouble(() -> MIN_DURATION_MULTIPLIER, () -> MAX_DURATION_MULTIPLIER)
-                                .setDefaultNumber(1)
-                                .value(duration)
+                            Flow.row().coverChildren().childPadding(5)
+                                .child(Text.lang("gtceu.maintenance.configurable_duration.modify").asWidget())
+                                .child(
+                                    new TextFieldWidget()
+                                        .setNumbersDouble(() -> MIN_DURATION_MULTIPLIER, () -> MAX_DURATION_MULTIPLIER)
+                                        .setDefaultNumber(1).value(duration)
+                                )
+                        )
+                        .child(
+                            new TextWidget<>(Text.dynamic(() -> getTimeWidget(duration.getFloatValue())))
+                                .leftRel(0)
                         )
                 )
         );

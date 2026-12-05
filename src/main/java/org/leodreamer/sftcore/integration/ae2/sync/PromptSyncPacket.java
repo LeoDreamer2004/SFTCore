@@ -1,36 +1,26 @@
 package org.leodreamer.sftcore.integration.ae2.sync;
 
-import org.leodreamer.sftcore.integration.ae2.feature.IReceivePrompt;
+import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler.Packet;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
 
-import appeng.core.sync.BasePacket;
-import io.netty.buffer.Unpooled;
-
-public class PromptSyncPacket extends BasePacket {
-
-    String prompt;
+public record PromptSyncPacket(int containerId, String prompt) implements Packet {
 
     public PromptSyncPacket(FriendlyByteBuf stream) {
-        this.prompt = stream.readUtf(Short.MAX_VALUE);
-    }
-
-    public PromptSyncPacket(String prompt) {
-        this.prompt = prompt;
-
-        final FriendlyByteBuf stream = new FriendlyByteBuf(Unpooled.buffer());
-        stream.writeInt(getPacketID());
-        stream.writeUtf(prompt, Short.MAX_VALUE);
-        this.configureWrite(stream);
+        this(stream.readVarInt(), stream.readUtf(Short.MAX_VALUE));
     }
 
     @Override
-    public void clientPacketData(Player player) {
-        var cur = Minecraft.getInstance().screen;
-        if (cur instanceof IReceivePrompt screen) {
-            screen.sftcore$onReceive(prompt);
-        }
+    public void encode(FriendlyByteBuf stream) {
+        stream.writeVarInt(containerId);
+        stream.writeUtf(prompt, Short.MAX_VALUE);
+    }
+
+    @Override
+    public void handle(NetworkEvent.Context context) {
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> SFTClientPacketHandler.handle(this));
     }
 }

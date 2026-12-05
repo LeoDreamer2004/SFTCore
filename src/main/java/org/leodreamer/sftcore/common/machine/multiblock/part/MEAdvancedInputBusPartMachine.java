@@ -6,6 +6,7 @@ import org.leodreamer.sftcore.integration.ae2.slot.MEInputUpgradeInventory;
 import org.leodreamer.sftcore.integration.ae2.utils.SerializableMultiCraftingTracker;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanel;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEInputBusPartMachine;
 
@@ -24,6 +25,7 @@ import brachy.modularui.value.sync.SyncHandlers;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.slot.ItemSlot;
+import brachy.modularui.widgets.slot.SlotGroup;
 import com.google.common.collect.ImmutableSet;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -63,7 +65,9 @@ public class MEAdvancedInputBusPartMachine extends MEInputBusPartMachine impleme
         }
         for (int idx = 0; idx < aeItemHandler.getInventory().length; idx++) {
             var req = aeItemHandler.getInventory()[idx].requestStack();
-            if (req == null || req.amount() <= 0) continue;
+            if (req == null || req.amount() <= 0) {
+                continue;
+            }
 
             craftingTracker
                 .handleCrafting(idx, req.what(), req.amount(), getLevel(), grid.getCraftingService(), actionSource);
@@ -75,12 +79,21 @@ public class MEAdvancedInputBusPartMachine extends MEInputBusPartMachine impleme
         ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
         UISettings settings
     ) {
-        super.buildMainUI(mainWidget, guiData, syncManager, settings);
+        var contents = new ParentWidget<>()
+            .coverChildren(MachineUIPanel.DEFAULT_CONTENT_WIDTH, MachineUIPanel.DEFAULT_CONTENT_HEIGHT)
+            .marginBottom(22);
+        super.buildMainUI(contents, guiData, syncManager, settings);
+        mainWidget.child(contents);
         var cards = Flow.row().coverChildren().right(4).bottom(4);
+        var cardSlots = new SlotGroup("upgrades", upgradeInventory.getSlots());
+        syncManager.registerSlotGroup(cardSlots);
         for (int i = 0; i < upgradeInventory.getSlots(); i++) {
             cards.child(
                 new ItemSlot()
-                    .slot(SyncHandlers.itemSlot(upgradeInventory.storage, i).accessibility(true, true))
+                    .slot(
+                        SyncHandlers.itemSlot(upgradeInventory.storage, i).slotGroup(cardSlots)
+                            .accessibility(true, true)
+                    )
                     .background(SFTGuiTextures.CARD_UPDATE)
             );
         }

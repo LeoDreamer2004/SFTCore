@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.api.gui.gas;
 
+import org.leodreamer.sftcore.integration.mek.SFTMekanismCapabilities;
+
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
@@ -7,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemStack;
 
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
@@ -101,6 +104,19 @@ public final class GasGuiHelper {
         }
         var key = MekanismKey.of(gas);
         return key != null && key.getForm() == MekanismKey.GAS ? key : null;
+    }
+
+    public static GasStack getContainedGas(ItemStack stack) {
+        var handler = stack.getCapability(SFTMekanismCapabilities.GAS_HANDLER).resolve().orElse(null);
+        if (handler != null) {
+            for (int i = 0; i < handler.getTanks(); i++) {
+                var gas = handler.getChemicalInTank(i);
+                if (!gas.isEmpty()) {
+                    return gas.copy();
+                }
+            }
+        }
+        return GasStack.EMPTY;
     }
 
     public static void renderTooltip(GuiGraphics graphics, GenericStack stack, int mouseX, int mouseY) {

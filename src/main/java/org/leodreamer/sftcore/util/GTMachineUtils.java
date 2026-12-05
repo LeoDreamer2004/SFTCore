@@ -12,8 +12,6 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import cn.qiuye.gtmoremachine.common.machine.multiblock.part.HugeBusPartMachine;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Predicate;
-
 public class GTMachineUtils {
 
     public enum GuessResult {
@@ -33,11 +31,7 @@ public class GTMachineUtils {
         /**
          * the machine does not have this recipe type
          */
-        NULL;
-
-        public boolean ok() {
-            return this == EXACT || this == OK;
-        }
+        NULL
     }
 
     public static boolean supportRecipe(MachineDefinition definition, GTRecipeType recipeType) {
@@ -74,18 +68,5 @@ public class GTMachineUtils {
     public static boolean isIngredientIOPort(MetaMachine machine) {
         return machine instanceof ItemBusPartMachine || machine instanceof FluidHatchPartMachine ||
             machine instanceof HugeBusPartMachine;
-    }
-
-    public static MetaMachine thisOrController(MetaMachine machine, Predicate<MultiblockPartMachine> filter) {
-        if (
-            machine instanceof MultiblockPartMachine partMachine && partMachine.isFormed() && filter.test(partMachine)
-        ) {
-            return partMachine.getControllers().first();
-        }
-        return machine;
-    }
-
-    public static MetaMachine thisOrController(MetaMachine machine) {
-        return thisOrController(machine, GTMachineUtils::isIngredientIOPort);
     }
 }

@@ -47,7 +47,7 @@ public final class SFTPartMachines {
             SFTCore.id("block/overlay/machine/overlay_wildcard_me_buffer_hatch")
         )
         .tooltips(
-            builder -> SFTTooltipsBuilder.machine(builder.id)
+            builder -> SFTTooltipsBuilder.machine(builder.getId())
                 .tip("Pattern buffer with wildcard pattern support")
                 .intro(
                     component -> component.withStyle(ChatFormatting.GOLD),
@@ -69,7 +69,7 @@ public final class SFTPartMachines {
         .rotationState(RotationState.ALL)
         .abilities(PartAbility.MAINTENANCE)
         .modelProperty(IS_FORMED, false)
-        .tooltips(builder -> SFTTooltipsBuilder.machine(builder.id).disableSharing())
+        .tooltips(builder -> SFTTooltipsBuilder.machine(builder.getId()).disableSharing())
         .overlayTieredHullModel(GTCEu.id("block/machine/part/auto_maintenance_hatch"))
         .tier(IV)
         .register();
@@ -84,7 +84,7 @@ public final class SFTPartMachines {
         .rotationState(RotationState.ALL)
         .abilities(PartAbility.MAINTENANCE)
         .modelProperty(IS_FORMED, false)
-        .tooltips(builder -> SFTTooltipsBuilder.machine(builder.id).disableSharing())
+        .tooltips(builder -> SFTTooltipsBuilder.machine(builder.getId()).disableSharing())
         .overlayTieredHullModel(GTCEu.id("block/machine/part/cleaning_maintenance_hatch"))
         .tier(LuV)
         .register();

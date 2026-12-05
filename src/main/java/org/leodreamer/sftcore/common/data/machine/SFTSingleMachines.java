@@ -16,7 +16,7 @@ public final class SFTSingleMachines {
     public static final MachineDefinition ORE_REPLICATOR = REGISTRATE
         .machine("ore_replicator", OreReplicatorMachine::new)
         .tooltips(
-            builder -> SFTTooltipsBuilder.machine(builder.id)
+            builder -> SFTTooltipsBuilder.machine(builder.getId())
                 .tip("Place it under an ore block and it will generate ores.")
         )
         .langValue("Ore Replicator")
@@ -26,7 +26,7 @@ public final class SFTSingleMachines {
     public static final MachineDefinition WIRELESS_CONTROLLER = REGISTRATE
         .machine("wireless_controller", GTWirelessControllerMachine::new)
         .tooltips(
-            builder -> SFTTooltipsBuilder.machine(builder.id)
+            builder -> SFTTooltipsBuilder.machine(builder.getId())
                 .intro("Use Wireless Connector to connect to any GregTech ME Buses.")
         )
         .langValue("Wireless Controller")

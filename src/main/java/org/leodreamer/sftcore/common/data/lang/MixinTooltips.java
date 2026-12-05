@@ -97,12 +97,6 @@ public class MixinTooltips {
     @RegisterLanguage("Hold a (certus) quartz knife in the offhand to enable the cut-paste mode")
     public static final String MEMORY_CARD_CUT_MODE = "sftcore.mixin.ae2.memory_card.cut_mode.tooltip";
 
-    @RegisterLanguage("Push TAB to autocraft")
-    public static final String EMI_AUTOCRAFT = "sftcore.mixin.emi.autocraft";
-
-    @RegisterLanguage("Crafting: %s")
-    public static final String EMI_CRAFTING = "tooltip.sftcore.emi.crafting_progress";
-
     @RegisterLanguage("- Has been optimized to automatically scale the patterns when crafting")
     public static final String PATTERN_BUFFER_0 = "sftcore.mixin.ae2.pattern_buffer.tooltip.0";
 
@@ -127,7 +121,9 @@ public class MixinTooltips {
         };
 
         for (var patternEncoder : patternEncoders) {
-            if (patternEncoder == null) continue;
+            if (patternEncoder == null) {
+                continue;
+            }
             map.put(
                 patternEncoder,
                 SFTTooltipsBuilder.of()
@@ -162,6 +158,8 @@ public class MixinTooltips {
     public static void onItemTooltip(ItemTooltipEvent event) {
         var tooltip = event.getToolTip();
         var builder = TOOLTIPS.get().get(event.getItemStack().getItem());
-        if (builder != null) builder.addTo(tooltip);
+        if (builder != null) {
+            builder.addTo(tooltip);
+        }
     }
 }

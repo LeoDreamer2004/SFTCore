@@ -189,20 +189,23 @@ public class GasHatchPartMachine extends TieredIOPartMachine implements IMuiMach
     protected Flow createSingleSlotUI() {
         return Flow.col()
             .width(MachineUIPanel.DEFAULT_CONTENT_WIDTH)
-            .height(60)
+            .height(MachineUIPanel.DEFAULT_CONTENT_HEIGHT)
             .mainAxisAlignment(Alignment.MainAxis.CENTER)
             .childPadding(4)
             .child(new TextWidget<>(Text.dynamic(this::getGasNameText)).horizontalCenter())
             .child(new TextWidget<>(Text.dynamic(this::getGasAmountText)).horizontalCenter())
             .child(
-                new GasTankWidget(this.tank, 0)
-                    .setAllowClickDrained(io.support(IO.IN))
-                    .background(GTGuiTextures.FLUID_SLOT)
+                Flow.row().coverChildren()
+                    .child(
+                        new GasTankWidget(this.tank, 0)
+                            .setAllowClickDrained(io.support(IO.IN))
+                            .background(GTGuiTextures.FLUID_SLOT)
+                    )
             );
     }
 
-    protected SlotGroupWidget createMultiSlotUI() {
-        return SlotGroupWidget.builder()
+    protected Flow createMultiSlotUI() {
+        var slotsWidget = SlotGroupWidget.builder()
             .matrix(GTMuiMachineUtil.createSquareMatrix(slots, 'G'))
             .key(
                 'G', i -> new GasTankWidget(this.tank, i)
@@ -210,6 +213,17 @@ public class GasHatchPartMachine extends TieredIOPartMachine implements IMuiMach
                     .background(GTGuiTextures.FLUID_SLOT)
             )
             .build();
+        return Flow.col()
+            .width(MachineUIPanel.DEFAULT_CONTENT_WIDTH)
+            .height(MachineUIPanel.DEFAULT_CONTENT_HEIGHT)
+            .crossAxisAlignment(Alignment.CrossAxis.CENTER)
+            .child(
+                Flow.col()
+                    .expanded().widthRel(1f)
+                    .mainAxisAlignment(Alignment.MainAxis.CENTER)
+                    .crossAxisAlignment(Alignment.CrossAxis.CENTER)
+                    .child(slotsWidget)
+            );
     }
 
     @Override

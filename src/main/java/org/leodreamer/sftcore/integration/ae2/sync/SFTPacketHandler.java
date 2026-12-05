@@ -1,57 +1,57 @@
 package org.leodreamer.sftcore.integration.ae2.sync;
 
+import org.leodreamer.sftcore.SFTCore;
+
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
 
-import appeng.core.sync.BasePacket;
-
-import java.util.HashMap;
-import java.util.Map;
 import java.util.function.Function;
 
-import javax.annotation.Nullable;
+public final class SFTPacketHandler {
 
-public class SFTPacketHandler {
+    private static final String PROTOCOL_VERSION = "1";
+    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+        SFTCore.id("network"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals
+    );
 
-    private static final int OFFSET = 500;
+    private SFTPacketHandler() {}
 
-    private static final Map<Class<? extends BasePacket>, PacketTypes> REVERSE_LOOKUP = new HashMap<>();
+    public static void init() {
+        register(0, AvailableGTMachinesPacket.class, AvailableGTMachinesPacket::new, NetworkDirection.PLAY_TO_CLIENT);
+        register(1, PromptSyncPacket.class, PromptSyncPacket::new, NetworkDirection.PLAY_TO_CLIENT);
+        register(2, PickBlockAERequestPacket.class, PickBlockAERequestPacket::new, NetworkDirection.PLAY_TO_SERVER);
+    }
 
-    public enum PacketTypes {
+    private static <T extends Packet> void register(
+        int id, Class<T> type, Function<FriendlyByteBuf, T> decoder, NetworkDirection direction
+    ) {
+        CHANNEL.messageBuilder(type, id, direction)
+            .encoder(Packet::encode)
+            .decoder(decoder)
+            .consumerMainThread((packet, context) -> packet.handle(context.get()))
+            .add();
+    }
 
-        AVAILABLE_GT_MACHINES(AvailableGTMachinesPacket.class, AvailableGTMachinesPacket::new),
-        PROMPT_SYNC(PromptSyncPacket.class, PromptSyncPacket::new),
-        PICK_BLOCK_AE_REQUEST(PickBlockAERequestPacket.class, PickBlockAERequestPacket::new);
-
-        private final Function<FriendlyByteBuf, BasePacket> factory;
-
-        PacketTypes(
-            Class<? extends BasePacket> packetClass,
-            Function<FriendlyByteBuf, BasePacket> factory
-        ) {
-            this.factory = factory;
-
-            REVERSE_LOOKUP.put(packetClass, this);
+    public static void sendToPlayer(Player player, Packet packet) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> serverPlayer), packet);
         }
+    }
 
-        public static boolean isSFTType(int id) {
-            return id >= OFFSET;
-        }
+    public static void sendToServer(Packet packet) {
+        CHANNEL.sendToServer(packet);
+    }
 
-        public static PacketTypes getPacket(int id) {
-            return values()[id - OFFSET];
-        }
+    public interface Packet {
 
-        public int getPacketId() {
-            return ordinal() + OFFSET;
-        }
+        void encode(FriendlyByteBuf stream);
 
-        @Nullable
-        public static PacketTypes getID(Class<? extends BasePacket> c) {
-            return REVERSE_LOOKUP.get(c);
-        }
-
-        public BasePacket parsePacket(FriendlyByteBuf in) throws IllegalArgumentException {
-            return this.factory.apply(in);
-        }
+        void handle(NetworkEvent.Context context);
     }
 }

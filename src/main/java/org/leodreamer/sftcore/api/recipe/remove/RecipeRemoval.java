@@ -83,14 +83,20 @@ public final class RecipeRemoval {
     }
 
     public void output(@Nullable ItemLike item) {
-        if (item != null) outputs.add(item.asItem());
+        if (item != null) {
+            outputs.add(item.asItem());
+        }
     }
 
     public void output(String mod, @Nullable ItemLike item) {
-        if (item != null) modOutputs.computeIfAbsent(mod, ignored -> new HashSet<>()).add(item.asItem());
+        if (item != null) {
+            modOutputs.computeIfAbsent(mod, ignored -> new HashSet<>()).add(item.asItem());
+        }
     }
 
     public void input(@Nullable ItemLike item) {
-        if (item != null) inputs.add(item.asItem());
+        if (item != null) {
+            inputs.add(item.asItem());
+        }
     }
 }

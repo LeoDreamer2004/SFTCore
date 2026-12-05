@@ -182,7 +182,7 @@ public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine 
         super.buildMainUI(mainWidget, guiData, syncManager, settings);
         mainWidget.child(
             new ItemSlot()
-                .slot(new ModularSlot(machineInventory.storage, 0))
+                .slot(new ModularSlot(machineInventory.storage, 0).singletonSlotGroup())
                 .background(GTGuiTextures.SLOT, GTGuiTextures.IN_SLOT_OVERLAY)
                 .right(4)
                 .bottom(4)

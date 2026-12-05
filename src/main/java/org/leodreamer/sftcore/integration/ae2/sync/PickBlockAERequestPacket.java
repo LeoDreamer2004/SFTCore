@@ -1,33 +1,32 @@
 package org.leodreamer.sftcore.integration.ae2.sync;
 
+import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler.Packet;
 import org.leodreamer.sftcore.integration.ae2.utils.PickBlockAEHelper;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.network.NetworkEvent;
 
-import appeng.core.sync.BasePacket;
-import io.netty.buffer.Unpooled;
-
-public class PickBlockAERequestPacket extends BasePacket {
-
-    private final ItemStack picked;
+public record PickBlockAERequestPacket(ItemStack picked) implements Packet {
 
     public PickBlockAERequestPacket(FriendlyByteBuf stream) {
-        this.picked = stream.readItem();
+        this(stream.readItem());
     }
 
-    public PickBlockAERequestPacket(ItemStack picked) {
-        this.picked = picked.copy();
-
-        final FriendlyByteBuf stream = new FriendlyByteBuf(Unpooled.buffer());
-        stream.writeInt(getPacketID());
-        stream.writeItem(this.picked);
-        this.configureWrite(stream);
+    public PickBlockAERequestPacket {
+        picked = picked.copy();
     }
 
     @Override
-    public void serverPacketData(ServerPlayer player) {
-        PickBlockAEHelper.handle(player, picked);
+    public void encode(FriendlyByteBuf stream) {
+        stream.writeItem(picked);
+    }
+
+    @Override
+    public void handle(NetworkEvent.Context context) {
+        var player = context.getSender();
+        if (player != null) {
+            PickBlockAEHelper.handle(player, picked);
+        }
     }
 }

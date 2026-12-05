@@ -8,6 +8,7 @@ import org.leodreamer.sftcore.integration.ae2.logic.AvailableGTRow;
 import org.leodreamer.sftcore.integration.ae2.logic.GTTransferLogic;
 import org.leodreamer.sftcore.integration.ae2.sync.AvailableGTMachinesPacket;
 import org.leodreamer.sftcore.integration.ae2.sync.RecipeInfoPack;
+import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler;
 import org.leodreamer.sftcore.integration.ae2.sync.VirtualCatalystsPack;
 import org.leodreamer.sftcore.mixin.gtmoremachine.VirtualItemProviderBehaviorAccessor;
 
@@ -304,8 +305,8 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
             checkGT = !sftcore$tryTransferToMatrix();
         }
 
-        var packet = checkGT ? sftcore$checkAvailableGTMachine() : AvailableGTMachinesPacket.empty();
-        sendPacketToClient(packet);
+        var packet = checkGT ? sftcore$checkAvailableGTMachine() : AvailableGTMachinesPacket.empty(containerId);
+        SFTPacketHandler.sendToPlayer(getPlayer(), packet);
     }
 
     @Unique
@@ -362,11 +363,11 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
     private AvailableGTMachinesPacket sftcore$checkAvailableGTMachine() {
         var thisNode = getNetworkNode();
         if (thisNode == null) {
-            return AvailableGTMachinesPacket.empty();
+            return AvailableGTMachinesPacket.empty(containerId);
         }
         var pattern = encodedPatternSlot.getItem();
         if (pattern.isEmpty() || !AEItems.PROCESSING_PATTERN.isSameAs(pattern)) {
-            return AvailableGTMachinesPacket.empty();
+            return AvailableGTMachinesPacket.empty(containerId);
         }
         SFTCore.LOGGER.info("Trying to check available GT machines to auto transfer");
 
@@ -400,7 +401,7 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         rows.sort((r1, r2) -> Integer.compare(r2.weight(), r1.weight()));
         SFTCore.LOGGER.info("Found {} machines to provide pattern", rows.size());
         sftcore$gtContainerTargets = rows.stream().map(rowMap::get).toList();
-        return new AvailableGTMachinesPacket(rows);
+        return new AvailableGTMachinesPacket(containerId, rows);
     }
 
     @Redirect(

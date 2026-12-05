@@ -21,7 +21,9 @@ public record VirtualCatalystsPack(List<ItemPack> items) {
 
         private ItemStack unpack() {
             var value = RLUtils.getItemByRL(item);
-            if (value == null) return ItemStack.EMPTY;
+            if (value == null) {
+                return ItemStack.EMPTY;
+            }
             var stack = new ItemStack(value);
             if (!tag.isEmpty()) {
                 try {

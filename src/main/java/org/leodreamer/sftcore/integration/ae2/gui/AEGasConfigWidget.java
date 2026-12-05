@@ -9,11 +9,14 @@ import com.gregtechceu.gtceu.integration.ae2.gui.AEGuiHelper;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.Interactable;
+import brachy.modularui.drawable.GuiTextures;
+import brachy.modularui.integration.recipeviewer.handlers.GhostIngredientSlot;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.SecondaryPanel;
 import brachy.modularui.screen.viewport.ModularGuiContext;
@@ -25,13 +28,17 @@ import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.jemi.JemiUtil;
+import mekanism.api.chemical.gas.GasStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Copy version for gas from {@link com.gregtechceu.gtceu.integration.ae2.gui.AEConfigWidget}
  */
-public class AEGasConfigWidget extends Widget<AEGasConfigWidget> implements Interactable {
+public class AEGasConfigWidget extends Widget<AEGasConfigWidget>
+    implements Interactable, GhostIngredientSlot<GasStack> {
 
     private static final int CELL_SIZE = 18;
     private static final int PAIR_HEIGHT = CELL_SIZE * 2 + 2;
@@ -50,6 +57,10 @@ public class AEGasConfigWidget extends Widget<AEGasConfigWidget> implements Inte
     private @Nullable SecondaryPanel amountEditorPanel;
     @OnlyIn(Dist.CLIENT)
     private @Nullable TextFieldWidget amountField;
+    @OnlyIn(Dist.CLIENT)
+    private float lastMouseX;
+    @OnlyIn(Dist.CLIENT)
+    private float lastMouseY;
 
     public AEGasConfigWidget(ExportOnlyAEGasList gasHandler, int slotCount) {
         this.gasHandler = gasHandler;
@@ -66,6 +77,7 @@ public class AEGasConfigWidget extends Widget<AEGasConfigWidget> implements Inte
     @Override
     public void onInit() {
         super.onInit();
+        getContext().getRecipeViewerSettings().addGhostIngredientSlot(this);
         editingSlotIndex = -1;
         pendingAmount = "0";
         amountEditorPanel = new SecondaryPanel(getPanel(), this::buildAmountEditor, true);
@@ -92,7 +104,7 @@ public class AEGasConfigWidget extends Widget<AEGasConfigWidget> implements Inte
             .value(new StringValue.Dynamic(() -> pendingAmount, val -> pendingAmount = val));
 
         return new ModularPanel<>("ae_gas_amount_editor")
-            .size(120, 36)
+            .size(120, 38)
             .posRel(0.5F, 0.35F)
             .background(GTGuiTextures.BACKGROUND)
             .child(ButtonWidget.panelCloseButton())
@@ -104,7 +116,7 @@ public class AEGasConfigWidget extends Widget<AEGasConfigWidget> implements Inte
                     .child(
                         new ButtonWidget<>()
                             .size(18, 18)
-                            .overlay(Text.str("+"))
+                            .overlay(GuiTextures.CHECKMARK)
                             .onMousePressed((context, button) -> {
                                 if (button == 0) {
                                     confirmAmountEdit();
@@ -180,6 +192,8 @@ public class AEGasConfigWidget extends Widget<AEGasConfigWidget> implements Inte
     @OnlyIn(Dist.CLIENT)
     @Override
     public void draw(ModularGuiContext context, WidgetThemeEntry<?> widgetTheme) {
+        lastMouseX = context.getMouseX();
+        lastMouseY = context.getMouseY();
         var graphics = context.getGraphics();
         boolean autoPull = isAutoPull();
         boolean stocking = isStocking();
@@ -288,8 +302,8 @@ public class AEGasConfigWidget extends Widget<AEGasConfigWidget> implements Inte
             return false;
         }
 
-        double localX = getContext().getMouseX() - getArea().x;
-        double localY = getContext().getMouseY() - getArea().y;
+        double localX = getContext().getMouseX();
+        double localY = getContext().getMouseY();
         int slotIndex = getSlotAtLocal(localX, localY);
         if (slotIndex < 0 || localY >= slotY(slotIndex) + CELL_SIZE) {
             return false;
@@ -314,6 +328,63 @@ public class AEGasConfigWidget extends Widget<AEGasConfigWidget> implements Inte
             return true;
         }
         return false;
+    }
+
+    @Override
+    public void setGhostIngredient(GasStack ingredient) {
+        if (isAutoPull() || syncManager == null || ingredient.isEmpty()) {
+            return;
+        }
+        int slot = getSlotAtLocal(lastMouseX, lastMouseY);
+        if (slot < 0) {
+            slot = 0;
+            while (
+                slot < slotCount - 1 && configSyncHandler != null &&
+                    configSyncHandler.getClientConfig(slot) != null
+            ) {
+                slot++;
+            }
+        }
+        int target = slot;
+        syncManager.callSyncedAction("ae_config_set_ghost", buf -> {
+            buf.writeVarInt(target);
+            ingredient.writeToPacket(buf);
+        });
+    }
+
+    @Override
+    public boolean ingredientHandlingOverride(Object ingredient) {
+        if (
+            isAutoPull() || !areAncestorsEnabled() || syncManager == null ||
+                !(ingredient instanceof EmiStack stack)
+        ) {
+            return false;
+        }
+        var typed = JemiUtil.getTyped(stack).orElse(null);
+        var gas = typed == null ? null : castGhostIngredientIfValid(typed.getIngredient());
+        if (gas == null) {
+            return false;
+        }
+        setGhostIngredient(
+            typed.getIngredient() instanceof GasStack ?
+                new GasStack(gas, Math.max(1, stack.getAmount())) : gas
+        );
+        return true;
+    }
+
+    @Override
+    public @Nullable GasStack castGhostIngredientIfValid(Object ingredient) {
+        if (isAutoPull() || !areAncestorsEnabled()) {
+            return null;
+        }
+        var gas = ingredient instanceof GasStack gasStack ? gasStack :
+            ingredient instanceof ItemStack itemStack ? GasGuiHelper.getContainedGas(itemStack) : GasStack.EMPTY;
+        return gas.isEmpty() ? null : gas;
+    }
+
+    @Override
+    public Class<GasStack> ingredientClass() {
+        return GasStack.class;
     }
 
     private int getSlotAtLocal(double localX, double localY) {

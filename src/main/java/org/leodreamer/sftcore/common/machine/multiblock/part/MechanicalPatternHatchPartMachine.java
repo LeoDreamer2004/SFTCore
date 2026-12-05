@@ -12,7 +12,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredIOPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 
 import net.minecraft.world.item.ItemStack;
 
@@ -20,9 +20,6 @@ import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Grid;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.ModularSlot;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -71,14 +68,8 @@ public class MechanicalPatternHatchPartMachine extends TieredIOPartMachine imple
         UISettings settings
     ) {
         mainWidget.child(
-            new Grid()
-                .coverChildren()
+            GTMuiMachineUtil.createSquareSlotGroupFromInventory(inventory.storage, "patterns", syncManager)
                 .center()
-                .gridOfSizeWidth(
-                    9, 3, (x, y, index) -> new ItemSlot()
-                        .slot(new ModularSlot(inventory.storage, index))
-                        .background(GTGuiTextures.SLOT)
-                )
         );
     }
 

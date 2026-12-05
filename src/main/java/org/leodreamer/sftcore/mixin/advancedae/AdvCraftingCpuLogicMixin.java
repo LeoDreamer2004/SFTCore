@@ -1,139 +1,53 @@
 package org.leodreamer.sftcore.mixin.advancedae;
 
 import org.leodreamer.sftcore.common.data.SFTItems;
-import org.leodreamer.sftcore.integration.ae2.feature.IExecutingCraftingJob;
 
-import net.minecraft.world.level.Level;
-
-import appeng.api.networking.energy.IEnergyService;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
-import appeng.crafting.inv.ListCraftingInventory;
-import appeng.me.service.CraftingService;
 import net.pedroksl.advanced_ae.common.cluster.AdvCraftingCPU;
 import net.pedroksl.advanced_ae.common.logic.AdvCraftingCPULogic;
-import net.pedroksl.advanced_ae.common.logic.ExecutingCraftingJob;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * AAE IS JUST A COPIER...
- * See {@link org.leodreamer.sftcore.mixin.ae2.crafting.CraftingCpuLogicMixin}
- */
-@Mixin(AdvCraftingCPULogic.class)
+@Mixin(value = AdvCraftingCPULogic.class, remap = false)
 public abstract class AdvCraftingCpuLogicMixin {
 
-    @Shadow(remap = false)
+    @Shadow
     @Final
     AdvCraftingCPU cpu;
 
-    @Shadow(remap = false)
-    private ExecutingCraftingJob job;
-
-    @Shadow(remap = false)
-    private boolean cantStoreItems;
-
-    @Shadow(remap = false)
-    public abstract void storeItems();
-
-    @Shadow(remap = false)
-    @Final
-    private ListCraftingInventory inventory;
-
-    @Shadow(remap = false)
-    public abstract void cancel();
-
-    @Shadow(remap = false)
-    @Final
-    private int[] usedOps;
-
-    @Shadow(remap = false)
+    @Shadow
     @Nullable
     public abstract GenericStack getFinalJobOutput();
 
-    @Shadow(remap = false)
+    @Shadow
     public abstract long getWaitingFor(AEKey template);
 
-    @Shadow(remap = false)
+    @Shadow
     protected abstract void finishJob(boolean success);
 
-    @Shadow(remap = false)
-    private boolean markedForDeletion;
-
-    @Shadow(remap = false)
-    public abstract int executeCrafting(
-        int maxPatterns, CraftingService craftingService, IEnergyService energyService, Level level
-    );
-
-    /**
-     * @author leodreamer
-     * @reason add order item judgment
-     */
-    @Overwrite(remap = false)
-    public void tickCraftingLogic(IEnergyService eg, CraftingService cc) {
-        // Don't tick if we're not active.
-        if (!cpu.isActive()) {
-            return;
-        }
-        cantStoreItems = false;
-        // If we don't have a job, just try to dump our items.
-        if (job == null) {
-            storeItems();
-            if (!inventory.list.isEmpty()) {
-                cantStoreItems = true;
-            } else if (markedForDeletion) {
-                cpu.deactivate();
-            }
-            return;
-        }
-
-        var link = ((IExecutingCraftingJob) job).sftcore$getLink();
-        // Check if the job was canceled.
-        if (link.isCanceled()) {
-            cancel();
-            return;
-        }
-
-        var remainingOperations = cpu.getCoProcessors() + 1 - (usedOps[0] + usedOps[1] + usedOps[2]);
-        final var started = remainingOperations;
+    @Inject(
+        method = "tickCraftingLogic",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/pedroksl/advanced_ae/common/logic/AdvCraftingCPULogic;executeCrafting(ILappeng/me/service/CraftingService;Lappeng/api/networking/energy/IEnergyService;Lnet/minecraft/world/level/Level;)I",
+            shift = At.Shift.AFTER
+        )
+    )
+    private void sftcore$completeDispatchedOrder(CallbackInfo ci) {
         var finish = getFinalJobOutput();
-
-        AEItemKey orderKey = null;
-        boolean isOrder = false;
-
         if (
             finish != null && finish.what() instanceof AEItemKey finishKey &&
-                finishKey.getItem() == SFTItems.ORDER.asItem()
+                finishKey.getItem() == SFTItems.ORDER.asItem() && getWaitingFor(finishKey) >= finish.amount()
         ) {
-            isOrder = true;
-            orderKey = finishKey;
+            finishJob(true);
+            cpu.updateOutput(null);
         }
-
-        if (remainingOperations > 0) {
-            do {
-                var pushedPatterns = executeCrafting(remainingOperations, cc, eg, cpu.getLevel());
-                if (isOrder) {
-                    long orderDone = getWaitingFor(orderKey);
-                    if (finish.amount() <= orderDone) {
-                        // skip order waiting
-                        finishJob(true);
-                        cpu.updateOutput(null);
-                    }
-                }
-
-                if (pushedPatterns > 0) {
-                    remainingOperations -= pushedPatterns;
-                } else {
-                    break;
-                }
-            } while (remainingOperations > 0);
-        }
-        usedOps[2] = usedOps[1];
-        usedOps[1] = usedOps[0];
-        usedOps[0] = started - remainingOperations;
     }
 }

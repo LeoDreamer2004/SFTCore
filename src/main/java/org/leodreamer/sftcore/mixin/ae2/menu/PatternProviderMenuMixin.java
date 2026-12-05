@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.mixin.ae2.menu;
 import org.leodreamer.sftcore.integration.ae2.feature.IPromptProvider;
 import org.leodreamer.sftcore.integration.ae2.feature.IPromptProviderMenu;
 import org.leodreamer.sftcore.integration.ae2.sync.PromptSyncPacket;
+import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler;
 
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
@@ -64,7 +65,7 @@ public class PatternProviderMenuMixin extends AEBaseMenu implements IPromptProvi
         if (isClientSide()) {
             sendClientAction(SYNC_PROMPT);
         } else {
-            sendPacketToClient(new PromptSyncPacket(prompt));
+            SFTPacketHandler.sendToPlayer(getPlayer(), new PromptSyncPacket(containerId, prompt));
         }
         return prompt;
     }

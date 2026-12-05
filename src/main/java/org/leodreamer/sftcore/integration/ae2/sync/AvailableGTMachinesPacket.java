@@ -1,53 +1,37 @@
 package org.leodreamer.sftcore.integration.ae2.sync;
 
-import org.leodreamer.sftcore.integration.ae2.feature.IGTTransferPanel;
 import org.leodreamer.sftcore.integration.ae2.logic.AvailableGTRow;
+import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler.Packet;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
 
-import appeng.client.gui.me.items.PatternEncodingTermScreen;
-import appeng.core.sync.BasePacket;
-import io.netty.buffer.Unpooled;
-
-import java.util.ArrayList;
 import java.util.List;
 
-public class AvailableGTMachinesPacket extends BasePacket {
-
-    private final List<AvailableGTRow> rows;
+public record AvailableGTMachinesPacket(int containerId, List<AvailableGTRow> rows) implements Packet {
 
     public AvailableGTMachinesPacket(FriendlyByteBuf stream) {
-        int size = stream.readVarInt();
-        this.rows = new ArrayList<>(size);
-
-        for (int i = 0; i < size; i++) {
-            this.rows.add(AvailableGTRow.read(stream));
-        }
+        this(stream.readVarInt(), stream.readList(AvailableGTRow::read));
     }
 
-    public AvailableGTMachinesPacket(List<AvailableGTRow> rows) {
-        this.rows = rows;
-
-        final FriendlyByteBuf stream = new FriendlyByteBuf(Unpooled.buffer());
-        stream.writeInt(getPacketID());
-        stream.writeVarInt(rows.size());
-        for (AvailableGTRow row : rows) {
-            row.write(stream);
-        }
-        this.configureWrite(stream);
+    public AvailableGTMachinesPacket {
+        rows = List.copyOf(rows);
     }
 
-    public static AvailableGTMachinesPacket empty() {
-        return new AvailableGTMachinesPacket(new ArrayList<>());
+    public static AvailableGTMachinesPacket empty(int containerId) {
+        return new AvailableGTMachinesPacket(containerId, List.of());
     }
 
     @Override
-    public void clientPacketData(Player player) {
-        var cur = Minecraft.getInstance().screen;
-        if (cur instanceof PatternEncodingTermScreen<?> screen) {
-            ((IGTTransferPanel) screen).sftcore$gtPanel().setRows(rows);
-        }
+    public void encode(FriendlyByteBuf stream) {
+        stream.writeVarInt(containerId);
+        stream.writeCollection(rows, (buffer, row) -> row.write(buffer));
+    }
+
+    @Override
+    public void handle(NetworkEvent.Context context) {
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> SFTClientPacketHandler.handle(this));
     }
 }

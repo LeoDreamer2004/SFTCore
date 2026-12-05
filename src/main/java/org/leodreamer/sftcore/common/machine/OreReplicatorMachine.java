@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
 import net.minecraft.core.BlockPos;
@@ -22,9 +23,6 @@ import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Grid;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.ModularSlot;
 import com.mojang.blaze3d.MethodsReturnNonnullByDefault;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
@@ -126,14 +124,14 @@ public class OreReplicatorMachine extends MetaMachine implements IMuiMachine {
         UISettings settings
     ) {
         mainWidget.child(
-            new Grid()
-                .coverChildren()
-                .center()
-                .gridOfSizeWidth(
-                    1, 1, (x, y, index) -> new ItemSlot()
-                        .slot(new ModularSlot(inventory.storage, 0).accessibility(false, true))
-                        .background(GTGuiTextures.SLOT, GTGuiTextures.OUT_SLOT_OVERLAY)
-                )
+            GTMuiMachineUtil.createSquareSlotGroupFromInventory(
+                inventory.storage, "output",
+                slot -> {
+                    slot.getSlot().accessibility(false, true);
+                    return slot.background(GTGuiTextures.SLOT, GTGuiTextures.OUT_SLOT_OVERLAY);
+                },
+                syncManager
+            ).center()
         );
     }
 }

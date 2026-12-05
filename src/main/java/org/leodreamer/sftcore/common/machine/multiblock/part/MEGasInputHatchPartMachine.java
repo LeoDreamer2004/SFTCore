@@ -25,6 +25,7 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
+import mekanism.api.chemical.gas.GasStack;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -121,7 +122,13 @@ public class MEGasInputHatchPartMachine extends MEGasHatchPartMachine implements
     }
 
     protected void registerConfigActions(PanelSyncManager syncManager) {
-        syncManager.registerServerSyncedAction("ae_config_set", packet -> {});
+        syncManager.registerServerSyncedAction("ae_config_set", packet -> {
+            int index = packet.readVarInt();
+            if (index < 0 || index >= CONFIG_SIZE) {
+                return;
+            }
+            setConfig(index, GasGuiHelper.getContainedGas(syncManager.getPlayer().containerMenu.getCarried()));
+        });
         syncManager.registerServerSyncedAction("ae_config_clear", packet -> {
             int index = packet.readVarInt();
             if (index < 0 || index >= CONFIG_SIZE) {
@@ -140,7 +147,20 @@ public class MEGasInputHatchPartMachine extends MEGasHatchPartMachine implements
                 slot.setConfig(new GenericStack(slot.getConfig().what(), amount));
             }
         });
-        syncManager.registerServerSyncedAction("ae_config_set_ghost", packet -> {});
+        syncManager.registerServerSyncedAction("ae_config_set_ghost", packet -> {
+            int index = packet.readVarInt();
+            if (index < 0 || index >= CONFIG_SIZE) {
+                return;
+            }
+            setConfig(index, GasStack.readFromPacket(packet));
+        });
+    }
+
+    private void setConfig(int index, GasStack gas) {
+        var key = GasGuiHelper.getGasKey(gas);
+        if (key != null) {
+            gasHandler.getInventory()[index].setConfig(new GenericStack(key, gas.getAmount()));
+        }
     }
 
     @Override

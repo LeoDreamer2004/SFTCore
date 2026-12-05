@@ -41,7 +41,7 @@ public class SFTMultiblockMachineBuilder<MACHINE extends MultiblockControllerMac
     public SFTMultiblockMachineBuilder<MACHINE> tooltips(
         UnaryOperator<SFTTooltipsBuilder> tooltipsBuilder
     ) {
-        return this.tooltips(tooltipsBuilder.apply(SFTTooltipsBuilder.machine(this.id)).list());
+        return this.tooltips(tooltipsBuilder.apply(SFTTooltipsBuilder.machine(getId())).list());
     }
 
     public SFTMultiblockMachineBuilder<MACHINE> recoverAsh() {
