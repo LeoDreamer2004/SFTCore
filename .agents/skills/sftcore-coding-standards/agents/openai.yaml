@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目编码规范"
+  short_description: "SFTCore 项目编码规范，适用于本项目的代码修改、重构及审查"
+  default_prompt: "使用 $sftcore-coding-standards，按照项目编码规范完成本次任务。"

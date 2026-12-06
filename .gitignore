@@ -124,7 +124,6 @@ run-data/
 !gradle-wrapper.jar
 
 # Agent
-.agents/
 .claude/
 .codex/
 

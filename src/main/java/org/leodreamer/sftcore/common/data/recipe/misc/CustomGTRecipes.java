@@ -118,7 +118,7 @@ public final class CustomGTRecipes {
             .inputItems(AUTO_MAINTENANCE_HATCH)
             .inputItems(CONFIGURABLE_MAINTENANCE_HATCH, 4)
             .inputItems(ROBOT_ARM_IV, 8)
-            .inputItems(FIELD_GENERATOR_IV, 4)
+            .inputItems(FIELD_GENERATOR_EV, 4)
             .inputItems(plateDouble, VanadiumGallium, 8)
             .inputItems(bolt, Ruridit, 16)
             .inputItems(plate, TungstenSteel, 16)

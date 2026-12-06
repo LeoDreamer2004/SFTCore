@@ -11,7 +11,6 @@ import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlag;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.drawable.Rectangle;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.Codec;
@@ -79,15 +78,12 @@ public class FlagFilterComponent extends WildcardFilterComponent {
         String lineSyncKey
     ) {
         var sampleSyncHandler = registerSampleSlot(
-            new GTFlagHandler(flag, example), GTFlagHandler.class, syncManager, lineSyncKey
+            () -> new GTFlagHandler(flag, example), GTFlagHandler.class, syncManager, lineSyncKey
         );
         this.exampleSlot = sampleSlotHandler(sampleSyncHandler, GTFlagHandler.class);
-        this.exampleSlot.setMaterial(example);
-        this.exampleSlot.setFlag(flag);
-        row.child(createTypeButton(52, LABEL));
-        row.child(createWhitelistButton(row));
         row.child(createSampleSlot(sampleSyncHandler));
-        row.child(detailField(() -> detail, text -> detail = text));
+        row.child(detailField(() -> detail, text -> detail = text, syncManager, lineSyncKey));
+        row.child(createWhitelistButton(row, syncManager, lineSyncKey));
     }
 
     @Override
@@ -113,7 +109,7 @@ public class FlagFilterComponent extends WildcardFilterComponent {
     private static final String NO_FLAG = "item.sftcore.wildcard_pattern.filter.flag.no_flag";
 
     @Override
-    protected Rectangle rowBackground() {
-        return new Rectangle().color(whitelist ? GROUP_BG_WHITE : GROUP_BG_BLACK);
+    protected int rowColor() {
+        return whitelist ? GROUP_BG_WHITE : GROUP_BG_BLACK;
     }
 }

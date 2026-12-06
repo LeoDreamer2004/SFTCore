@@ -12,7 +12,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.drawable.Rectangle;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.Codec;
@@ -87,15 +86,12 @@ public class PropertyFilterComponent extends WildcardFilterComponent {
         String lineSyncKey
     ) {
         var sampleSyncHandler = registerSampleSlot(
-            new GTPropertyHandler(property, example), GTPropertyHandler.class, syncManager, lineSyncKey
+            () -> new GTPropertyHandler(property, example), GTPropertyHandler.class, syncManager, lineSyncKey
         );
         this.exampleSlot = sampleSlotHandler(sampleSyncHandler, GTPropertyHandler.class);
-        this.exampleSlot.setMaterial(example);
-        this.exampleSlot.setProperty(property);
-        row.child(createTypeButton(52, LABEL));
-        row.child(createWhitelistButton(row));
         row.child(createSampleSlot(sampleSyncHandler));
-        row.child(detailField(() -> detail, text -> detail = text));
+        row.child(detailField(() -> detail, text -> detail = text, syncManager, lineSyncKey));
+        row.child(createWhitelistButton(row, syncManager, lineSyncKey));
     }
 
     @Override
@@ -118,7 +114,7 @@ public class PropertyFilterComponent extends WildcardFilterComponent {
     private static final String NO_PROPERTY = "item.sftcore.wildcard_pattern.filter.property.no_property";
 
     @Override
-    protected Rectangle rowBackground() {
-        return new Rectangle().color(whitelist ? GROUP_BG_WHITE : GROUP_BG_BLACK);
+    protected int rowColor() {
+        return whitelist ? GROUP_BG_WHITE : GROUP_BG_BLACK;
     }
 }

@@ -13,20 +13,18 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public class GTTagHandler extends GenericStackHandler {
 
-    private GenericGTTag tag = GenericGTTag.EMPTY;
-
     public GTTagHandler(GenericGTTag tag) {
+        setFilter(stack -> !GenericGTTag.fromItemOrBucket(stack.getItem()).equals(GenericGTTag.EMPTY));
         setTag(tag);
     }
 
     public GenericGTTag getTag() {
         var stack = getStackInSlot(0);
-        return stack.isEmpty() ? tag : GenericGTTag.fromItemOrBucket(stack.getItem());
+        return stack.isEmpty() ? GenericGTTag.EMPTY : GenericGTTag.fromItemOrBucket(stack.getItem());
     }
 
     public void setTag(GenericGTTag tag) {
-        this.tag = tag;
-        setStackInSlot(0, findExampleForTag(this.tag));
+        setStackInSlot(0, findExampleForTag(tag));
     }
 
     public static ItemStack findExampleForTag(GenericGTTag tag) {

@@ -1,25 +1,21 @@
 package org.leodreamer.sftcore.common.item.wildcard.feature;
 
-import org.leodreamer.sftcore.api.gui.SFTGuiTextures;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternUIProvider;
+import org.leodreamer.sftcore.common.item.wildcard.gui.WildcardSampleSlot;
+import org.leodreamer.sftcore.common.item.wildcard.gui.WildcardSampleSyncValue;
 
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.drawable.GuiTextures;
-import brachy.modularui.drawable.Rectangle;
-import brachy.modularui.utils.Alignment;
-import brachy.modularui.utils.Color;
+import brachy.modularui.drawable.UITexture;
 import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.PhantomItemSlotSyncHandler;
 import brachy.modularui.widget.EmptyWidget;
 import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.ModularSlot;
-import brachy.modularui.widgets.slot.PhantomItemSlot;
+
+import java.util.function.Supplier;
 
 public abstract class WildcardComponentUI {
 
@@ -35,7 +31,11 @@ public abstract class WildcardComponentUI {
     /**
      * Background of this line
      */
-    protected abstract Rectangle rowBackground();
+    protected abstract int rowColor();
+
+    protected UITexture rowBackground() {
+        return GTGuiTextures.BUTTON.withColorOverride(rowColor());
+    }
 
     /**
      * Generate a tooltip to the wildcard item
@@ -48,7 +48,6 @@ public abstract class WildcardComponentUI {
     public void onSave() {}
 
     public IWidget createLine(
-        int index,
         Runnable onRemove,
         PanelSyncManager syncManager,
         String lineSyncKey
@@ -56,8 +55,9 @@ public abstract class WildcardComponentUI {
         var row = Flow.row()
             .width(WildcardPatternUIProvider.ROW_WIDTH)
             .height(24)
+            .padding(3)
+            .childPadding(2)
             .background(rowBackground());
-        row.child(Text.str(Integer.toString(index)).asWidget().width(10).textAlign(Alignment.Center));
 
         // content
         addLineContent(row, syncManager, lineSyncKey);
@@ -68,37 +68,26 @@ public abstract class WildcardComponentUI {
         row.child(spacer);
 
         // remove
-        var remove = WildcardPatternUIProvider.createButton(18, SFTGuiTextures.CLOSE, onRemove)
-            .background(GuiTextures.MC_BUTTON)
-            .hoverBackground(GuiTextures.MC_BUTTON_HOVERED);
+        var remove = WildcardPatternUIProvider.createButton(14, GTGuiTextures.BUTTON_CLEAR_GRID, onRemove)
+            .height(14)
+            .background(GTGuiTextures.BUTTON)
+            .hoverBackground(GTGuiTextures.BUTTON);
         row.child(remove);
         return row;
     }
 
-    protected IWidget createTypeButton(int width, String labelKey) {
-        return Text.lang(labelKey)
-            .asWidget()
-            .width(width)
-            .height(16)
-            .textAlign(Alignment.Center)
-            .color(Color.WHITE.main);
-    }
-
-    protected <T extends CustomItemStackHandler> PhantomItemSlotSyncHandler registerSampleSlot(
-        T sampleSlot,
+    protected <T extends CustomItemStackHandler> WildcardSampleSyncValue registerSampleSlot(
+        Supplier<T> sampleSlot,
         Class<T> handlerType,
         PanelSyncManager syncManager,
         String lineSyncKey
     ) {
-        var sample = new ModularSlot(sampleSlot, 0)
-            .changeListener((stack, amount, client, init) -> sampleSlot.setStackInSlot(0, stack))
-            .accessibility(true, false);
         var handler = syncManager.getOrCreateSyncHandler(
             lineSyncKey + "_" + handlerType.getSimpleName(),
-            PhantomItemSlotSyncHandler.class,
-            () -> new PhantomItemSlotSyncHandler(sample)
+            WildcardSampleSyncValue.class,
+            () -> new WildcardSampleSyncValue(sampleSlot.get())
         );
-        var itemHandler = handler.getSlot().getItemHandler();
+        var itemHandler = handler.getStorage();
         if (!handlerType.isInstance(itemHandler)) {
             throw new IllegalStateException(
                 "Sample slot " + lineSyncKey + " expected " + handlerType.getName() +
@@ -109,16 +98,13 @@ public abstract class WildcardComponentUI {
     }
 
     protected <T extends CustomItemStackHandler> T sampleSlotHandler(
-        PhantomItemSlotSyncHandler syncHandler,
+        WildcardSampleSyncValue syncHandler,
         Class<T> handlerType
     ) {
-        return handlerType.cast(syncHandler.getSlot().getItemHandler());
+        return handlerType.cast(syncHandler.getStorage());
     }
 
-    protected IWidget createSampleSlot(PhantomItemSlotSyncHandler syncHandler) {
-        return new PhantomItemSlot()
-            .size(18)
-            .background(GTGuiTextures.SLOT)
-            .syncHandler(syncHandler);
+    protected IWidget createSampleSlot(WildcardSampleSyncValue syncHandler) {
+        return new WildcardSampleSlot(syncHandler);
     }
 }

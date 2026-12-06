@@ -19,7 +19,6 @@ import net.minecraftforge.fluids.FluidStack;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import brachy.modularui.api.drawable.Text;
-import brachy.modularui.drawable.Rectangle;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.layout.Flow;
@@ -79,6 +78,9 @@ public class SimpleIOComponent extends WildcardIOComponent {
         if (stack.what() == null) {
             return null;
         }
+        if (stack.what() instanceof AEItemKey item && item.getItem() == Items.AIR) {
+            return null;
+        }
         if (stack.what() instanceof AEItemKey item && item.getItem() instanceof BucketItem bucket) {
             return GenericStack.fromFluidStack(
                 new FluidStack(
@@ -97,14 +99,17 @@ public class SimpleIOComponent extends WildcardIOComponent {
         String lineSyncKey
     ) {
         var sampleSyncHandler = registerSampleSlot(
-            new GenericStackHandler(stack), GenericStackHandler.class, syncManager, lineSyncKey
+            () -> new GenericStackHandler(stack), GenericStackHandler.class, syncManager, lineSyncKey
         );
         this.sample = sampleSlotHandler(sampleSyncHandler, GenericStackHandler.class);
-        this.sample.setGenericStack(stack);
-        row.child(createTypeButton(42, LABEL));
         row.child(createSampleSlot(sampleSyncHandler));
-        row.child(Text.str("x").asWidget().width(12).textAlign(Alignment.Center).marginLeft(2));
-        row.child(amountField(62, () -> Long.toString(amount), text -> amount = parseLongAmount(text)));
+        row.child(Text.str("x").asWidget().width(7).textAlign(Alignment.Center));
+        row.child(
+            amountField(
+                80, () -> Long.toString(amount), text -> amount = parseLongAmount(text),
+                syncManager, lineSyncKey
+            )
+        );
     }
 
     @Override
@@ -123,6 +128,7 @@ public class SimpleIOComponent extends WildcardIOComponent {
         }
         var stack = sample.getStackInSlot(0);
         if (stack.isEmpty()) {
+            this.stack = new GenericStack(AEItemKey.of(Items.AIR), 1);
             return;
         }
         var newStack = sample.getGenericStack(amount);
@@ -132,8 +138,8 @@ public class SimpleIOComponent extends WildcardIOComponent {
     }
 
     @Override
-    protected Rectangle rowBackground() {
-        return new Rectangle().color(GROUP_BG);
+    protected int rowColor() {
+        return GROUP_BG;
     }
 
     @Override

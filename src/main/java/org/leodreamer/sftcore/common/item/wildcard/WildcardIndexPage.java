@@ -32,7 +32,7 @@ public class WildcardIndexPage {
     private static final int PATTERN_CYCLE = 20;
     private static final int SLOT_COUNT = 6;
 
-    private final List<IPatternDetails> patterns;
+    private List<IPatternDetails> patterns;
     private final List<GenericStack> inputStacks = new ArrayList<>(SLOT_COUNT);
     private final List<GenericStack> outputStacks = new ArrayList<>(SLOT_COUNT);
 
@@ -47,14 +47,21 @@ public class WildcardIndexPage {
     public static final String PATTERNS_AVAILABLE = "item.sftcore.wildcard_pattern.patterns_available";
 
     public WildcardIndexPage(WildcardPatternLogic logic, Level level) {
+        refresh(logic, level);
+    }
+
+    public void refresh(WildcardPatternLogic logic, Level level) {
         patterns = logic.generateAllPatterns(level).toList();
+        tick = 0;
+        patternIndex = 0;
         displayPattern(patterns.isEmpty() ? null : patterns.get(0));
+        refreshContent();
     }
 
     public IWidget createWidget() {
         content = new SingleChildWidget<>()
             .width(WildcardPatternUIProvider.PAGE_WIDTH)
-            .height(WildcardPatternUIProvider.EDITOR_HEIGHT);
+            .height(120);
         refreshContent();
         return content.onUpdateListener(widget -> update());
     }
@@ -77,7 +84,7 @@ public class WildcardIndexPage {
         content.child(
             Flow.column()
                 .width(WildcardPatternUIProvider.PAGE_WIDTH)
-                .height(WildcardPatternUIProvider.EDITOR_HEIGHT / 2)
+                .height(120)
                 .background(GTGuiTextures.DISPLAY)
                 .padding(7)
                 .childPadding(12)
@@ -95,7 +102,7 @@ public class WildcardIndexPage {
     private IWidget createPatternPreview() {
         return Flow.row()
             .coverChildren()
-            .childPadding(11)
+            .childPadding(5)
             .crossAxisAlignment(Alignment.CrossAxis.CENTER)
             .child(createStackGrid(inputStacks))
             .child(

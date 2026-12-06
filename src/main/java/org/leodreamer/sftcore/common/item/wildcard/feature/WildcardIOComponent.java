@@ -1,12 +1,12 @@
 package org.leodreamer.sftcore.common.item.wildcard.feature;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import appeng.api.stacks.GenericStack;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
-import brachy.modularui.value.StringValue;
+import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.value.sync.StringSyncValue;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,16 +20,22 @@ public abstract class WildcardIOComponent extends WildcardComponentUI {
 
     public abstract @Nullable GenericStack apply(Material material);
 
-    protected TextFieldWidget amountField(int width, Supplier<String> getter, Consumer<String> setter) {
+    protected TextFieldWidget amountField(
+        int width, Supplier<String> getter, Consumer<String> setter, PanelSyncManager syncManager, String key
+    ) {
         return new TextFieldWidget()
             .size(width, 16)
-            .value(new StringValue.Dynamic(getter, setter))
+            .value(
+                syncManager.getOrCreateSyncHandler(
+                    key + "_amount", StringSyncValue.class,
+                    () -> new StringSyncValue(getter, setter).allowC2S()
+                )
+            )
             .setPattern(AMOUNT_PATTERN)
             .setMaxLength(18)
             .autoUpdateOnChange(true)
             .setTextAlignment(Alignment.Center)
-            .setTextColor(Color.WHITE.main)
-            .background(GTGuiTextures.DISPLAY);
+            .setTextColor(Color.WHITE.main);
     }
 
     protected static long parseLongAmount(String text) {

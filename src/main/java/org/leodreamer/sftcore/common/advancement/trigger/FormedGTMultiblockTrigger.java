@@ -71,7 +71,7 @@ public class FormedGTMultiblockTrigger extends SimpleCriterionTrigger<FormedGTMu
 
         @Override
         public JsonObject serializeToJson(SerializationContext context) {
-            JsonObject json = super.serializeToJson(context);
+            var json = super.serializeToJson(context);
             json.addProperty("machine", machine.toString());
             return json;
         }

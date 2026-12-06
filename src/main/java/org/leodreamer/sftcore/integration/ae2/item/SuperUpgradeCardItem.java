@@ -55,14 +55,14 @@ public class SuperUpgradeCardItem extends AEBaseItem {
 
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
-        Player player = context.getPlayer();
-        InteractionHand hand = context.getHand();
+        var player = context.getPlayer();
+        var hand = context.getHand();
         if (player != null && InteractionUtil.isInAlternateUseMode(player)) {
-            final BlockEntity te = context.getLevel().getBlockEntity(context.getClickedPos());
+            final var te = context.getLevel().getBlockEntity(context.getClickedPos());
             IUpgradeInventory upgrades = null;
 
             if (te instanceof IPartHost part) {
-                final SelectedPart sp = part.selectPartWorld(context.getClickLocation());
+                final var sp = part.selectPartWorld(context.getClickLocation());
                 if (sp.part instanceof IUpgradeableObject upgradeable) {
                     upgrades = upgradeable.getUpgrades();
                 }

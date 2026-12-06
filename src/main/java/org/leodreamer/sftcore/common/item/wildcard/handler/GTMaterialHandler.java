@@ -32,6 +32,7 @@ public class GTMaterialHandler extends CustomItemStackHandler {
 
     public GTMaterialHandler() {
         super(1);
+        setFilter(stack -> materialFromSample(stack) != null);
     }
 
     public GTMaterialHandler(@Nullable Material material) {

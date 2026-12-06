@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Component;
 
 import appeng.api.stacks.GenericStack;
 import brachy.modularui.api.drawable.Text;
-import brachy.modularui.drawable.Rectangle;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
 import brachy.modularui.value.sync.PanelSyncManager;
@@ -71,22 +70,22 @@ public class TagIOComponent extends WildcardIOComponent {
         PanelSyncManager syncManager,
         String lineSyncKey
     ) {
-        var sampleSyncHandler = registerSampleSlot(new GTTagHandler(tag), GTTagHandler.class, syncManager, lineSyncKey);
+        var sampleSyncHandler = registerSampleSlot(
+            () -> new GTTagHandler(tag), GTTagHandler.class, syncManager, lineSyncKey
+        );
         this.sample = sampleSlotHandler(sampleSyncHandler, GTTagHandler.class);
-        this.sample.setTag(tag);
-        row.child(createTypeButton(32, LABEL));
         row.child(createSampleSlot(sampleSyncHandler));
         row.child(
             new TextWidget<>(Text.dynamic(() -> Component.literal(currentTagName())))
-                .width(63)
+                .width(38)
                 .height(16)
-                .maxWidth(63)
+                .maxWidth(38)
                 .textAlign(Alignment.Center)
                 .color(Color.WHITE.main)
                 .tooltipDynamic(tooltip -> tooltip.addLine(Text.dynamic(() -> Component.literal(currentTagName()))))
         );
-        row.child(Text.str("x").asWidget().width(12).textAlign(Alignment.Center).marginLeft(2));
-        row.child(amountField(34, () -> amountText, text -> amountText = text));
+        row.child(Text.str("x").asWidget().width(7).textAlign(Alignment.Center));
+        row.child(amountField(50, () -> amountText, text -> amountText = text, syncManager, lineSyncKey));
     }
 
     @Override
@@ -111,7 +110,7 @@ public class TagIOComponent extends WildcardIOComponent {
     }
 
     @Override
-    protected Rectangle rowBackground() {
-        return new Rectangle().color(GROUP_BG);
+    protected int rowColor() {
+        return GROUP_BG;
     }
 }

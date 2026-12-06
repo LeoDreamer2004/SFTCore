@@ -46,14 +46,14 @@ public class RecipeExecutedTrigger extends SimpleCriterionTrigger<RecipeExecuted
         ContextAwarePredicate player,
         DeserializationContext context
     ) {
-        Set<ResourceLocation> recipes = new LinkedHashSet<>();
+        var recipes = new LinkedHashSet<ResourceLocation>();
 
         if (json.has("recipe")) {
             recipes.add(ResourceLocation.parse(GsonHelper.getAsString(json, "recipe")));
         }
 
         if (json.has("recipes")) {
-            JsonArray array = GsonHelper.getAsJsonArray(json, "recipes");
+            var array = GsonHelper.getAsJsonArray(json, "recipes");
 
             for (var element : array) {
                 recipes.add(ResourceLocation.parse(GsonHelper.convertToString(element, "recipe id")));
@@ -108,9 +108,9 @@ public class RecipeExecutedTrigger extends SimpleCriterionTrigger<RecipeExecuted
 
         @Override
         public JsonObject serializeToJson(SerializationContext context) {
-            JsonObject json = super.serializeToJson(context);
+            var json = super.serializeToJson(context);
 
-            JsonArray array = new JsonArray();
+            var array = new JsonArray();
             recipes.stream()
                 .map(ResourceLocation::toString)
                 .sorted()

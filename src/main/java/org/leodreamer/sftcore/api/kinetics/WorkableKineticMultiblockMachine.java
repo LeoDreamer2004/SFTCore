@@ -62,19 +62,19 @@ public class WorkableKineticMultiblockMachine extends WorkableMultiblockMachine 
 
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        List<IWidget> widgets = new ArrayList<>();
+        var widgets = new ArrayList<IWidget>();
         widgets.addAll(getKineticWidgets(syncManager));
         widgets.addAll(super.getWidgetsForDisplay(syncManager));
         return widgets;
     }
 
     private List<IWidget> getKineticWidgets(PanelSyncManager syncManager) {
-        BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler(
+        var isFormed = syncManager.getOrCreateSyncHandler(
             "isFormed",
             BooleanSyncValue.class,
             () -> new BooleanSyncValue(this::isFormed)
         );
-        StringSyncValue rpm = syncManager.getOrCreateSyncHandler(
+        var rpm = syncManager.getOrCreateSyncHandler(
             "kineticInputRpm",
             StringSyncValue.class,
             () -> new StringSyncValue(
@@ -82,7 +82,7 @@ public class WorkableKineticMultiblockMachine extends WorkableMultiblockMachine 
                 value -> {}
             )
         );
-        StringSyncValue stress = syncManager.getOrCreateSyncHandler(
+        var stress = syncManager.getOrCreateSyncHandler(
             "kineticAvailableStress",
             StringSyncValue.class,
             () -> new StringSyncValue(

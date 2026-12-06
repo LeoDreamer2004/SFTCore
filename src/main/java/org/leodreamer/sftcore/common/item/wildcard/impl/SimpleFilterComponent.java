@@ -10,7 +10,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.drawable.Rectangle;
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.Codec;
@@ -66,13 +66,15 @@ public class SimpleFilterComponent extends WildcardFilterComponent {
         String lineSyncKey
     ) {
         var sampleSyncHandler = registerSampleSlot(
-            new GTMaterialHandler(material), GTMaterialHandler.class, syncManager, lineSyncKey
+            () -> new GTMaterialHandler(material), GTMaterialHandler.class, syncManager, lineSyncKey
         );
         this.example = sampleSlotHandler(sampleSyncHandler, GTMaterialHandler.class);
-        this.example.setMaterial(material);
-        row.child(createTypeButton(52, LABEL));
-        row.child(createWhitelistButton(row));
         row.child(createSampleSlot(sampleSyncHandler));
+        row.child(
+            Text.dynamic(() -> Component.literal(getMaterialString(this.example.getMaterial())))
+                .asWidget().width(80).height(16)
+        );
+        row.child(createWhitelistButton(row, syncManager, lineSyncKey));
     }
 
     @Override
@@ -98,7 +100,7 @@ public class SimpleFilterComponent extends WildcardFilterComponent {
     }
 
     @Override
-    protected Rectangle rowBackground() {
-        return new Rectangle().color(whitelist ? GROUP_BG_WHITE : GROUP_BG_BLACK);
+    protected int rowColor() {
+        return whitelist ? GROUP_BG_WHITE : GROUP_BG_BLACK;
     }
 }

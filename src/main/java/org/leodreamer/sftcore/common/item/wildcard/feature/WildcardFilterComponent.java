@@ -2,10 +2,8 @@ package org.leodreamer.sftcore.common.item.wildcard.feature;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternUIProvider;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -15,7 +13,10 @@ import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
-import brachy.modularui.value.StringValue;
+import brachy.modularui.value.sync.BooleanSyncValue;
+import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.value.sync.StringSyncValue;
+import brachy.modularui.widgets.ToggleButton;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
 import lombok.Getter;
@@ -51,31 +52,40 @@ public abstract class WildcardFilterComponent extends WildcardComponentUI implem
             .withStyle(ChatFormatting.GRAY);
     }
 
-    protected IWidget createWhitelistButton(Flow row) {
-        return WildcardPatternUIProvider.createButton(
-            22, Text.dynamic(() -> Component.literal(whitelist ? "W" : "B")).scale(0.55f),
-            () -> {
-                whitelist = !whitelist;
-                row.background(rowBackground());
-            }
-        ).tooltipDynamic(
-            tooltip -> tooltip.addLine(
-                Text.lang(whitelist ? WHITELIST_BUTTON_TOOLTIP : BLACKLIST_BUTTON_TOOLTIP)
-            )
+    protected IWidget createWhitelistButton(Flow row, PanelSyncManager syncManager, String key) {
+        var whitelistValue = syncManager.getOrCreateSyncHandler(
+            key + "_whitelist", BooleanSyncValue.class,
+            () -> new BooleanSyncValue(this::isWhitelist, value -> whitelist = value).allowC2S()
         );
+        whitelistValue.setChangeListener(() -> row.background(rowBackground()));
+        return new ToggleButton().size(14)
+            .value(whitelistValue)
+            .overlay(false, Text.str("B").scale(0.65f))
+            .overlay(true, Text.str("W").scale(0.65f))
+            .tooltipDynamic(
+                tooltip -> tooltip.addLine(
+                    Text.lang(whitelist ? WHITELIST_BUTTON_TOOLTIP : BLACKLIST_BUTTON_TOOLTIP)
+                )
+            );
     }
 
     protected TextFieldWidget detailField(
         Supplier<String> getter,
-        Consumer<String> setter
+        Consumer<String> setter,
+        PanelSyncManager syncManager,
+        String key
     ) {
         return new TextFieldWidget()
             .size(84, 16)
-            .value(new StringValue.Dynamic(getter, setter))
+            .value(
+                syncManager.getOrCreateSyncHandler(
+                    key + "_detail", StringSyncValue.class,
+                    () -> new StringSyncValue(getter, setter).allowC2S()
+                )
+            )
             .setMaxLength(96)
             .autoUpdateOnChange(true)
             .setTextAlignment(Alignment.Center)
-            .setTextColor(Color.WHITE.main)
-            .background(GTGuiTextures.DISPLAY);
+            .setTextColor(Color.WHITE.main);
     }
 }

@@ -158,15 +158,6 @@ public final class SFTPartMachines {
         tiersBetween(LV, IV)
     );
 
-    public static final MachineDefinition ME_ADVANCED_INPUT_BUS = REGISTRATE
-        .machine("me_advanced_input_bus", MEAdvancedInputBusPartMachine::new)
-        .rotationState(RotationState.ALL)
-        .abilities(PartAbility.IMPORT_ITEMS)
-        .colorOverlayTieredHullModel(GTCEu.id("block/overlay/appeng/me_input_bus"))
-        .tier(IV)
-        .allowCoverOnFront(true)
-        .register();
-
     public static final MachineDefinition[] KINETIC_INPUT_BOX = registerKineticInputBoxes();
 
     private static MachineDefinition[] registerKineticInputBoxes() {

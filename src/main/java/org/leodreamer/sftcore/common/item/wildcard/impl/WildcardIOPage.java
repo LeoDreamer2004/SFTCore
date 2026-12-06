@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.wildcard.impl;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.common.item.wildcard.WildcardComponentCodecs;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternLogic;
 import org.leodreamer.sftcore.common.item.wildcard.feature.WildcardComponentPage;
 import org.leodreamer.sftcore.common.item.wildcard.feature.WildcardIOComponent;
@@ -29,10 +30,11 @@ public class WildcardIOPage extends WildcardComponentPage<WildcardIOComponent> {
         PanelSyncManager syncManager
     ) {
         super(
-            io == WildcardPatternLogic.IO.IN ? INPUT_TITLE : OUTPUT_TITLE,
             io.key,
             logic.getIOComponents(io),
-            syncManager
+            syncManager,
+            tag -> WildcardComponentCodecs.readIO(tag, io),
+            (tag, components) -> WildcardComponentCodecs.writeIO(tag, io, components)
         );
         register("add_single", SimpleIOComponent::empty, SimpleIOComponent.LABEL, ADD_SINGLE_TOOLTIP);
         register("add_tag", TagIOComponent::empty, TagIOComponent.LABEL, ADD_TAG_TOOLTIP);

@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.wildcard.impl;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.common.item.wildcard.WildcardComponentCodecs;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternLogic;
 import org.leodreamer.sftcore.common.item.wildcard.feature.WildcardComponentPage;
 import org.leodreamer.sftcore.common.item.wildcard.feature.WildcardFilterComponent;
@@ -27,7 +28,10 @@ public class WildcardFilterPage extends WildcardComponentPage<WildcardFilterComp
         WildcardPatternLogic logic,
         PanelSyncManager syncManager
     ) {
-        super(TITLE, "filter", logic.getFilterComponents(), syncManager);
+        super(
+            "filter", logic.getFilterComponents(), syncManager,
+            WildcardComponentCodecs::readFilters, WildcardComponentCodecs::writeFilters
+        );
         register("add_single", SimpleFilterComponent::empty, SimpleFilterComponent.LABEL, ADD_SINGLE_TOOLTIP);
         register("add_property", PropertyFilterComponent::empty, PropertyFilterComponent.LABEL, ADD_PROPERTY_TOOLTIP);
         register("add_flag", FlagFilterComponent::empty, FlagFilterComponent.LABEL, ADD_FLAG_TOOLTIP);
