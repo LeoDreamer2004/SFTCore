@@ -260,6 +260,7 @@ dependencies {
     modImplementation "curse.maven:applied-mekanistics-574300:7244744"
     modImplementation "me.shedaniel.cloth:cloth-config-forge:11.1.136"
     modImplementation "curse.maven:mega-cells-622112:6175008"
+    modCompileOnly("curse.maven:worldedit-225608:4586218") { transitive = false }
     modImplementation("com.simibubi.create:create-${mc_version}:${create_version}:slim") { transitive = false }
     modImplementation "net.createmod.ponder:Ponder-Forge-${mc_version}:${ponder_version}"
     modImplementation "curse.maven:glodium-957920:5226922"

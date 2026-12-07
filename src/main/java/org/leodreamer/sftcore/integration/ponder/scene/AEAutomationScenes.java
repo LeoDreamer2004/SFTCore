@@ -26,7 +26,7 @@ import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.AE_AUT
 @WithPonderTags(AE_AUTOMATION)
 public class AEAutomationScenes {
 
-    @PonderScene(groups = CPU, file = "ponder_me_controller")
+    @PonderScene(groups = CPU, file = "ponder_crafting_processing_unit")
     public static void craftingCPU(SFTSceneBuilder scene, SceneBuildingUtil util) {
         scene.title("crafting_cpu", "Constructing a Crafting CPU");
         var sel = util.select();

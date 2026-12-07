@@ -5,9 +5,11 @@ import net.minecraft.world.item.ItemCooldowns;
 
 import de.castcrafter.travelanchors.EventListener;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
+@Pseudo
 @Mixin(EventListener.class)
 public class EventListenerMixin {
 

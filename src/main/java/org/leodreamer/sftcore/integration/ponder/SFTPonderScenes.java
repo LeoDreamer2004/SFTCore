@@ -1,9 +1,6 @@
 package org.leodreamer.sftcore.integration.ponder;
 
-import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
-import net.minecraft.resources.ResourceLocation;
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.integration.ponder.api.SFTGeneralStoryBoard;
 import org.leodreamer.sftcore.integration.ponder.api.SFTStoryBoard;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderScene;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScanned;
@@ -12,6 +9,10 @@ import org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup;
 import org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag;
 import org.leodreamer.sftcore.util.RLUtils;
 import org.leodreamer.sftcore.util.ReflectUtils;
+
+import net.minecraft.resources.ResourceLocation;
+
+import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -35,7 +36,9 @@ public class SFTPonderScenes {
         }
     }
 
-    public static void registerOn(PonderSceneRegistrationHelper<ResourceLocation> helper, Method method, ArrayList<SFTPonderTag> classTags) {
+    public static void registerOn(
+        PonderSceneRegistrationHelper<ResourceLocation> helper, Method method, ArrayList<SFTPonderTag> classTags
+    ) {
         var scene = method.getAnnotation(PonderScene.class);
         if (scene == null) {
             return;
@@ -68,6 +71,6 @@ public class SFTPonderScenes {
             .toList();
 
         helper.forComponents(components)
-            .addStoryBoard(schematic, new SFTGeneralStoryBoard(func, schematic), methodTags);
+            .addStoryBoard(schematic, func, methodTags);
     }
 }

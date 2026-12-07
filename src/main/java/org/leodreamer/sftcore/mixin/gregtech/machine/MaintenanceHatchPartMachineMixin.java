@@ -101,6 +101,9 @@ public abstract class MaintenanceHatchPartMachineMixin extends TieredPartMachine
 
     @Unique
     private static int sftcore$getDuctTapeCount(NotifiableItemStackHandler handler) {
+        if (handler.getSlots() == 0) {
+            return 0;
+        }
         var stack = handler.getStackInSlot(0);
 
         if (!stack.isEmpty() && stack.is(GTItems.DUCT_TAPE.get())) {
