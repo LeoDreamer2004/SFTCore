@@ -8,6 +8,7 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import gripe._90.megacells.misc.CompressionOverride;
 import gripe._90.megacells.misc.CompressionService;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -24,13 +25,15 @@ import java.util.Map;
 public class CompressionServiceMixin {
 
     @Unique
-    private Map<List<CraftingRecipe>, Map<Item, List<CraftingRecipe>>> sftcore$reverseRecipes;
+    private static Map<List<CraftingRecipe>, Map<Item, List<CraftingRecipe>>> sftcore$reverseRecipes;
 
     @WrapMethod(method = "loadRecipes")
-    private void sftcore$scopeRecipeIndex(RecipeManager recipes, RegistryAccess access, Operation<Void> original) {
+    private static void sftcore$scopeRecipeIndex(
+        RecipeManager recipeManager, RegistryAccess access, Operation<Void> original
+    ) {
         sftcore$reverseRecipes = new IdentityHashMap<>();
         try {
-            original.call(recipes, access);
+            original.call(recipeManager, access);
         } finally {
             sftcore$reverseRecipes = null;
         }
@@ -40,9 +43,9 @@ public class CompressionServiceMixin {
         method = "isIrreversible",
         at = @At(value = "INVOKE", target = "Ljava/util/List;iterator()Ljava/util/Iterator;")
     )
-    private Iterator<CraftingRecipe> sftcore$findReverseCandidates(
+    private static Iterator<CraftingRecipe> sftcore$findReverseCandidates(
         List<CraftingRecipe> candidates, Operation<Iterator<CraftingRecipe>> original,
-        CraftingRecipe recipe, List<CraftingRecipe> recipes, RegistryAccess access
+        CraftingRecipe recipe, List<CraftingRecipe> recipes, List<CompressionOverride> overrides, RegistryAccess access
     ) {
         if (sftcore$reverseRecipes == null) {
             return original.call(candidates);
@@ -61,7 +64,7 @@ public class CompressionServiceMixin {
                 continue;
             }
             var seenItems = new HashSet<Item>();
-            for (var stack : ingredients.get(0).getItems()) {
+            for (var stack : ingredients.getFirst().getItems()) {
                 var item = stack.getItem();
                 if (seenItems.add(item)) {
                     index.computeIfAbsent(item, ignored -> new ArrayList<>()).add(recipe);

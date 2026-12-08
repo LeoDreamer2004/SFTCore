@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/manganese_phosphide"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:manganese_phosphide_dust"
+    }
+  ]
+}

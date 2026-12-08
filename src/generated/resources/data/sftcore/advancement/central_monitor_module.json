@@ -1,0 +1,27 @@
+{
+  "parent": "sftcore:aluminum",
+  "criteria": {
+    "central_monitor_module_installed": {
+      "trigger": "sftcore:central_monitor_module_installed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.central_monitor_module.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:central_monitor"
+    },
+    "title": {
+      "translate": "advancements.sftcore.central_monitor_module.title"
+    }
+  },
+  "requirements": [
+    [
+      "central_monitor_module_installed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

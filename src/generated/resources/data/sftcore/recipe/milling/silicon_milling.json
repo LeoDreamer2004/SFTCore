@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/silicon"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:silicon_dust"
+    }
+  ]
+}

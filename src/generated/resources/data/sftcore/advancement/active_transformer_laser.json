@@ -1,0 +1,27 @@
+{
+  "parent": "sftcore:active_transformer",
+  "criteria": {
+    "active_transformer_laser": {
+      "trigger": "sftcore:active_transformer_laser"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.active_transformer_laser.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:active_transformer"
+    },
+    "title": {
+      "translate": "advancements.sftcore.active_transformer_laser.title"
+    }
+  },
+  "requirements": [
+    [
+      "active_transformer_laser"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

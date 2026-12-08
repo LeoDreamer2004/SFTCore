@@ -14,11 +14,11 @@ public final class ThermalBoilerConfig extends BuilderBaseConfig {
 
     public ThermalBoilerConfig(CompoundTag terminalTag) {
         super(terminalTag, "thermal_boiler");
-        this.width = new BoundedIntEntry(tag, "width", 3, 18, 5);
-        this.height = new BoundedIntEntry(tag, "height", 5, 18, 6);
-        this.depth = new BoundedIntEntry(tag, "depth", 3, 18, 5);
-        this.lowerHeight = new BoundedIntEntry(
-            tag, "lower_height",
+        this.width = entry("width", 3, 18, 5);
+        this.height = entry("height", 5, 18, 6);
+        this.depth = entry("depth", 3, 18, 5);
+        this.lowerHeight = entry(
+            "lower_height",
             () -> 1, this::maxLowerHeight, 2
         );
     }

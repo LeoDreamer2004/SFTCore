@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/sterling_silver"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:sterling_silver_dust"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/plutonium_239"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:plutonium_239_dust"
+    }
+  ]
+}

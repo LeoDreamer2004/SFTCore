@@ -1,0 +1,29 @@
+{
+  "parent": "sftcore:wire_burned",
+  "criteria": {
+    "machine_exploded": {
+      "trigger": "sftcore:machine_exploded"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.machine_exploded.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "minecraft:tnt"
+    },
+    "title": {
+      "translate": "advancements.sftcore.machine_exploded.title"
+    }
+  },
+  "requirements": [
+    [
+      "machine_exploded"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

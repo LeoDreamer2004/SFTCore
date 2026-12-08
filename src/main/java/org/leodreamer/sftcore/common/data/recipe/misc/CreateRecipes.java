@@ -4,14 +4,12 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
-
-import java.util.function.Consumer;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -21,7 +19,7 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLER_RECIPES;
 
 public final class CreateRecipes {
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         SFTVanillaRecipeHelper.addShapedRecipe("mechanical_encapsulation_pattern")
             .pattern("APA", "PUP", "APA")
             .arg('A', AllItems.ANDESITE_ALLOY.asItem())
@@ -30,7 +28,7 @@ public final class CreateRecipes {
             .output(SFTItems.CREATE_ENCAPSULATION_PATTERN)
             .save(provider);
 
-        var lavaCell = AE2Recipes.getInfinityCell('f', "minecraft:lava");
+        var lavaCell = SFTItems.INFINITY_LAVA_CELL.asStack();
 
         ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("creative_motor"))
             .outputItems(AllBlocks.CREATIVE_MOTOR.asItem())

@@ -6,10 +6,8 @@ import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
-
-import java.util.function.Consumer;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.frameGt;
@@ -23,7 +21,7 @@ import static org.leodreamer.sftcore.common.data.SFTBlocks.MULTI_FUNCTIONAL_CASI
 
 public final class BlockRecipes {
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         SFTVanillaRecipeHelper.addShapedRecipe("multi_functional_casing_crafting")
             .pattern("BhB", "BAB", "BCB")
             .arg('A', new MaterialEntry(frameGt, Aluminium))

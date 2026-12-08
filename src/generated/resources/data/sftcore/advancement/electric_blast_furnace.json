@@ -1,0 +1,30 @@
+{
+  "parent": "sftcore:steel",
+  "criteria": {
+    "formed_gtceu_electric_blast_furnace": {
+      "conditions": {
+        "machine": "gtceu:electric_blast_furnace"
+      },
+      "trigger": "sftcore:formed_gt_multiblock"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.electric_blast_furnace.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:electric_blast_furnace"
+    },
+    "title": {
+      "translate": "advancements.sftcore.electric_blast_furnace.title"
+    }
+  },
+  "requirements": [
+    [
+      "formed_gtceu_electric_blast_furnace"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/uranium_238"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:uranium_238_plate"
+    }
+  ]
+}

@@ -33,8 +33,8 @@ public class WildcardIOPage extends WildcardComponentPage<WildcardIOComponent> {
             io.key,
             logic.getIOComponents(io),
             syncManager,
-            tag -> WildcardComponentCodecs.readIO(tag, io),
-            (tag, components) -> WildcardComponentCodecs.writeIO(tag, io, components)
+            tag -> WildcardComponentCodecs.readIO(tag, io, logic.getRegistries()),
+            (tag, components) -> WildcardComponentCodecs.writeIO(tag, io, components, logic.getRegistries())
         );
         register("add_single", SimpleIOComponent::empty, SimpleIOComponent.LABEL, ADD_SINGLE_TOOLTIP);
         register("add_tag", TagIOComponent::empty, TagIOComponent.LABEL, ADD_TAG_TOOLTIP);

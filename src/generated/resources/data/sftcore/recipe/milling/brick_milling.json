@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/brick"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:brick_dust"
+    }
+  ]
+}

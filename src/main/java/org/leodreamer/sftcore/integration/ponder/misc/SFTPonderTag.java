@@ -2,12 +2,13 @@ package org.leodreamer.sftcore.integration.ponder.misc;
 
 import org.leodreamer.sftcore.SFTCore;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.ItemLike;
 
 import appeng.api.util.AEColor;
 import appeng.core.definitions.*;
 import lombok.Getter;
-import mekanism.api.providers.IItemProvider;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
@@ -28,10 +29,10 @@ public enum SFTPonderTag {
     }
 
     public static void register(PonderTagRegistrationHelper<ResourceLocation> helper) {
-        PonderTagRegistrationHelper<ItemDefinition<?>> iHelper = helper.withKeyFunction(ItemDefinition::id);
+        PonderTagRegistrationHelper<ItemLike> iHelper = helper
+            .withKeyFunction(item -> BuiltInRegistries.ITEM.getKey(item.asItem()));
         PonderTagRegistrationHelper<ColoredItemDefinition<?>> cHelper = helper
             .withKeyFunction((a) -> a.id(AEColor.TRANSPARENT));
-        PonderTagRegistrationHelper<IItemProvider> miHelper = helper.withKeyFunction(IItemProvider::getRegistryName);
 
         helper
             .registerTag(AE_NETWORK.rl)
@@ -100,7 +101,7 @@ public enum SFTPonderTag {
             .description("To master AE2 automation")
             .register();
 
-        miHelper.addToTag(AE_AUTOMATION_EXAMPLES.rl).add(MekanismBlocks.METALLURGIC_INFUSER);
+        iHelper.addToTag(AE_AUTOMATION_EXAMPLES.rl).add(MekanismBlocks.METALLURGIC_INFUSER);
 
         helper
             .registerTag(MEK_MULTIBLOCK.rl)
@@ -110,7 +111,7 @@ public enum SFTPonderTag {
             .description("Build and play with multiblock structures!")
             .register();
 
-        miHelper
+        iHelper
             .addToTag(MEK_MULTIBLOCK.rl)
             .add(MekanismBlocks.THERMAL_EVAPORATION_CONTROLLER)
             .add(MekanismBlocks.BOILER_CASING)

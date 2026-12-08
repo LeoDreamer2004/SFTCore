@@ -1,31 +1,41 @@
 package org.leodreamer.sftcore.integration.ae2.sync;
 
-import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler.Packet;
+import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.integration.ae2.utils.PickBlockAEHelper;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
 
-public record PickBlockAERequestPacket(ItemStack picked) implements Packet {
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-    public PickBlockAERequestPacket(FriendlyByteBuf stream) {
-        this(stream.readItem());
+public record PickBlockAERequestPacket(ItemStack picked) implements CustomPacketPayload {
+
+    public static final Type<PickBlockAERequestPacket> TYPE = new Type<>(SFTCore.id("pick_block_ae_request"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, PickBlockAERequestPacket> STREAM_CODEC = StreamCodec
+        .ofMember(PickBlockAERequestPacket::encode, PickBlockAERequestPacket::new);
+
+    public PickBlockAERequestPacket(RegistryFriendlyByteBuf stream) {
+        this(ItemStack.OPTIONAL_STREAM_CODEC.decode(stream));
     }
 
     public PickBlockAERequestPacket {
         picked = picked.copy();
     }
 
-    @Override
-    public void encode(FriendlyByteBuf stream) {
-        stream.writeItem(picked);
+    public void encode(RegistryFriendlyByteBuf stream) {
+        ItemStack.OPTIONAL_STREAM_CODEC.encode(stream, picked);
     }
 
     @Override
-    public void handle(NetworkEvent.Context context) {
-        var player = context.getSender();
-        if (player != null) {
+    public Type<PickBlockAERequestPacket> type() {
+        return TYPE;
+    }
+
+    public void handle(IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player) {
             PickBlockAEHelper.handle(player, picked);
         }
     }

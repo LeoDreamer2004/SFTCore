@@ -1,0 +1,30 @@
+{
+  "parent": "sftcore:platinum_group",
+  "criteria": {
+    "formed_gtceu_alloy_blast_smelter": {
+      "conditions": {
+        "machine": "gtceu:alloy_blast_smelter"
+      },
+      "trigger": "sftcore:formed_gt_multiblock"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.blast_alloy_smelter.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:alloy_blast_smelter"
+    },
+    "title": {
+      "translate": "advancements.sftcore.blast_alloy_smelter.title"
+    }
+  },
+  "requirements": [
+    [
+      "formed_gtceu_alloy_blast_smelter"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

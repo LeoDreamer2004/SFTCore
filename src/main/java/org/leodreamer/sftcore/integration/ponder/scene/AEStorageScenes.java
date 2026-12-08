@@ -6,10 +6,9 @@ import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScann
 import org.leodreamer.sftcore.integration.ponder.api.annotation.WithPonderTags;
 
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.ItemStack;
 
 import appeng.core.definitions.AEItems;
-import com.glodblock.github.extendedae.common.EPPItemAndBlock;
+import com.glodblock.github.extendedae.common.EAESingletons;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
@@ -166,7 +165,7 @@ public class AEStorageScenes {
         scene
             .overlay()
             .showControls(vec.of(2.5, 2, 4.5), Pointing.DOWN, 40)
-            .withItem(new ItemStack(EPPItemAndBlock.INFINITY_CELL.asItem()));
+            .withItem(EAESingletons.INFINITY_COBBLESTONE_CELL.getDefaultInstance());
         scene.idle(60);
         scene
             .overlay()

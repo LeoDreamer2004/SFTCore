@@ -25,9 +25,9 @@ public class SFTTools {
 
     public static final GTToolType VAJRA = GTToolType.builder("vajra")
         .modelLocation(SFTCore.id("item/vajra"))
-        .toolTag(CustomTags.WRENCHES)
-        .toolTag(CustomTags.WRENCH)
-        .toolTag(CustomTags.WIRE_CUTTERS)
+        .toolTag(CustomTags.CRAFTING_WRENCHES)
+        .toolTag(CustomTags.TOOLS_WRENCH)
+        .toolTag(CustomTags.TOOLS_WIRE_CUTTER)
         .toolTag(ItemTags.PICKAXES)
         .toolTag(ItemTags.SHOVELS)
         .toolTag(ItemTags.AXES)
@@ -35,7 +35,7 @@ public class SFTTools {
         .harvestTag(BlockTags.MINEABLE_WITH_SHOVEL)
         .harvestTag(BlockTags.MINEABLE_WITH_AXE)
         .harvestTag(CustomTags.MINEABLE_WITH_WRENCH)
-        .toolStats(
+        .definition(
             b -> b.crafting().blockBreaking().sneakBypassUse().attacking().attackDamage(10.0F).attackSpeed(4.0F)
                 .behaviors(DisableShieldBehavior.INSTANCE, ToolModeSwitchBehavior.INSTANCE)
         )
@@ -43,6 +43,6 @@ public class SFTTools {
         .build();
 
     public static ItemStack getVajra() {
-        return Objects.requireNonNull(GTMaterialItems.TOOL_ITEMS.get(GTMaterials.Neutronium, VAJRA)).asStack();
+        return Objects.requireNonNull(GTMaterialItems.TOOL_ITEMS.get(GTMaterials.Neutronium.value(), VAJRA)).asStack();
     }
 }

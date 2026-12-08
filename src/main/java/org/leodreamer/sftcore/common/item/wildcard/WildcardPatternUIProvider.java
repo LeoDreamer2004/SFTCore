@@ -8,8 +8,9 @@ import org.leodreamer.sftcore.common.item.wildcard.impl.WildcardIOPage;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -62,10 +63,10 @@ public class WildcardPatternUIProvider implements IItemUIHolder {
     @RegisterLanguage("F")
     public static final String FILTER_TAB_LABEL = "item.sftcore.wildcard_pattern.ui.tab.filter";
 
-    public WildcardPatternUIProvider(ItemStack stack, Consumer<ItemStack> onSave) {
+    public WildcardPatternUIProvider(ItemStack stack, Consumer<ItemStack> onSave, HolderLookup.Provider registries) {
         this.stack = stack;
         this.onSave = onSave;
-        this.logic = WildcardPatternLogic.on(stack);
+        this.logic = WildcardPatternLogic.on(stack, registries);
     }
 
     @Override
@@ -75,13 +76,13 @@ public class WildcardPatternUIProvider implements IItemUIHolder {
         syncManager.registerServerSyncedAction(SAVE_ACTION, packet -> save());
         var indexPage = new WildcardIndexPage(logic, guiData.getLevel());
         syncManager.syncValue(
-            "wildcard_pattern_saved", GenericSyncValue.builder(CompoundTag.class)
-                .getter(stack::getOrCreateTag)
+            "wildcard_pattern_saved", GenericSyncValue.<RegistryFriendlyByteBuf, CompoundTag>builder(CompoundTag.class)
+                .getter(logic::getData)
                 .setter(tag -> {
-                    stack.setTag(tag);
+                    logic.setData(tag);
                     indexPage.refresh(logic, guiData.getLevel());
                 })
-                .serializer((buf, tag) -> buf.writeNbt(tag)).deserializer(FriendlyByteBuf::readNbt)
+                .serializer((buf, tag) -> buf.writeNbt(tag)).deserializer(buf -> buf.readNbt())
                 .copy(CompoundTag::copy).build()
         );
         this.inputPage = new WildcardIOPage(logic, WildcardPatternLogic.IO.IN, syncManager);

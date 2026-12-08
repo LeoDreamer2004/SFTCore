@@ -26,7 +26,7 @@ public class WildcardPatternDecoder implements IPatternDetailsDecoder {
     }
 
     @Override
-    public @Nullable IPatternDetails decodePattern(ItemStack what, Level level, boolean tryRecovery) {
+    public @Nullable IPatternDetails decodePattern(ItemStack what, Level level) {
         return null;
     }
 }

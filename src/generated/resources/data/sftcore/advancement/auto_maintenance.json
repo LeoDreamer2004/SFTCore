@@ -1,0 +1,34 @@
+{
+  "parent": "sftcore:duct_taped_maintenance",
+  "criteria": {
+    "has_gtceu_auto_maintenance_hatch": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:auto_maintenance_hatch"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.auto_maintenance.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:auto_maintenance_hatch"
+    },
+    "title": {
+      "translate": "advancements.sftcore.auto_maintenance.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_gtceu_auto_maintenance_hatch"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

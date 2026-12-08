@@ -1,0 +1,34 @@
+{
+  "parent": "sftcore:advanced_smd",
+  "criteria": {
+    "has_gtceu_quantum_processor_mainframe": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:quantum_processor_mainframe"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.quantum_mainframe.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:quantum_processor_mainframe"
+    },
+    "title": {
+      "translate": "advancements.sftcore.quantum_mainframe.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_gtceu_quantum_processor_mainframe"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

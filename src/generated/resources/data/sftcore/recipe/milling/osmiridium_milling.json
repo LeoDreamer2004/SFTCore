@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/osmiridium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:osmiridium_dust"
+    }
+  ]
+}

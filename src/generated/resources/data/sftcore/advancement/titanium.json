@@ -1,0 +1,35 @@
+{
+  "parent": "sftcore:large_chemical_reactor",
+  "criteria": {
+    "has_gtceu_titanium_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:titanium_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.titanium.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "gtceu:titanium_ingot"
+    },
+    "title": {
+      "translate": "advancements.sftcore.titanium.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_gtceu_titanium_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/naquadria"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:naquadria_plate"
+    }
+  ]
+}

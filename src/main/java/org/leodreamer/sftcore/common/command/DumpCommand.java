@@ -8,6 +8,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -18,10 +20,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.IForgeRegistry;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -30,21 +28,14 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import lombok.Getter;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Stream;
 
 @DataGenScanned
@@ -249,10 +240,7 @@ public class DumpCommand {
                 continue;
             }
 
-            var id = ForgeRegistries.BLOCKS.getKey(state.getBlock());
-            if (id == null) {
-                continue;
-            }
+            var id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
 
             var blockName = id.toString();
             var alias = aliases.get(blockName);
@@ -329,32 +317,26 @@ public class DumpCommand {
 
     private enum DumpTarget {
 
-        BLOCK("Block", ForgeRegistries.BLOCKS),
-        ITEM("Item", ForgeRegistries.ITEMS),
-        FLUID("Fluid", ForgeRegistries.FLUIDS);
+        BLOCK("Block", BuiltInRegistries.BLOCK),
+        ITEM("Item", BuiltInRegistries.ITEM),
+        FLUID("Fluid", BuiltInRegistries.FLUID);
 
         @Getter
         private final String typeName;
-        private final IForgeRegistry<?> registry;
+        private final Registry<?> registry;
 
-        DumpTarget(String typeName, IForgeRegistry<?> registry) {
+        DumpTarget(String typeName, Registry<?> registry) {
             this.typeName = typeName;
             this.registry = registry;
         }
 
         public Map<String, List<String>> identifiers() {
-            return groupByNamespace(registry.getKeys().stream(), false);
+            return groupByNamespace(registry.keySet().stream(), false);
         }
 
         public Map<String, List<String>> tags() {
-            var tagManager = registry.tags();
-
-            if (tagManager == null) {
-                return new LinkedHashMap<>();
-            }
-
             return groupByNamespace(
-                tagManager.getTagNames().map(TagKey::location),
+                registry.getTagNames().map(TagKey::location),
                 true
             );
         }
@@ -379,7 +361,7 @@ public class DumpCommand {
         public Map<String, String> translations() {
             var result = new LinkedHashMap<String, String>();
 
-            registry.getKeys().stream()
+            registry.keySet().stream()
                 .sorted(RESOURCE_LOCATION_ORDER)
                 .forEach(location -> {
                     var name = getTranslation(location);
@@ -394,18 +376,16 @@ public class DumpCommand {
         private String getTranslation(ResourceLocation location) {
             return switch (this) {
                 case BLOCK -> {
-                    var block = ForgeRegistries.BLOCKS.getValue(location);
-                    yield block == null ? null : translate(block.getDescriptionId());
+                    var block = BuiltInRegistries.BLOCK.get(location);
+                    yield translate(block.getDescriptionId());
                 }
                 case ITEM -> {
-                    var item = ForgeRegistries.ITEMS.getValue(location);
-                    yield item == null ? null : translate(item.getDescriptionId());
+                    var item = BuiltInRegistries.ITEM.get(location);
+                    yield translate(item.getDescriptionId());
                 }
                 case FLUID -> {
-                    var fluid = ForgeRegistries.FLUIDS.getValue(location);
-                    yield fluid == null ? null : fluid.getFluidType()
-                        .getDescription(new FluidStack(fluid, 1))
-                        .getString();
+                    var fluid = BuiltInRegistries.FLUID.get(location);
+                    yield fluid.getFluidType().getDescription(new FluidStack(fluid, 1)).getString();
                 }
             };
         }

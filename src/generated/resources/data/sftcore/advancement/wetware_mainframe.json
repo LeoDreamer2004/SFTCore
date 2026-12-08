@@ -1,0 +1,34 @@
+{
+  "parent": "sftcore:stem_cells",
+  "criteria": {
+    "has_gtceu_wetware_processor_mainframe": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:wetware_processor_mainframe"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.wetware_mainframe.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:wetware_processor_mainframe"
+    },
+    "title": {
+      "translate": "advancements.sftcore.wetware_mainframe.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_gtceu_wetware_processor_mainframe"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

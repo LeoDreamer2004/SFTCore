@@ -1,26 +1,26 @@
 package org.leodreamer.sftcore.common.data.recipe.builder;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.api.recipe.capability.GasRecipeCapability;
+import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
 import org.leodreamer.sftcore.api.recipe.capability.StressRecipeCapability;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.fluids.FluidStack;
 
-import mekanism.api.chemical.gas.GasStack;
-import mekanism.api.providers.IGasProvider;
-
-import java.util.function.Supplier;
+import mekanism.api.chemical.Chemical;
+import mekanism.api.chemical.ChemicalStack;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -45,6 +45,14 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
 
     public static SFTRecipeBuilder of(ResourceLocation id, GTRecipeType recipeType) {
         return new SFTRecipeBuilder(id, recipeType);
+    }
+
+    public static SFTRecipeBuilder of(String id, GTRecipeTypeEntry recipeType) {
+        return of(SFTCore.id(id), recipeType.get());
+    }
+
+    public static SFTRecipeBuilder of(ResourceLocation id, GTRecipeTypeEntry recipeType) {
+        return of(id, recipeType.get());
     }
 
     @Override
@@ -74,25 +82,25 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
     }
 
     @Override
-    public SFTRecipeBuilder inputItems(Item input) {
+    public SFTRecipeBuilder inputItems(ItemLike input) {
         super.inputItems(input);
         return this;
     }
 
     @Override
-    public SFTRecipeBuilder inputItems(Item input, int amount) {
+    public SFTRecipeBuilder inputItems(ItemLike input, int amount) {
         super.inputItems(input, amount);
         return this;
     }
 
     @Override
-    public SFTRecipeBuilder inputItems(Supplier<? extends Item> input) {
+    public SFTRecipeBuilder inputItems(Object input) {
         super.inputItems(input);
         return this;
     }
 
     @Override
-    public SFTRecipeBuilder inputItems(Supplier<? extends Item> input, int amount) {
+    public SFTRecipeBuilder inputItems(Object input, int amount) {
         super.inputItems(input, amount);
         return this;
     }
@@ -110,7 +118,7 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
     }
 
     @Override
-    public SFTRecipeBuilder outputItems(Item output) {
+    public SFTRecipeBuilder outputItems(ItemLike output) {
         super.outputItems(output);
         return this;
     }
@@ -122,7 +130,7 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
     }
 
     @Override
-    public SFTRecipeBuilder outputItems(Supplier<? extends ItemLike> input) {
+    public SFTRecipeBuilder outputItems(Object input) {
         super.outputItems(input);
         return this;
     }
@@ -210,19 +218,19 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
         return rpm(rpm, false);
     }
 
-    public SFTRecipeBuilder inputGas(IGasProvider gas, long amount) {
-        return inputGas(new GasStack(gas, amount));
+    public SFTRecipeBuilder inputChemical(Holder<Chemical> chemical, long amount) {
+        return inputChemical(new ChemicalStack(chemical, amount));
     }
 
-    public SFTRecipeBuilder inputGas(GasStack stack) {
-        return input(GasRecipeCapability.CAP, stack);
+    public SFTRecipeBuilder inputChemical(ChemicalStack stack) {
+        return input(ChemicalRecipeCapability.CAP, stack);
     }
 
-    public SFTRecipeBuilder outputGas(IGasProvider gas, long amount) {
-        return outputGas(new GasStack(gas, amount));
+    public SFTRecipeBuilder outputChemical(Holder<Chemical> chemical, long amount) {
+        return outputChemical(new ChemicalStack(chemical, amount));
     }
 
-    public SFTRecipeBuilder outputGas(GasStack stack) {
-        return output(GasRecipeCapability.CAP, stack);
+    public SFTRecipeBuilder outputChemical(ChemicalStack stack) {
+        return output(ChemicalRecipeCapability.CAP, stack);
     }
 }

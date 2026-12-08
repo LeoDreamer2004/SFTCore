@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/magnalium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:magnalium_dust"
+    }
+  ]
+}

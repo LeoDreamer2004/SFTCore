@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/nether_star"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:nether_star_dust"
+    }
+  ]
+}

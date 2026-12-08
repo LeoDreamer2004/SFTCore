@@ -6,6 +6,7 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import com.gregtechceu.gtceu.common.data.GTCreativeModeTabs;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 
 import com.tterrag.registrate.util.entry.RegistryEntry;
@@ -18,7 +19,7 @@ public final class SFTCreativeTabs {
     @RegisterLanguage("Starter For Technology")
     private static final String CREATIVE_TAB = "sftcore.creative_tab.sftcore";
 
-    public static final RegistryEntry<CreativeModeTab> SFTCore = REGISTRATE
+    public static final RegistryEntry<CreativeModeTab, CreativeModeTab> SFTCore = REGISTRATE
         .defaultCreativeTab(
             MOD_ID,
             builder -> builder
@@ -34,6 +35,7 @@ public final class SFTCreativeTabs {
         .register();
 
     static {
+        REGISTRATE.defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
         REGISTRATE.creativeModeTab(() -> SFTCore);
     }
 

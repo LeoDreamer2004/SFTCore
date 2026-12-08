@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/titanium_tungsten_carbide"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:titanium_tungsten_carbide_dust"
+    }
+  ]
+}

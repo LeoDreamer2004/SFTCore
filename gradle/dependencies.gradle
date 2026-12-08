@@ -1,0 +1,50 @@
+dependencies {
+    implementation 'thedarkcolour:kotlinforforge-neoforge:5.13.0'
+    compileOnly 'com.tterrag.registrate:Registrate:MC1.21-1.3.0+67'
+    compileOnly 'brachy.modularui:modularui-mc1.21.1:3.3.1-SNAPSHOT'
+    compileOnly 'dev.toma.configuration:configuration-1.21.1:3.1.1-neoforge'
+
+    // Local snapshots can be selected without editing the build.
+    if (providers.gradleProperty('gtmJar').isPresent()) {
+        implementation files(providers.gradleProperty('gtmJar').get())
+    } else {
+        implementation 'com.gregtechceu.gtceu:gtceu-1.21.1:8.0.0-SNAPSHOT'
+    }
+    implementation files(providers.gradleProperty('gtmmJar').getOrElse('libs/gtmoremachine-1.21.1-2.0.0.jar'))
+
+    implementation 'org.appliedenergistics:appliedenergistics2:19.2.20'
+    implementation 'mezz.jei:jei-1.21.1-neoforge:19.76.1.484'
+    implementation 'curse.maven:mekanism-268560:7904058'
+    implementation 'maven.modrinth:OFVYKsAk:a6gl7srE' // Mekanism Generators 10.7.19.85
+    implementation 'curse.maven:applied-mekanistics-574300:7096962'
+    implementation 'maven.modrinth:LNytGWDc:UjX6dr61' // Create 6.0.10
+    compileOnly 'net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1'
+    compileOnly 'dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6'
+    compileOnly 'net.caffeinemc:sodium-neoforge-mod:0.8.14-beta.3+mc1.21.1'
+    compileOnly 'curse.maven:fusion-854949:10041117' // Fusion 1.3.17
+
+    implementation 'maven.modrinth:JiOqfoFM:bC302UUP' // ExtendedAE 2.2.35
+    implementation 'maven.modrinth:UhW5uCKw:pfbmdJ3b' // Glodium 2.2
+    implementation 'maven.modrinth:jjuIRIVr:RPG4EriK' // MEGA Cells 4.11.0
+    implementation 'maven.modrinth:rxYaglEe:ablTMAjP' // Advanced AE 1.6.12
+    implementation 'curse.maven:ae2addonlib-1366135:7222312'
+    implementation 'maven.modrinth:8BmcQJ2H:k7D9pAsm' // GeckoLib 4.9.6
+    implementation 'maven.modrinth:pNabrMMw:CxSEpEnO' // AE2WTLib 19.5.1
+    implementation 'maven.modrinth:9s6osm5g:izKINKFg' // Cloth Config 15.0.140
+    implementation 'maven.modrinth:nvQzSEkH:eYz2YBGT' // Jade 15.10.6
+    implementation 'maven.modrinth:Ck4E7v7R:QeYKsstN' // GuideME 21.1.22
+    implementation 'maven.modrinth:5JMG1gql:Oxp773uX' // Extended Crafting 7.0.9
+    implementation 'maven.modrinth:Rw1NrDzF:8421rqFF' // Cucumber 8.0.16
+    implementation 'maven.modrinth:qEH6GYul:ADxNEmse' // LibX 6.0.15
+    implementation 'curse.maven:travel-anchors-modern-1208628:6407132'
+    implementation 'maven.modrinth:joEfVgkn:PV8oLZ1q' // Carry On 2.2.6
+    compileOnly 'maven.modrinth:worldedit:WTAFvuRx'
+    runtimeOnly 'maven.modrinth:worldedit:WTAFvuRx'
+    runtimeOnly 'dev.ftb.mods:ftb-teams-neoforge:2101.1.9'
+    runtimeOnly 'dev.ftb.mods:ftb-library-neoforge:2101.1.30'
+    runtimeOnly 'top.theillusivec4.curios:curios-neoforge:9.4.2+1.21.1'
+
+    compileOnly 'org.projectlombok:lombok:1.18.48'
+    annotationProcessor 'org.projectlombok:lombok:1.18.48'
+    compileOnly 'io.github.llamalad7:mixinextras-common:0.5.5'
+}

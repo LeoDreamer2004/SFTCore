@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/polyvinyl_chloride"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:polyvinyl_chloride_dust"
+    }
+  ]
+}

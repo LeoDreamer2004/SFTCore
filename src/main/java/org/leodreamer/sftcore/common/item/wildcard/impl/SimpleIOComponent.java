@@ -9,12 +9,9 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.utils.GTMath;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.fluids.FluidStack;
 
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
@@ -23,29 +20,16 @@ import brachy.modularui.utils.Alignment;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Dynamic;
 import lombok.Getter;
 import lombok.experimental.Accessors;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 @Accessors(fluent = true)
 @DataGenScanned
 public class SimpleIOComponent extends WildcardIOComponent {
 
-    public static final Codec<GenericStack> GENERIC_STACK_CODEC = Codec.PASSTHROUGH.comapFlatMap(dynamic -> {
-        var tag = dynamic.convert(NbtOps.INSTANCE).getValue();
-        if (!(tag instanceof CompoundTag compoundTag)) {
-            return DataResult.error(() -> "Expected CompoundTag for GenericStack, got: " + tag);
-        }
-        var stack = GenericStack.readTag(compoundTag);
-        if (stack == null) {
-            return DataResult.error(() -> "Failed to decode GenericStack from tag: " + compoundTag);
-        }
-        return DataResult.success(stack);
-    }, stack -> new Dynamic<>(NbtOps.INSTANCE, GenericStack.writeTag(stack)));
-
-    public static final Codec<SimpleIOComponent> CODEC = GENERIC_STACK_CODEC.xmap(
+    public static final Codec<SimpleIOComponent> CODEC = GenericStack.CODEC.xmap(
         SimpleIOComponent::new,
         component -> component.stack
     );
@@ -84,7 +68,7 @@ public class SimpleIOComponent extends WildcardIOComponent {
         if (stack.what() instanceof AEItemKey item && item.getItem() instanceof BucketItem bucket) {
             return GenericStack.fromFluidStack(
                 new FluidStack(
-                    bucket.getFluid(),
+                    bucket.content,
                     GTMath.saturatedCast(stack.amount())
                 )
             );

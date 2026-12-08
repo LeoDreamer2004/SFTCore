@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/rose_gold"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:rose_gold_dust"
+    }
+  ]
+}

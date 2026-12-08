@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.common.data.recipe;
 import org.leodreamer.sftcore.api.recipe.remove.RecipeRemoval;
 
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
@@ -13,7 +12,7 @@ import net.minecraft.world.level.ItemLike;
 
 import appeng.core.definitions.AEItems;
 import cn.qiuye.gtmoremachine.common.data.GTMMItems;
-import com.glodblock.github.extendedae.common.EPPItemAndBlock;
+import com.glodblock.github.extendedae.common.EAESingletons;
 import gripe._90.megacells.definition.MEGAItems;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.generators.common.registries.GeneratorsBlocks;
@@ -27,18 +26,19 @@ public final class SFTRecipeRemovals {
 
     public static void init(RecipeRemoval registry) {
         var ITEMS = new ItemLike[] {
-            GTMachines.HULL[GTValues.LV].getItem(),
-            GTMachines.CLEANING_MAINTENANCE_HATCH.getItem(),
-            GTAEMachines.ME_PATTERN_BUFFER.getItem(),
-            GCYMMachines.MEGA_BLAST_FURNACE.getItem(),
-            GCYMMachines.MEGA_VACUUM_FREEZER.getItem(),
+            GTMachines.HULL[GTValues.LV].asItem(),
+            GTMachines.CLEANING_MAINTENANCE_HATCH.asItem(),
+            GTAEMachines.ME_PATTERN_BUFFER.asItem(),
+            GCYMMachines.ROTARY_HEARTH_FURNACE.asItem(),
+            GCYMMachines.MEGA_VACUUM_FREEZER.asItem(),
             GTItems.TERMINAL,
             GTItems.NAQUADAH_BOULE,
             GTItems.NEUTRONIUM_BOULE,
             GTMMItems.ADVANCED_TERMINAL,
-            EPPItemAndBlock.INFINITY_CELL,
-            EPPItemAndBlock.WIRELESS_CONNECTOR,
-            EPPItemAndBlock.FISHBIG,
+            EAESingletons.INFINITY_WATER_CELL,
+            EAESingletons.INFINITY_COBBLESTONE_CELL,
+            EAESingletons.WIRELESS_CONNECTOR,
+            EAESingletons.FISHBIG,
             MekanismBlocks.SPS_CASING,
             GeneratorsBlocks.TURBINE_CASING,
             getItemById(TORCHERINO, "torcherino"),
@@ -49,7 +49,7 @@ public final class SFTRecipeRemovals {
             registry.output(item);
         }
 
-        var laserHatches = new MachineDefinition[][] {
+        var laserHatches = new ItemLike[][] {
             WIRELESS_ENERGY_INPUT_HATCH_256A,
             WIRELESS_ENERGY_OUTPUT_HATCH_256A,
             WIRELESS_ENERGY_INPUT_HATCH_1024A,
@@ -61,7 +61,7 @@ public final class SFTRecipeRemovals {
         for (var hatches : laserHatches) {
             for (var item : hatches) {
                 if (item != null) {
-                    registry.output(item.getItem());
+                    registry.output(item.asItem());
                 }
             }
         }

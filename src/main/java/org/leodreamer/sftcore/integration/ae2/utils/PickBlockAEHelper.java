@@ -133,10 +133,10 @@ public final class PickBlockAEHelper {
                 continue;
             }
 
-            var grid = terminal.getLinkedGrid(stack, player.level(), player);
+            var grid = terminal.getLinkedGrid(stack, player.level(), message -> {});
             if (grid != null) {
-                var host = terminal.getMenuHost(player, slot, stack, null);
-                if (host instanceof WirelessTerminalMenuHost wirelessHost && wirelessHost.rangeCheck()) {
+                var host = terminal.getMenuHost(player, MenuLocators.forInventorySlot(slot), null);
+                if (host instanceof WirelessTerminalMenuHost wirelessHost && wirelessHost.getLinkStatus().connected()) {
                     return new TerminalContext(slot, wirelessHost, grid);
                 }
             }

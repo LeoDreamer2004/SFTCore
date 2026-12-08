@@ -4,17 +4,27 @@ import org.leodreamer.sftcore.integration.ae2.feature.ISendToGTMachine;
 
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
 
-public record RecipeInfoPack(ResourceLocation type, int circuit) {
+import org.jetbrains.annotations.Nullable;
 
-    public static RecipeInfoPack pack(ISendToGTMachine.RecipeInfo info) {
-        return new RecipeInfoPack(info.type().registryName, info.circuit());
+public record RecipeInfoPack(@Nullable ResourceLocation type, int circuit) {
+
+    public static RecipeInfoPack pack(@Nullable ISendToGTMachine.RecipeInfo info) {
+        if (info == null) {
+            return new RecipeInfoPack(null, 0);
+        }
+        return new RecipeInfoPack(info.type().getId(), info.circuit());
     }
 
-    public ISendToGTMachine.RecipeInfo unpack() {
-        var gtType = (GTRecipeType) ForgeRegistries.RECIPE_TYPES.getValue(type);
-        return new ISendToGTMachine.RecipeInfo(gtType, circuit);
+    public @Nullable ISendToGTMachine.RecipeInfo unpack() {
+        if (type == null) {
+            return null;
+        }
+        if (BuiltInRegistries.RECIPE_TYPE.get(type) instanceof GTRecipeType gtType) {
+            return new ISendToGTMachine.RecipeInfo(gtType, circuit);
+        }
+        throw new IllegalArgumentException("Unknown GT recipe type: " + type);
     }
 }

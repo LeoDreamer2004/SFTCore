@@ -5,7 +5,7 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
 
 import com.google.gson.Gson;
@@ -13,7 +13,7 @@ import com.google.gson.GsonBuilder;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import org.jetbrains.annotations.Nullable;
+import com.mojang.serialization.JsonOps;
 
 @DataGenScanned
 public class HandCommand {
@@ -21,8 +21,8 @@ public class HandCommand {
     @RegisterLanguage("Hand item: ")
     private static final String ITEM = "commands.sftcore.hand.item";
 
-    @RegisterLanguage("NBT: ")
-    private static final String NBT = "commands.sftcore.hand.nbt";
+    @RegisterLanguage("Components: ")
+    private static final String COMPONENTS = "commands.sftcore.hand.components";
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -46,16 +46,10 @@ public class HandCommand {
         var itemStack = player.getMainHandItem();
         context.sendSystemMessage(Component.translatable(ITEM).append(itemStack.getHoverName().getString()));
 
-        context.sendSystemMessage(Component.translatable(NBT));
-        String nbtOutput = nbtString(itemStack.getTag(), pretty);
-        context.sendSystemMessage(Component.literal(nbtOutput));
+        context.sendSystemMessage(Component.translatable(COMPONENTS));
+        var ops = player.registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        var data = DataComponentPatch.CODEC.encodeStart(ops, itemStack.getComponentsPatch()).getOrThrow();
+        context.sendSystemMessage(Component.literal(pretty ? GSON.toJson(data) : data.toString()));
         return 1;
-    }
-
-    private static String nbtString(@Nullable CompoundTag tag, boolean pretty) {
-        if (tag == null) {
-            return "empty";
-        }
-        return pretty ? GSON.toJson(GSON.fromJson(tag.toString(), Object.class)) : tag.toString();
     }
 }

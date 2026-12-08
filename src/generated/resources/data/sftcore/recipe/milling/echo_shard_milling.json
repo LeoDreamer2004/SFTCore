@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:gems/echo_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:echo_shard_dust"
+    }
+  ]
+}

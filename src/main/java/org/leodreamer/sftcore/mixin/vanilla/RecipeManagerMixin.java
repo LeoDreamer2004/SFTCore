@@ -2,40 +2,67 @@ package org.leodreamer.sftcore.mixin.vanilla;
 
 import org.leodreamer.sftcore.api.recipe.remove.RecipeRemoval;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraftforge.common.crafting.conditions.ICondition;
+import net.minecraft.world.item.crafting.RecipeType;
 
-import com.google.gson.JsonObject;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
+import com.google.gson.JsonElement;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.HashSet;
+import java.util.Map;
 
 @Mixin(RecipeManager.class)
 public class RecipeManagerMixin {
 
+    @Shadow
+    @Final
+    private HolderLookup.Provider registries;
+
+    @Shadow
+    private Map<ResourceLocation, RecipeHolder<?>> byName;
+
+    @Shadow
+    private Multimap<RecipeType<?>, RecipeHolder<?>> byType;
+
     @Inject(
-        method = "fromJson(Lnet/minecraft/resources/ResourceLocation;Lcom/google/gson/JsonObject;Lnet/minecraftforge/common/crafting/conditions/ICondition$IContext;)Lnet/minecraft/world/item/crafting/Recipe;",
-        remap = false,
-        cancellable = true,
+        method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
         at = @At("TAIL")
     )
-    private static void sftcore$removeRecipe(
-        ResourceLocation recipeId,
-        JsonObject json,
-        ICondition.IContext context,
-        CallbackInfoReturnable<Recipe<?>> cir
+    private void sftcore$removeRecipes(
+        Map<ResourceLocation, JsonElement> json, ResourceManager resourceManager,
+        ProfilerFiller profiler, CallbackInfo ci
     ) {
-        var recipe = cir.getReturnValue();
-        if (recipe == null) {
+        var removed = new HashSet<ResourceLocation>();
+        byName.forEach((id, holder) -> {
+            if (RecipeRemoval.INSTANCE.test(id, holder.value(), registries)) {
+                removed.add(id);
+            }
+        });
+        if (removed.isEmpty()) {
             return;
         }
-        try {
-            if (RecipeRemoval.INSTANCE.test(recipeId, recipe)) {
-                cir.setReturnValue(null);
+        var names = ImmutableMap.<ResourceLocation, RecipeHolder<?>>builder();
+        var types = ImmutableMultimap.<RecipeType<?>, RecipeHolder<?>>builder();
+        byName.forEach((id, holder) -> {
+            if (!removed.contains(id)) {
+                names.put(id, holder);
+                types.put(holder.value().getType(), holder);
             }
-        } catch (RuntimeException ignored) {}
+        });
+        byName = names.build();
+        byType = types.build();
     }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/polybenzimidazole"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:polybenzimidazole_plate"
+    }
+  ]
+}

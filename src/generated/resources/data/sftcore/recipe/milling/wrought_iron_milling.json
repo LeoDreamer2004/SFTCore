@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/wrought_iron"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:wrought_iron_dust"
+    }
+  ]
+}

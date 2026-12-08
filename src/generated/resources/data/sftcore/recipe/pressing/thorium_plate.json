@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/thorium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:thorium_plate"
+    }
+  ]
+}

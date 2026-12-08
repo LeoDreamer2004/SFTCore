@@ -1,0 +1,30 @@
+{
+  "parent": "sftcore:bronze",
+  "criteria": {
+    "formed_gtceu_coke_oven": {
+      "conditions": {
+        "machine": "gtceu:coke_oven"
+      },
+      "trigger": "sftcore:formed_gt_multiblock"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.coke_oven.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:coke_oven"
+    },
+    "title": {
+      "translate": "advancements.sftcore.coke_oven.title"
+    }
+  },
+  "requirements": [
+    [
+      "formed_gtceu_coke_oven"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

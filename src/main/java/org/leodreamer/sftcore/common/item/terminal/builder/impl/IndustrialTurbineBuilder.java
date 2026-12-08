@@ -26,7 +26,7 @@ public final class IndustrialTurbineBuilder
 
     @Override
     public Block clickAt() {
-        return GeneratorsBlocks.TURBINE_CASING.getBlock();
+        return GeneratorsBlocks.TURBINE_CASING.get();
     }
 
     @Override

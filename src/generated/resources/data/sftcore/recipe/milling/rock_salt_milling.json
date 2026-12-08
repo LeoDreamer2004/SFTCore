@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:gems/rock_salt"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:rock_salt_dust"
+    }
+  ]
+}

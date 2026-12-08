@@ -1,0 +1,29 @@
+{
+  "parent": "sftcore:steel",
+  "criteria": {
+    "wire_burned": {
+      "trigger": "sftcore:wire_burned"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.wire_burned.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "gtceu:copper_single_wire"
+    },
+    "title": {
+      "translate": "advancements.sftcore.wire_burned.title"
+    }
+  },
+  "requirements": [
+    [
+      "wire_burned"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

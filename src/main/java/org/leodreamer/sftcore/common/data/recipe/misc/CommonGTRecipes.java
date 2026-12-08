@@ -7,9 +7,9 @@ import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
-import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
@@ -18,7 +18,8 @@ import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.core.Holder;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -31,7 +32,6 @@ import mekanism.common.registries.MekanismItems;
 
 import java.util.Locale;
 import java.util.Objects;
-import java.util.function.Consumer;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -47,7 +47,7 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.*;
 
 public final class CommonGTRecipes {
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         integrateMaterialsRecipes(provider);
         transitionStageRecipes(provider);
         desulfurizeRecipes(provider);
@@ -58,15 +58,15 @@ public final class CommonGTRecipes {
         hatchRecipes(provider);
     }
 
-    private static void integrateMaterialsRecipes(Consumer<FinishedRecipe> provider) {
-        var transferMaterialsIngot = new Material[] {
+    private static void integrateMaterialsRecipes(RecipeOutput provider) {
+        var transferMaterialsIngot = new MaterialRegistryEntry[] {
             Brass, Bronze, Steel, Uranium238, Osmium, Tin, Lead
         };
         for (var material : transferMaterialsIngot) {
             materialTransfer(provider, ingot, material);
         }
 
-        var transferMaterialsDust = new Material[] {
+        var transferMaterialsDust = new MaterialRegistryEntry[] {
             Bronze, Steel, Uranium238, Osmium, Tin, Lead, Salt, Lithium
         };
         for (var material : transferMaterialsDust) {
@@ -74,16 +74,16 @@ public final class CommonGTRecipes {
         }
     }
 
-    private static void materialTransfer(Consumer<FinishedRecipe> provider, TagPrefix tag, Material material) {
+    private static void materialTransfer(RecipeOutput provider, Holder<TagPrefix> tag, MaterialRegistryEntry material) {
         VanillaRecipeHelper.addShapelessRecipe(
             provider,
-            SFTCore.id("material_transfer_" + material.getName() + "_" + tag.name),
+            SFTCore.id("material_transfer_" + material.getName() + "_" + tag.value().name),
             ChemicalHelper.get(tag, material),
             Objects.requireNonNull(ChemicalHelper.getTag(tag, material))
         );
     }
 
-    private static void transitionStageRecipes(Consumer<FinishedRecipe> provider) {
+    private static void transitionStageRecipes(RecipeOutput provider) {
         SFTVanillaRecipeHelper.addShapedRecipe("ulv_input_bus")
             .pattern("ABA", "ACA", "AAA")
             .arg('A', new MaterialEntry(block, Lead))
@@ -150,14 +150,16 @@ public final class CommonGTRecipes {
             .save(provider);
     }
 
-    private static void desulfurizeRecipes(Consumer<FinishedRecipe> provider) {
+    private static void desulfurizeRecipes(RecipeOutput provider) {
         desulfurize(provider, "heavy_fuel", SulfuricHeavyFuel, HeavyFuel);
         desulfurize(provider, "light_fuel", SulfuricLightFuel, LightFuel);
         desulfurize(provider, "naphtha", SulfuricNaphtha, Naphtha);
         desulfurize(provider, "gas", SulfuricGas, RefineryGas);
     }
 
-    private static void desulfurize(Consumer<FinishedRecipe> provider, String id, Material input, Material output) {
+    private static void desulfurize(
+        RecipeOutput provider, String id, MaterialRegistryEntry input, MaterialRegistryEntry output
+    ) {
         DESULFURIZE_RECIPES
             .recipeBuilder(SFTCore.id(id))
             .notConsumable(dust, ActivatedCarbon, 8)
@@ -169,14 +171,14 @@ public final class CommonGTRecipes {
             .save(provider);
     }
 
-    private static void oilDrillingRigRecipes(Consumer<FinishedRecipe> provider) {
+    private static void oilDrillingRigRecipes(RecipeOutput provider) {
         oilDrillingRig(provider, 1, Oil);
-        oilDrillingRig(provider, 2, OilHeavy);
+        oilDrillingRig(provider, 2, HeavyOil);
         oilDrillingRig(provider, 3, RawOil);
-        oilDrillingRig(provider, 4, OilLight);
+        oilDrillingRig(provider, 4, LightOil);
     }
 
-    private static void oilDrillingRig(Consumer<FinishedRecipe> provider, int circuit, Material output) {
+    private static void oilDrillingRig(RecipeOutput provider, int circuit, MaterialRegistryEntry output) {
         OIL_DRILLING_RECIPES
             .recipeBuilder(SFTCore.id("oil_" + circuit))
             .outputFluids(output.getFluid(2000))
@@ -188,7 +190,7 @@ public final class CommonGTRecipes {
             .save(provider);
     }
 
-    private static void greenhouseRecipes(Consumer<FinishedRecipe> provider) {
+    private static void greenhouseRecipes(RecipeOutput provider) {
         greenhouse(
             provider,
             "rubber",
@@ -341,7 +343,7 @@ public final class CommonGTRecipes {
     }
 
     private static void greenhouse(
-        Consumer<FinishedRecipe> provider,
+        RecipeOutput provider,
         String id,
         Item input,
         boolean boost,
@@ -380,7 +382,7 @@ public final class CommonGTRecipes {
         builder.save(provider);
     }
 
-    private static void universalCircuitRecipes(Consumer<FinishedRecipe> provider) {
+    private static void universalCircuitRecipes(RecipeOutput provider) {
         for (var voltage : GTValues.tiersBetween(ULV, UHV)) {
             var tag = CustomTags.CIRCUITS_ARRAY[voltage];
             var circuit = SFTItems.UNIVERSAL_CIRCUITS.get(voltage);
@@ -402,7 +404,7 @@ public final class CommonGTRecipes {
         }
     }
 
-    private static void largeGasCollectorRecipes(Consumer<FinishedRecipe> provider) {
+    private static void largeGasCollectorRecipes(RecipeOutput provider) {
         gasCollector(provider, "air", GRASS_BLOCK, Air, LV, false);
         gasCollector(provider, "liquid_air", GRASS_BLOCK, LiquidAir, HV, true);
         gasCollector(provider, "nether_air", NETHERRACK, NetherAir, MV, false);
@@ -412,10 +414,10 @@ public final class CommonGTRecipes {
     }
 
     private static void gasCollector(
-        Consumer<FinishedRecipe> provider,
+        RecipeOutput provider,
         String id,
         Item input,
-        Material output,
+        MaterialRegistryEntry output,
         int tier,
         boolean freeze
     ) {
@@ -433,8 +435,8 @@ public final class CommonGTRecipes {
         builder.save(provider);
     }
 
-    private static void hatchRecipes(Consumer<FinishedRecipe> provider) {
-        Material[] fluidMap = new Material[] {
+    private static void hatchRecipes(RecipeOutput provider) {
+        MaterialRegistryEntry[] fluidMap = new MaterialRegistryEntry[] {
             GTMaterials.Glue,
             GTMaterials.Polyethylene,
             GTMaterials.Polytetrafluoroethylene,
@@ -522,36 +524,36 @@ public final class CommonGTRecipes {
                 chemicalTank = MekanismBlocks.ADVANCED_CHEMICAL_TANK;
             }
 
-            SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_gas_input")
+            SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_chemical_input")
                 .pattern(" A ", " B ", "   ")
                 .arg('A', chemicalTank)
                 .arg('B', HULL, tier)
-                .output(SFTPartMachines.GAS_IMPORT_HATCH[tier].asStack())
+                .output(SFTPartMachines.CHEMICAL_IMPORT_HATCH[tier].asStack())
                 .save(provider);
 
-            SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_gas_output")
+            SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_chemical_output")
                 .pattern("   ", " B ", " A ")
                 .arg('A', chemicalTank)
                 .arg('B', HULL, tier)
-                .output(SFTPartMachines.GAS_EXPORT_HATCH[tier].asStack())
+                .output(SFTPartMachines.CHEMICAL_EXPORT_HATCH[tier].asStack())
                 .save(provider);
 
-            SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_gas_input_to_output")
+            SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_chemical_input_to_output")
                 .pattern(" d ", " B ", "   ")
-                .arg('B', SFTPartMachines.GAS_IMPORT_HATCH[tier])
-                .output(SFTPartMachines.GAS_EXPORT_HATCH[tier].asStack())
+                .arg('B', SFTPartMachines.CHEMICAL_IMPORT_HATCH[tier])
+                .output(SFTPartMachines.CHEMICAL_EXPORT_HATCH[tier].asStack())
                 .save(provider);
 
-            SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_gas_output_to_input")
+            SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_chemical_output_to_input")
                 .pattern(" d ", " B ", "   ")
-                .arg('B', SFTPartMachines.GAS_EXPORT_HATCH[tier])
-                .output(SFTPartMachines.GAS_IMPORT_HATCH[tier].asStack())
+                .arg('B', SFTPartMachines.CHEMICAL_EXPORT_HATCH[tier])
+                .output(SFTPartMachines.CHEMICAL_IMPORT_HATCH[tier].asStack())
                 .save(provider);
 
-            var input4x = SFTPartMachines.GAS_IMPORT_HATCH_4X[tier];
-            var output4x = SFTPartMachines.GAS_EXPORT_HATCH_4X[tier];
+            var input4x = SFTPartMachines.CHEMICAL_IMPORT_HATCH_4X[tier];
+            var output4x = SFTPartMachines.CHEMICAL_EXPORT_HATCH_4X[tier];
             if (input4x != null && output4x != null) {
-                SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_4x_gas_input")
+                SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_4x_chemical_input")
                     .pattern("ACA", " B ", "   ")
                     .arg('A', chemicalTank)
                     .arg('B', HULL, tier)
@@ -559,7 +561,7 @@ public final class CommonGTRecipes {
                     .output(input4x.asStack())
                     .save(provider);
 
-                SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_4x_gas_output")
+                SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_4x_chemical_output")
                     .pattern("   ", " B ", "ACA")
                     .arg('A', chemicalTank)
                     .arg('B', HULL, tier)
@@ -567,23 +569,25 @@ public final class CommonGTRecipes {
                     .output(output4x.asStack())
                     .save(provider);
 
-                SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_4x_gas_input_to_output")
+                SFTVanillaRecipeHelper
+                    .addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_4x_chemical_input_to_output")
                     .pattern(" d ", " B ", "   ")
                     .arg('B', input4x)
                     .output(output4x.asStack())
                     .save(provider);
 
-                SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_4x_gas_output_to_input")
+                SFTVanillaRecipeHelper
+                    .addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_4x_chemical_output_to_input")
                     .pattern(" d ", " B ", "   ")
                     .arg('B', output4x)
                     .output(input4x.asStack())
                     .save(provider);
             }
 
-            var input9x = SFTPartMachines.GAS_IMPORT_HATCH_9X[tier];
-            var output9x = SFTPartMachines.GAS_EXPORT_HATCH_9X[tier];
+            var input9x = SFTPartMachines.CHEMICAL_IMPORT_HATCH_9X[tier];
+            var output9x = SFTPartMachines.CHEMICAL_EXPORT_HATCH_9X[tier];
             if (input9x != null && output9x != null) {
-                SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_9x_gas_input")
+                SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_9x_chemical_input")
                     .pattern("ACA", "ABA", "   ")
                     .arg('A', chemicalTank)
                     .arg('B', HULL, tier)
@@ -591,7 +595,7 @@ public final class CommonGTRecipes {
                     .output(input9x.asStack())
                     .save(provider);
 
-                SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_9x_gas_output")
+                SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_9x_chemical_output")
                     .pattern("   ", "ABA", "ACA")
                     .arg('A', chemicalTank)
                     .arg('B', HULL, tier)
@@ -599,13 +603,15 @@ public final class CommonGTRecipes {
                     .output(output9x.asStack())
                     .save(provider);
 
-                SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_9x_gas_input_to_output")
+                SFTVanillaRecipeHelper
+                    .addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_9x_chemical_input_to_output")
                     .pattern(" d ", " B ", "   ")
                     .arg('B', input9x)
                     .output(output9x.asStack())
                     .save(provider);
 
-                SFTVanillaRecipeHelper.addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_9x_gas_output_to_input")
+                SFTVanillaRecipeHelper
+                    .addShapedRecipe(VN[tier].toLowerCase(Locale.ROOT) + "_9x_chemical_output_to_input")
                     .pattern(" d ", " B ", "   ")
                     .arg('B', output9x)
                     .output(input9x.asStack())

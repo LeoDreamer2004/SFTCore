@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.common.item.cepattern;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.SFTItems;
-import org.leodreamer.sftcore.integration.emi.gui.CEPatternEmiViewer;
+import org.leodreamer.sftcore.integration.jei.gui.CEPatternJeiViewer;
 
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
@@ -90,8 +90,8 @@ public class CEPatternUIProvider implements IItemUIHolder {
         this.stack = stack;
         this.onSave = onSave;
         this.lockedPlayerSlot = lockedPlayerSlot;
-        this.data = CEPatternData.read(stack.getOrCreateTag());
-        this.inputInventory.setFilter(AEItems.BLANK_PATTERN::isSameAs);
+        this.data = CEPatternData.read(stack);
+        this.inputInventory.setFilter(AEItems.BLANK_PATTERN::is);
     }
 
     @Override
@@ -205,7 +205,7 @@ public class CEPatternUIProvider implements IItemUIHolder {
                     .setTextColor(Color.WHITE.main)
             )
             .child(
-                createButton(40, VIEW, () -> CEPatternEmiViewer.openRecipe(id))
+                createButton(40, VIEW, () -> CEPatternJeiViewer.openRecipe(id))
                     .tooltip(new RichTooltip().addLine(Text.str(description)))
             )
             .child(
@@ -303,7 +303,7 @@ public class CEPatternUIProvider implements IItemUIHolder {
         }
 
         var input = inputInventory.getStackInSlot(0);
-        if (!AEItems.BLANK_PATTERN.isSameAs(input)) {
+        if (!AEItems.BLANK_PATTERN.is(input)) {
             return;
         }
 
@@ -322,7 +322,7 @@ public class CEPatternUIProvider implements IItemUIHolder {
 
     private void saveHeldStack() {
         if (!level.isClientSide) {
-            stack.setTag(data.write());
+            data.save(stack);
             onSave.accept(stack);
         }
     }

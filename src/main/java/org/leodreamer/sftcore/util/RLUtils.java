@@ -2,11 +2,11 @@ package org.leodreamer.sftcore.util;
 
 import org.leodreamer.sftcore.SFTCore;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -15,7 +15,7 @@ public class RLUtils {
     public static final ResourceLocation EMPTY = SFTCore.id("empty");
 
     public static ResourceLocation getItemRL(ItemLike item) {
-        return ForgeRegistries.ITEMS.getKey(item.asItem());
+        return BuiltInRegistries.ITEM.getKey(item.asItem());
     }
 
     public static @Nullable Item getItemByName(String name) {
@@ -27,12 +27,10 @@ public class RLUtils {
     }
 
     public static @Nullable Item getItemByRL(ResourceLocation rl) {
-        if (!ForgeRegistries.ITEMS.containsKey(rl)) return null;
-        var item = ForgeRegistries.ITEMS.getValue(rl);
-        if (item == null) {
-            SFTCore.LOGGER.warn("Could not find item with: {}", rl);
+        if (!BuiltInRegistries.ITEM.containsKey(rl)) {
+            return null;
         }
-        return item;
+        return BuiltInRegistries.ITEM.get(rl);
     }
 
     public static @Nullable Fluid getFluidByName(String name) {
@@ -44,11 +42,9 @@ public class RLUtils {
     }
 
     public static @Nullable Fluid getFluidByRL(ResourceLocation rl) {
-        if (!ForgeRegistries.FLUIDS.containsKey(rl)) return null;
-        var fluid = ForgeRegistries.FLUIDS.getValue(rl);
-        if (fluid == null) {
-            SFTCore.LOGGER.warn("Could not find fluid with: {}", rl);
+        if (!BuiltInRegistries.FLUID.containsKey(rl)) {
+            return null;
         }
-        return fluid;
+        return BuiltInRegistries.FLUID.get(rl);
     }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/gallium_arsenide"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:gallium_arsenide_plate"
+    }
+  ]
+}

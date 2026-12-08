@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:gems/olivine"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:olivine_dust"
+    }
+  ]
+}

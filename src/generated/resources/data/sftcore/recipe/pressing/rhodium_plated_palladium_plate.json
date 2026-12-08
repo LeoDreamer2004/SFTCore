@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/rhodium_plated_palladium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:rhodium_plated_palladium_plate"
+    }
+  ]
+}

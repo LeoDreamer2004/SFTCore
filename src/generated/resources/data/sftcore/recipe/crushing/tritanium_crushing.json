@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/tritanium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:tritanium_dust"
+    }
+  ]
+}

@@ -1,13 +1,15 @@
 package org.leodreamer.sftcore.integration.worldedit;
 
+import com.google.common.collect.ForwardingTable;
 import com.google.common.collect.ImmutableTable;
 import com.google.common.collect.Table;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Map;
 
-/** A temporary mixed-radix index for a complete Cartesian product of property values. */
+/** A shared mixed-radix index for a complete Cartesian product of property values. */
 public final class PropertyStateIndex<P, S> {
 
     private final List<P> properties;
@@ -61,9 +63,12 @@ public final class PropertyStateIndex<P, S> {
         return ordinal;
     }
 
-    @SuppressWarnings("unchecked")
     public Table<P, Object, S> transitions(Map<P, Object> values) {
-        int ordinal = ordinal(values);
+        return new TransitionTable(values, ordinal(values));
+    }
+
+    @SuppressWarnings("unchecked")
+    private Table<P, Object, S> materialize(Map<P, Object> values, int ordinal) {
         var table = ImmutableTable.<P, Object, S>builder();
         for (int i = 0; i < properties.size(); i++) {
             var property = properties.get(i);
@@ -80,5 +85,47 @@ public final class PropertyStateIndex<P, S> {
             }
         }
         return table.build();
+    }
+
+    private final class TransitionTable extends ForwardingTable<P, Object, S> {
+
+        private final Map<P, Object> values;
+        private final int ordinal;
+        private volatile @Nullable Table<P, Object, S> materialized;
+
+        private TransitionTable(Map<P, Object> values, int ordinal) {
+            this.values = values;
+            this.ordinal = ordinal;
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public @Nullable S get(@Nullable Object property, @Nullable Object value) {
+            if (property == null || value == null) {
+                return null;
+            }
+            int row = properties.indexOf(property);
+            if (row < 0) {
+                return null;
+            }
+            var alternatives = choices.get(row);
+            int replacement = alternatives.indexOf(value);
+            if (replacement < 0 || alternatives.get(replacement) == values.get(properties.get(row))) {
+                return null;
+            }
+            int current = ordinal / strides[row] % alternatives.size();
+            return (S) states[ordinal + (replacement - current) * strides[row]];
+        }
+
+        @Override
+        @NonNull
+        protected Table<P, Object, S> delegate() {
+            var result = materialized;
+            if (result == null) {
+                // WorldEdit only uses get(); preserve immutable table views for other callers.
+                materialized = result = materialize(values, ordinal);
+            }
+            return result;
+        }
     }
 }

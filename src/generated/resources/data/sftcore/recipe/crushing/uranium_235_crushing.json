@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/uranium_235"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:uranium_235_dust"
+    }
+  ]
+}

@@ -11,19 +11,19 @@ import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.common.util.Lazy;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import appeng.core.definitions.AEParts;
-import de.castcrafter.travelanchors.ModItems;
+import com.deos.travel_anchors.item.ModItems;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.util.Lazy;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.Map;
 
 @DataGenScanned
-@Mod.EventBusSubscriber(modid = SFTCore.MOD_ID)
+@EventBusSubscriber(modid = SFTCore.MOD_ID)
 public class MixinTooltips {
 
     @RegisterLanguage("- Can automatically refill the blank pattern")
@@ -35,7 +35,7 @@ public class MixinTooltips {
     @RegisterLanguage("- Can multiply the number of items processed by patterns")
     public static final String PATTERN_ENCODER_2 = "sftcore.mixin.ae2.pattern_encoder.tooltip.2";
 
-    @RegisterLanguage("- Can guess the GregTech recipe type from EMI to transfer pattern automatically")
+    @RegisterLanguage("- Can detect the GregTech recipe type from JEI for pattern transfer")
     public static final String PATTERN_ENCODER_3 = "sftcore.mixin.ae2.pattern_encoder.tooltip.3";
 
     @RegisterLanguage("Prompt...")
@@ -143,7 +143,7 @@ public class MixinTooltips {
         );
 
         map.put(
-            GTAEMachines.ME_PATTERN_BUFFER.getItem(),
+            GTAEMachines.ME_PATTERN_BUFFER.asItem(),
             SFTTooltipsBuilder.of()
                 .insert(Component.translatable(PATTERN_BUFFER_0).withStyle(ChatFormatting.GOLD))
                 .insert(Component.translatable(PATTERN_BUFFER_1).withStyle(ChatFormatting.GOLD))

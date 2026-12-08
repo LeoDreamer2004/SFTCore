@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/antimony"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:antimony_dust"
+    }
+  ]
+}

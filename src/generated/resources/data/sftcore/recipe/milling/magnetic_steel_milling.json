@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/magnetic_steel"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:magnetic_steel_dust"
+    }
+  ]
+}

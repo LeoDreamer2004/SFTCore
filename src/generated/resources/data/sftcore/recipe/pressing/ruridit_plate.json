@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/ruridit"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:ruridit_plate"
+    }
+  ]
+}

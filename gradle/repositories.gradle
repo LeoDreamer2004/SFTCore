@@ -1,0 +1,48 @@
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.neoforged.net/releases/' }
+    maven {
+        url = 'https://maven.gtceu.com'
+        content {
+            includeGroup 'com.gregtechceu.gtceu'
+            includeGroup 'brachy.modularui'
+        }
+    }
+    maven { url = 'https://maven.blamejared.com/' }
+    maven { url = 'https://maven.createmod.net/' }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.caffeinemc.net/releases/' } }
+        filter { includeGroup 'net.caffeinemc' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://mvn.devos.one/snapshots/' } }
+        filter { includeGroup 'com.tterrag.registrate' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://thedarkcolour.github.io/KotlinForForge/' } }
+        filter { includeGroup 'thedarkcolour' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://cursemaven.com' } }
+        filter { includeGroup 'curse.maven' }
+    }
+    maven { url = 'https://maven.moddingx.org/' }
+    exclusiveContent {
+        forRepositories(
+            maven { url = 'https://repo.repsy.io/mvn/toma/public/' },
+            maven { url = 'https://repo.repsy.io/toma/public/' },
+            maven { url = 'https://api.repsy.io/mvn/toma/public/' }
+        )
+        filter { includeGroup 'dev.toma.configuration' }
+    }
+    maven { url = 'https://maven.theillusivec4.top/' }
+    maven { url = 'https://maven.ftb.dev/releases/' }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.architectury.dev/' } }
+        filter { includeGroup 'dev.architectury' }
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/hssg"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:hssg_dust"
+    }
+  ]
+}

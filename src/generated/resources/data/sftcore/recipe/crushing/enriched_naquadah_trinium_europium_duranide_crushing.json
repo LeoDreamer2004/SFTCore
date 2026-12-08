@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/enriched_naquadah_trinium_europium_duranide"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:enriched_naquadah_trinium_europium_duranide_dust"
+    }
+  ]
+}

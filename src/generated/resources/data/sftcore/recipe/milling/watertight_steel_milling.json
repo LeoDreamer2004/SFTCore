@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/watertight_steel"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:watertight_steel_dust"
+    }
+  ]
+}

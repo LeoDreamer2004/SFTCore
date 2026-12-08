@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblo
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
@@ -47,7 +48,7 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 @MethodsReturnNonnullByDefault
 public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine {
 
-    public static final GTRecipeType[] AVAILABLE_RECIPES = {
+    public static final GTRecipeTypeEntry[] AVAILABLE_RECIPES = {
         DUMMY_RECIPES,
         ARC_FURNACE_RECIPES,
         ASSEMBLER_RECIPES,
@@ -86,7 +87,7 @@ public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine 
     private final NotifiableItemStackHandler machineInventory;
 
     @Getter
-    private GTRecipeType recipeType = DUMMY_RECIPES;
+    private GTRecipeType recipeType = DUMMY_RECIPES.value();
 
     @Getter
     private boolean voltageValid = false;
@@ -163,7 +164,7 @@ public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine 
     }
 
     private void clearMachineCache() {
-        this.recipeType = DUMMY_RECIPES;
+        this.recipeType = DUMMY_RECIPES.value();
         this.tier = 0;
         this.voltageValid = false;
         getRecipeLogic().markLastRecipeDirty();
@@ -238,7 +239,7 @@ public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine 
         );
         var hasMachine = syncManager.getOrCreateSyncHandler(
             "commonFactoryHasMachine", BooleanSyncValue.class,
-            () -> new BooleanSyncValue(() -> recipeType != DUMMY_RECIPES)
+            () -> new BooleanSyncValue(() -> recipeType != DUMMY_RECIPES.value())
         );
         return Text.dynamic(() -> Component.translatable(VOLTAGE_INVALID).withStyle(ChatFormatting.RED))
             .asWidget()

@@ -6,11 +6,21 @@ import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
 public class SFTRecipeConditions {
 
-    public static void init() {}
+    private static final DeferredRegister<RecipeConditionType<?>> CONDITIONS = DeferredRegister
+        .create(GTRegistries.Keys.RECIPE_CONDITION, SFTCore.MOD_ID);
 
-    public static final RecipeConditionType<RPMCondition> RPM = GTRegistries.RECIPE_CONDITIONS.register(
-        SFTCore.id("rpm"), new RecipeConditionType<>(RPMCondition::new, RPMCondition.CODEC)
-    );
+    public static final DeferredHolder<RecipeConditionType<?>, RecipeConditionType<RPMCondition>> RPM = CONDITIONS
+        .register(
+            "rpm", () -> new RecipeConditionType<>(RPMCondition::new, RPMCondition.CODEC)
+        );
+
+    public static void register(IEventBus bus) {
+        CONDITIONS.register(bus);
+    }
 }

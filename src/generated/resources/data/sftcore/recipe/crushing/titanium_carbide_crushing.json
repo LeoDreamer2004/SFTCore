@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/titanium_carbide"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:titanium_carbide_dust"
+    }
+  ]
+}

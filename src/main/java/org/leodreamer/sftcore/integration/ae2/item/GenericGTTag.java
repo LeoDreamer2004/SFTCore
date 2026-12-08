@@ -1,7 +1,5 @@
 package org.leodreamer.sftcore.integration.ae2.item;
 
-import org.leodreamer.sftcore.mixin.gregtech.data.GTBucketItemAccessor;
-
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -10,18 +8,17 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.common.item.GTBucketItem;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.fluids.FluidStack;
 
 import appeng.api.stacks.GenericStack;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -145,9 +142,9 @@ public record GenericGTTag(GenericType type, String value) {
 
     public static GenericGTTag fromItemOrBucket(Item item) {
         if (item instanceof BucketItem bucket) {
-            var fluid = bucket.getFluid();
-            if (bucket instanceof GTBucketItem gtBucket) {
-                var material = ((GTBucketItemAccessor) gtBucket).getMaterial();
+            var fluid = bucket.content;
+            var material = ChemicalHelper.getMaterial(fluid);
+            if (material != null) {
                 for (var key : FluidStorageKey.allKeys()) {
                     // test all fluid storage keys for a match
                     if (fluid == getFluidByKey(material, key)) {

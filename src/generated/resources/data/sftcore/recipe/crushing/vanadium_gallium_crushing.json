@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/vanadium_gallium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:vanadium_gallium_dust"
+    }
+  ]
+}

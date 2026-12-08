@@ -16,19 +16,17 @@ import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 
 import appeng.core.definitions.AEItems;
 import com.blakebr0.extendedcrafting.init.ModBlocks;
-import com.glodblock.github.extendedae.common.EPPItemAndBlock;
+import com.glodblock.github.extendedae.common.EAESingletons;
 import com.simibubi.create.AllItems;
 import mekanism.common.registries.MekanismFluids;
 import mekanism.common.registries.MekanismItems;
 import mekanism.generators.common.registries.GeneratorsFluids;
-
-import java.util.function.Consumer;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -41,7 +39,7 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.HURRY_UP_
 
 public final class CustomGTRecipes {
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         CHEMICAL_BATH_RECIPES
             .recipeBuilder(SFTCore.id("uu_matter"))
             .outputItems(SFTItems.UU_MATTER)
@@ -75,15 +73,15 @@ public final class CustomGTRecipes {
         }
 
         SFTRecipeBuilder.of("fishbig", FISHBIG_MAKER_RECIPES)
-            .outputItems(EPPItemAndBlock.FISHBIG.asItem())
+            .outputItems(EAESingletons.FISHBIG.asItem())
             .inputItems(MekanismItems.SUPERMASSIVE_QIO_DRIVE)
             .inputItems(Items.LIGHT_BLUE_WOOL, 64)
             .inputItems(AllItems.PRECISION_MECHANISM.get(), 64)
             .inputItems(AllItems.BAR_OF_CHOCOLATE, 64)
             .inputItems(ModBlocks.NETHER_STAR_BLOCK.get().asItem(), 32)
-            .inputFluids(GeneratorsFluids.FUSION_FUEL.getFluidStack(8000))
-            .inputFluids(MekanismFluids.SULFURIC_ACID.getFluidStack(8000))
-            .inputFluids(MekanismFluids.ETHENE.getFluidStack(8000))
+            .inputFluids(GeneratorsFluids.FUSION_FUEL.asStack(8000))
+            .inputFluids(MekanismFluids.SULFURIC_ACID.asStack(8000))
+            .inputFluids(MekanismFluids.ETHENE.asStack(8000))
             .duration(3000)
             .rpm(64)
             .inputStress(204800)
@@ -91,10 +89,10 @@ public final class CustomGTRecipes {
 
         SFTRecipeBuilder.of("ore_generator", FISHBIG_MAKER_RECIPES)
             .outputItems(SFTSingleMachines.ORE_REPLICATOR.asStack())
-            .notConsumable(EPPItemAndBlock.FISHBIG.asItem())
+            .notConsumable(EAESingletons.FISHBIG.asItem())
             .inputItems(MekanismItems.ULTIMATE_CONTROL_CIRCUIT, 4)
             .inputItems(Items.SMOOTH_STONE)
-            .inputFluids(GeneratorsFluids.FUSION_FUEL.getFluidStack(4000))
+            .inputFluids(GeneratorsFluids.FUSION_FUEL.asStack(4000))
             .duration(300)
             .rpm(256)
             .inputStress(131072)
@@ -103,10 +101,10 @@ public final class CustomGTRecipes {
         ASSEMBLER_RECIPES
             .recipeBuilder(SFTCore.id("ore_generator"))
             .outputItems(SFTSingleMachines.ORE_REPLICATOR.asStack())
-            .notConsumable(EPPItemAndBlock.FISHBIG.asItem())
+            .notConsumable(EAESingletons.FISHBIG.asItem())
             .inputItems(MekanismItems.ULTIMATE_CONTROL_CIRCUIT, 4)
             .inputItems(Items.SMOOTH_STONE)
-            .inputFluids(GeneratorsFluids.FUSION_FUEL.getFluidStack(4000))
+            .inputFluids(GeneratorsFluids.FUSION_FUEL.asStack(4000))
             .duration(150)
             .EUt(VA[LV])
             .save(provider);

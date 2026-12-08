@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/stellite_100"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:stellite_100_dust"
+    }
+  ]
+}

@@ -24,8 +24,11 @@ import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.material.Fluids;
 
+import appeng.api.stacks.AEFluidKey;
 import appeng.core.definitions.AEItems;
+import com.glodblock.github.extendedae.common.items.ItemInfinityCell;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 import com.tterrag.registrate.util.entry.ItemEntry;
@@ -42,21 +45,27 @@ import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 
 public final class SFTItems {
 
-    public static final ItemEntry<ComponentItem> SELECT_STICK = REGISTRATE.item("select_stick", ComponentItem::create)
+    public static final ItemEntry<ItemInfinityCell> INFINITY_LAVA_CELL = REGISTRATE
+        .item("infinity_lava_cell", properties -> new ItemInfinityCell(() -> AEFluidKey.of(Fluids.LAVA), properties))
+        .lang("Infinite Lava Cell")
+        .model(generatedModel(ResourceLocation.fromNamespaceAndPath(IntegrateMods.EAE, "item/infinity_cell")))
+        .register();
+
+    public static final ItemEntry<ComponentItem> SELECT_STICK = REGISTRATE.item("select_stick", ComponentItem::new)
         .lang("Select Stick")
         .model(generatedModel(ResourceLocation.withDefaultNamespace("item/stick")))
         .onRegister(attach(new SelectStickBehavior()))
         .register();
 
     public static final ItemEntry<ComponentItem> TIME_BOTTLE = REGISTRATE
-        .item("time_bottle", ComponentItem::create)
+        .item("time_bottle", ComponentItem::new)
         .lang("Time Bottle")
         .properties(p -> p.stacksTo(1))
         .onRegister(attach(new TimeBottleBehavior()))
         .register();
 
     public static final ItemEntry<ComponentItem> ORDER = REGISTRATE
-        .item("order", ComponentItem::create)
+        .item("order", ComponentItem::new)
         .lang("%sOrder")
         .properties(p -> p.stacksTo(1))
         .onRegister(attach(new OrderBehavior()))
@@ -65,7 +74,7 @@ public final class SFTItems {
     public static final ItemEntry<SuperUpgradeItem> SPEED_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.SPEED);
     public static final ItemEntry<SuperUpgradeItem> ENERGY_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.ENERGY);
     public static final ItemEntry<SuperUpgradeItem> FILTER_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.FILTER);
-    public static final ItemEntry<SuperUpgradeItem> GAS_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.GAS);
+    public static final ItemEntry<SuperUpgradeItem> CHEMICAL_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.CHEMICAL);
     public static final ItemEntry<SuperUpgradeItem> MUFFLING_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.MUFFLING);
     public static final ItemEntry<SuperUpgradeItem> ANCHOR_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.ANCHOR);
     public static final ItemEntry<SuperUpgradeItem> STONE_GENERATOR_SUPER_UPGRADE = registerSuperUpgrade(
@@ -84,7 +93,7 @@ public final class SFTItems {
         .register();
 
     public static final ItemEntry<ComponentItem> WILDCARD_PATTERN = REGISTRATE
-        .item("wildcard_pattern", ComponentItem::create)
+        .item("wildcard_pattern", ComponentItem::new)
         .lang("Wildcard Pattern")
         .model(generatedModel(ResourceLocation.fromNamespaceAndPath(IntegrateMods.AE, "item/processing_pattern")))
         .properties(p -> p.stacksTo(1))
@@ -92,20 +101,20 @@ public final class SFTItems {
         .register();
 
     public static final ItemEntry<ComponentItem> CREATE_ENCAPSULATION_PATTERN = REGISTRATE
-        .item("create_encapsulation_pattern", ComponentItem::create)
+        .item("create_encapsulation_pattern", ComponentItem::new)
         .lang("Create Encapsulation Pattern")
         .model(generatedModel(ResourceLocation.fromNamespaceAndPath(IntegrateMods.AE, "item/processing_pattern")))
         .properties(p -> p.stacksTo(1))
         .onRegister(attach(new CEPatternBehavior()))
         .register();
 
-    public static final ItemEntry<ComponentItem> UU_MATTER = REGISTRATE.item("uu_matter", ComponentItem::create)
+    public static final ItemEntry<ComponentItem> UU_MATTER = REGISTRATE.item("uu_matter", ComponentItem::new)
         .lang("UU Matter")
         .onRegister(tooltip(SFTTooltipsBuilder.of().textureComeFrom("Industrial Craft 2")::addTo))
         .register();
 
     public static final ItemEntry<ComponentItem> INCOMPLETE_UU_MATTER = REGISTRATE
-        .item("incomplete_uu_matter", ComponentItem::create)
+        .item("incomplete_uu_matter", ComponentItem::new)
         .onRegister(tooltip(SFTTooltipsBuilder.of().textureComeFrom("Industrial Craft 2")::addTo))
         .lang("Incomplete UU Matter").register();
 
@@ -117,7 +126,7 @@ public final class SFTItems {
         .toList();
 
     public static final ItemEntry<ComponentItem> MEK_TERMINAL = REGISTRATE
-        .item("mek_terminal", ComponentItem::create)
+        .item("mek_terminal", ComponentItem::new)
         .lang("Mekanism Terminal")
         .model(generatedModel(GTCEu.id("item/terminal")))
         .properties(p -> p.stacksTo(1))
@@ -126,10 +135,11 @@ public final class SFTItems {
 
     private static ItemEntry<SuperUpgradeItem> registerSuperUpgrade(Upgrade upgrade) {
         return REGISTRATE
-            .item("super_upgrade_" + upgrade.getRawName(), (p) -> new SuperUpgradeItem(p, upgrade))
+            .item("super_upgrade_" + upgrade.getSerializedName(), (p) -> new SuperUpgradeItem(p, upgrade))
             .model(
                 generatedModel(
-                    ResourceLocation.fromNamespaceAndPath(IntegrateMods.MEK, "item/upgrade_" + upgrade.getRawName())
+                    ResourceLocation
+                        .fromNamespaceAndPath(IntegrateMods.MEK, "item/upgrade_" + upgrade.getSerializedName())
                 )
             )
             .register();
@@ -145,7 +155,7 @@ public final class SFTItems {
             entries[tier] = REGISTRATE
                 .item(
                     "%s_accelerate_cover".formatted(GTValues.VN[tier].toLowerCase()),
-                    ComponentItem::create
+                    ComponentItem::new
                 )
                 .lang("%s §rAccelerate Cover".formatted(GTValues.VNF[tier]))
                 .onRegister(attach(new CoverPlaceBehavior(cover)))
@@ -159,7 +169,7 @@ public final class SFTItems {
     private static ItemEntry<ComponentItem> registerUniversalCircuit(int tier) {
         var name = GTValues.VN[tier].toLowerCase();
         return REGISTRATE
-            .item("%s_universal_circuit".formatted(name), ComponentItem::create)
+            .item("%s_universal_circuit".formatted(name), ComponentItem::new)
             .lang("%s §rUniversal Circuit".formatted(GTValues.VNF[tier]))
             .tag(CustomTags.CIRCUITS_ARRAY[tier])
             .onRegister(tooltip(SFTTooltipsBuilder.of().textureComeFrom("GregTech New Horizon")::addTo))

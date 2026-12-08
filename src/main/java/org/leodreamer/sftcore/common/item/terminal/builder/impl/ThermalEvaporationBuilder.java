@@ -23,7 +23,7 @@ public class ThermalEvaporationBuilder implements ISidedControllerRelativePositi
 
     @Override
     public Block controllerBlock() {
-        return MekanismBlocks.THERMAL_EVAPORATION_CONTROLLER.getBlock();
+        return MekanismBlocks.THERMAL_EVAPORATION_CONTROLLER.get();
     }
 
     @Override

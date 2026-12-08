@@ -1,21 +1,29 @@
 package org.leodreamer.sftcore.common.item.wildcard;
 
+import org.leodreamer.sftcore.common.data.SFTDataComponents;
 import org.leodreamer.sftcore.common.item.wildcard.feature.WildcardFilterComponent;
 import org.leodreamer.sftcore.common.item.wildcard.feature.WildcardIOComponent;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.crafting.PatternDetailsHelper;
 import appeng.api.stacks.GenericStack;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -24,6 +32,8 @@ import java.util.stream.Stream;
 public class WildcardPatternLogic {
 
     private final ItemStack stack;
+    @Getter
+    private final HolderLookup.Provider registries;
 
     public enum IO {
 
@@ -37,28 +47,45 @@ public class WildcardPatternLogic {
         }
     }
 
-    private WildcardPatternLogic(ItemStack stack) {
+    private WildcardPatternLogic(ItemStack stack, HolderLookup.Provider registries) {
         this.stack = stack;
+        this.registries = registries;
     }
 
     public static WildcardPatternLogic on(ItemStack stack) {
-        return new WildcardPatternLogic(stack);
+        return on(stack, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+    }
+
+    public static WildcardPatternLogic on(ItemStack stack, HolderLookup.Provider registries) {
+        return new WildcardPatternLogic(stack, registries);
+    }
+
+    public CompoundTag getData() {
+        return stack.getOrDefault(SFTDataComponents.WILDCARD_PATTERN, CustomData.EMPTY).copyTag();
+    }
+
+    public void setData(CompoundTag data) {
+        stack.set(SFTDataComponents.WILDCARD_PATTERN, CustomData.of(data));
     }
 
     public @NotNull List<WildcardIOComponent> getIOComponents(IO io) {
-        return WildcardComponentCodecs.readIO(stack.getOrCreateTag(), io);
+        return WildcardComponentCodecs.readIO(getData(), io, registries);
     }
 
     public void setIOComponents(IO io, @NotNull List<? extends WildcardIOComponent> components) {
-        WildcardComponentCodecs.writeIO(stack.getOrCreateTag(), io, components);
+        var data = getData();
+        WildcardComponentCodecs.writeIO(data, io, components, registries);
+        setData(data);
     }
 
     public @NotNull List<WildcardFilterComponent> getFilterComponents() {
-        return WildcardComponentCodecs.readFilters(stack.getOrCreateTag());
+        return WildcardComponentCodecs.readFilters(getData(), registries);
     }
 
     public void setFilterComponents(@NotNull List<? extends WildcardFilterComponent> components) {
-        WildcardComponentCodecs.writeFilters(stack.getOrCreateTag(), components);
+        var data = getData();
+        WildcardComponentCodecs.writeFilters(data, components, registries);
+        setData(data);
     }
 
     public @Nullable GenericStack[] getIOStacks(IO io, Material material) {
@@ -100,7 +127,7 @@ public class WildcardPatternLogic {
     }
 
     public Stream<IPatternDetails> generateAllPatterns(Level level, boolean stable) {
-        var stream = GTRegistries.MATERIALS.values().stream();
+        var stream = GTRegistries.MATERIALS.stream();
         if (stable) {
             stream = stream.sorted(Comparator.comparing(GTRegistries.MATERIALS::getKey));
         }
@@ -113,7 +140,8 @@ public class WildcardPatternLogic {
                     return null;
                 }
 
-                var encodedPattern = PatternDetailsHelper.encodeProcessingPattern(input, output);
+                var encodedPattern = PatternDetailsHelper
+                    .encodeProcessingPattern(Arrays.asList(input), Arrays.asList(output));
                 return PatternDetailsHelper.decodePattern(encodedPattern, level);
             })
             .filter(Objects::nonNull);

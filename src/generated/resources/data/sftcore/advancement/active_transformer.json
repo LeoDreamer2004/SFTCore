@@ -1,0 +1,30 @@
+{
+  "parent": "sftcore:advanced_rubber",
+  "criteria": {
+    "formed_gtceu_active_transformer": {
+      "conditions": {
+        "machine": "gtceu:active_transformer"
+      },
+      "trigger": "sftcore:formed_gt_multiblock"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.active_transformer.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:active_transformer"
+    },
+    "title": {
+      "translate": "advancements.sftcore.active_transformer.title"
+    }
+  },
+  "requirements": [
+    [
+      "formed_gtceu_active_transformer"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

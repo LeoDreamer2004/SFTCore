@@ -2,17 +2,13 @@ package org.leodreamer.sftcore.integration.ae2.gui;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 
 import appeng.client.gui.Icon;
 import appeng.client.gui.widgets.ITooltip;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.Tesselator;
 import lombok.Setter;
 
 import java.util.List;
@@ -55,17 +51,9 @@ public class TinyTextButton extends Button implements ITooltip {
         var font = Minecraft.getInstance().font;
 
         stack.scale(0.5f, 0.5f, 0.5f);
-        var matrix = stack.last().pose();
-
-        RenderSystem.disableBlend();
-        float X = (getX() + 4.0f) * 2 - font.width(getMessage().getVisualOrderText()) / 2.0f;
-        float Y = (getY() + 2.0f) * 2;
-        MultiBufferSource.BufferSource buffer = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        font.drawInBatch(
-            getMessage(), X, Y, 0xffffff, true, matrix, buffer, Font.DisplayMode.NORMAL, 0, 15728880
-        );
-        buffer.endBatch();
-        RenderSystem.enableBlend();
+        int x = (getX() + 4) * 2 - font.width(getMessage()) / 2;
+        int y = (getY() + 2) * 2;
+        guiGraphics.drawString(font, getMessage(), x, y, 0xffffff, true);
 
         stack.popPose();
     }

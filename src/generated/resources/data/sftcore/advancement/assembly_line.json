@@ -1,0 +1,30 @@
+{
+  "parent": "sftcore:tungsten_steel",
+  "criteria": {
+    "formed_gtceu_assembly_line": {
+      "conditions": {
+        "machine": "gtceu:assembly_line"
+      },
+      "trigger": "sftcore:formed_gt_multiblock"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.assembly_line.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:assembly_line"
+    },
+    "title": {
+      "translate": "advancements.sftcore.assembly_line.title"
+    }
+  },
+  "requirements": [
+    [
+      "formed_gtceu_assembly_line"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

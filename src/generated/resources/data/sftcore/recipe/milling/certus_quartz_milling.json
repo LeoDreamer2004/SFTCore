@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:gems/certus_quartz"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:certus_quartz_dust"
+    }
+  ]
+}

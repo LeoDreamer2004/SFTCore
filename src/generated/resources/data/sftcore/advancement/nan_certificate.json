@@ -1,0 +1,35 @@
+{
+  "parent": "sftcore:neutronium",
+  "criteria": {
+    "has_gtceu_nan_certificate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:nan_certificate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.nan_certificate.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "gtceu:nan_certificate"
+    },
+    "title": {
+      "translate": "advancements.sftcore.nan_certificate.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_gtceu_nan_certificate"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

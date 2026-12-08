@@ -13,9 +13,9 @@ public final class FissionReactorConfig extends BuilderBaseConfig {
 
     public FissionReactorConfig(CompoundTag terminalTag) {
         super(terminalTag, "fission_reactor");
-        this.width = new BoundedIntEntry(tag, "width", 3, 18, 5);
-        this.height = new BoundedIntEntry(tag, "height", 4, 18, 5);
-        this.depth = new BoundedIntEntry(tag, "depth", 3, 18, 5);
+        this.width = entry("width", 3, 18, 5);
+        this.height = entry("height", 4, 18, 5);
+        this.depth = entry("depth", 3, 18, 5);
     }
 
     public static FissionReactorConfig resolve(CompoundTag terminalTag) {

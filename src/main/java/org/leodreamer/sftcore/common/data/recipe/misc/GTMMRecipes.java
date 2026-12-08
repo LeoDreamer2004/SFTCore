@@ -6,11 +6,10 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Consumer;
 
 import static cn.qiuye.gtmoremachine.common.data.GTMMItems.*;
 import static cn.qiuye.gtmoremachine.common.data.machines.WirelessMachines.*;
@@ -19,7 +18,7 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLER_RECIPES;
 
 public final class GTMMRecipes {
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         final var WIRELESS_ENERGY_RECEIVE_COVER_4A = List.of(
             WIRELESS_ENERGY_RECEIVE_COVER_LV_4A,
             WIRELESS_ENERGY_RECEIVE_COVER_LV_4A,

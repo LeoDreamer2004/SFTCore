@@ -14,7 +14,7 @@ public final class ThermalEvaporationConfig extends BuilderBaseConfig {
 
     public ThermalEvaporationConfig(CompoundTag terminalTag) {
         super(terminalTag, "thermal_evaporation");
-        this.height = new BoundedIntEntry(tag, "height", 3, 18, 4);
+        this.height = entry("height", 3, 18, 4);
     }
 
     public static ThermalEvaporationConfig resolve(CompoundTag terminalTag) {

@@ -1,10 +1,12 @@
 package org.leodreamer.sftcore.common.item.cepattern;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.data.SFTDataComponents;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 import com.mojang.serialization.Codec;
@@ -58,6 +60,19 @@ public final class CEPatternData {
 
     public boolean isEmpty() {
         return recipeIds.isEmpty();
+    }
+
+    public CEPatternData copy() {
+        return new CEPatternData(recipeIds, multipliers);
+    }
+
+    public static CEPatternData read(ItemStack stack) {
+        var data = stack.get(SFTDataComponents.CE_PATTERN);
+        return data == null ? empty() : data.copy();
+    }
+
+    public void save(ItemStack stack) {
+        stack.set(SFTDataComponents.CE_PATTERN, copy());
     }
 
     @Override

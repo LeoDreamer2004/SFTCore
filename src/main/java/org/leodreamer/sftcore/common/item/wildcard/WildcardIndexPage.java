@@ -54,7 +54,7 @@ public class WildcardIndexPage {
         patterns = logic.generateAllPatterns(level).toList();
         tick = 0;
         patternIndex = 0;
-        displayPattern(patterns.isEmpty() ? null : patterns.get(0));
+        displayPattern(patterns.isEmpty() ? null : patterns.getFirst());
         refreshContent();
     }
 
@@ -143,7 +143,7 @@ public class WildcardIndexPage {
             .limit(SLOT_COUNT)
             .forEach(inputStacks::add);
 
-        Arrays.stream(pattern.getOutputs())
+        pattern.getOutputs().stream()
             .filter(Objects::nonNull)
             .limit(SLOT_COUNT)
             .forEach(outputStacks::add);

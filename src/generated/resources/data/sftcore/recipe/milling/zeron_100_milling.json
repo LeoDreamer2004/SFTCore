@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/zeron_100"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:zeron_100_dust"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "parent": "sftcore:polyethene",
+  "criteria": {
+    "has_gtceu_ev_super_tank": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:ev_super_tank"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_gtceu_hv_super_tank": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:hv_super_tank"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_gtceu_lv_super_tank": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:lv_super_tank"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_gtceu_mv_super_tank": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:mv_super_tank"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.super_tank.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:lv_super_tank"
+    },
+    "title": {
+      "translate": "advancements.sftcore.super_tank.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_gtceu_lv_super_tank",
+      "has_gtceu_mv_super_tank",
+      "has_gtceu_hv_super_tank",
+      "has_gtceu_ev_super_tank"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

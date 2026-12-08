@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/graphene"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:graphene_dust"
+    }
+  ]
+}

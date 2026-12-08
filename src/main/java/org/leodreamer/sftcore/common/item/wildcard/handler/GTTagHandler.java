@@ -31,7 +31,7 @@ public class GTTagHandler extends GenericStackHandler {
         if (tag.equals(GenericGTTag.EMPTY)) {
             return ItemStack.EMPTY;
         }
-        for (var material : GTRegistries.MATERIALS.values()) {
+        for (var material : GTRegistries.MATERIALS) {
             var stack = tag.createItemOrBucket(material);
             if (!stack.isEmpty()) {
                 return stack;

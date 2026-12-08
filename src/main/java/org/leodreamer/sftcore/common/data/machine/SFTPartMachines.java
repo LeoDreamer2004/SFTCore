@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.data.machine;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.client.renderer.KineticPartMachineRenderer;
+import org.leodreamer.sftcore.common.block.ChemicalHatchBlock;
 import org.leodreamer.sftcore.common.block.KineticMachineBlock;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
@@ -10,11 +11,11 @@ import org.leodreamer.sftcore.common.machine.multiblock.part.*;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.data.RotationState;
-import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.DualHatchPartMachine;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
@@ -33,11 +34,11 @@ import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelPropertie
 import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.*;
 import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.ALL_TIERS;
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
-import static org.leodreamer.sftcore.common.machine.multiblock.part.GasHatchPartMachine.*;
+import static org.leodreamer.sftcore.common.machine.multiblock.part.ChemicalHatchPartMachine.*;
 
 public final class SFTPartMachines {
 
-    public static final MachineDefinition WILDCARD_ME_PATTERN_BUFFER_HATCH = REGISTRATE
+    public static final MachineEntry<MachineDefinition> WILDCARD_ME_PATTERN_BUFFER_HATCH = REGISTRATE
         .machine("wildcard_me_pattern_buffer_hatch", WildcardMEPatternBufferPartMachine::new)
         .langValue("Wildcard ME Pattern Buffer")
         .tier(LuV)
@@ -46,22 +47,24 @@ public final class SFTPartMachines {
         .colorOverlayTieredHullModel(
             SFTCore.id("block/overlay/machine/overlay_wildcard_me_buffer_hatch")
         )
-        .tooltips(
-            builder -> SFTTooltipsBuilder.machine(builder.getId())
-                .tip("Pattern buffer with wildcard pattern support")
-                .intro(
-                    component -> component.withStyle(ChatFormatting.GOLD),
-                    "- Can put wildcard patterns to generate patterns",
-                    "- Same as the pattern buffer, each recipe slot is independent",
-                    "- Also optimized with recipe cache"
-                )
-                .enableSharing()
-                .textureComeFrom("GregTech Odyssey")
+        .transform(
+            SFTMachineBuilders.tooltips(
+                builder -> builder
+                    .tip("Pattern buffer with wildcard pattern support")
+                    .intro(
+                        component -> component.withStyle(ChatFormatting.GOLD),
+                        "- Can put wildcard patterns to generate patterns",
+                        "- Same as the pattern buffer, each recipe slot is independent",
+                        "- Also optimized with recipe cache"
+                    )
+                    .enableSharing()
+                    .textureComeFrom("GregTech Odyssey")
+            )
         )
         .allowCoverOnFront(true)
         .register();
 
-    public static final MachineDefinition CONFIGURABLE_AUTO_MAINTENANCE_HATCH = REGISTRATE
+    public static final MachineEntry<MachineDefinition> CONFIGURABLE_AUTO_MAINTENANCE_HATCH = REGISTRATE
         .machine(
             "configurable_auto_maintenance_hatch",
             ConfigurableAutoMaintenanceHatchPartMachine::new
@@ -69,12 +72,12 @@ public final class SFTPartMachines {
         .rotationState(RotationState.ALL)
         .abilities(PartAbility.MAINTENANCE)
         .modelProperty(IS_FORMED, false)
-        .tooltips(builder -> SFTTooltipsBuilder.machine(builder.getId()).disableSharing())
+        .transform(SFTMachineBuilders.tooltips(builder -> builder.disableSharing()))
         .overlayTieredHullModel(GTCEu.id("block/machine/part/auto_maintenance_hatch"))
         .tier(IV)
         .register();
 
-    public static final MachineDefinition CONFIGURABLE_CLEANING_MAINTENANCE_HATCH = REGISTRATE
+    public static final MachineEntry<MachineDefinition> CONFIGURABLE_CLEANING_MAINTENANCE_HATCH = REGISTRATE
         .machine(
             "configurable_cleaning_maintenance_hatch",
             info -> new ConfigurableCleaningMaintenanceHatchPartMachine(
@@ -84,12 +87,12 @@ public final class SFTPartMachines {
         .rotationState(RotationState.ALL)
         .abilities(PartAbility.MAINTENANCE)
         .modelProperty(IS_FORMED, false)
-        .tooltips(builder -> SFTTooltipsBuilder.machine(builder.getId()).disableSharing())
+        .transform(SFTMachineBuilders.tooltips(builder -> builder.disableSharing()))
         .overlayTieredHullModel(GTCEu.id("block/machine/part/cleaning_maintenance_hatch"))
         .tier(LuV)
         .register();
 
-    public static final MachineDefinition MECHANICAL_PATTERN_HATCH = REGISTRATE
+    public static final MachineEntry<MachineDefinition> MECHANICAL_PATTERN_HATCH = REGISTRATE
         .machine("mechanical_pattern_hatch", MechanicalPatternHatchPartMachine::new)
         .rotationState(RotationState.ALL)
         .abilities(SFTPartAbility.MECHANICAL_PATTERN_HATCH)
@@ -101,7 +104,7 @@ public final class SFTPartMachines {
         .register();
 
     // add the dual hatch omitted in GTM
-    public static final MachineDefinition[] DUAL_IMPORT_HATCH = registerTieredMachines(
+    public static final MachineEntry<MachineDefinition>[] DUAL_IMPORT_HATCH = registerTieredMachines(
         REGISTRATE,
         "dual_input_hatch",
         (info, tier) -> new DualHatchPartMachine(info, tier, IO.IN),
@@ -130,7 +133,7 @@ public final class SFTPartMachines {
         tiersBetween(LV, IV)
     );
 
-    public static final MachineDefinition[] DUAL_EXPORT_HATCH = registerTieredMachines(
+    public static final MachineEntry<MachineDefinition>[] DUAL_EXPORT_HATCH = registerTieredMachines(
         REGISTRATE,
         "dual_output_hatch",
         (info, tier) -> new DualHatchPartMachine(info, tier, IO.OUT),
@@ -158,49 +161,50 @@ public final class SFTPartMachines {
         tiersBetween(LV, IV)
     );
 
-    public static final MachineDefinition[] KINETIC_INPUT_BOX = registerKineticInputBoxes();
+    public static final MachineEntry<MachineDefinition>[] KINETIC_INPUT_BOX = registerKineticInputBoxes();
 
-    private static MachineDefinition[] registerKineticInputBoxes() {
-        var definitions = new MachineDefinition[TIER_COUNT];
+    private static MachineEntry<MachineDefinition>[] registerKineticInputBoxes() {
+        @SuppressWarnings("unchecked")
+        var definitions = (MachineEntry<MachineDefinition>[]) new MachineEntry<?>[TIER_COUNT];
 
         for (int tier : tiersBetween(LV, EV)) {
             String tierName = VN[tier].toLowerCase(Locale.ROOT);
             String id = tierName + "_kinetic_input_box";
 
-            definitions[tier] = REGISTRATE.machine(
-                id,
-                MachineDefinition::new,
-                KineticMachineBlock::new,
-                MetaMachineItem::new,
-                info -> new KineticInputPartMachine(info, tier)
-            )
+            var builder = REGISTRATE.machine(id, info -> new KineticInputPartMachine(info, tier));
+            builder.block(KineticMachineBlock::new)
+                .properties(BlockBehaviour.Properties::dynamicShape)
+                .properties(BlockBehaviour.Properties::noOcclusion)
+                .register();
+            definitions[tier] = builder
                 .langValue("%s Kinetic Input Box".formatted(VNF[tier]))
                 .rotationState(RotationState.ALL)
                 .abilities(SFTPartAbility.INPUT_KINETIC)
                 .tier(tier)
                 .modelProperty(IS_FORMED, false)
-                .blockProp(BlockBehaviour.Properties::dynamicShape)
-                .blockProp(BlockBehaviour.Properties::noOcclusion)
                 .hasBER(false)
-                .itemBuilder(itemBuilder -> itemBuilder.model((ctx, prov) -> {
-                    var texturePath = GTCEu.id("block/casings/voltage/" + tierName + "/");
-                    prov.withExistingParent(
-                        ctx.getName(),
-                        SFTCore.id("block/machine/kinetic_electric_machine_item")
-                    )
-                        .texture("bottom", texturePath.withSuffix("bottom"))
-                        .texture("top", texturePath.withSuffix("top"))
-                        .texture("side", texturePath.withSuffix("side"))
-                        .texture("particle", texturePath.withSuffix("side"));
-                }))
-                .model((ctx, prov, builder) -> {
+                .transform(machine -> {
+                    machine.item().model((ctx, prov) -> {
+                        var texturePath = GTCEu.id("block/casings/voltage/" + tierName + "/");
+                        prov.withExistingParent(
+                            ctx.getName(),
+                            SFTCore.id("block/machine/kinetic_electric_machine_item")
+                        )
+                            .texture("bottom", texturePath.withSuffix("bottom"))
+                            .texture("top", texturePath.withSuffix("top"))
+                            .texture("side", texturePath.withSuffix("side"))
+                            .texture("particle", texturePath.withSuffix("side"));
+                    }).register();
+                    return machine;
+                })
+                .model((ctx, prov, modelBuilder) -> {
                     var parentModel = prov.models()
                         .getExistingFile(SFTCore.id("block/machine/kinetic_electric_machine"));
 
                     var model = prov.models().nested().parent(parentModel);
                     GTMachineModels.casingTextures(model, GTCEu.id("block/casings/voltage/" + tierName));
-                    builder.forAllStatesModelsExcept(state -> model, IS_FORMED);
-                    builder.addReplaceableTextures("bottom", "top", "side");
+                    modelBuilder.forAllStatesModelsExcept(state -> model, IS_FORMED);
+                    modelBuilder.addReplaceableTextures("bottom", "top", "side");
                 })
                 .onBlockEntityRegister(type -> {
                     if (GTCEu.isClientSide()) {
@@ -215,102 +219,105 @@ public final class SFTPartMachines {
         return definitions;
     }
 
-    public static final MachineDefinition[] GAS_IMPORT_HATCH = registerGasHatches(
-        "gas_import_hatch",
-        "Gas Input Hatch",
+    public static final MachineEntry<MachineDefinition>[] CHEMICAL_IMPORT_HATCH = registerChemicalHatches(
+        "chemical_import_hatch",
+        "Chemical Input Hatch",
         IO.IN,
-        GasHatchPartMachine.INITIAL_TANK_CAPACITY_1X,
+        ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_1X,
         1,
-        SFTPartAbility.IMPORT_GASES,
-        SFTPartAbility.IMPORT_GASES_1X,
+        SFTPartAbility.IMPORT_CHEMICALS,
+        SFTPartAbility.IMPORT_CHEMICALS_1X,
         ALL_TIERS
     );
 
-    public static final MachineDefinition[] GAS_EXPORT_HATCH = registerGasHatches(
-        "gas_export_hatch",
-        "Gas Output Hatch",
+    public static final MachineEntry<MachineDefinition>[] CHEMICAL_EXPORT_HATCH = registerChemicalHatches(
+        "chemical_export_hatch",
+        "Chemical Output Hatch",
         IO.OUT,
-        GasHatchPartMachine.INITIAL_TANK_CAPACITY_1X,
+        ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_1X,
         1,
-        SFTPartAbility.EXPORT_GASES,
-        SFTPartAbility.EXPORT_GASES_1X,
+        SFTPartAbility.EXPORT_CHEMICALS,
+        SFTPartAbility.EXPORT_CHEMICALS_1X,
         ALL_TIERS
     );
 
-    public static final MachineDefinition[] GAS_IMPORT_HATCH_4X = registerGasHatches(
-        "gas_import_hatch_4x",
-        "Quadruple Gas Input Hatch",
+    public static final MachineEntry<MachineDefinition>[] CHEMICAL_IMPORT_HATCH_4X = registerChemicalHatches(
+        "chemical_import_hatch_4x",
+        "Quadruple Chemical Input Hatch",
         IO.IN,
-        GasHatchPartMachine.INITIAL_TANK_CAPACITY_4X,
+        ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_4X,
         4,
-        SFTPartAbility.IMPORT_GASES,
-        SFTPartAbility.IMPORT_GASES_4X,
+        SFTPartAbility.IMPORT_CHEMICALS,
+        SFTPartAbility.IMPORT_CHEMICALS_4X,
         MULTI_HATCH_TIERS
     );
 
-    public static final MachineDefinition[] GAS_EXPORT_HATCH_4X = registerGasHatches(
-        "gas_export_hatch_4x",
-        "Quadruple Gas Output Hatch",
+    public static final MachineEntry<MachineDefinition>[] CHEMICAL_EXPORT_HATCH_4X = registerChemicalHatches(
+        "chemical_export_hatch_4x",
+        "Quadruple Chemical Output Hatch",
         IO.OUT,
-        GasHatchPartMachine.INITIAL_TANK_CAPACITY_4X,
+        ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_4X,
         4,
-        SFTPartAbility.EXPORT_GASES,
-        SFTPartAbility.EXPORT_GASES_4X,
+        SFTPartAbility.EXPORT_CHEMICALS,
+        SFTPartAbility.EXPORT_CHEMICALS_4X,
         MULTI_HATCH_TIERS
     );
 
-    public static final MachineDefinition[] GAS_IMPORT_HATCH_9X = registerGasHatches(
-        "gas_import_hatch_9x",
-        "Nonuple Gas Input Hatch",
+    public static final MachineEntry<MachineDefinition>[] CHEMICAL_IMPORT_HATCH_9X = registerChemicalHatches(
+        "chemical_import_hatch_9x",
+        "Nonuple Chemical Input Hatch",
         IO.IN,
-        GasHatchPartMachine.INITIAL_TANK_CAPACITY_9X,
+        ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_9X,
         9,
-        SFTPartAbility.IMPORT_GASES,
-        SFTPartAbility.IMPORT_GASES_9X,
+        SFTPartAbility.IMPORT_CHEMICALS,
+        SFTPartAbility.IMPORT_CHEMICALS_9X,
         MULTI_HATCH_TIERS
     );
 
-    public static final MachineDefinition[] GAS_EXPORT_HATCH_9X = registerGasHatches(
-        "gas_export_hatch_9x",
-        "Nonuple Gas Output Hatch",
+    public static final MachineEntry<MachineDefinition>[] CHEMICAL_EXPORT_HATCH_9X = registerChemicalHatches(
+        "chemical_export_hatch_9x",
+        "Nonuple Chemical Output Hatch",
         IO.OUT,
-        GasHatchPartMachine.INITIAL_TANK_CAPACITY_9X,
+        ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_9X,
         9,
-        SFTPartAbility.EXPORT_GASES,
-        SFTPartAbility.EXPORT_GASES_9X,
+        SFTPartAbility.EXPORT_CHEMICALS,
+        SFTPartAbility.EXPORT_CHEMICALS_9X,
         MULTI_HATCH_TIERS
     );
 
-    public static final MachineDefinition ME_GAS_OUTPUT_HATCH = REGISTRATE
-        .machine("me_gas_output_hatch", MEGasOutputHatchPartMachine::new)
+    public static final MachineEntry<MachineDefinition> ME_CHEMICAL_OUTPUT_HATCH = REGISTRATE
+        .machine("me_chemical_output_hatch", MEChemicalOutputHatchPartMachine::new)
+        .block(ChemicalHatchBlock::new).build()
         .tier(EV)
-        .langValue("ME Gas Output Hatch")
+        .langValue("ME Chemical Output Hatch")
         .rotationState(RotationState.ALL)
-        .abilities(SFTPartAbility.EXPORT_GASES)
+        .abilities(SFTPartAbility.EXPORT_CHEMICALS)
         .colorOverlayTieredHullModel(GTCEu.id("block/overlay/appeng/me_output_bus"))
         .register();
 
-    public static final MachineDefinition ME_GAS_INPUT_HATCH = REGISTRATE
-        .machine("me_gas_input_hatch", MEGasInputHatchPartMachine::new)
+    public static final MachineEntry<MachineDefinition> ME_CHEMICAL_INPUT_HATCH = REGISTRATE
+        .machine("me_chemical_input_hatch", MEChemicalInputHatchPartMachine::new)
+        .block(ChemicalHatchBlock::new).build()
         .tier(EV)
-        .langValue("ME Gas Input Hatch")
+        .langValue("ME Chemical Input Hatch")
         .rotationState(RotationState.ALL)
-        .abilities(SFTPartAbility.IMPORT_GASES)
+        .abilities(SFTPartAbility.IMPORT_CHEMICALS)
         .colorOverlayTieredHullModel(GTCEu.id("block/overlay/appeng/me_input_bus"))
         .allowCoverOnFront(true)
         .register();
 
-    public static final MachineDefinition ME_GAS_STOCKING_INPUT_HATCH = REGISTRATE
-        .machine("me_gas_stocking_input_hatch", MEGasStockingInputHatchPartMachine::new)
+    public static final MachineEntry<MachineDefinition> ME_CHEMICAL_STOCKING_INPUT_HATCH = REGISTRATE
+        .machine("me_chemical_stocking_input_hatch", MEChemicalStockingInputHatchPartMachine::new)
+        .block(ChemicalHatchBlock::new).build()
         .tier(EV)
-        .langValue("ME Gas Stocking Input Hatch")
+        .langValue("ME Chemical Stocking Input Hatch")
         .rotationState(RotationState.ALL)
-        .abilities(SFTPartAbility.IMPORT_GASES)
+        .abilities(SFTPartAbility.IMPORT_CHEMICALS)
         .colorOverlayTieredHullModel(GTCEu.id("block/overlay/appeng/me_input_bus"))
         .allowCoverOnFront(true)
         .register();
 
-    private static MachineDefinition[] registerGasHatches(
+    private static MachineEntry<MachineDefinition>[] registerChemicalHatches(
         String name,
         String lang,
         IO io,
@@ -330,7 +337,7 @@ public final class SFTPartMachines {
         }
         final var ioOverlay = SFTCore.id(
             "block/overlay/machine/" +
-                (io == IO.OUT ? "overlay_gas_hatch_output" : "overlay_gas_hatch_input")
+                (io == IO.OUT ? "overlay_chemical_hatch_output" : "overlay_chemical_hatch_input")
         );
         final var emissiveOverlay = GTCEu.id(
             "block/overlay/machine/" +
@@ -340,7 +347,7 @@ public final class SFTPartMachines {
         return registerTieredMachines(
             REGISTRATE,
             name,
-            (holder, tier) -> new GasHatchPartMachine(holder, tier, io, initialCapacity, slots),
+            (holder, tier) -> new ChemicalHatchPartMachine(holder, tier, io, initialCapacity, slots),
             (tier, builder) -> {
                 var tooltips = new ArrayList<Component>();
                 tooltips.add(Component.translatable(io == IO.IN ? IMPORT_TOOLTIP : EXPORT_TOOLTIP));
@@ -348,20 +355,21 @@ public final class SFTPartMachines {
                 if (slots == 1) {
                     tooltips.add(
                         Component.translatable(
-                            GAS_CAPACITY, FormattingUtil
+                            CHEMICAL_CAPACITY, FormattingUtil
                                 .formatNumbers(capacity)
                         )
                     );
                 } else {
                     tooltips.add(
                         Component.translatable(
-                            GAS_CAPACITY_MULTI, slots, FormattingUtil
+                            CHEMICAL_CAPACITY_MULTI, slots, FormattingUtil
                                 .formatNumbers(capacity)
                         )
                     );
                 }
 
                 return builder
+                    .block(ChemicalHatchBlock::new).build()
                     .langValue("%s %s".formatted(VNF[tier], lang))
                     .rotationState(RotationState.ALL)
                     .abilities(commonAbility, exactAbility)

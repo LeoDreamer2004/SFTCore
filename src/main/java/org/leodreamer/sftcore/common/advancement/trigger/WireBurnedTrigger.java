@@ -1,20 +1,23 @@
 package org.leodreamer.sftcore.common.advancement.trigger;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.advancement.SFTCriteriaTriggers;
 
 import com.gregtechceu.gtceu.common.blockentity.CableBlockEntity;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.DeserializationContext;
-import net.minecraft.advancements.critereon.SerializationContext;
+import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import java.util.Optional;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -25,17 +28,8 @@ public class WireBurnedTrigger extends SimpleCriterionTrigger<WireBurnedTrigger.
     public static final ResourceLocation ID = SFTCore.id("wire_burned");
 
     @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    @Override
-    protected Instance createInstance(
-        JsonObject json,
-        ContextAwarePredicate player,
-        DeserializationContext context
-    ) {
-        return new Instance(player);
+    public Codec<Instance> codec() {
+        return Instance.CODEC;
     }
 
     public void trigger(ServerPlayer player) {
@@ -58,19 +52,16 @@ public class WireBurnedTrigger extends SimpleCriterionTrigger<WireBurnedTrigger.
         }
     }
 
-    public static class Instance extends AbstractCriterionTriggerInstance {
+    public record Instance(Optional<ContextAwarePredicate> player) implements SimpleInstance {
 
-        public Instance(ContextAwarePredicate player) {
-            super(ID, player);
-        }
+        public static final Codec<Instance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Instance::player)
+            ).apply(instance, Instance::new)
+        );
 
-        public static Instance burned() {
-            return new Instance(ContextAwarePredicate.ANY);
-        }
-
-        @Override
-        public JsonObject serializeToJson(SerializationContext context) {
-            return super.serializeToJson(context);
+        public static Criterion<Instance> burned() {
+            return SFTCriteriaTriggers.WIRE_BURNED.createCriterion(new Instance(Optional.empty()));
         }
     }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/hsss"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:hsss_dust"
+    }
+  ]
+}

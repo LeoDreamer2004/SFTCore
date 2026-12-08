@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.integration.ae2.feature;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.entity.player.Player;
 
 import org.jetbrains.annotations.Nullable;
@@ -15,7 +15,7 @@ public interface IMemoryCardInteraction {
 
     String sftcore$memoryId();
 
-    void sftcore$exportSettings(CompoundTag output, @Nullable Player player);
+    void sftcore$exportSettings(DataComponentMap.Builder output, @Nullable Player player);
 
-    void sftcore$importSettings(CompoundTag input, @Nullable Player player);
+    void sftcore$importSettings(DataComponentMap input, @Nullable Player player);
 }

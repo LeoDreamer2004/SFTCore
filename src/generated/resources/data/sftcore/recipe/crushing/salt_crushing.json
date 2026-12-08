@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/salt"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:salt_dust"
+    }
+  ]
+}

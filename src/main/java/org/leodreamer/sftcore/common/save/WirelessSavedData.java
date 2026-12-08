@@ -5,6 +5,7 @@ import org.leodreamer.sftcore.integration.ae2.logic.WirelessGrid;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -12,9 +13,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.LevelEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +26,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-@Mod.EventBusSubscriber(modid = SFTCore.MOD_ID)
+@EventBusSubscriber(modid = SFTCore.MOD_ID)
 public class WirelessSavedData extends SavedData {
 
     private List<WirelessGrid> grids = new ArrayList<>();
@@ -51,7 +53,7 @@ public class WirelessSavedData extends SavedData {
         setDirty();
     }
 
-    public static WirelessSavedData load(CompoundTag tag) {
+    public static WirelessSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         var data = new WirelessSavedData();
         var list = tag.getList(NBT_KEY, Tag.TAG_COMPOUND);
         data.grids = list.stream()
@@ -62,7 +64,7 @@ public class WirelessSavedData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         var list = new ListTag();
         for (var grid : grids) {
             var nbt = WirelessGrid.encode(grid);
@@ -76,7 +78,9 @@ public class WirelessSavedData extends SavedData {
     public static void onLevelLoad(LevelEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel serverLevel) {
             INSTANCE = serverLevel.getDataStorage()
-                .computeIfAbsent(WirelessSavedData::load, WirelessSavedData::new, "sftcore_wireless_data");
+                .computeIfAbsent(
+                    new SavedData.Factory<>(WirelessSavedData::new, WirelessSavedData::load), "sftcore_wireless_data"
+                );
         }
     }
 }

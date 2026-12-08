@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/malachite"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:malachite_dust"
+    }
+  ]
+}

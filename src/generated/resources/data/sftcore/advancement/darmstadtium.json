@@ -1,0 +1,35 @@
+{
+  "parent": "sftcore:fusion_reactor_mk2",
+  "criteria": {
+    "has_gtceu_darmstadtium_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:darmstadtium_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.darmstadtium.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "gtceu:darmstadtium_ingot"
+    },
+    "title": {
+      "translate": "advancements.sftcore.darmstadtium.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_gtceu_darmstadtium_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

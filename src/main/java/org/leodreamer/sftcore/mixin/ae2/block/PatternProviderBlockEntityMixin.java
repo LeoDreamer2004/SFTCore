@@ -5,13 +5,15 @@ import org.leodreamer.sftcore.integration.ae2.feature.IPromptProvider;
 import org.leodreamer.sftcore.integration.ae2.item.MemoryCardUtils;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import appeng.blockentity.crafting.PatternProviderBlockEntity;
-import appeng.blockentity.grid.AENetworkBlockEntity;
+import appeng.blockentity.grid.AENetworkedBlockEntity;
 import appeng.helpers.patternprovider.PatternProviderLogic;
 import appeng.util.SettingsFrom;
 import org.jetbrains.annotations.NotNull;
@@ -25,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PatternProviderBlockEntity.class)
-public abstract class PatternProviderBlockEntityMixin extends AENetworkBlockEntity
+public abstract class PatternProviderBlockEntityMixin extends AENetworkedBlockEntity
     implements IPromptProvider {
 
     @Shadow(remap = false)
@@ -60,31 +62,32 @@ public abstract class PatternProviderBlockEntityMixin extends AENetworkBlockEnti
     }
 
     @Inject(method = "saveAdditional", at = @At("TAIL"))
-    public void savePrompt(CompoundTag data, CallbackInfo ci) {
+    public void savePrompt(CompoundTag data, HolderLookup.Provider registries, CallbackInfo ci) {
         if (!this.sftcore$prompt.isEmpty()) {
             data.putString(PROMPT_KEY, this.sftcore$prompt);
         }
     }
 
     @Inject(method = "loadTag", at = @At("TAIL"), remap = false)
-    public void loadPrompt(CompoundTag data, CallbackInfo ci) {
+    public void loadPrompt(CompoundTag data, HolderLookup.Provider registries, CallbackInfo ci) {
         this.sftcore$prompt = data.getString(PROMPT_KEY);
     }
 
     @Inject(method = "exportSettings", at = @At("HEAD"), remap = false, cancellable = true)
-    public void cancelCutIfCutting(SettingsFrom mode, CompoundTag output, Player player, CallbackInfo ci) {
+    public void cancelCutIfCutting(SettingsFrom mode, DataComponentMap.Builder output, Player player, CallbackInfo ci) {
         if (player == null || mode != SettingsFrom.MEMORY_CARD) {
             return;
         }
         if (MemoryCardUtils.isCutting(player) == MemoryCardUtils.CuttingResult.DANGER) {
-            super.exportSettings(mode, output, player);
             MemoryCardUtils.sendDangerousWarning(player);
             ci.cancel();
         }
     }
 
     @Inject(method = "exportSettings", at = @At("TAIL"), remap = false)
-    public void allowCutPattern(SettingsFrom mode, CompoundTag output, @Nullable Player player, CallbackInfo ci) {
+    public void allowCutPattern(
+        SettingsFrom mode, DataComponentMap.Builder output, @Nullable Player player, CallbackInfo ci
+    ) {
         if (player == null || mode != SettingsFrom.MEMORY_CARD) {
             return;
         }

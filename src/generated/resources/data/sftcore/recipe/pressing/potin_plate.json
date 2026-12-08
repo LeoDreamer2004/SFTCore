@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/potin"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:potin_plate"
+    }
+  ]
+}

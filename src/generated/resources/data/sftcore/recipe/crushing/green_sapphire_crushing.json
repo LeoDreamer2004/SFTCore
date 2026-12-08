@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/green_sapphire"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:green_sapphire_dust"
+    }
+  ]
+}

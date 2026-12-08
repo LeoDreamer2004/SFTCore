@@ -7,13 +7,17 @@ import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
+import appeng.api.ids.AEComponents;
 import appeng.api.implementations.items.MemoryCardMessages;
 import appeng.items.tools.MemoryCardItem;
 import appeng.util.InteractionUtil;
@@ -25,30 +29,39 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(MetaMachineBlock.class)
 public abstract class MetaMachineBlockMixin {
 
-    @Inject(method = "use", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
     private void allowAEMemoryCard(
-        BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit,
-        CallbackInfoReturnable<InteractionResult> cir
+        ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+        BlockHitResult hit,
+        CallbackInfoReturnable<ItemInteractionResult> cir
     ) {
         if (MemoryCardUtils.isCutting(player) == MemoryCardUtils.CuttingResult.DANGER) {
             MemoryCardUtils.sendDangerousWarning(player);
+            cir.setReturnValue(ItemInteractionResult.FAIL);
             return;
         }
 
-        var machine = MetaMachine.getMachine(world, pos);
+        var machine = MetaMachine.getMachine(level, pos);
         if (machine instanceof IMemoryCardInteraction interaction) {
-            var stack = player.getItemInHand(hand);
             if (stack.getItem() instanceof MemoryCardItem card) {
-                var data = card.getData(stack);
+                if (level.isClientSide) {
+                    cir.setReturnValue(ItemInteractionResult.SUCCESS);
+                    return;
+                }
                 if (InteractionUtil.isInAlternateUseMode(player)) {
+                    var data = DataComponentMap.builder();
                     interaction.sftcore$exportSettings(data, player);
+                    data.set(
+                        AEComponents.EXPORTED_SETTINGS_SOURCE, Component.translatable(interaction.sftcore$memoryId())
+                    );
+                    MemoryCardItem.clearCard(stack);
+                    stack.applyComponents(data.build());
                     card.notifyUser(player, MemoryCardMessages.SETTINGS_SAVED);
-                    card.setMemoryCardContents(stack, interaction.sftcore$memoryId(), data);
                 } else {
-                    interaction.sftcore$importSettings(data, player);
+                    interaction.sftcore$importSettings(stack.getComponents(), player);
                     card.notifyUser(player, MemoryCardMessages.SETTINGS_LOADED);
                 }
-                cir.setReturnValue(InteractionResult.SUCCESS);
+                cir.setReturnValue(ItemInteractionResult.CONSUME);
             }
         }
     }

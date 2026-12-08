@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/manganese"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:manganese_dust"
+    }
+  ]
+}

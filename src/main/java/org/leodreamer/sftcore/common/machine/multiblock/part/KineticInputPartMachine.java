@@ -15,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
@@ -76,9 +77,9 @@ public class KineticInputPartMachine extends TieredIOPartMachine implements IKin
     }
 
     @Override
-    public void load(CompoundTag tag) {
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         stripLegacyPersistentTraits(tag);
-        super.load(tag);
+        super.loadAdditional(tag, registries);
     }
 
     @Override

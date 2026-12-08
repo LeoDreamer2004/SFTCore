@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/naquadria"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:naquadria_dust"
+    }
+  ]
+}

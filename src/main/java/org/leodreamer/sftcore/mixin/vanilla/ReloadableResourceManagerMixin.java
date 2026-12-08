@@ -27,15 +27,16 @@ public class ReloadableResourceManagerMixin {
 
     @WrapMethod(method = "createReload")
     private ReloadInstance sftcore$cacheDuringReload(
-        Executor backgroundExecutor, Executor game, CompletableFuture<Unit> waitingFor, List<PackResources> resourcePacks,
+        Executor backgroundExecutor, Executor gameExecutor, CompletableFuture<Unit> waitingFor,
+        List<PackResources> resourcePacks,
         Operation<ReloadInstance> original
     ) {
         if (type != PackType.CLIENT_RESOURCES) {
-            return original.call(backgroundExecutor, game, waitingFor, resourcePacks);
+            return original.call(backgroundExecutor, gameExecutor, waitingFor, resourcePacks);
         }
         var session = ResourceReloadCache.begin();
         try {
-            var reload = original.call(backgroundExecutor, game, waitingFor, resourcePacks);
+            var reload = original.call(backgroundExecutor, gameExecutor, waitingFor, resourcePacks);
             reload.done().whenComplete((result, error) -> ResourceReloadCache.end(session));
             return reload;
         } catch (RuntimeException | Error error) {

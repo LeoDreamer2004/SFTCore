@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/yellow_garnet"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:yellow_garnet_dust"
+    }
+  ]
+}

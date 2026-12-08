@@ -1,17 +1,20 @@
 package org.leodreamer.sftcore.common.advancement.trigger;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.advancement.SFTCriteriaTriggers;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.GsonHelper;
 
-import com.google.gson.JsonObject;
-import org.jetbrains.annotations.NotNull;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import java.util.Optional;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -22,18 +25,8 @@ public class FormedGTMultiblockTrigger extends SimpleCriterionTrigger<FormedGTMu
     public static final ResourceLocation ID = SFTCore.id("formed_gt_multiblock");
 
     @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    @Override
-    protected Instance createInstance(
-        JsonObject json,
-        ContextAwarePredicate player,
-        DeserializationContext context
-    ) {
-        var machine = ResourceLocation.parse(GsonHelper.getAsString(json, "machine"));
-        return new Instance(player, machine);
+    public Codec<Instance> codec() {
+        return Instance.CODEC;
     }
 
     public void trigger(ServerPlayer player, ResourceLocation machineId) {
@@ -52,28 +45,21 @@ public class FormedGTMultiblockTrigger extends SimpleCriterionTrigger<FormedGTMu
         }
     }
 
-    public static class Instance extends AbstractCriterionTriggerInstance {
+    public record Instance(Optional<ContextAwarePredicate> player, ResourceLocation machine) implements SimpleInstance {
 
-        private final @NotNull ResourceLocation machine;
+        public static final Codec<Instance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Instance::player),
+                ResourceLocation.CODEC.fieldOf("machine").forGetter(Instance::machine)
+            ).apply(instance, Instance::new)
+        );
 
-        public Instance(ContextAwarePredicate player, ResourceLocation machine) {
-            super(ID, player);
-            this.machine = machine;
-        }
-
-        public static Instance machine(ResourceLocation machine) {
-            return new Instance(ContextAwarePredicate.ANY, machine);
+        public static Criterion<Instance> machine(ResourceLocation machine) {
+            return SFTCriteriaTriggers.FORMED_GT_MULTIBLOCK.createCriterion(new Instance(Optional.empty(), machine));
         }
 
         public boolean matches(ResourceLocation machineId) {
             return machine.equals(machineId);
-        }
-
-        @Override
-        public JsonObject serializeToJson(SerializationContext context) {
-            var json = super.serializeToJson(context);
-            json.addProperty("machine", machine.toString());
-            return json;
         }
     }
 }

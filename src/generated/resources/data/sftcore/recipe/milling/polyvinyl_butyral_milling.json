@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/polyvinyl_butyral"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:polyvinyl_butyral_dust"
+    }
+  ]
+}

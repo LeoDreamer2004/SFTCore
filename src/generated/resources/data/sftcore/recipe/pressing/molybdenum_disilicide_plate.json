@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/molybdenum_disilicide"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:molybdenum_disilicide_plate"
+    }
+  ]
+}

@@ -13,13 +13,12 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.Level;
 
 import cn.qiuye.gtmoremachine.api.misc.wireless.energy.WirelessEnergyContainer;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -99,7 +98,7 @@ public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
     @Override
     public void appendHoverText(
         ItemStack stack,
-        @Nullable Level level,
+        TooltipContext context,
         List<Component> components,
         TooltipFlag isAdvanced
     ) {

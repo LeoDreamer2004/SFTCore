@@ -1,0 +1,185 @@
+package org.leodreamer.sftcore.integration.jei;
+
+import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
+import org.leodreamer.sftcore.integration.ae2.feature.ISendToGTMachine;
+import org.leodreamer.sftcore.integration.ae2.feature.IVirtualCatalystEncoding;
+
+import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.common.data.GTItems;
+import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+
+import appeng.api.stacks.GenericStack;
+import appeng.integration.modules.itemlists.EncodingHelper;
+import appeng.menu.me.items.PatternEncodingTermMenu;
+import me.ramidzkh.mekae2.ae2.MekanismKey;
+import mekanism.api.chemical.ChemicalStack;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.transfer.IRecipeTransferError;
+import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
+import mezz.jei.api.recipe.transfer.IUniversalRecipeTransferHandler;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+@DataGenScanned
+public class PatternEncodingTransferHandler implements IUniversalRecipeTransferHandler<PatternEncodingTermMenu> {
+
+    @RegisterLanguage("Recipe exceeds the pattern's slot limit")
+    private static final String TOO_LARGE = "sftcore.jei.pattern.too_large";
+
+    private final IRecipeTransferHandlerHelper helper;
+
+    public PatternEncodingTransferHandler(IRecipeTransferHandlerHelper helper) {
+        this.helper = helper;
+    }
+
+    @Override
+    public Class<PatternEncodingTermMenu> getContainerClass() {
+        return PatternEncodingTermMenu.class;
+    }
+
+    @Override
+    public Optional<MenuType<PatternEncodingTermMenu>> getMenuType() {
+        return Optional.empty();
+    }
+
+    @Override
+    public @Nullable IRecipeTransferError transferRecipe(
+        PatternEncodingTermMenu menu, Object displayedRecipe, IRecipeSlotsView slots,
+        Player player, boolean maxTransfer, boolean doTransfer
+    ) {
+        var holder = displayedRecipe instanceof RecipeHolder<?> recipeHolder ? recipeHolder : null;
+        var recipe = holder == null ? displayedRecipe : holder.value();
+        if (holder != null && EncodingHelper.isSupportedCraftingRecipe(holder.value())) {
+            if (recipe instanceof CraftingRecipe crafting && !crafting.canCraftInDimensions(3, 3)) {
+                return helper.createUserErrorWithTooltip(Component.translatable(TOO_LARGE));
+            }
+            if (doTransfer) {
+                clearGTRecipe(menu);
+                EncodingHelper.encodeCraftingRecipe(menu, holder, List.of(), stack -> true);
+            }
+            return null;
+        }
+
+        var data = recipe instanceof GTRecipe gtRecipe ? readGTRecipe(gtRecipe) : readSlots(slots);
+        if (data.outputs().isEmpty() || data.inputs().isEmpty()) {
+            return helper.createInternalError();
+        }
+        if (
+            data.inputs().size() > menu.getProcessingInputSlots().length ||
+                data.outputs().size() > menu.getProcessingOutputSlots().length
+        ) {
+            return helper.createUserErrorWithTooltip(Component.translatable(TOO_LARGE));
+        }
+        if (doTransfer) {
+            ((ISendToGTMachine) menu).sftcore$setGTRecipeInfo(data.info());
+            ((IVirtualCatalystEncoding) menu).sftcore$setVirtualCatalysts(data.catalysts());
+            EncodingHelper.encodeProcessingRecipe(menu, data.inputs(), data.outputs());
+        }
+        return null;
+    }
+
+    private static void clearGTRecipe(PatternEncodingTermMenu menu) {
+        ((ISendToGTMachine) menu).sftcore$setGTRecipeInfo(null);
+        ((IVirtualCatalystEncoding) menu).sftcore$setVirtualCatalysts(List.of());
+    }
+
+    private static RecipeData readGTRecipe(GTRecipe recipe) {
+        var inputs = new ArrayList<List<GenericStack>>();
+        var outputs = new ArrayList<GenericStack>();
+        var catalysts = new ArrayList<ItemStack>();
+        int circuit = 0;
+        for (var content : recipe.getInputContents(ItemRecipeCapability.CAP)) {
+            var ingredient = ItemRecipeCapability.CAP.of(content.content());
+            var stacks = ingredient.getItems();
+            if (stacks.length == 0) {
+                continue;
+            }
+            if (stacks[0].is(GTItems.PROGRAMMED_CIRCUIT.asItem())) {
+                circuit = IntCircuitBehaviour.getCircuitConfiguration(stacks[0]);
+            }
+            if (content.chance() == 0) {
+                catalysts.add(stacks[0].copyWithCount(1));
+            } else {
+                inputs.add(Arrays.stream(stacks).map(GenericStack::fromItemStack).toList());
+            }
+        }
+        for (var content : recipe.getInputContents(FluidRecipeCapability.CAP)) {
+            if (content.chance() > 0) {
+                var ingredient = FluidRecipeCapability.CAP.of(content.content());
+                inputs.add(Arrays.stream(ingredient.getFluids()).map(GenericStack::fromFluidStack).toList());
+            }
+        }
+        for (var content : recipe.getInputContents(ChemicalRecipeCapability.CAP)) {
+            if (content.chance() > 0) {
+                inputs.add(List.of(toGenericStack(ChemicalRecipeCapability.CAP.of(content.content()))));
+            }
+        }
+        for (var content : recipe.getOutputContents(ItemRecipeCapability.CAP)) {
+            var stacks = ItemRecipeCapability.CAP.of(content.content()).getItems();
+            if (content.chance() > 0 && stacks.length > 0) {
+                outputs.add(GenericStack.fromItemStack(stacks[0]));
+            }
+        }
+        for (var content : recipe.getOutputContents(FluidRecipeCapability.CAP)) {
+            var stacks = FluidRecipeCapability.CAP.of(content.content()).getFluids();
+            if (content.chance() > 0 && stacks.length > 0) {
+                outputs.add(GenericStack.fromFluidStack(stacks[0]));
+            }
+        }
+        for (var content : recipe.getOutputContents(ChemicalRecipeCapability.CAP)) {
+            if (content.chance() > 0) {
+                outputs.add(toGenericStack(ChemicalRecipeCapability.CAP.of(content.content())));
+            }
+        }
+        return new RecipeData(inputs, outputs, new ISendToGTMachine.RecipeInfo(recipe.recipeType, circuit), catalysts);
+    }
+
+    private static RecipeData readSlots(IRecipeSlotsView slots) {
+        var inputs = slots.getSlotViews(RecipeIngredientRole.INPUT).stream()
+            .map(
+                slot -> slot.getAllIngredients().map(ingredient -> toGenericStack(ingredient.getIngredient()))
+                    .filter(Objects::nonNull).toList()
+            )
+            .filter(stacks -> !stacks.isEmpty()).toList();
+        var outputs = slots.getSlotViews(RecipeIngredientRole.OUTPUT).stream()
+            .map(
+                slot -> slot.getDisplayedIngredient().map(ingredient -> toGenericStack(ingredient.getIngredient()))
+                    .orElse(null)
+            )
+            .filter(Objects::nonNull).toList();
+        return new RecipeData(inputs, outputs, null, List.of());
+    }
+
+    private static @Nullable GenericStack toGenericStack(Object ingredient) {
+        return switch (ingredient) {
+            case ItemStack stack -> stack.isEmpty() ? null : GenericStack.fromItemStack(stack);
+            case FluidStack stack -> stack.isEmpty() ? null : GenericStack.fromFluidStack(stack);
+            case ChemicalStack stack -> stack.isEmpty() ? null :
+                new GenericStack(MekanismKey.of(stack), stack.getAmount());
+            default -> null;
+        };
+    }
+
+    private record RecipeData(
+        List<List<GenericStack>> inputs, List<GenericStack> outputs,
+        @Nullable ISendToGTMachine.RecipeInfo info, List<ItemStack> catalysts
+    ) {}
+}

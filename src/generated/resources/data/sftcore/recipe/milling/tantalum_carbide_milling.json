@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/tantalum_carbide"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:tantalum_carbide_dust"
+    }
+  ]
+}

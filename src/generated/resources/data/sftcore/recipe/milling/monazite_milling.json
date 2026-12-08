@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:gems/monazite"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:monazite_dust"
+    }
+  ]
+}

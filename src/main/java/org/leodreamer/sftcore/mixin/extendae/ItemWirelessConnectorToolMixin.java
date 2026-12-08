@@ -1,19 +1,19 @@
 package org.leodreamer.sftcore.mixin.extendae;
 
-import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.feature.IWirelessAEMachine;
 import org.leodreamer.sftcore.common.data.lang.MixinTooltips;
 import org.leodreamer.sftcore.common.machine.GTWirelessControllerMachine;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.NbtOps;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 
+import com.glodblock.github.extendedae.common.EAESingletons;
 import com.glodblock.github.extendedae.common.items.ItemWirelessConnectTool;
 import com.glodblock.github.extendedae.common.tileentities.TileWirelessConnector;
+import it.unimi.dsi.fastutil.Pair;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 
@@ -31,7 +31,6 @@ public class ItemWirelessConnectorToolMixin extends Item {
             return super.useOn(context);
         }
         var stack = context.getItemInHand();
-        var tag = stack.getOrCreateTag();
 
         var pos = context.getClickedPos();
         var be = context.getLevel().getBlockEntity(pos);
@@ -40,11 +39,10 @@ public class ItemWirelessConnectorToolMixin extends Item {
             return InteractionResult.PASS; // let the original handle it
         }
 
-        var toTag = tag.get("to");
+        var locator = stack.get(EAESingletons.WIRELESS_LOCATOR);
 
         if (be instanceof GTWirelessControllerMachine) {
-            var posTag = BlockPos.CODEC.encodeStart(NbtOps.INSTANCE, pos).getOrThrow(false, SFTCore.LOGGER::error);
-            tag.put("to", posTag);
+            stack.set(EAESingletons.WIRELESS_LOCATOR, Pair.of(0L, GlobalPos.of(context.getLevel().dimension(), pos)));
 
             if (context.getLevel().isClientSide) {
                 player.displayClientMessage(
@@ -61,14 +59,15 @@ public class ItemWirelessConnectorToolMixin extends Item {
                 return InteractionResult.FAIL; // client
             }
 
-            var anotherPos = BlockPos.CODEC.parse(NbtOps.INSTANCE, toTag).result();
-
-            if (anotherPos.isEmpty()) {
+            if (
+                locator == null || locator.right() == null ||
+                    !context.getLevel().dimension().equals(locator.right().dimension())
+            ) {
                 player.displayClientMessage(Component.translatable(MixinTooltips.WIRELESS_MISSING), true);
                 return InteractionResult.FAIL;
             }
 
-            var targetPos = anotherPos.get();
+            var targetPos = locator.right().pos();
             var another = context.getLevel().getBlockEntity(targetPos);
 
             if (

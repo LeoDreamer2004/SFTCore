@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/graphene"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:graphene_plate"
+    }
+  ]
+}

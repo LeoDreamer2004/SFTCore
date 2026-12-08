@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/magnesium_diboride"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:magnesium_diboride_dust"
+    }
+  ]
+}

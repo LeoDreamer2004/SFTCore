@@ -2,12 +2,13 @@ package org.leodreamer.sftcore.common.data.recipe.utils;
 
 import org.leodreamer.sftcore.SFTCore;
 
+import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.data.recipe.CraftingComponent;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -19,7 +20,6 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.function.Consumer;
 
 public class SFTVanillaRecipeHelper {
 
@@ -30,6 +30,7 @@ public class SFTVanillaRecipeHelper {
         private boolean setMaterialInfoData = true;
         private final ArrayList<Object> recipe = new ArrayList<>();
         private ItemStack output;
+        private boolean missingIngredient;
 
         public ShapedRecipeBuilder(ResourceLocation id) {
             this.id = id;
@@ -74,9 +75,13 @@ public class SFTVanillaRecipeHelper {
                 obj == null ||
                     obj == Items.AIR ||
                     obj instanceof ItemStack stack && stack.isEmpty() ||
-                    obj instanceof ItemLike itemLike && itemLike.asItem() == Items.AIR
+                    obj instanceof ItemLike itemLike && itemLike.asItem() == Items.AIR ||
+                    obj instanceof MaterialEntry entry &&
+                        ChemicalHelper.getTag(entry.tagPrefix(), entry.material()) == null &&
+                        ChemicalHelper.get(entry.tagPrefix(), entry.material()).isEmpty()
             ) {
                 SFTCore.LOGGER.warn("Found empty ingredient '{}' in shaped recipe {}", sign, id);
+                missingIngredient = true;
                 return this;
             }
             recipe.add(sign);
@@ -97,7 +102,10 @@ public class SFTVanillaRecipeHelper {
             return output(new ItemStack(item, amount));
         }
 
-        public void save(Consumer<FinishedRecipe> provider) {
+        public void save(RecipeOutput provider) {
+            if (missingIngredient) {
+                return;
+            }
             if (id == null) {
                 SFTCore.LOGGER.warn("Recipe ID is not set for {}", output);
                 return;

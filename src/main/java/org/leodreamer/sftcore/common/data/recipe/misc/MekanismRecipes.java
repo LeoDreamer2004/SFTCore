@@ -4,24 +4,23 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.Tags;
 
 import com.simibubi.create.AllItems;
+import mekanism.common.registries.MekanismChemicals;
 import mekanism.common.registries.MekanismFluids;
-import mekanism.common.registries.MekanismGases;
 import mekanism.common.registries.MekanismItems;
 import mekanism.common.tags.MekanismTags;
 import mekanism.generators.common.registries.GeneratorsBlocks;
-import mekanism.generators.common.registries.GeneratorsGases;
+import mekanism.generators.common.registries.GeneratorsChemicals;
+import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -32,7 +31,7 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.MEKANISM_
 
 public final class MekanismRecipes {
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         SFTVanillaRecipeHelper.addShapedRecipe("turbine_casing")
             .pattern(" S ", "STS", " S ")
             .arg('S', MekanismTags.Items.INGOTS_STEEL)
@@ -200,7 +199,7 @@ public final class MekanismRecipes {
 
         SFTRecipeBuilder.of("pellet/polonium", MEKANISM_PROCESSING_RECIPES)
             .outputItems(MekanismItems.POLONIUM_PELLET)
-            .inputGas(MekanismGases.POLONIUM, 1000)
+            .inputChemical(MekanismChemicals.POLONIUM, 1000)
             .circuitMeta(4)
             .duration(120)
             .EUt(VA[HV])
@@ -208,7 +207,7 @@ public final class MekanismRecipes {
 
         SFTRecipeBuilder.of("pellet/plutonium", MEKANISM_PROCESSING_RECIPES)
             .outputItems(MekanismItems.PLUTONIUM_PELLET)
-            .inputGas(MekanismGases.PLUTONIUM, 1000)
+            .inputChemical(MekanismChemicals.PLUTONIUM, 1000)
             .circuitMeta(4)
             .duration(120)
             .EUt(VA[HV])
@@ -216,7 +215,7 @@ public final class MekanismRecipes {
 
         SFTRecipeBuilder.of("pellet/antimatter", MEKANISM_PROCESSING_RECIPES)
             .outputItems(MekanismItems.ANTIMATTER_PELLET)
-            .inputGas(MekanismGases.POLONIUM, 32000)
+            .inputChemical(MekanismChemicals.POLONIUM, 32000)
             .circuitMeta(5)
             .duration(300)
             .EUt(VA[HV])
@@ -232,16 +231,16 @@ public final class MekanismRecipes {
             .save(provider);
 
         SFTRecipeBuilder.of("chemical/fusion_fuel", MEKANISM_PROCESSING_RECIPES)
-            .outputGas(GeneratorsGases.FUSION_FUEL, 2000)
-            .inputGas(GeneratorsGases.DEUTERIUM, 1000)
-            .inputGas(GeneratorsGases.TRITIUM, 1000)
+            .outputChemical(GeneratorsChemicals.FUSION_FUEL, 2000)
+            .inputChemical(GeneratorsChemicals.DEUTERIUM, 1000)
+            .inputChemical(GeneratorsChemicals.TRITIUM, 1000)
             .circuitMeta(6)
             .duration(600)
             .EUt(VA[MV])
             .save(provider);
 
         SFTRecipeBuilder.of("chemical/energetic_fissile_fuel", MEKANISM_PROCESSING_RECIPES)
-            .outputGas(MekanismGases.FISSILE_FUEL, 8000)
+            .outputChemical(MekanismChemicals.FISSILE_FUEL, 8000)
             .inputFluids(UraniumHexafluoride.getFluid(8000))
             .notConsumable(MekanismItems.ANTIMATTER_PELLET)
             .circuitMeta(6)
@@ -264,7 +263,7 @@ public final class MekanismRecipes {
 
         CHEMICAL_RECIPES
             .recipeBuilder(SFTCore.id("uranium_hexafluoride"))
-            .outputFluids(MekanismFluids.URANIUM_HEXAFLUORIDE.getFluidStack(2000))
+            .outputFluids(MekanismFluids.URANIUM_HEXAFLUORIDE.asStack(2000))
             .inputItems(MekanismItems.FLUORITE_GEM)
             .inputItems(ingot, Uranium238, 2)
             .inputFluids(Oxygen.getFluid(200))
@@ -274,53 +273,53 @@ public final class MekanismRecipes {
             .save(provider);
 
         SFTRecipeBuilder.of("fusion", MEKANISM_NUCLEAR_REACTION_RECIPES)
-            .inputGas(GeneratorsGases.FUSION_FUEL, 1)
+            .inputChemical(GeneratorsChemicals.FUSION_FUEL, 1)
             .duration(4000)
             .EUt(-V[MV])
             .save(provider);
 
         SFTRecipeBuilder.of("fission_1", MEKANISM_NUCLEAR_REACTION_RECIPES)
-            .inputGas(MekanismGases.FISSILE_FUEL, 700)
-            .outputGas(MekanismGases.PLUTONIUM, 100)
+            .inputChemical(MekanismChemicals.FISSILE_FUEL, 700)
+            .outputChemical(MekanismChemicals.PLUTONIUM, 100)
             .circuitMeta(1)
             .duration(111000)
             .EUt(-V[MV])
             .save(provider);
 
         SFTRecipeBuilder.of("fission_1_fast", MEKANISM_NUCLEAR_REACTION_RECIPES)
-            .inputGas(MekanismGases.FISSILE_FUEL, 7000)
-            .outputGas(MekanismGases.PLUTONIUM, 3000)
+            .inputChemical(MekanismChemicals.FISSILE_FUEL, 7000)
+            .outputChemical(MekanismChemicals.PLUTONIUM, 3000)
             .circuitMeta(4)
             .duration(9700)
             .EUt(-V[MV])
             .save(provider);
 
         SFTRecipeBuilder.of("fission_2", MEKANISM_NUCLEAR_REACTION_RECIPES)
-            .inputGas(MekanismGases.FISSILE_FUEL, 700)
-            .outputGas(MekanismGases.POLONIUM, 100)
+            .inputChemical(MekanismChemicals.FISSILE_FUEL, 700)
+            .outputChemical(MekanismChemicals.POLONIUM, 100)
             .circuitMeta(2)
             .duration(111000)
             .EUt(-V[MV])
             .save(provider);
 
         SFTRecipeBuilder.of("fission_2_fast", MEKANISM_NUCLEAR_REACTION_RECIPES)
-            .inputGas(MekanismGases.FISSILE_FUEL, 7000)
-            .outputGas(MekanismGases.POLONIUM, 3000)
+            .inputChemical(MekanismChemicals.FISSILE_FUEL, 7000)
+            .outputChemical(MekanismChemicals.POLONIUM, 3000)
             .circuitMeta(5)
             .duration(9700)
             .EUt(-V[MV])
             .save(provider);
 
         SFTRecipeBuilder.of("fission_3", MEKANISM_NUCLEAR_REACTION_RECIPES)
-            .inputGas(MekanismGases.FISSILE_FUEL, 700)
-            .outputGas(MekanismGases.FISSILE_FUEL, 500)
+            .inputChemical(MekanismChemicals.FISSILE_FUEL, 700)
+            .outputChemical(MekanismChemicals.FISSILE_FUEL, 500)
             .circuitMeta(3)
             .duration(111000)
             .EUt(-V[MV])
             .save(provider);
     }
 
-    private static @NotNull BiConsumer<Object, Integer> bioFuel(Consumer<FinishedRecipe> provider) {
+    private static @NotNull BiConsumer<Object, Integer> bioFuel(RecipeOutput provider) {
         AtomicInteger id = new AtomicInteger(0);
 
         return (ingredient, amount) -> {

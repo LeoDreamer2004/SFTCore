@@ -28,7 +28,7 @@ public class FissionReactorBuilder implements ISimpleRelativePosition, ICubeShap
 
     @Override
     public Block clickAt() {
-        return GeneratorsBlocks.FISSION_REACTOR_CASING.getBlock();
+        return GeneratorsBlocks.FISSION_REACTOR_CASING.get();
     }
 
     @Override
@@ -109,8 +109,8 @@ public class FissionReactorBuilder implements ISimpleRelativePosition, ICubeShap
         BuildDimensions dimensions,
         InventorySnapshot inventory
     ) {
-        var fuelBlock = GeneratorsBlocks.FISSION_FUEL_ASSEMBLY.getBlock();
-        var rodBlock = GeneratorsBlocks.CONTROL_ROD_ASSEMBLY.getBlock();
+        var fuelBlock = GeneratorsBlocks.FISSION_FUEL_ASSEMBLY.get();
+        var rodBlock = GeneratorsBlocks.CONTROL_ROD_ASSEMBLY.get();
 
         var fuelItem = fuelBlock.asItem();
         var rodItem = rodBlock.asItem();
@@ -205,13 +205,13 @@ public class FissionReactorBuilder implements ISimpleRelativePosition, ICubeShap
                 for (int y = 1; y <= maxFuelHeight; y++) {
                     result.put(
                         new BlockPos(x, y, z),
-                        GeneratorsBlocks.FISSION_FUEL_ASSEMBLY.getBlock().defaultBlockState()
+                        GeneratorsBlocks.FISSION_FUEL_ASSEMBLY.get().defaultBlockState()
                     );
                 }
 
                 result.put(
                     new BlockPos(x, maxFuelHeight + 1, z),
-                    GeneratorsBlocks.CONTROL_ROD_ASSEMBLY.getBlock().defaultBlockState()
+                    GeneratorsBlocks.CONTROL_ROD_ASSEMBLY.get().defaultBlockState()
                 );
             }
         }

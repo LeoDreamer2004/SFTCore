@@ -1,7 +1,8 @@
 package org.leodreamer.sftcore.integration.ae2.logic;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 
 import appeng.api.implementations.blockentities.PatternContainerGroup;
 import appeng.api.stacks.AEItemKey;
@@ -29,24 +30,24 @@ public record AvailableGTRow(
         return new AvailableGTRow(item, title, tooltips, prompt, weight);
     }
 
-    public void write(FriendlyByteBuf stream) {
+    public void write(RegistryFriendlyByteBuf stream) {
         item.writeToPacket(stream);
-        stream.writeComponent(title);
+        ComponentSerialization.STREAM_CODEC.encode(stream, title);
         stream.writeVarInt(tooltips.size());
         for (var tooltip : tooltips) {
-            stream.writeComponent(tooltip);
+            ComponentSerialization.STREAM_CODEC.encode(stream, tooltip);
         }
         stream.writeUtf(prompt);
         stream.writeVarInt(weight);
     }
 
-    public static AvailableGTRow read(FriendlyByteBuf stream) {
+    public static AvailableGTRow read(RegistryFriendlyByteBuf stream) {
         var item = AEItemKey.fromPacket(stream);
-        var title = stream.readComponent();
+        var title = ComponentSerialization.STREAM_CODEC.decode(stream);
         var tooltipCount = stream.readVarInt();
         var tooltips = new ArrayList<Component>(tooltipCount);
         for (int i = 0; i < tooltipCount; i++) {
-            tooltips.add(stream.readComponent());
+            tooltips.add(ComponentSerialization.STREAM_CODEC.decode(stream));
         }
         var prompt = stream.readUtf();
         int weight = stream.readVarInt();

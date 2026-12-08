@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/red_steel"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:red_steel_plate"
+    }
+  ]
+}

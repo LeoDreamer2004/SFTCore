@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 
+import appeng.api.ids.AEComponents;
 import appeng.api.implementations.items.IMemoryCard;
 import appeng.items.tools.quartz.QuartzCuttingKnifeItem;
 import appeng.util.InteractionUtil;
@@ -39,7 +40,7 @@ public class MemoryCardUtils {
         var stack = player.getItemInHand(InteractionHand.MAIN_HAND);
         if (stack.getItem() instanceof IMemoryCard card) {
             // only can copy when in offhand
-            if (card.getData(stack).isEmpty()) {
+            if (!stack.has(AEComponents.EXPORTED_SETTINGS_SOURCE)) {
                 return CuttingResult.YES;
             } else {
                 return CuttingResult.DANGER;

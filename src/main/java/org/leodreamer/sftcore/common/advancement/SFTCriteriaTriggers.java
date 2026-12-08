@@ -11,7 +11,10 @@ import com.gregtechceu.gtceu.common.machine.multiblock.generator.LargeCombustion
 import com.gregtechceu.gtceu.common.machine.multiblock.generator.LargeTurbineMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
 
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.core.registries.Registries;
+
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 public final class SFTCriteriaTriggers {
 
@@ -42,28 +45,22 @@ public final class SFTCriteriaTriggers {
         new SimpleGTMachineTrigger<>("large_turbine_full_speed");
     // spotless:on
 
-    private static boolean registered = false;
-
     private SFTCriteriaTriggers() {}
 
-    public static void register() {
-        if (registered) {
-            return;
-        }
-
-        CriteriaTriggers.register(FORMED_GT_MULTIBLOCK);
-        CriteriaTriggers.register(SHARED_MULTIBLOCK_PART);
-        CriteriaTriggers.register(RECIPE_EXECUTED);
-        CriteriaTriggers.register(WIRE_BURNED);
-        CriteriaTriggers.register(MACHINE_EXPLODED);
-        CriteriaTriggers.register(DUCT_TAPED_MAINTENANCE);
-        CriteriaTriggers.register(MAX_CLEANROOM_CLEAN);
-        CriteriaTriggers.register(ACTIVE_TRANSFORMER_LASER);
-        CriteriaTriggers.register(ULTIMATE_BATTERY_FULL);
-        CriteriaTriggers.register(OXYGEN_BOOSTED_COMBUSTION);
-        CriteriaTriggers.register(CENTRAL_MONITOR_MODULE_INSTALLED);
-        CriteriaTriggers.register(LARGE_TURBINE_FULL_SPEED);
-
-        registered = true;
+    public static void register(IEventBus bus) {
+        bus.addListener((RegisterEvent event) -> event.register(Registries.TRIGGER_TYPE, helper -> {
+            helper.register(FormedGTMultiblockTrigger.ID, FORMED_GT_MULTIBLOCK);
+            helper.register(SHARED_MULTIBLOCK_PART.getId(), SHARED_MULTIBLOCK_PART);
+            helper.register(RecipeExecutedTrigger.ID, RECIPE_EXECUTED);
+            helper.register(WireBurnedTrigger.ID, WIRE_BURNED);
+            helper.register(MACHINE_EXPLODED.getId(), MACHINE_EXPLODED);
+            helper.register(DUCT_TAPED_MAINTENANCE.getId(), DUCT_TAPED_MAINTENANCE);
+            helper.register(MAX_CLEANROOM_CLEAN.getId(), MAX_CLEANROOM_CLEAN);
+            helper.register(ACTIVE_TRANSFORMER_LASER.getId(), ACTIVE_TRANSFORMER_LASER);
+            helper.register(ULTIMATE_BATTERY_FULL.getId(), ULTIMATE_BATTERY_FULL);
+            helper.register(OXYGEN_BOOSTED_COMBUSTION.getId(), OXYGEN_BOOSTED_COMBUSTION);
+            helper.register(CENTRAL_MONITOR_MODULE_INSTALLED.getId(), CENTRAL_MONITOR_MODULE_INSTALLED);
+            helper.register(LARGE_TURBINE_FULL_SPEED.getId(), LARGE_TURBINE_FULL_SPEED);
+        }));
     }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/niobium_titanium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:niobium_titanium_dust"
+    }
+  ]
+}

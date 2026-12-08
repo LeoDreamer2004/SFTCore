@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.mixin.ae2.block;
 
 import org.leodreamer.sftcore.integration.ae2.feature.IPromptProvider;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 
 import appeng.helpers.patternprovider.PatternProviderLogic;
@@ -41,12 +42,12 @@ public abstract class PatternProviderPartMixin implements IPromptProvider {
     }
 
     @Inject(method = "readFromNBT", at = @At("TAIL"), remap = false)
-    public void savePrompt(CompoundTag data, CallbackInfo ci) {
+    public void savePrompt(CompoundTag data, HolderLookup.Provider registries, CallbackInfo ci) {
         this.sftcore$prompt = data.getString(PROMPT_KEY);
     }
 
     @Inject(method = "writeToNBT", at = @At("TAIL"), remap = false)
-    public void loadPrompt(CompoundTag data, CallbackInfo ci) {
+    public void loadPrompt(CompoundTag data, HolderLookup.Provider registries, CallbackInfo ci) {
         if (!this.sftcore$prompt.isEmpty()) {
             data.putString(PROMPT_KEY, this.sftcore$prompt);
         }

@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/naquadah"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:naquadah_dust"
+    }
+  ]
+}

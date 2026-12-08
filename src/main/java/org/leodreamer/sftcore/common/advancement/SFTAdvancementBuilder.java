@@ -8,12 +8,14 @@ import org.leodreamer.sftcore.common.data.SFTAdvancements;
 import org.leodreamer.sftcore.util.RLUtils;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
-import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 
 import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.FrameType;
-import net.minecraft.advancements.RequirementsStrategy;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -30,7 +32,7 @@ public class SFTAdvancementBuilder {
     private final Advancement.Builder builder;
     private boolean show = true;
     private boolean hidden = false;
-    private FrameType frame = FrameType.TASK;
+    private AdvancementType frame = AdvancementType.TASK;
     private static final ResourceLocation BACKGROUND = SFTCore.id("textures/gui/base/advancement_background.png");
     public static final Object2ObjectArrayMap<String, String> LANG = new Object2ObjectArrayMap<>();
 
@@ -43,18 +45,18 @@ public class SFTAdvancementBuilder {
         return new SFTAdvancementBuilder(id);
     }
 
-    public SFTAdvancementBuilder parent(Advancement parent) {
+    public SFTAdvancementBuilder parent(AdvancementHolder parent) {
         builder.parent(parent);
         return this;
     }
 
-    public Advancement buildAndRegister() {
+    public AdvancementHolder buildAndRegister() {
         var advancement = builder.build(SFTCore.id(id));
         SFTAdvancements.ADVANCEMENTS.add(advancement);
         return advancement;
     }
 
-    /// ---------- Display ---------- ///
+    /// ---------- Display ----------
 
     public SFTAdvancementBuilder show(boolean show) {
         this.show = show;
@@ -70,17 +72,17 @@ public class SFTAdvancementBuilder {
         return this;
     }
 
-    public SFTAdvancementBuilder frame(FrameType frame) {
+    public SFTAdvancementBuilder frame(AdvancementType frame) {
         this.frame = frame;
         return this;
     }
 
     public SFTAdvancementBuilder goal() {
-        return frame(FrameType.GOAL);
+        return frame(AdvancementType.GOAL);
     }
 
     public SFTAdvancementBuilder challenge() {
-        return frame(FrameType.CHALLENGE);
+        return frame(AdvancementType.CHALLENGE);
     }
 
     public SFTAdvancementBuilder display(ItemLike icon, String title, String description) {
@@ -102,15 +104,15 @@ public class SFTAdvancementBuilder {
         return this;
     }
 
-    /// ---------- Criteria ---------- ///
+    /// ---------- Criteria ----------
 
-    public SFTAdvancementBuilder criterion(String key, CriterionTriggerInstance instance) {
+    public SFTAdvancementBuilder criterion(String key, Criterion<?> instance) {
         builder.addCriterion(key, instance);
         return this;
     }
 
     public SFTAdvancementBuilder any() {
-        builder.requirements(RequirementsStrategy.OR);
+        builder.requirements(AdvancementRequirements.Strategy.OR);
         return this;
     }
 
@@ -144,7 +146,7 @@ public class SFTAdvancementBuilder {
         return criterion(trigger.getId().getPath(), trigger.instance());
     }
 
-    public SFTAdvancementBuilder form(MachineDefinition controller) {
+    public SFTAdvancementBuilder form(MachineEntry<? extends MachineDefinition> controller) {
         var id = controller.getId();
         return criterion(
             "formed_" + rlToStr(controller.getId()),
@@ -152,9 +154,9 @@ public class SFTAdvancementBuilder {
         );
     }
 
-    public SFTAdvancementBuilder recipeExecute(GTRecipeType recipeType, String... recipeIds) {
+    public SFTAdvancementBuilder recipeExecute(GTRecipeTypeEntry recipeType, String... recipeIds) {
         // execute_{recipeType}_{recipeId}*
-        var typeId = recipeType.registryName;
+        var typeId = recipeType.getId();
 
         return criterion(
             "execute_" + rlToStr(typeId) + "_" + String.join("_", recipeIds),

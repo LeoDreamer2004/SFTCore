@@ -2,72 +2,63 @@ package org.leodreamer.sftcore.integration.ae2.logic;
 
 import org.leodreamer.sftcore.common.data.SFTItems;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 
 import appeng.api.crafting.PatternDetailsHelper;
+import appeng.api.ids.AEComponents;
 import appeng.api.inventories.InternalInventory;
 import appeng.core.definitions.AEItems;
 import appeng.core.localization.PlayerMessages;
 import appeng.helpers.patternprovider.PatternProviderLogic;
-import appeng.util.inv.AppEngInternalInventory;
 import appeng.util.inv.PlayerInternalInventory;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+
 /**
  * A proxy for {@link InternalInventory} which can be operated by Memory Card.
- * This will use the NBT format defined in {@link PatternProviderLogic}
+ * Uses AE2's exported pattern component so settings can be pasted into ordinary pattern providers.
  */
 public record MemoryCardPatternInventoryProxy(InternalInventory inventory, Level level) {
-
-    private static final String KEY = PatternProviderLogic.NBT_MEMORY_CARD_PATTERNS;
 
     /**
      * From {@link appeng.helpers.patternprovider.PatternProviderLogic#exportSettings},
      * but without wildcard patterns.
      * <p>
-     * HACKY! We are manually simulating {@link AppEngInternalInventory#writeToNBT} here
-     * to adapt inventory defined in GTM Machine.
      */
-    public void exportSettings(CompoundTag output) {
+    public void exportSettings(DataComponentMap.Builder output) {
         if (inventory.isEmpty()) {
-            output.remove(KEY);
             return;
         }
 
-        var items = new ListTag();
+        var items = new ArrayList<ItemStack>(inventory.size());
         for (int i = 0; i < inventory.size(); i++) {
             var stack = inventory.getStackInSlot(i);
-            if (!stack.isEmpty() && !stack.is(SFTItems.WILDCARD_PATTERN.asItem())) {
-                CompoundTag itemTag = new CompoundTag();
-                itemTag.putInt("Slot", i);
-                items.add(stack.save(itemTag));
-            }
+            items.add(stack.is(SFTItems.WILDCARD_PATTERN.asItem()) ? ItemStack.EMPTY : stack.copy());
         }
-        output.put(KEY, items);
+        output.set(AEComponents.EXPORTED_PATTERNS, ItemContainerContents.fromItems(items));
     }
 
     /**
      * Totally same with {@link appeng.helpers.patternprovider.PatternProviderLogic#importSettings}.
      * Wildcard patterns don't support importing
      */
-    public void importSettings(CompoundTag input, @Nullable Player player) {
-        if (player != null && input.contains(KEY) && !player.level().isClientSide) {
+    public void importSettings(DataComponentMap input, @Nullable Player player) {
+        var desiredPatterns = input.get(AEComponents.EXPORTED_PATTERNS);
+        if (player != null && desiredPatterns != null && !player.level().isClientSide) {
             clearPatterns(player);
-
-            var desiredPatterns = new AppEngInternalInventory(inventory.size());
-            desiredPatterns.readFromNBT(input, KEY);
 
             // restore from blank patterns in the player inv
             var playerInv = player.getInventory();
             var blankPatternsAvailable = player.getAbilities().instabuild ? Integer.MAX_VALUE :
                 playerInv.countItem(AEItems.BLANK_PATTERN.asItem());
             var blankPatternsUsed = 0;
-            for (int i = 0; i < desiredPatterns.size(); i++) {
-                var pattern = PatternDetailsHelper.decodePattern(desiredPatterns.getStackInSlot(i), level, true);
+            for (var desiredPattern : desiredPatterns.nonEmptyItems()) {
+                var pattern = PatternDetailsHelper.decodePattern(desiredPattern, level);
                 if (pattern == null) {
                     continue; // skip junk / broken recipes
                 }

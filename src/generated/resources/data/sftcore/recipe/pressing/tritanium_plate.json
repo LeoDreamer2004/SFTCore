@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/tritanium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:tritanium_plate"
+    }
+  ]
+}

@@ -1,22 +1,27 @@
 package org.leodreamer.sftcore.common.advancement.trigger;
 
+import lombok.Getter;
 import org.leodreamer.sftcore.SFTCore;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import java.util.Optional;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+@Getter
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class SimpleAnyTrigger extends SimpleCriterionTrigger<SimpleAnyTrigger.Instance> {
 
     protected final ResourceLocation id;
-    protected Instance instance;
 
     public SimpleAnyTrigger(ResourceLocation id) {
         this.id = id;
@@ -27,39 +32,24 @@ public class SimpleAnyTrigger extends SimpleCriterionTrigger<SimpleAnyTrigger.In
     }
 
     @Override
-    public ResourceLocation getId() {
-        return id;
+    public Codec<Instance> codec() {
+        return Instance.CODEC;
     }
 
-    @Override
-    protected Instance createInstance(
-        JsonObject json,
-        ContextAwarePredicate player,
-        DeserializationContext context
-    ) {
-        return instance();
-    }
-
-    public Instance instance() {
-        if (instance == null) {
-            instance = new Instance();
-        }
-        return instance;
+    public Criterion<Instance> instance() {
+        return createCriterion(new Instance(Optional.empty()));
     }
 
     public void trigger(ServerPlayer player) {
         this.trigger(player, instance -> true);
     }
 
-    public class Instance extends AbstractCriterionTriggerInstance {
+    public record Instance(Optional<ContextAwarePredicate> player) implements SimpleInstance {
 
-        public Instance() {
-            super(id, ContextAwarePredicate.ANY);
-        }
-
-        @Override
-        public JsonObject serializeToJson(SerializationContext context) {
-            return super.serializeToJson(context);
-        }
+        public static final Codec<Instance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Instance::player)
+            ).apply(instance, Instance::new)
+        );
     }
 }

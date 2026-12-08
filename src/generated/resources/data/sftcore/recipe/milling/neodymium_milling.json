@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/neodymium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:neodymium_dust"
+    }
+  ]
+}

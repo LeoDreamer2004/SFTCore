@@ -8,26 +8,30 @@ import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.common.Tags;
 
 import com.blakebr0.extendedcrafting.init.ModItems;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.api.data.recipe.*;
 import com.simibubi.create.content.fluids.transfer.FillingRecipe;
+import com.simibubi.create.content.kinetics.crusher.CrushingRecipe;
 import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
+import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
 import com.simibubi.create.content.kinetics.press.PressingRecipe;
 import com.simibubi.create.content.kinetics.saw.CuttingRecipe;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
+import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
+import net.neoforged.neoforge.common.Tags;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 
@@ -38,11 +42,12 @@ public class SFTCreateRecipeGen {
 
     static class Pressing extends PressingRecipeGen {
 
-        public Pressing(PackOutput output) {
-            super(output, SFTCore.MOD_ID);
+        public Pressing(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
+            super(output, lookup, SFTCore.MOD_ID);
         }
 
-        List<GeneratedRecipe> GT_PLATES = genGTTransform("plate", TagPrefix.ingot, TagPrefix.plate, this::create);
+        List<GeneratedRecipe> GT_PLATES = SFTCreateRecipeGen
+            .<PressingRecipe>genGTTransform("plate", TagPrefix.ingot, TagPrefix.plate, this::create);
 
         GeneratedRecipe BLACK_IRON = create(
             "black_iron",
@@ -52,8 +57,8 @@ public class SFTCreateRecipeGen {
 
     static class Deploying extends DeployingRecipeGen {
 
-        public Deploying(PackOutput output) {
-            super(output, SFTCore.MOD_ID);
+        public Deploying(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
+            super(output, lookup, SFTCore.MOD_ID);
         }
 
         GeneratedRecipe FLUX_DUST = create(
@@ -69,33 +74,36 @@ public class SFTCreateRecipeGen {
 
     static class Milling extends MillingRecipeGen {
 
-        public Milling(PackOutput output) {
-            super(output, SFTCore.MOD_ID);
+        public Milling(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
+            super(output, lookup, SFTCore.MOD_ID);
         }
 
-        List<GeneratedRecipe> GT_INGOT_DUSTS = genGTTransform("milling", TagPrefix.ingot, TagPrefix.dust, this::create);
+        List<GeneratedRecipe> GT_INGOT_DUSTS = SFTCreateRecipeGen
+            .<MillingRecipe>genGTTransform("milling", TagPrefix.ingot, TagPrefix.dust, this::create);
 
-        List<GeneratedRecipe> GT_GEM_DUSTS = genGTTransform("milling", TagPrefix.gem, TagPrefix.dust, this::create);
+        List<GeneratedRecipe> GT_GEM_DUSTS = SFTCreateRecipeGen
+            .<MillingRecipe>genGTTransform("milling", TagPrefix.gem, TagPrefix.dust, this::create);
     }
 
     static class Crushing extends CrushingRecipeGen {
 
-        public Crushing(PackOutput output) {
-            super(output, SFTCore.MOD_ID);
+        public Crushing(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
+            super(output, lookup, SFTCore.MOD_ID);
         }
 
-        List<GeneratedRecipe> GT_INGOT_DUSTS = genGTTransform(
+        List<GeneratedRecipe> GT_INGOT_DUSTS = SFTCreateRecipeGen.<CrushingRecipe>genGTTransform(
             "crushing", TagPrefix.ingot, TagPrefix.dust,
             this::create
         );
 
-        List<GeneratedRecipe> GT_GEM_DUSTS = genGTTransform("crushing", TagPrefix.gem, TagPrefix.dust, this::create);
+        List<GeneratedRecipe> GT_GEM_DUSTS = SFTCreateRecipeGen
+            .<CrushingRecipe>genGTTransform("crushing", TagPrefix.gem, TagPrefix.dust, this::create);
     }
 
     static class SequencedAssembly extends SequencedAssemblyRecipeGen {
 
-        public SequencedAssembly(PackOutput output) {
-            super(output, SFTCore.MOD_ID);
+        public SequencedAssembly(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
+            super(output, lookup, SFTCore.MOD_ID);
         }
 
         GeneratedRecipe UU_MATTER = create(
@@ -129,13 +137,13 @@ public class SFTCreateRecipeGen {
         );
     }
 
-    private static <T extends ProcessingRecipe<?>> List<GeneratedRecipe> genGTTransform(
+    private static <T extends StandardProcessingRecipe<?>> List<GeneratedRecipe> genGTTransform(
         String idSuffix,
-        TagPrefix from,
-        TagPrefix to,
-        BiFunction<String, UnaryOperator<ProcessingRecipeBuilder<T>>, GeneratedRecipe> createFactory
+        Holder<TagPrefix> from,
+        Holder<TagPrefix> to,
+        BiFunction<String, UnaryOperator<StandardProcessingRecipe.Builder<T>>, GeneratedRecipe> createFactory
     ) {
-        return GTRegistries.MATERIALS.values().stream()
+        return GTRegistries.MATERIALS.stream()
             .filter(
                 material -> material.shouldGenerateRecipesFor(to) &&
                     !ChemicalHelper.get(from, material).isEmpty()

@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/plutonium_241"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:plutonium_241_plate"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/borosilicate_glass"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:borosilicate_glass_dust"
+    }
+  ]
+}

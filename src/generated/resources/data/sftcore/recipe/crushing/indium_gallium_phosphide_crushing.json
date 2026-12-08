@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/indium_gallium_phosphide"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:indium_gallium_phosphide_dust"
+    }
+  ]
+}

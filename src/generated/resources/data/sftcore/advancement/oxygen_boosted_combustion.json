@@ -1,0 +1,27 @@
+{
+  "parent": "sftcore:oil",
+  "criteria": {
+    "oxygen_combustion_engine": {
+      "trigger": "sftcore:oxygen_combustion_engine"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.oxygen_boosted_combustion.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:large_combustion_engine"
+    },
+    "title": {
+      "translate": "advancements.sftcore.oxygen_boosted_combustion.title"
+    }
+  },
+  "requirements": [
+    [
+      "oxygen_combustion_engine"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

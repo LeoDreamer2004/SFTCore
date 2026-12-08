@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/maraging_steel_300"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:maraging_steel_300_dust"
+    }
+  ]
+}

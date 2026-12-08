@@ -95,7 +95,7 @@ public class FusionReactorBuilder
 
     @Override
     public Block controllerBlock() {
-        return GeneratorsBlocks.FUSION_REACTOR_CONTROLLER.getBlock();
+        return GeneratorsBlocks.FUSION_REACTOR_CONTROLLER.get();
     }
 
     @Override

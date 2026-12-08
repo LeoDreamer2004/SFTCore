@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/aluminium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:aluminium_dust"
+    }
+  ]
+}

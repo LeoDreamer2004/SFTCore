@@ -57,7 +57,7 @@ public record WirelessGrid(
 
     public static CompoundTag encode(WirelessGrid grid) {
         Tag tag = CODEC.encodeStart(NbtOps.INSTANCE, grid)
-            .getOrThrow(false, error -> {});
+            .getOrThrow();
 
         if (tag instanceof CompoundTag compoundTag) {
             return compoundTag;
@@ -68,7 +68,7 @@ public record WirelessGrid(
 
     public static WirelessGrid decode(CompoundTag tag) {
         return CODEC.parse(NbtOps.INSTANCE, tag)
-            .getOrThrow(false, error -> {});
+            .getOrThrow();
     }
 
     private List<BlockPos> orderedMembers() {

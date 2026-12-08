@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.common.item.terminal;
 
+import org.leodreamer.sftcore.common.data.SFTDataComponents;
 import org.leodreamer.sftcore.common.item.terminal.builder.IMekMultiblockBuilder;
 import org.leodreamer.sftcore.common.item.terminal.builder.impl.*;
 import org.leodreamer.sftcore.common.item.terminal.gui.MekTerminalTab;
@@ -48,23 +49,15 @@ public final class MekBuilderRegistry {
         return ENTRIES.values();
     }
 
-    private static final String TAG_SELECTED = "selected";
-
     public static void setSelected(ItemStack terminal, IMekMultiblockBuilder builder) {
-        terminal.getOrCreateTag().putString(TAG_SELECTED, builder.id().toString());
+        terminal.set(SFTDataComponents.MEK_SELECTED_BUILDER, builder.id());
     }
 
     public static Entry<?> selected(ItemStack terminal) {
-        var selected = terminal.getOrCreateTag().getString(TAG_SELECTED);
-
-        if (!selected.isEmpty()) {
-            var id = ResourceLocation.tryParse(selected);
-            if (id != null) {
-                var entry = ENTRIES.get(id);
-                if (entry != null) {
-                    return entry;
-                }
-            }
+        var selected = terminal.get(SFTDataComponents.MEK_SELECTED_BUILDER);
+        var entry = ENTRIES.get(selected);
+        if (entry != null) {
+            return entry;
         }
         return INDUCTION_MATRIX; // fallback
     }

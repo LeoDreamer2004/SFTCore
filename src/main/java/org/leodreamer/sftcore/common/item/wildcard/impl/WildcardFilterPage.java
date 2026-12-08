@@ -30,7 +30,8 @@ public class WildcardFilterPage extends WildcardComponentPage<WildcardFilterComp
     ) {
         super(
             "filter", logic.getFilterComponents(), syncManager,
-            WildcardComponentCodecs::readFilters, WildcardComponentCodecs::writeFilters
+            tag -> WildcardComponentCodecs.readFilters(tag, logic.getRegistries()),
+            (tag, components) -> WildcardComponentCodecs.writeFilters(tag, components, logic.getRegistries())
         );
         register("add_single", SimpleFilterComponent::empty, SimpleFilterComponent.LABEL, ADD_SINGLE_TOOLTIP);
         register("add_property", PropertyFilterComponent::empty, PropertyFilterComponent.LABEL, ADD_PROPERTY_TOOLTIP);

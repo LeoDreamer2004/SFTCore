@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/sugar"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:sugar"
+    }
+  ]
+}

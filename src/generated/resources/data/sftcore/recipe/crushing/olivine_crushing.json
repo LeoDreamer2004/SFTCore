@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/olivine"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:olivine_dust"
+    }
+  ]
+}

@@ -2,13 +2,11 @@ package org.leodreamer.sftcore.common.data;
 
 import org.leodreamer.sftcore.common.data.recipe.misc.*;
 
-import net.minecraft.data.recipes.FinishedRecipe;
-
-import java.util.function.Consumer;
+import net.minecraft.data.recipes.RecipeOutput;
 
 public class SFTRecipes {
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         VanillaRecipes.init(provider);
         CommonGTRecipes.init(provider);
         CustomGTRecipes.init(provider);

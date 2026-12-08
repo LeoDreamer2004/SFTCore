@@ -7,7 +7,6 @@ import org.leodreamer.sftcore.common.advancement.SFTAdvancementBuilder;
 import org.leodreamer.sftcore.integration.ponder.SFTPonderPlugin;
 import org.leodreamer.sftcore.util.ReflectUtils;
 
-import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.data.lang.LangHandler;
 
 import com.tterrag.registrate.providers.RegistrateLangProvider;
@@ -16,27 +15,6 @@ import net.createmod.ponder.foundation.PonderIndex;
 public class SFTLangHandler extends LangHandler {
 
     public static void init(RegistrateLangProvider provider) {
-        // recipe types autogen
-        // I wonder why gt cannot generate them for me...
-        for (var k : GTRegistries.RECIPE_TYPES.keys()) {
-            if (k.getNamespace().equals(SFTCore.MOD_ID)) {
-                provider.add(
-                    "%s.%s".formatted(SFTCore.MOD_ID, k.getPath()),
-                    RegistrateLangProvider.toEnglishName(k.getPath())
-                );
-            }
-        }
-
-        // materials either
-        for (var k : GTRegistries.MATERIALS.keys()) {
-            if (k.getNamespace().equals(SFTCore.MOD_ID)) {
-                provider.add(
-                    "material.%s.%s".formatted(SFTCore.MOD_ID, k.getPath()),
-                    RegistrateLangProvider.toEnglishName(k.getPath())
-                );
-            }
-        }
-
         for (var entry : SFTTooltipsBuilder.LANG.entrySet()) {
             provider.add(entry.getKey(), entry.getValue());
         }
@@ -57,7 +35,7 @@ public class SFTLangHandler extends LangHandler {
         PonderIndex.addPlugin(new SFTPonderPlugin());
         PonderIndex.getLangAccess().provideLang(SFTCore.MOD_ID, provider::add);
 
-        //// Cover the tooltip of GTCEu ////
+        //// Cover the tooltip of GTCEu
 
         // circuit
         provider.add("item.gtceu.basic_integrated_circuit.tooltip.0", "§7Cheaper Circuits");

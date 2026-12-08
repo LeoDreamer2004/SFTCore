@@ -1,0 +1,47 @@
+package org.leodreamer.sftcore.common.data;
+
+import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.item.cepattern.CEPatternData;
+
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.component.CustomData;
+
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class SFTDataComponents {
+
+    private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister
+        .createDataComponents(Registries.DATA_COMPONENT_TYPE, SFTCore.MOD_ID);
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CEPatternData>> CE_PATTERN = COMPONENTS
+        .registerComponentType(
+            "ce_pattern", builder -> builder.persistent(CEPatternData.CODEC)
+                .networkSynchronized(ByteBufCodecs.fromCodec(CEPatternData.CODEC))
+        );
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> WILDCARD_PATTERN = COMPONENTS
+        .registerComponentType(
+            "wildcard_pattern", builder -> builder.persistent(CustomData.CODEC)
+                .networkSynchronized(ByteBufCodecs.COMPOUND_TAG.map(CustomData::of, CustomData::copyTag))
+        );
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> MEK_TERMINAL_CONFIG = COMPONENTS
+        .registerComponentType(
+            "mek_terminal_config", builder -> builder.persistent(CustomData.CODEC)
+                .networkSynchronized(ByteBufCodecs.COMPOUND_TAG.map(CustomData::of, CustomData::copyTag))
+        );
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> MEK_SELECTED_BUILDER = COMPONENTS
+        .registerComponentType(
+            "mek_selected_builder", builder -> builder.persistent(ResourceLocation.CODEC)
+                .networkSynchronized(ResourceLocation.STREAM_CODEC)
+        );
+
+    private SFTDataComponents() {}
+
+    public static void register(IEventBus bus) {
+        COMPONENTS.register(bus);
+    }
+}

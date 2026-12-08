@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/andradite"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:andradite_dust"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/magnalium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:magnalium_plate"
+    }
+  ]
+}

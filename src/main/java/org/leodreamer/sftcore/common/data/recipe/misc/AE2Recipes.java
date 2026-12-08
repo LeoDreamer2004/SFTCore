@@ -12,24 +12,20 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
-import net.minecraft.data.recipes.FinishedRecipe;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
 import appeng.datagen.providers.tags.ConventionTags;
-import com.glodblock.github.extendedae.common.EPPItemAndBlock;
+import com.glodblock.github.extendedae.common.EAESingletons;
 import com.simibubi.create.AllBlocks;
 import gripe._90.megacells.definition.MEGABlocks;
 import gripe._90.megacells.definition.MEGAItems;
 import mekanism.common.registries.MekanismItems;
 import net.pedroksl.advanced_ae.common.definitions.AAEBlocks;
 import net.pedroksl.advanced_ae.common.definitions.AAEItems;
-
-import java.util.function.Consumer;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -43,7 +39,7 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LARGE_INS
 
 public final class AE2Recipes {
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         CERTUS_QUARTZ_CHARGE_RECIPES.recipeBuilder("certus_quartz_charge")
             .inputItems(gem, CertusQuartz, 32)
             .inputFluids(GTMaterials.Water.getFluid(1000))
@@ -85,7 +81,7 @@ public final class AE2Recipes {
             .arg('B', AEItems.WIRELESS_RECEIVER)
             .arg('C', ConventionTags.SMART_DENSE_CABLE)
             .arg('D', HULL[MV])
-            .output(EPPItemAndBlock.WIRELESS_CONNECTOR, 4)
+            .output(EAESingletons.WIRELESS_CONNECTOR, 4)
             .save(provider);
 
         SFTVanillaRecipeHelper.addShapedRecipe("reaction_chamber")
@@ -132,7 +128,7 @@ public final class AE2Recipes {
         var sink = RLUtils.getItemById(IntegrateMods.COOK, "sink");
 
         if (sink != null) {
-            var waterCell = getInfinityCell('f', "minecraft:water");
+            var waterCell = EAESingletons.INFINITY_WATER_CELL.getDefaultInstance();
             ASSEMBLER_RECIPES
                 .recipeBuilder(SFTCore.id("water_cell"))
                 .outputItems(waterCell)
@@ -145,7 +141,7 @@ public final class AE2Recipes {
                 .save(provider);
         }
 
-        var cobblestoneCell = getInfinityCell('i', "minecraft:cobblestone");
+        var cobblestoneCell = EAESingletons.INFINITY_COBBLESTONE_CELL.getDefaultInstance();
 
         ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("cobblestone_cell"))
             .outputItems(cobblestoneCell)
@@ -158,7 +154,7 @@ public final class AE2Recipes {
             .EUt(VA[LV])
             .save(provider);
 
-        var lavaCell = getInfinityCell('f', "minecraft:lava");
+        var lavaCell = SFTItems.INFINITY_LAVA_CELL.asStack();
         ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("lava_cell"))
             .outputItems(lavaCell)
             .inputItems(AllBlocks.FLUID_TANK.asItem(), 36)
@@ -218,8 +214,8 @@ public final class AE2Recipes {
             .inputItems(DUAL_IMPORT_HATCH[LuV], 1)
             .inputItems(EMITTER_LuV, 1)
             .inputItems(CustomTags.LuV_CIRCUITS, 4)
-            .inputItems(EPPItemAndBlock.EX_PATTERN_PROVIDER.asItem(), 4)
-            .inputItems(EPPItemAndBlock.EX_INTERFACE.asItem(), 2)
+            .inputItems(EAESingletons.EX_PATTERN_PROVIDER.asItem(), 4)
+            .inputItems(EAESingletons.EX_INTERFACE.asItem(), 2)
             .inputItems(AEItems.SPEED_CARD.asItem(), 16)
             .inputItems(AEItems.CAPACITY_CARD.asItem(), 4)
             .inputItems(wireGtSingle, SamariumIronArsenicOxide, 32)
@@ -234,7 +230,7 @@ public final class AE2Recipes {
             .duration(600).EUt(VA[LuV]).save(provider);
     }
 
-    private static void inscribe(Consumer<FinishedRecipe> provider, String id, Item ingredient, Item processor) {
+    private static void inscribe(RecipeOutput provider, String id, Item ingredient, Item processor) {
         LARGE_INSCRIBER.recipeBuilder(SFTCore.id("inscriber/" + id))
             .inputItems(ingredient, 16)
             .inputItems(AEItems.SILICON.asItem(), 12)
@@ -243,16 +239,5 @@ public final class AE2Recipes {
             .duration(100)
             .EUt(VA[MV])
             .save(provider);
-    }
-
-    public static ItemStack getInfinityCell(char type, String id) {
-        var cell = new ItemStack(EPPItemAndBlock.INFINITY_CELL);
-        var record = new CompoundTag();
-        record.putString("#c", "ae2:" + type);
-        record.putString("id", id);
-        var nbt = new CompoundTag();
-        nbt.put("record", record);
-        cell.setTag(nbt);
-        return cell;
     }
 }

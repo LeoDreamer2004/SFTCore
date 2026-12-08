@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 
 import appeng.core.definitions.AEBlocks;
@@ -19,8 +19,6 @@ import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.registries.MekanismItems;
 import mekanism.common.tier.FactoryTier;
 import mekanism.generators.common.registries.GeneratorsBlocks;
-
-import java.util.function.Consumer;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -37,7 +35,7 @@ import static org.leodreamer.sftcore.common.data.machine.SFTMultiMachines.*;
 
 public final class ControllerRecipes {
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         SFTVanillaRecipeHelper.addShapedRecipe("mega_blast_furnace")
             .pattern("ABA", "CDC", "EFE")
             .arg('A', new MaterialEntry(spring, Naquadah))
@@ -46,7 +44,7 @@ public final class ControllerRecipes {
             .arg('D', ELECTRIC_BLAST_FURNACE)
             .arg('E', new MaterialEntry(plateDense, NaquadahAlloy))
             .arg('F', new MaterialEntry(wireGtQuadruple, UraniumRhodiumDinaquadide))
-            .output(MEGA_BLAST_FURNACE.asStack())
+            .output(ROTARY_HEARTH_FURNACE.asStack())
             .save(provider);
 
         SFTVanillaRecipeHelper.addShapedRecipe("mega_vacuum_freezer")

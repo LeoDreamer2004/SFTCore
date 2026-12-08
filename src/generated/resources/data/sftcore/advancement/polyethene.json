@@ -1,0 +1,43 @@
+{
+  "parent": "sftcore:aluminum",
+  "criteria": {
+    "execute_gtceu_chemical_reactor_polyethylene_from_air_polyethylene_from_oxygen": {
+      "conditions": {
+        "recipes": [
+          "gtceu:chemical_reactor/polyethylene_from_oxygen",
+          "gtceu:chemical_reactor/polyethylene_from_air"
+        ]
+      },
+      "trigger": "sftcore:recipe_executed"
+    },
+    "execute_gtceu_large_chemical_reactor_polyethylene_from_tetrachloride_air_polyethylene_from_tetrachloride_oxygen": {
+      "conditions": {
+        "recipes": [
+          "gtceu:large_chemical_reactor/polyethylene_from_tetrachloride_oxygen",
+          "gtceu:large_chemical_reactor/polyethylene_from_tetrachloride_air"
+        ]
+      },
+      "trigger": "sftcore:recipe_executed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.polyethene.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:polyethylene_ingot"
+    },
+    "title": {
+      "translate": "advancements.sftcore.polyethene.title"
+    }
+  },
+  "requirements": [
+    [
+      "execute_gtceu_chemical_reactor_polyethylene_from_air_polyethylene_from_oxygen",
+      "execute_gtceu_large_chemical_reactor_polyethylene_from_tetrachloride_air_polyethylene_from_tetrachloride_oxygen"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

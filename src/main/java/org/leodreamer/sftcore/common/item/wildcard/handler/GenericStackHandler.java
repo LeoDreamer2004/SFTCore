@@ -31,7 +31,7 @@ public class GenericStackHandler extends CustomItemStackHandler {
             return null;
         }
         if (stack.getItem() instanceof BucketItem bucket) {
-            return new GenericStack(AEFluidKey.of(bucket.getFluid()), amount);
+            return new GenericStack(AEFluidKey.of(bucket.content), amount);
         }
         var key = AEItemKey.of(stack);
         return key == null ? null : new GenericStack(key, amount);

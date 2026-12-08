@@ -1,0 +1,34 @@
+{
+  "parent": "sftcore:naquadah_alloy",
+  "criteria": {
+    "has_gtceu_stem_cells": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:stem_cells"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.stem_cells.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:stem_cells"
+    },
+    "title": {
+      "translate": "advancements.sftcore.stem_cells.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_gtceu_stem_cells"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

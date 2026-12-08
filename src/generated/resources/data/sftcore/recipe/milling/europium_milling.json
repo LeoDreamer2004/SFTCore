@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/europium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:europium_dust"
+    }
+  ]
+}

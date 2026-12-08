@@ -5,7 +5,7 @@ import net.minecraft.world.level.ItemLike;
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
 import appeng.core.definitions.AEParts;
-import com.glodblock.github.extendedae.common.EPPItemAndBlock;
+import com.glodblock.github.extendedae.common.EAESingletons;
 import gripe._90.megacells.definition.MEGABlocks;
 import lombok.Getter;
 import mekanism.common.content.blocktype.FactoryType;
@@ -66,8 +66,8 @@ public enum SFTPonderGroup {
     PATTERN_PROVIDER(
         AEBlocks.PATTERN_PROVIDER,
         AEParts.PATTERN_PROVIDER,
-        EPPItemAndBlock.EX_PATTERN_PROVIDER,
-        EPPItemAndBlock.EX_PATTERN_PROVIDER_PART,
+        EAESingletons.EX_PATTERN_PROVIDER,
+        EAESingletons.EX_PATTERN_PROVIDER_PART,
         MEGABlocks.MEGA_PATTERN_PROVIDER,
         AAEBlocks.SMALL_ADV_PATTERN_PROVIDER,
         AAEItems.SMALL_ADV_PATTERN_PROVIDER,
@@ -76,53 +76,53 @@ public enum SFTPonderGroup {
     ),
 
     ASSEMBLER_MATRIX(
-        EPPItemAndBlock.ASSEMBLER_MATRIX_WALL,
-        EPPItemAndBlock.ASSEMBLER_MATRIX_FRAME,
-        EPPItemAndBlock.ASSEMBLER_MATRIX_GLASS,
-        EPPItemAndBlock.ASSEMBLER_MATRIX_PATTERN,
-        EPPItemAndBlock.ASSEMBLER_MATRIX_SPEED,
-        EPPItemAndBlock.ASSEMBLER_MATRIX_CRAFTER
+        EAESingletons.ASSEMBLER_MATRIX_WALL,
+        EAESingletons.ASSEMBLER_MATRIX_FRAME,
+        EAESingletons.ASSEMBLER_MATRIX_GLASS,
+        EAESingletons.ASSEMBLER_MATRIX_PATTERN,
+        EAESingletons.ASSEMBLER_MATRIX_SPEED,
+        EAESingletons.ASSEMBLER_MATRIX_CRAFTER
     ),
 
     MOLECULAR_ASSEMBLER(
-        ASSEMBLER_MATRIX.merge(AEBlocks.MOLECULAR_ASSEMBLER, EPPItemAndBlock.EX_ASSEMBLER)
+        ASSEMBLER_MATRIX.merge(AEBlocks.MOLECULAR_ASSEMBLER, EAESingletons.EX_ASSEMBLER)
     ),
 
     INTERFACE(
         AEBlocks.INTERFACE,
         AEParts.INTERFACE,
-        EPPItemAndBlock.EX_INTERFACE,
-        EPPItemAndBlock.EX_INTERFACE_PART,
-        EPPItemAndBlock.OVERSIZE_INTERFACE,
-        EPPItemAndBlock.EX_PATTERN_PROVIDER_PART,
+        EAESingletons.EX_INTERFACE,
+        EAESingletons.EX_INTERFACE_PART,
+        EAESingletons.OVERSIZE_INTERFACE,
+        EAESingletons.EX_PATTERN_PROVIDER_PART,
         MEGABlocks.MEGA_INTERFACE
     ),
 
-    IMPORT_BUS(AEParts.IMPORT_BUS, EPPItemAndBlock.EX_IMPORT_BUS),
+    IMPORT_BUS(AEParts.IMPORT_BUS, EAESingletons.EX_IMPORT_BUS),
 
     EXPORT_BUS(
         AEParts.EXPORT_BUS,
-        EPPItemAndBlock.EX_EXPORT_BUS,
-        EPPItemAndBlock.MOD_EXPORT_BUS,
-        EPPItemAndBlock.TAG_EXPORT_BUS,
-        EPPItemAndBlock.PRECISE_EXPORT_BUS,
-        EPPItemAndBlock.THRESHOLD_EXPORT_BUS
+        EAESingletons.EX_EXPORT_BUS,
+        EAESingletons.MOD_EXPORT_BUS,
+        EAESingletons.TAG_EXPORT_BUS,
+        EAESingletons.PRECISE_EXPORT_BUS,
+        EAESingletons.THRESHOLD_EXPORT_BUS
     ),
 
     STORAGE_BUS(
         AEParts.STORAGE_BUS,
-        EPPItemAndBlock.TAG_STORAGE_BUS,
-        EPPItemAndBlock.MOD_STORAGE_BUS,
-        EPPItemAndBlock.PRECISE_STORAGE_BUS
+        EAESingletons.TAG_STORAGE_BUS,
+        EAESingletons.MOD_STORAGE_BUS,
+        EAESingletons.PRECISE_STORAGE_BUS
     ),
 
     ANNIHILATION_PLANE(AEParts.ANNIHILATION_PLANE),
 
-    FORMATION_PLANE(AEParts.FORMATION_PLANE, EPPItemAndBlock.ACTIVE_FORMATION_PLANE),
+    FORMATION_PLANE(AEParts.FORMATION_PLANE, EAESingletons.ACTIVE_FORMATION_PLANE),
 
     QUANTUM_BRIDGE(AEBlocks.QUANTUM_RING, AEBlocks.QUANTUM_LINK),
 
-    IO_PORT(AEBlocks.IO_PORT, EPPItemAndBlock.EX_IO_PORT),
+    IO_PORT(AEBlocks.IO_PORT, EAESingletons.EX_IO_PORT),
 
     INFUSING_FACTORY(
         MekanismBlocks.METALLURGIC_INFUSER,

@@ -1,7 +1,6 @@
 package org.leodreamer.sftcore.util;
 
-import net.minecraftforge.fml.ModList;
-
+import net.neoforged.fml.ModList;
 import org.objectweb.asm.Type;
 
 import java.lang.annotation.Annotation;

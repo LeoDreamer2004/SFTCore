@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/neodymium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:neodymium_dust"
+    }
+  ]
+}

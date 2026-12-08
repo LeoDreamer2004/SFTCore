@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/beryllium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:beryllium_dust"
+    }
+  ]
+}

@@ -108,7 +108,7 @@ public class SPSBuilder implements IPatternShapedBuilder {
 
     @Override
     public Block clickAt() {
-        return MekanismBlocks.SPS_CASING.getBlock();
+        return MekanismBlocks.SPS_CASING.get();
     }
 
     @Override

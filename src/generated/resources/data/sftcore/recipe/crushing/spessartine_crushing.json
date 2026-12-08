@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/spessartine"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:spessartine_dust"
+    }
+  ]
+}

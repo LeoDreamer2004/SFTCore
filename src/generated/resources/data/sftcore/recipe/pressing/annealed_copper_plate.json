@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/annealed_copper"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:annealed_copper_plate"
+    }
+  ]
+}

@@ -113,7 +113,7 @@ public class AEAutomationExamplesScenes {
             .withItem(Items.IRON_INGOT.getDefaultInstance());
         scene.overlay()
             .showControls(vec.of(2, 1, 2.5), Pointing.RIGHT, 80)
-            .withItem(MekanismItems.ENRICHED_REDSTONE.getItemStack());
+            .withItem(MekanismItems.ENRICHED_REDSTONE.asStack());
         scene.idle(100);
 
         scene.text(40, "Open the configuration interface of the Metallurgic Infuser...")

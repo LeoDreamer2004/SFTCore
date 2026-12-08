@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.terminal.gui.impl;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.common.item.terminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.terminal.builder.impl.InductionMatrixBuilder;
 import org.leodreamer.sftcore.common.item.terminal.config.impl.InductionMatrixConfig;
 import org.leodreamer.sftcore.common.item.terminal.gui.MekTerminalTab;
@@ -38,7 +39,8 @@ public final class InductionMatrixTab extends MekTerminalTab<InductionMatrixBuil
 
     @Override
     protected Flow createContent(Flow container) {
-        var config = InductionMatrixConfig.resolve(terminal.getOrCreateTag());
+        var config = InductionMatrixConfig.resolve(MekTerminalData.read(terminal));
+        config.bind(terminal);
         return container.child(intRow("width", WIDTH, config.width::get, config.width::set))
             .child(intRow("height", HEIGHT, config.height::get, config.height::set))
             .child(intRow("depth", DEPTH, config.depth::get, config.depth::set));

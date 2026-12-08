@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/hastelloy_c_276"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:hastelloy_c_276_dust"
+    }
+  ]
+}

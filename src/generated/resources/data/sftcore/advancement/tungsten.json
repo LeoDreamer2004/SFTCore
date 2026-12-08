@@ -1,0 +1,34 @@
+{
+  "parent": "sftcore:titanium",
+  "criteria": {
+    "has_gtceu_tungsten_dust": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:tungsten_dust"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.tungsten.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:tungsten_dust"
+    },
+    "title": {
+      "translate": "advancements.sftcore.tungsten.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_gtceu_tungsten_dust"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

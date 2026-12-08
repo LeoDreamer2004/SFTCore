@@ -8,9 +8,7 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
-import net.minecraft.data.recipes.FinishedRecipe;
-
-import java.util.function.Consumer;
+import net.minecraft.data.recipes.RecipeOutput;
 
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.HIGH_SIFTER_OUTPUT;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -25,8 +23,8 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.ORE_PROCE
  */
 public class OreProcessRecipes {
 
-    public static void init(Consumer<FinishedRecipe> provider) {
-        for (var material : GTRegistries.MATERIALS.values()) {
+    public static void init(RecipeOutput provider) {
+        for (var material : GTRegistries.MATERIALS) {
             var property = material.getProperty(PropertyKey.ORE);
             if (property == null || !material.shouldGenerateRecipesFor(ore)) {
                 continue;
@@ -35,7 +33,7 @@ public class OreProcessRecipes {
         }
     }
 
-    private static void processOre(Material material, OreProperty property, Consumer<FinishedRecipe> provider) {
+    private static void processOre(Material material, OreProperty property, RecipeOutput provider) {
         var crushedStack = ChemicalHelper.get(crushed, material);
         if (crushedStack.isEmpty()) {
             return;
@@ -44,15 +42,13 @@ public class OreProcessRecipes {
         long mass = material.getMass();
         int dur = (int) Math.max(4, Math.sqrt(mass));
         crushedStack.setCount(Math.max(oreMultiplier * 6, 1));
-        var tag = TagPrefix.ore.getItemTags(material).get(0);
+        var tag = TagPrefix.ore.value().getItemTags(material).get(0);
         var byproductMaterial = property.getOreByProduct(0, material);
         var byproductStack = ChemicalHelper.get(gem, byproductMaterial).isEmpty() ?
             ChemicalHelper.get(dust, byproductMaterial) : ChemicalHelper.get(gem, byproductMaterial);
         int crushedAmount = crushedStack.getCount();
 
-        /////////////////////////////////////////
         // 1 macerate-macerate-centrifuge
-        /////////////////////////////////////////
         var op1 = ORE_PROCESSING
             .recipeBuilder("processor_1_" + material.getName())
             .circuitMeta(1)
@@ -68,9 +64,7 @@ public class OreProcessRecipes {
         }
         op1.save(provider);
 
-        /////////////////////////////////////////
         // 2 macerate-washing-thermal_centrifuge-macerate
-        /////////////////////////////////////////
         var byproductMaterial1 = property.getOreByProduct(1, material);
         var byproductStack2 = ChemicalHelper.get(dust, property.getOreByProduct(2, material), crushedAmount);
         var crushedCentrifugedStack = ChemicalHelper.get(crushedRefined, material);
@@ -92,9 +86,7 @@ public class OreProcessRecipes {
             op2.save(provider);
         }
 
-        /////////////////////////////////////////
         // 3 macerate-washing-macerate-centrifuge
-        /////////////////////////////////////////
         var byproductStack1 = ChemicalHelper.get(dust, byproductMaterial1, crushedAmount);
         var op3 = ORE_PROCESSING
             .recipeBuilder("processor_3_" + material.getName())
@@ -112,9 +104,7 @@ public class OreProcessRecipes {
         attachSecondaryMaterial(op3, crushedAmount);
         op3.save(provider);
 
-        /////////////////////////////////////////
         // 4 macerate-washing-sifter-centrifuge
-        /////////////////////////////////////////
         if (material.hasProperty(PropertyKey.GEM)) {
             var exquisiteStack = ChemicalHelper.get(gemExquisite, material);
             var flawlessStack = ChemicalHelper.get(gemFlawless, material);
@@ -158,17 +148,15 @@ public class OreProcessRecipes {
             }
         }
 
-        if (!property.hasWashedInFluid()) {
+        if (property.getWashedIn().first() == null) {
             return;
         }
 
-        /// Bathing recipes ///
+        /// Bathing recipes
 
         var washingByproduct = property.getOreByProduct(3, material);
         var washedInTuple = property.getWashedIn();
-        /////////////////////////////////////////
         // 5 macerate-bathing-thermal_centrifuge-macerate
-        /////////////////////////////////////////
         if (!crushedCentrifugedStack.isEmpty()) {
             var op5 = ORE_PROCESSING
                 .recipeBuilder("processor_5_" + material.getName())
@@ -187,9 +175,7 @@ public class OreProcessRecipes {
             op5.save(provider);
         }
 
-        /////////////////////////////////////////
         // 6 macerate-bathing-macerate-centrifuge
-        /////////////////////////////////////////
         var op6 = ORE_PROCESSING
             .recipeBuilder("processor_6_" + material.getName())
             .circuitMeta(6)
@@ -206,9 +192,7 @@ public class OreProcessRecipes {
         attachSecondaryMaterial(op6, crushedAmount);
         op6.save(provider);
 
-        /////////////////////////////////////////
         // 7 macerate-bathing-sifter-centrifuge
-        /////////////////////////////////////////
         if (material.hasProperty(PropertyKey.GEM)) {
             var exquisiteStack = ChemicalHelper.get(gemExquisite, material);
             var flawlessStack = ChemicalHelper.get(gemFlawless, material);
@@ -258,7 +242,7 @@ public class OreProcessRecipes {
     }
 
     private static void attachSecondaryMaterial(GTRecipeBuilder builder, int amount) {
-        for (var secondaryMaterial : TagPrefix.ore.secondaryMaterials()) {
+        for (var secondaryMaterial : TagPrefix.ore.value().secondaryMaterials()) {
             if (secondaryMaterial.material().hasProperty(PropertyKey.DUST)) {
                 builder.chancedOutput(ChemicalHelper.getGem(secondaryMaterial).copyWithCount(amount), 6700);
             }

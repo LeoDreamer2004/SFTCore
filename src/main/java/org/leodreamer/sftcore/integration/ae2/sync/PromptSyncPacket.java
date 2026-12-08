@@ -1,26 +1,28 @@
 package org.leodreamer.sftcore.integration.ae2.sync;
 
-import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler.Packet;
+import org.leodreamer.sftcore.SFTCore;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public record PromptSyncPacket(int containerId, String prompt) implements Packet {
+public record PromptSyncPacket(int containerId, String prompt) implements CustomPacketPayload {
 
-    public PromptSyncPacket(FriendlyByteBuf stream) {
+    public static final Type<PromptSyncPacket> TYPE = new Type<>(SFTCore.id("prompt_sync"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, PromptSyncPacket> STREAM_CODEC = StreamCodec
+        .ofMember(PromptSyncPacket::encode, PromptSyncPacket::new);
+
+    public PromptSyncPacket(RegistryFriendlyByteBuf stream) {
         this(stream.readVarInt(), stream.readUtf(Short.MAX_VALUE));
     }
 
-    @Override
-    public void encode(FriendlyByteBuf stream) {
+    public void encode(RegistryFriendlyByteBuf stream) {
         stream.writeVarInt(containerId);
         stream.writeUtf(prompt, Short.MAX_VALUE);
     }
 
     @Override
-    public void handle(NetworkEvent.Context context) {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> SFTClientPacketHandler.handle(this));
+    public Type<PromptSyncPacket> type() {
+        return TYPE;
     }
 }

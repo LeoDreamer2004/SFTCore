@@ -4,14 +4,16 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
-import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredient;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.fluids.FluidStack;
+
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +31,7 @@ public final class CEPatternTooltips {
     private CEPatternTooltips() {}
 
     public static List<Component> getTooltip(ItemStack stack, Level level) {
-        var data = CEPatternData.read(stack.getOrCreateTag());
+        var data = CEPatternData.read(stack);
         if (data.isEmpty()) {
             return List.of(
                 Component.translatable(TOOLTIP_BLANK)
@@ -64,7 +66,7 @@ public final class CEPatternTooltips {
             .map(CEPatternTooltips::describeIngredient)
             .forEach(inputs::add);
         recipe.fluidInputs().stream()
-            .filter(ingredient -> !ingredient.getMatchingFluidStacks().isEmpty())
+            .filter(ingredient -> ingredient.getFluids().length > 0)
             .map(CEPatternTooltips::describeFluidIngredient)
             .forEach(inputs::add);
 
@@ -90,7 +92,7 @@ public final class CEPatternTooltips {
         }
         var in = new ArrayList<String>();
         net.itemInputs().values().stream().map(CEPatternTooltips::describeIngredient).forEach(in::add);
-        net.fluidInputs().values().stream().map(CEPatternTooltips::describeGTFluidIngredient).forEach(in::add);
+        net.fluidInputs().values().stream().map(CEPatternTooltips::describeFluidIngredient).forEach(in::add);
 
         var out = new ArrayList<String>();
         net.itemOutputs().values().stream().map(CEPatternTooltips::describeStack).forEach(out::add);
@@ -110,28 +112,21 @@ public final class CEPatternTooltips {
             return "?";
         }
         var stack = items[0];
-        int amount = ingredient instanceof SizedIngredient sized ? sized.getAmount() : Math.max(1, stack.getCount());
+        int amount = Math.max(1, stack.getCount());
         return "%sx%s".formatted(amount, stack.getHoverName().getString());
     }
 
-    private static String describeFluidIngredient(com.simibubi.create.foundation.fluid.FluidIngredient ingredient) {
-        var stacks = ingredient.getMatchingFluidStacks();
-        if (stacks.isEmpty()) {
-            return "?";
-        }
-        var stack = stacks.get(0).copy();
-        stack.setAmount(ingredient.getRequiredAmount());
-        return describeFluidStack(stack);
+    private static String describeIngredient(SizedIngredient ingredient) {
+        var items = ingredient.getItems();
+        return items.length == 0 ? "?" : describeStack(items[0].copyWithCount(ingredient.count()));
     }
 
-    private static String describeGTFluidIngredient(
-        com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient ingredient
-    ) {
-        var stacks = ingredient.getStacks();
+    private static String describeFluidIngredient(SizedFluidIngredient ingredient) {
+        var stacks = ingredient.getFluids();
         if (stacks.length == 0) {
             return "?";
         }
-        return describeFluidStack(stacks[0]);
+        return describeFluidStack(stacks[0].copyWithAmount(ingredient.amount()));
     }
 
     private static String describeStack(ItemStack stack) {
@@ -139,7 +134,7 @@ public final class CEPatternTooltips {
     }
 
     private static String describeFluidStack(FluidStack stack) {
-        return "%sB%s".formatted(formatBuckets(stack.getAmount()), stack.getDisplayName().getString());
+        return "%sB%s".formatted(formatBuckets(stack.getAmount()), stack.getHoverName().getString());
     }
 
     private static String formatBuckets(int amount) {

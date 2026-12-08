@@ -5,7 +5,7 @@ import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -15,8 +15,6 @@ import mekanism.common.registries.MekanismItems;
 import mekanism.common.resource.PrimaryResource;
 import mekanism.common.resource.ResourceType;
 
-import java.util.function.Consumer;
-
 import static com.gregtechceu.gtceu.api.GTValues.LV;
 import static com.gregtechceu.gtceu.api.GTValues.VA;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.Lava;
@@ -24,12 +22,12 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.CHEMICAL_BATH_RECI
 
 public final class VanillaRecipes {
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         vanillaRecipes(provider);
         SFTRecipes(provider);
     }
 
-    private static void vanillaRecipes(Consumer<FinishedRecipe> provider) {
+    private static void vanillaRecipes(RecipeOutput provider) {
         SFTVanillaRecipeHelper.addShapedRecipe("nether_star")
             .pattern("HHH", "SSS", " S ")
             .arg('H', Items.WITHER_SKELETON_SKULL)
@@ -46,7 +44,7 @@ public final class VanillaRecipes {
             .save(provider);
     }
 
-    private static void SFTRecipes(Consumer<FinishedRecipe> provider) {
+    private static void SFTRecipes(RecipeOutput provider) {
         uuMatterRecipes(provider);
         SFTVanillaRecipeHelper.addShapedRecipe("void_portal")
             .pattern("GGG", "GDG", "GGG")
@@ -57,7 +55,7 @@ public final class VanillaRecipes {
     }
 
     @SuppressWarnings("ConstantConditions")
-    private static void uuMatterRecipes(Consumer<FinishedRecipe> provider) {
+    private static void uuMatterRecipes(RecipeOutput provider) {
         uu(provider, Items.COAL, 2, "   ", " U ", "   ");
         uu(provider, Items.IRON_INGOT, 3, " U ", " U ", " U ");
         uu(provider, Items.GOLD_INGOT, 3, "   ", "   ", "UUU");
@@ -103,7 +101,7 @@ public final class VanillaRecipes {
         uu(provider, AEItems.SKY_DUST.asItem(), 6, "  U", " U ", "  U");
     }
 
-    private static void uu(Consumer<FinishedRecipe> provider, Item output, int amount, String... pattern) {
+    private static void uu(RecipeOutput provider, Item output, int amount, String... pattern) {
         var name = output.getDescriptionId().replace('.', '_');
         SFTVanillaRecipeHelper.addShapedRecipe("uu/" + name)
             .pattern(pattern)

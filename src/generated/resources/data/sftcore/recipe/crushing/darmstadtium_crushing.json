@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/darmstadtium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:darmstadtium_dust"
+    }
+  ]
+}

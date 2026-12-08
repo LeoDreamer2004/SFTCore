@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/indium_tin_barium_titanium_cuprate"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:indium_tin_barium_titanium_cuprate_plate"
+    }
+  ]
+}

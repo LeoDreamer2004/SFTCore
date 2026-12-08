@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/naquadah_alloy"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:naquadah_alloy_dust"
+    }
+  ]
+}

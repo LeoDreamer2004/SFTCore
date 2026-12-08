@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/coke"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:coke_dust"
+    }
+  ]
+}

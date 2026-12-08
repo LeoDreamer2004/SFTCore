@@ -65,7 +65,7 @@ public class MEKMultiblockScenes {
         scene.overlay()
             .showControls(vec.of(4, 2.5, 4), Pointing.RIGHT, 60)
             .rightClick()
-            .withItem(GeneratorsItems.TURBINE_BLADE.getItemStack());
+            .withItem(GeneratorsItems.TURBINE_BLADE.asStack());
         scene.idle(30);
 
         for (int h = 2; h <= 6; h++) {
@@ -183,7 +183,7 @@ public class MEKMultiblockScenes {
         scene.world()
             .setBlocks(
                 sel.fromTo(3, 2, 1, 5, 2, 1),
-                GeneratorsBlocks.TURBINE_VALVE.getBlock().defaultBlockState(),
+                GeneratorsBlocks.TURBINE_VALVE.get().defaultBlockState(),
                 true
             );
         scene.idle(10);
@@ -235,7 +235,7 @@ public class MEKMultiblockScenes {
         scene.overlay()
             .showControls(vec.of(2, 3, 1), Pointing.LEFT, 50)
             .rightClick()
-            .withItem(MekanismItems.CONFIGURATOR.getItemStack())
+            .withItem(MekanismItems.CONFIGURATOR.asStack())
             .whileSneaking();
         scene.text(
             50, "Shift right-click the port with a Configurator to change its input/output mode"
@@ -263,10 +263,10 @@ public class MEKMultiblockScenes {
         scene.addKeyframe();
         scene.world().setBlocks(
             sel.fromTo(3, 2, 3, 3, 3, 3),
-            GeneratorsBlocks.FISSION_FUEL_ASSEMBLY.getBlock().defaultBlockState()
+            GeneratorsBlocks.FISSION_FUEL_ASSEMBLY.get().defaultBlockState()
         );
         scene.world().setBlock(
-            pos.at(3, 4, 3), GeneratorsBlocks.CONTROL_ROD_ASSEMBLY.getBlock().defaultBlockState()
+            pos.at(3, 4, 3), GeneratorsBlocks.CONTROL_ROD_ASSEMBLY.get().defaultBlockState()
         );
         scene.idle(20);
         scene.text(40, "Place Fission Fuel Assemblies vertically inside the reactor");
@@ -283,11 +283,11 @@ public class MEKMultiblockScenes {
         scene.addKeyframe();
         scene.text(40, "You can also automate the reactor using the Fission Reactor Logic Adapter");
         scene.world().setBlock(
-            pos.at(3, 5, 3), GeneratorsBlocks.REACTOR_GLASS.getBlock().defaultBlockState(), true
+            pos.at(3, 5, 3), GeneratorsBlocks.REACTOR_GLASS.get().defaultBlockState(), true
         );
         scene.world().setBlock(
             pos.at(3, 5, 3),
-            GeneratorsBlocks.FISSION_REACTOR_LOGIC_ADAPTER.getBlock().defaultBlockState(),
+            GeneratorsBlocks.FISSION_REACTOR_LOGIC_ADAPTER.get().defaultBlockState(),
             true
         );
         scene.idle(40);
@@ -340,7 +340,7 @@ public class MEKMultiblockScenes {
         scene.world().hideIndependentSection(rem2, Direction.UP);
         scene.world().hideIndependentSection(rem3, Direction.UP);
         scene.idle(30);
-        var spsPort = MekanismBlocks.SPS_PORT.getBlock().defaultBlockState();
+        var spsPort = MekanismBlocks.SPS_PORT.get().defaultBlockState();
         scene.world().setBlock(pos.at(4, 2, 4), spsPort);
         scene.idle(20);
         scene.addKeyframe();
@@ -354,7 +354,7 @@ public class MEKMultiblockScenes {
             .pointAt(vec.of(4.5, 2.5, 4));
         scene.idle(70);
         scene.world()
-            .setBlock(pos.at(4, 3, 4), MekanismBlocks.SUPERCHARGED_COIL.getBlock().defaultBlockState());
+            .setBlock(pos.at(4, 3, 4), MekanismBlocks.SUPERCHARGED_COIL.get().defaultBlockState());
         scene.world().showSection(sel.position(4, 3, 4), Direction.DOWN);
         scene.world().modifyBlock(
             pos.at(4, 3, 4), (state) -> state.setValue(BlockStateProperties.FACING, Direction.UP)
@@ -388,7 +388,7 @@ public class MEKMultiblockScenes {
         scene.overlay()
             .showControls(vec.of(6.5, 5, 5), Pointing.RIGHT, 60)
             .rightClick()
-            .withItem(MekanismItems.CONFIGURATOR.getItemStack())
+            .withItem(MekanismItems.CONFIGURATOR.asStack())
             .whileSneaking();
         scene.addKeyframe();
 

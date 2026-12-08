@@ -2,13 +2,14 @@ package org.leodreamer.sftcore.common.item.wildcard.gui;
 
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.value.sync.ValueSyncHandler;
 import lombok.Getter;
 
-public class WildcardSampleSyncValue extends ValueSyncHandler<ItemStack, WildcardSampleSyncValue> {
+public class WildcardSampleSyncValue
+    extends ValueSyncHandler<RegistryFriendlyByteBuf, ItemStack, WildcardSampleSyncValue> {
 
     @Getter
     private final CustomItemStackHandler storage;
@@ -31,15 +32,21 @@ public class WildcardSampleSyncValue extends ValueSyncHandler<ItemStack, Wildcar
             value = storage.getStackInSlot(0);
         }
         cache = value.isEmpty() ? ItemStack.EMPTY : value.copyWithCount(1);
-        if (setSource) storage.setStackInSlot(0, cache.copy());
+        if (setSource) {
+            storage.setStackInSlot(0, cache.copy());
+        }
         onValueChanged();
-        if (sync) sync();
+        if (sync) {
+            sync();
+        }
     }
 
     @Override
     public boolean updateCacheFromSource(boolean isFirstSync) {
         var value = storage.getStackInSlot(0);
-        if (!isFirstSync && ItemStack.matches(cache, value)) return false;
+        if (!isFirstSync && ItemStack.matches(cache, value)) {
+            return false;
+        }
         setValue(value, false, false);
         return true;
     }
@@ -50,17 +57,17 @@ public class WildcardSampleSyncValue extends ValueSyncHandler<ItemStack, Wildcar
     }
 
     @Override
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeItem(cache);
+    public void write(RegistryFriendlyByteBuf buffer) {
+        ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, cache);
     }
 
     @Override
-    public void read(FriendlyByteBuf buffer) {
-        setValue(buffer.readItem(), true, false);
+    public void read(RegistryFriendlyByteBuf buffer) {
+        setValue(ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer), true, false);
     }
 
     @Override
-    public void readOnServer(int id, FriendlyByteBuf buffer) {
+    public void readOnServer(int id, RegistryFriendlyByteBuf buffer) {
         if (id == SYNC_VALUE) {
             read(buffer);
             sync();

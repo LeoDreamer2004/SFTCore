@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/polybenzimidazole"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:polybenzimidazole_dust"
+    }
+  ]
+}

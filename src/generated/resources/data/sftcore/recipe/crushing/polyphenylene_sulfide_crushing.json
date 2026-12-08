@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/polyphenylene_sulfide"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:polyphenylene_sulfide_dust"
+    }
+  ]
+}

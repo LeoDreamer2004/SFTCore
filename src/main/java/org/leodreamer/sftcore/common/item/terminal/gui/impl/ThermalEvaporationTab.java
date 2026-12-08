@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.terminal.gui.impl;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.common.item.terminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.terminal.builder.impl.ThermalEvaporationBuilder;
 import org.leodreamer.sftcore.common.item.terminal.config.impl.ThermalEvaporationConfig;
 import org.leodreamer.sftcore.common.item.terminal.gui.MekTerminalTab;
@@ -32,7 +33,8 @@ public final class ThermalEvaporationTab extends MekTerminalTab<ThermalEvaporati
 
     @Override
     protected Flow createContent(Flow container) {
-        var config = ThermalEvaporationConfig.resolve(terminal.getOrCreateTag());
+        var config = ThermalEvaporationConfig.resolve(MekTerminalData.read(terminal));
+        config.bind(terminal);
         return container.child(intRow("height", HEIGHT, config.height::get, config.height::set));
     }
 }

@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.item;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.item.terminal.MekBuilderRegistry;
+import org.leodreamer.sftcore.common.item.terminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.terminal.api.BuildContext;
 import org.leodreamer.sftcore.common.item.terminal.api.BuildExecutor;
 import org.leodreamer.sftcore.common.item.terminal.gui.MekTerminalTab;
@@ -19,7 +20,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -90,7 +90,7 @@ public class MekTerminalBehavior implements IInteractionItem, IItemUIHolder {
             return InteractionResult.FAIL;
         }
 
-        var plan = builder.createPlan(buildContext, stack.getOrCreateTag());
+        var plan = builder.createPlan(buildContext, MekTerminalData.read(stack));
         int success = BuildExecutor.execute(buildContext, plan);
         var message = Component.translatable(REPORT, success).withStyle(ChatFormatting.GREEN);
 
@@ -100,7 +100,7 @@ public class MekTerminalBehavior implements IInteractionItem, IItemUIHolder {
 
     @Override
     public InteractionResultHolder<ItemStack> use(
-        Item item,
+        ItemStack stack,
         Level level,
         Player player,
         InteractionHand usedHand
@@ -111,7 +111,7 @@ public class MekTerminalBehavior implements IInteractionItem, IItemUIHolder {
             return InteractionResultHolder.pass(held);
         }
 
-        return IItemUIHolder.super.use(item, level, player, usedHand);
+        return IItemUIHolder.super.use(stack, level, player, usedHand);
     }
 
     @Override

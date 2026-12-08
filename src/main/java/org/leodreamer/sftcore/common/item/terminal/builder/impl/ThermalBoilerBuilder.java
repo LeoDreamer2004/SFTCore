@@ -25,7 +25,7 @@ public final class ThermalBoilerBuilder
 
     @Override
     public Block clickAt() {
-        return MekanismBlocks.BOILER_CASING.getBlock();
+        return MekanismBlocks.BOILER_CASING.get();
     }
 
     @Override

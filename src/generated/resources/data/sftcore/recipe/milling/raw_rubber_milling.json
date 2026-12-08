@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/raw_rubber"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:raw_rubber_dust"
+    }
+  ]
+}

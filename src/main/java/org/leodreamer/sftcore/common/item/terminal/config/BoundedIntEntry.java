@@ -11,17 +11,26 @@ public final class BoundedIntEntry {
     private final IntSupplier minFn;
     private final IntSupplier maxFn;
     private final int defaultValue;
+    private final Runnable onChanged;
 
-    public BoundedIntEntry(CompoundTag tag, String key, int min, int max, int defaultValue) {
-        this(tag, key, () -> min, () -> max, defaultValue);
+    public BoundedIntEntry(CompoundTag tag, String key, int min, int max, int defaultValue, Runnable onChanged) {
+        this(tag, key, () -> min, () -> max, defaultValue, onChanged);
     }
 
-    public BoundedIntEntry(CompoundTag tag, String key, IntSupplier minFn, IntSupplier maxFn, int defaultValue) {
+    public BoundedIntEntry(
+        CompoundTag tag,
+        String key,
+        IntSupplier minFn,
+        IntSupplier maxFn,
+        int defaultValue,
+        Runnable onChanged
+    ) {
         this.tag = tag;
         this.key = key;
         this.minFn = minFn;
         this.maxFn = maxFn;
         this.defaultValue = defaultValue;
+        this.onChanged = onChanged;
         ensureDefault();
     }
 
@@ -31,6 +40,7 @@ public final class BoundedIntEntry {
 
     public void set(int value) {
         tag.putInt(key, clamp(value));
+        onChanged.run();
     }
 
     private int clamp(int value) {

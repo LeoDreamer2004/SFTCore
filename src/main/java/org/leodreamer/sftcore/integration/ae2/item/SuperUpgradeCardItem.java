@@ -6,25 +6,20 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 import appeng.api.parts.IPartHost;
-import appeng.api.parts.SelectedPart;
 import appeng.api.upgrades.IUpgradeInventory;
 import appeng.api.upgrades.IUpgradeableObject;
 import appeng.core.localization.PlayerMessages;
 import appeng.items.AEBaseItem;
 import appeng.util.InteractionUtil;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -47,9 +42,9 @@ public class SuperUpgradeCardItem extends AEBaseItem {
 
     @Override
     public void appendHoverText(
-        ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag advancedTooltips
+        ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag advancedTooltips
     ) {
-        super.appendHoverText(stack, level, lines, advancedTooltips);
+        super.appendHoverText(stack, context, lines, advancedTooltips);
         lines.add(Component.translatable(TOOLTIP).withStyle(ChatFormatting.YELLOW));
     }
 

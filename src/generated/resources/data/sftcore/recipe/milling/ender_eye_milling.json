@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:gems/ender_eye"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:ender_eye_dust"
+    }
+  ]
+}

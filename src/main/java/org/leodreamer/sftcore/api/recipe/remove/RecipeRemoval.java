@@ -2,16 +2,13 @@ package org.leodreamer.sftcore.api.recipe.remove;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeRemovals;
-import org.leodreamer.sftcore.util.ReflectUtils;
 
+import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
@@ -25,8 +22,6 @@ import java.util.Set;
 
 public final class RecipeRemoval {
 
-    private static final RegistryAccess REGISTRY_ACCESS = RegistryAccess
-        .fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
     public static final RecipeRemoval INSTANCE = new RecipeRemoval();
 
     private final Set<Item> outputs = new HashSet<>();
@@ -37,8 +32,8 @@ public final class RecipeRemoval {
         SFTRecipeRemovals.init(this);
     }
 
-    public boolean test(ResourceLocation id, Recipe<?> recipe) {
-        if (id.getNamespace().equals(SFTCore.MOD_ID)) {
+    public boolean test(ResourceLocation id, Recipe<?> recipe, HolderLookup.Provider registries) {
+        if (SFTCore.MOD_ID.equals(id.getNamespace())) {
             return false;
         }
 
@@ -46,14 +41,15 @@ public final class RecipeRemoval {
 
         // special test for GT
         if (recipe instanceof GTRecipe gtRecipe) {
-            for (var stack : RecipeHelper.getOutputItems(gtRecipe)) {
-                var item = stack.getItem();
+            var capability = ItemRecipeCapability.CAP;
+            for (var content : gtRecipe.getOutputContents(capability)) {
+                var item = capability.of(content.content()).getItems()[0].getItem();
                 if (outputs.contains(item) || scopedOutputs != null && scopedOutputs.contains(item)) {
                     return true;
                 }
             }
-            for (var stack : RecipeHelper.getInputItems(gtRecipe)) {
-                var item = stack.getItem();
+            for (var content : gtRecipe.getInputContents(capability)) {
+                var item = capability.of(content.content()).getItems()[0].getItem();
                 if (inputs.contains(item)) {
                     return true;
                 }
@@ -61,7 +57,7 @@ public final class RecipeRemoval {
             return false;
         }
 
-        var output = recipe.getResultItem(REGISTRY_ACCESS).getItem();
+        var output = recipe.getResultItem(registries).getItem();
         if (outputs.contains(output) || scopedOutputs != null && scopedOutputs.contains(output)) {
             return true;
         }
@@ -69,10 +65,12 @@ public final class RecipeRemoval {
             return false;
         }
         for (var ingredient : recipe.getIngredients()) {
-            var values = ReflectUtils.getFieldValue(ingredient, "values", Ingredient.Value[].class);
-            for (var value : values) {
+            if (ingredient.isCustom()) {
+                continue;
+            }
+            for (var value : ingredient.getValues()) {
                 if (value instanceof Ingredient.ItemValue itemValue) {
-                    var item = ReflectUtils.getFieldValue(itemValue, "item", ItemStack.class).getItem();
+                    var item = itemValue.item().getItem();
                     if (inputs.contains(item)) {
                         return true;
                     }

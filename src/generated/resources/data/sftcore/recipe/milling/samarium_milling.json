@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/samarium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:samarium_dust"
+    }
+  ]
+}

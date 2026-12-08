@@ -5,6 +5,7 @@ import org.leodreamer.sftcore.common.item.wildcard.feature.WildcardFilterCompone
 import org.leodreamer.sftcore.common.item.wildcard.feature.WildcardIOComponent;
 import org.leodreamer.sftcore.common.item.wildcard.impl.*;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -33,22 +34,27 @@ public final class WildcardComponentCodecs {
         register(FILTER, "property", PropertyFilterComponent.class, PropertyFilterComponent.CODEC);
     }
 
-    public static List<WildcardIOComponent> readIO(CompoundTag root, WildcardPatternLogic.IO io) {
-        return read(IO, root, io.key);
+    public static List<WildcardIOComponent> readIO(
+        CompoundTag root, WildcardPatternLogic.IO io, HolderLookup.Provider registries
+    ) {
+        return read(IO, root, io.key, registries);
     }
 
     public static void writeIO(
-        CompoundTag root, WildcardPatternLogic.IO io, List<? extends WildcardIOComponent> components
+        CompoundTag root, WildcardPatternLogic.IO io, List<? extends WildcardIOComponent> components,
+        HolderLookup.Provider registries
     ) {
-        write(IO, root, io.key, components);
+        write(IO, root, io.key, components, registries);
     }
 
-    public static List<WildcardFilterComponent> readFilters(CompoundTag root) {
-        return read(FILTER, root, "filter");
+    public static List<WildcardFilterComponent> readFilters(CompoundTag root, HolderLookup.Provider registries) {
+        return read(FILTER, root, "filter", registries);
     }
 
-    public static void writeFilters(CompoundTag root, List<? extends WildcardFilterComponent> components) {
-        write(FILTER, root, "filter", components);
+    public static void writeFilters(
+        CompoundTag root, List<? extends WildcardFilterComponent> components, HolderLookup.Provider registries
+    ) {
+        write(FILTER, root, "filter", components, registries);
     }
 
     private static <B, T extends B> void register(
@@ -63,7 +69,7 @@ public final class WildcardComponentCodecs {
     private static <T> List<T> read(
         Map<String, Entry<? extends T>> registry,
         CompoundTag root,
-        String key
+        String key, HolderLookup.Provider registries
     ) {
         if (!(root.get(key) instanceof ListTag list)) {
             return List.of();
@@ -84,7 +90,7 @@ public final class WildcardComponentCodecs {
                 continue;
             }
 
-            result.add(codec.decode(entry.get("value")));
+            result.add(codec.decode(entry.get("value"), registries));
         }
 
         return List.copyOf(result);
@@ -94,7 +100,8 @@ public final class WildcardComponentCodecs {
         Map<String, Entry<? extends T>> registry,
         CompoundTag root,
         String key,
-        List<? extends T> components
+        List<? extends T> components,
+        HolderLookup.Provider registries
     ) {
         var list = new ListTag();
 
@@ -103,7 +110,7 @@ public final class WildcardComponentCodecs {
 
             var entry = new CompoundTag();
             entry.putString("id", entryCodec.id());
-            entry.put("value", entryCodec.encode(component));
+            entry.put("value", entryCodec.encode(component, registries));
 
             list.add(entry);
         }
@@ -124,14 +131,14 @@ public final class WildcardComponentCodecs {
 
     private record Entry<T>(String id, Class<T> type, Codec<T> codec) {
 
-        Tag encode(T value) {
-            return codec.encodeStart(NbtOps.INSTANCE, value)
-                .getOrThrow(false, error -> {});
+        Tag encode(T value, HolderLookup.Provider registries) {
+            return codec.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), value)
+                .getOrThrow();
         }
 
-        T decode(Tag tag) {
-            return codec.parse(NbtOps.INSTANCE, tag)
-                .getOrThrow(false, error -> {});
+        T decode(Tag tag, HolderLookup.Provider registries) {
+            return codec.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
+                .getOrThrow();
         }
     }
 }

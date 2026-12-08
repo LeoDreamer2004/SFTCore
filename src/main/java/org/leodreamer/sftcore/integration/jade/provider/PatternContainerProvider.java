@@ -25,6 +25,7 @@ import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.fluid.JadeFluidObject;
+import snownee.jade.api.ui.IElementHelper;
 
 @DataGenScanned
 public class PatternContainerProvider implements
@@ -67,7 +68,7 @@ public class PatternContainerProvider implements
         for (var pattern : itemPatterns) {
             var item = RLUtils.getItemByName(pattern.getAsString());
             if (item == null) continue;
-            var icon = tooltip.getElementHelper().smallItem(new ItemStack(item));
+            var icon = IElementHelper.get().smallItem(new ItemStack(item));
             tooltip.append(icon);
         }
 
@@ -87,16 +88,20 @@ public class PatternContainerProvider implements
             int cnt = 0;
             for (var stack : container.getTerminalPatternInventory()) {
                 var detail = PatternDetailsHelper.decodePattern(stack, accessor.getLevel());
-                if (detail == null) continue;
+                if (detail == null) {
+                    continue;
+                }
 
-                var key = detail.getOutputs()[0].what();
+                var key = detail.getPrimaryOutput().what();
                 var id = key.getId().toString();
                 if (key instanceof AEItemKey) {
                     itemPatterns.add(StringTag.valueOf(id));
                 } else if (key instanceof AEFluidKey) {
                     fluidPatterns.add(StringTag.valueOf(id));
                 }
-                if (++cnt >= MAX_DISPLAY) break;
+                if (++cnt >= MAX_DISPLAY) {
+                    break;
+                }
             }
             tag.put(ITEM_PATTERNS, itemPatterns);
             tag.put(FLUID_PATTERNS, fluidPatterns);

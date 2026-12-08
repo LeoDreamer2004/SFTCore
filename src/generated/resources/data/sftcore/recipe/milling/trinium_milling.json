@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/trinium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:trinium_dust"
+    }
+  ]
+}

@@ -23,7 +23,6 @@ import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import appeng.api.storage.ITerminalHost;
 import appeng.core.definitions.AEItems;
-import appeng.helpers.IMenuCraftingPacket;
 import appeng.helpers.IPatternTerminalMenuHost;
 import appeng.helpers.patternprovider.PatternContainer;
 import appeng.menu.guisync.GuiSync;
@@ -31,6 +30,7 @@ import appeng.menu.me.common.MEStorageMenu;
 import appeng.menu.me.items.PatternEncodingTermMenu;
 import appeng.menu.slot.RestrictedInputSlot;
 import appeng.util.ConfigInventory;
+import cn.qiuye.gtmoremachine.common.item.VirtualItemProviderBehavior;
 import cn.qiuye.gtmoremachine.integration.ae.item.GTMMAEItems;
 import com.glodblock.github.extendedae.common.tileentities.matrix.TileAssemblerMatrixPattern;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
@@ -40,6 +40,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -50,7 +51,7 @@ import javax.annotation.Nullable;
 
 @Mixin(PatternEncodingTermMenu.class)
 public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
-    implements IMenuCraftingPacket, ISendToGTMachine,
+    implements ISendToGTMachine,
     ISendToAssemblyMatrix, IPatternMultiply, IVirtualCatalystEncoding {
 
     @Unique
@@ -145,7 +146,7 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         registerClientAction(VIRTUAL_CATALYSTS, Boolean.class, this::sftcore$setVirtualCatalystsEnabled);
         registerClientAction(
             SET_VIRTUAL_CATALYSTS, VirtualCatalystsPack.class,
-            pack -> sftcore$setVirtualCatalysts(pack.unpack())
+            pack -> sftcore$setVirtualCatalysts(pack.unpack(getPlayer().registryAccess()))
         );
     }
 
@@ -167,7 +168,7 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
 
     @Override
     @Unique
-    public void sftcore$setGTRecipeInfo(RecipeInfo info) {
+    public void sftcore$setGTRecipeInfo(@Nullable RecipeInfo info) {
         if (isClientSide()) {
             sendClientAction(SET_GT_RECIPE_INFO, RecipeInfoPack.pack(info));
         } else {
@@ -195,7 +196,7 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
     @Unique
     public void sftcore$setVirtualCatalysts(List<ItemStack> catalysts) {
         if (isClientSide()) {
-            sendClientAction(SET_VIRTUAL_CATALYSTS, VirtualCatalystsPack.pack(catalysts));
+            sendClientAction(SET_VIRTUAL_CATALYSTS, VirtualCatalystsPack.pack(catalysts, getPlayer().registryAccess()));
         } else {
             sftcore$virtualCatalystItems = List.copyOf(catalysts);
         }
@@ -235,6 +236,12 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         sftcore$updateSlot();
     }
 
+    @Inject(method = "clear", at = @At("TAIL"), remap = false)
+    private void sftcore$clearGTRecipe(CallbackInfo ci) {
+        sftcore$curRecipe = null;
+        sftcore$virtualCatalystItems = List.of();
+    }
+
     @Unique
     private void sftcore$updateSlot() {
         var host = getHost();
@@ -263,32 +270,38 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
 
     @Inject(method = "encode", at = @At("HEAD"), remap = false, cancellable = true)
     private void preventEncodingWhenDisconnected(CallbackInfo ci) {
-        if (!isPowered()) {
+        if (!canInteractWithGrid()) {
             ci.cancel();
         }
     }
 
-    @Inject(method = "encode", at = @At("HEAD"), remap = false)
-    private void sftcore$wrapGTCatalysts(CallbackInfo ci) {
-        if (isClientSide()) {
-            return;
+    @ModifyArg(
+        method = "encodeProcessingPattern",
+        at = @At(
+            value = "INVOKE",
+            target = "Lappeng/api/crafting/PatternDetailsHelper;encodeProcessingPattern(Ljava/util/List;Ljava/util/List;)Lnet/minecraft/world/item/ItemStack;",
+            remap = false
+        ),
+        index = 0
+    )
+    private List<GenericStack> sftcore$wrapGTCatalysts(List<GenericStack> inputs) {
+        if (isClientSide() || !sftcore$virtualCatalysts || sftcore$curRecipe == null) {
+            return inputs;
         }
-
-        if (!sftcore$virtualCatalysts || sftcore$curRecipe == null) {
-            return;
+        var encodedInputs = new ArrayList<GenericStack>();
+        for (var input : inputs) {
+            if (input != null) {
+                encodedInputs.add(input);
+            }
         }
-
         for (var catalyst : sftcore$virtualCatalystItems) {
             var virtual = VirtualItemProviderBehaviorAccessor.sftcore$setVirtualItem(
                 GTMMAEItems.VIRTUAL_ITEM_PROVIDER.asStack(), catalyst.copyWithCount(1)
             );
-            for (int i = 0; i < encodedInputsInv.size(); i++) {
-                if (encodedInputsInv.getStack(i) == null) {
-                    encodedInputsInv.setStack(i, GenericStack.fromItemStack(virtual));
-                    break;
-                }
-            }
+            VirtualItemProviderBehavior.markVirtualItem(virtual);
+            encodedInputs.add(GenericStack.fromItemStack(virtual));
         }
+        return encodedInputs;
     }
 
     @Inject(method = "encode", at = @At("TAIL"), remap = false)
@@ -326,7 +339,7 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
 
     @Unique
     private boolean sftcore$tryTransferToMatrix() {
-        var node = getNetworkNode();
+        var node = getGridNode();
         if (node == null) {
             return false;
         }
@@ -339,8 +352,8 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         }
         // check pattern type
         if (
-            !AEItems.CRAFTING_PATTERN.isSameAs(pattern) && !AEItems.STONECUTTING_PATTERN.isSameAs(pattern) &&
-                !AEItems.SMITHING_TABLE_PATTERN.isSameAs(pattern)
+            !AEItems.CRAFTING_PATTERN.is(pattern) && !AEItems.STONECUTTING_PATTERN.is(pattern) &&
+                !AEItems.SMITHING_TABLE_PATTERN.is(pattern)
         ) {
             return false;
         }
@@ -361,12 +374,12 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
 
     @Unique
     private AvailableGTMachinesPacket sftcore$checkAvailableGTMachine() {
-        var thisNode = getNetworkNode();
+        var thisNode = getGridNode();
         if (thisNode == null) {
             return AvailableGTMachinesPacket.empty(containerId);
         }
         var pattern = encodedPatternSlot.getItem();
-        if (pattern.isEmpty() || !AEItems.PROCESSING_PATTERN.isSameAs(pattern)) {
+        if (pattern.isEmpty() || !AEItems.PROCESSING_PATTERN.is(pattern) || sftcore$curRecipe == null) {
             return AvailableGTMachinesPacket.empty(containerId);
         }
         SFTCore.LOGGER.info("Trying to check available GT machines to auto transfer");

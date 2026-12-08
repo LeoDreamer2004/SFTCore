@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/realgar"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:realgar_dust"
+    }
+  ]
+}

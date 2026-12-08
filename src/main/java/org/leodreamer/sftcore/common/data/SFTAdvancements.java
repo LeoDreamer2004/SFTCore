@@ -7,7 +7,7 @@ import org.leodreamer.sftcore.common.advancement.trigger.WireBurnedTrigger;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
-import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
@@ -16,7 +16,7 @@ import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
 
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.world.item.Items;
 
 import com.tterrag.registrate.providers.RegistrateAdvancementProvider;
@@ -29,9 +29,9 @@ import java.util.stream.Stream;
 
 public final class SFTAdvancements {
 
-    public static final List<Advancement> ADVANCEMENTS = new ArrayList<>();
+    public static final List<AdvancementHolder> ADVANCEMENTS = new ArrayList<>();
 
-    public static final Advancement ROOT = SFTAdvancementBuilder.create("root")
+    public static final AdvancementHolder ROOT = SFTAdvancementBuilder.create("root")
         .silent()
         .display(
             GTItems.TERMINAL,
@@ -46,7 +46,7 @@ public final class SFTAdvancements {
      ***********************************************/
 
     // ULV
-    public static final Advancement BRONZE = SFTAdvancementBuilder.create("bronze")
+    public static final AdvancementHolder BRONZE = SFTAdvancementBuilder.create("bronze")
         .parent(ROOT)
         .goal()
         .display(
@@ -57,7 +57,7 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.ingot, GTMaterials.Bronze).getItem())
         .buildAndRegister();
 
-    public static final Advancement VACUUM_TUBE = SFTAdvancementBuilder.create("vacuum_tube")
+    public static final AdvancementHolder VACUUM_TUBE = SFTAdvancementBuilder.create("vacuum_tube")
         .parent(BRONZE)
         .display(
             GTItems.VACUUM_TUBE,
@@ -67,7 +67,8 @@ public final class SFTAdvancements {
         .obtain(GTItems.VACUUM_TUBE)
         .buildAndRegister();
 
-    public static final Advancement BASIC_ELECTRONIC_CIRCUIT = SFTAdvancementBuilder.create("basic_electronic_circuit")
+    public static final AdvancementHolder BASIC_ELECTRONIC_CIRCUIT = SFTAdvancementBuilder
+        .create("basic_electronic_circuit")
         .parent(VACUUM_TUBE)
         .display(
             GTItems.ELECTRONIC_CIRCUIT_LV,
@@ -77,42 +78,42 @@ public final class SFTAdvancements {
         .obtain(GTItems.ELECTRONIC_CIRCUIT_LV)
         .buildAndRegister();
 
-    public static final Advancement COKE_OVEN = SFTAdvancementBuilder.create("coke_oven")
+    public static final AdvancementHolder COKE_OVEN = SFTAdvancementBuilder.create("coke_oven")
         .parent(BRONZE)
         .display(
-            GTMultiMachines.COKE_OVEN.getItem(),
+            GTMultiMachines.COKE_OVEN.asItem(),
             "Better Than Furnaces!",
             "Build a coke oven"
         )
         .form(GTMultiMachines.COKE_OVEN)
         .buildAndRegister();
 
-    public static final Advancement PRIMITIVE_PUMP = SFTAdvancementBuilder.create("primitive_pump")
+    public static final AdvancementHolder PRIMITIVE_PUMP = SFTAdvancementBuilder.create("primitive_pump")
         .parent(COKE_OVEN)
         .display(
-            GTMultiMachines.PRIMITIVE_PUMP.getItem(),
+            GTMultiMachines.PRIMITIVE_PUMP.asItem(),
             "Remember the One Who Dug the Well",
             "Build a primitive pump to obtain infinite water"
         )
         .form(GTMultiMachines.PRIMITIVE_PUMP)
         .buildAndRegister();
 
-    public static final Advancement LARGE_BRONZE_BOILER = SFTAdvancementBuilder.create("large_bronze_boiler")
+    public static final AdvancementHolder LARGE_BRONZE_BOILER = SFTAdvancementBuilder.create("large_bronze_boiler")
         .parent(PRIMITIVE_PUMP)
         .display(
-            GTMultiMachines.LARGE_BOILER_BRONZE.getItem(),
+            GTMultiMachines.LARGE_BOILER_BRONZE.asItem(),
             "All Industry Comes Down to Boiling Water",
             "Build a large bronze boiler"
         )
         .form(GTMultiMachines.LARGE_BOILER_BRONZE)
         .buildAndRegister();
 
-    public static final Advancement STEAM_PARALLEL_MULTIBLOCK = SFTAdvancementBuilder
+    public static final AdvancementHolder STEAM_PARALLEL_MULTIBLOCK = SFTAdvancementBuilder
         .create("steam_parallel_multiblock")
         .parent(LARGE_BRONZE_BOILER)
         .any()
         .display(
-            GTMultiMachines.STEAM_GRINDER.getItem(),
+            GTMultiMachines.STEAM_GRINDER.asItem(),
             "The Mighty Power of the Steam Age",
             "Build a steam multiblock with parallels"
         )
@@ -120,10 +121,11 @@ public final class SFTAdvancements {
         .form(GTMultiMachines.STEAM_OVEN)
         .buildAndRegister();
 
-    public static final Advancement PRIMITIVE_BLAST_FURNACE = SFTAdvancementBuilder.create("primitive_blast_furnace")
+    public static final AdvancementHolder PRIMITIVE_BLAST_FURNACE = SFTAdvancementBuilder
+        .create("primitive_blast_furnace")
         .parent(BRONZE)
         .display(
-            GTMultiMachines.PRIMITIVE_BLAST_FURNACE.getItem(),
+            GTMultiMachines.PRIMITIVE_BLAST_FURNACE.asItem(),
             "We are marching on the great road!",
             "Build a primitive blast furnace and make it formed"
         )
@@ -131,7 +133,7 @@ public final class SFTAdvancements {
         .buildAndRegister();
 
     // LV
-    public static final Advancement STEEL = SFTAdvancementBuilder.create("steel")
+    public static final AdvancementHolder STEEL = SFTAdvancementBuilder.create("steel")
         .parent(PRIMITIVE_BLAST_FURNACE)
         .goal()
         .display(
@@ -142,7 +144,7 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.ingot, GTMaterials.Steel).getItem())
         .buildAndRegister();
 
-    public static final Advancement WIRE_BURNED = SFTAdvancementBuilder.create("wire_burned")
+    public static final AdvancementHolder WIRE_BURNED = SFTAdvancementBuilder.create("wire_burned")
         .parent(STEEL)
         .goal()
         .hidden()
@@ -154,7 +156,7 @@ public final class SFTAdvancements {
         .criterion("wire_burned", WireBurnedTrigger.Instance.burned())
         .buildAndRegister();
 
-    public static final Advancement MACHINE_EXPLODED = SFTAdvancementBuilder.create("machine_exploded")
+    public static final AdvancementHolder MACHINE_EXPLODED = SFTAdvancementBuilder.create("machine_exploded")
         .parent(WIRE_BURNED)
         .challenge()
         .hidden()
@@ -166,17 +168,19 @@ public final class SFTAdvancements {
         .simple(SFTCriteriaTriggers.MACHINE_EXPLODED)
         .buildAndRegister();
 
-    public static final Advancement ELECTRIC_BLAST_FURNACE = SFTAdvancementBuilder.create("electric_blast_furnace")
+    public static final AdvancementHolder ELECTRIC_BLAST_FURNACE = SFTAdvancementBuilder
+        .create("electric_blast_furnace")
         .parent(STEEL)
         .display(
-            GTMultiMachines.ELECTRIC_BLAST_FURNACE.getItem(),
+            GTMultiMachines.ELECTRIC_BLAST_FURNACE.asItem(),
             "Joule's Law",
             "Heat your metal with electricity and coils!"
         )
         .form(GTMultiMachines.ELECTRIC_BLAST_FURNACE)
         .buildAndRegister();
 
-    public static final Advancement DUCT_TAPED_MAINTENANCE = SFTAdvancementBuilder.create("duct_taped_maintenance")
+    public static final AdvancementHolder DUCT_TAPED_MAINTENANCE = SFTAdvancementBuilder
+        .create("duct_taped_maintenance")
         .parent(ELECTRIC_BLAST_FURNACE)
         .display(
             GTItems.DUCT_TAPE,
@@ -186,17 +190,18 @@ public final class SFTAdvancements {
         .simple(SFTCriteriaTriggers.DUCT_TAPED_MAINTENANCE)
         .buildAndRegister();
 
-    public static final Advancement AUTO_MAINTENANCE = SFTAdvancementBuilder.create("auto_maintenance")
+    public static final AdvancementHolder AUTO_MAINTENANCE = SFTAdvancementBuilder.create("auto_maintenance")
         .parent(DUCT_TAPED_MAINTENANCE)
         .display(
-            GTMachines.AUTO_MAINTENANCE_HATCH.getItem(),
+            GTMachines.AUTO_MAINTENANCE_HATCH.asItem(),
             "No More Maintenance",
             "Craft an auto maintenance hatch to automatically maintain your machine"
         )
-        .obtain(GTMachines.AUTO_MAINTENANCE_HATCH.getItem())
+        .obtain(GTMachines.AUTO_MAINTENANCE_HATCH.asItem())
         .buildAndRegister();
 
-    public static final Advancement SHARED_MULTIBLOCK_PART = SFTAdvancementBuilder.create("shared_multiblock_part")
+    public static final AdvancementHolder SHARED_MULTIBLOCK_PART = SFTAdvancementBuilder
+        .create("shared_multiblock_part")
         .parent(ELECTRIC_BLAST_FURNACE)
         .display(
             Items.CHAIN,
@@ -206,24 +211,23 @@ public final class SFTAdvancements {
         .simple(SFTCriteriaTriggers.SHARED_MULTIBLOCK_PART)
         .buildAndRegister();
 
-    public static final Advancement WORLD_ACCELERATOR = SFTAdvancementBuilder.create("world_accelerator")
+    public static final AdvancementHolder WORLD_ACCELERATOR = SFTAdvancementBuilder.create("world_accelerator")
         .parent(ELECTRIC_BLAST_FURNACE)
         .any()
         .display(
-            GTMachines.WORLD_ACCELERATOR[GTValues.LV].getItem(),
+            GTMachines.WORLD_ACCELERATOR[GTValues.LV].asItem(),
             "Accel World",
             "Craft a world accelerator"
         )
         .obtain(
             Arrays.stream(GTMachines.WORLD_ACCELERATOR)
-                .filter(Objects::nonNull)
-                .map(MachineDefinition::getItem)
+                .map(MachineEntry::asItem)
                 .toList()
         )
         .buildAndRegister();
 
     // MV
-    public static final Advancement ALUMINIUM = SFTAdvancementBuilder.create("aluminum")
+    public static final AdvancementHolder ALUMINIUM = SFTAdvancementBuilder.create("aluminum")
         .parent(ELECTRIC_BLAST_FURNACE)
         .goal()
         .display(
@@ -234,11 +238,11 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.ingot, GTMaterials.Aluminium).getItem())
         .buildAndRegister();
 
-    public static final Advancement TRANSFORMER = SFTAdvancementBuilder.create("transformer")
+    public static final AdvancementHolder TRANSFORMER = SFTAdvancementBuilder.create("transformer")
         .parent(ALUMINIUM)
         .any()
         .display(
-            GTMachines.TRANSFORMER[GTValues.LV].getItem(),
+            GTMachines.TRANSFORMER[GTValues.LV].asItem(),
             "Transformer architecture",
             "Craft a transformer to step down/up your voltage"
         )
@@ -251,23 +255,23 @@ public final class SFTAdvancements {
             )
                 .flatMap(Arrays::stream)
                 .filter(Objects::nonNull)
-                .map(MachineDefinition::getItem)
+                .map(MachineEntry::asItem)
                 .toList()
         )
         .buildAndRegister();
 
-    public static final Advancement CENTRAL_MONITOR_MODULE = SFTAdvancementBuilder
+    public static final AdvancementHolder CENTRAL_MONITOR_MODULE = SFTAdvancementBuilder
         .create("central_monitor_module")
         .parent(ALUMINIUM)
         .display(
-            GTMultiMachines.CENTRAL_MONITOR.getItem(),
+            GTMultiMachines.CENTRAL_MONITOR.asItem(),
             "Factory Dashboard",
             "Install any module into a Central Monitor group."
         )
         .simple(SFTCriteriaTriggers.CENTRAL_MONITOR_MODULE_INSTALLED)
         .buildAndRegister();
 
-    public static final Advancement POLYETHYLENE = SFTAdvancementBuilder.create("polyethene")
+    public static final AdvancementHolder POLYETHYLENE = SFTAdvancementBuilder.create("polyethene")
         .parent(ALUMINIUM)
         .any()
         .display(
@@ -287,23 +291,22 @@ public final class SFTAdvancements {
         )
         .buildAndRegister();
 
-    public static final Advancement SUPER_TANK = SFTAdvancementBuilder.create("super_tank")
+    public static final AdvancementHolder SUPER_TANK = SFTAdvancementBuilder.create("super_tank")
         .parent(POLYETHYLENE)
         .any()
         .display(
-            GTMachines.SUPER_TANK[GTValues.LV].getItem(),
+            GTMachines.SUPER_TANK[GTValues.LV].asItem(),
             "Compact Power, Profound Impact",
             "Craft a super tank"
         )
         .obtain(
             Arrays.stream(GTMachines.SUPER_TANK)
-                .filter(Objects::nonNull)
-                .map(MachineDefinition::getItem)
+                .map(MachineEntry::asItem)
                 .toList()
         )
         .buildAndRegister();
 
-    public static final Advancement SILICON_BOULE = SFTAdvancementBuilder.create("silicon_boule")
+    public static final AdvancementHolder SILICON_BOULE = SFTAdvancementBuilder.create("silicon_boule")
         .parent(ELECTRIC_BLAST_FURNACE)
         .display(
             GTItems.SILICON_BOULE,
@@ -315,10 +318,10 @@ public final class SFTAdvancements {
         )
         .buildAndRegister();
 
-    public static final Advancement BATHING_TO_COOL = SFTAdvancementBuilder.create("bathing_to_cool")
+    public static final AdvancementHolder BATHING_TO_COOL = SFTAdvancementBuilder.create("bathing_to_cool")
         .parent(ALUMINIUM)
         .display(
-            GTMaterials.DistilledWater.getBucket(),
+            GTMaterials.DistilledWater.getFluid().getBucket(),
             "Take a bath",
             "Cool down a hot ingot with bathing"
         )
@@ -338,7 +341,7 @@ public final class SFTAdvancements {
         .buildAndRegister();
 
     // HV
-    public static final Advancement STAINLESS_STEEL = SFTAdvancementBuilder.create("stainless_steel")
+    public static final AdvancementHolder STAINLESS_STEEL = SFTAdvancementBuilder.create("stainless_steel")
         .parent(BATHING_TO_COOL)
         .goal()
         .display(
@@ -349,28 +352,28 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.ingot, GTMaterials.StainlessSteel).getItem())
         .buildAndRegister();
 
-    public static final Advancement CLEANROOM = SFTAdvancementBuilder.create("cleanroom")
+    public static final AdvancementHolder CLEANROOM = SFTAdvancementBuilder.create("cleanroom")
         .parent(STAINLESS_STEEL)
         .display(
-            GTMultiMachines.CLEANROOM.getItem(),
+            GTMultiMachines.CLEANROOM.asItem(),
             "Spotless",
             "Build a cleanroom to craft advanced circuits."
         )
         .form(GTMultiMachines.CLEANROOM)
         .buildAndRegister();
 
-    public static final Advancement MAX_CLEANROOM_CLEAN = SFTAdvancementBuilder.create("max_cleanroom_clean")
+    public static final AdvancementHolder MAX_CLEANROOM_CLEAN = SFTAdvancementBuilder.create("max_cleanroom_clean")
         .parent(CLEANROOM)
         .goal()
         .display(
-            GTMultiMachines.CLEANROOM.getItem(),
+            GTMultiMachines.CLEANROOM.asItem(),
             "Technology is dear to me, but dearer still is cleanliness",
             "Make a max size cleanroom clean up"
         )
         .simple(SFTCriteriaTriggers.MAX_CLEANROOM_CLEAN)
         .buildAndRegister();
 
-    public static final Advancement MICRO_MAINFRAME = SFTAdvancementBuilder
+    public static final AdvancementHolder MICRO_MAINFRAME = SFTAdvancementBuilder
         .create("micro_mainframe")
         .parent(CLEANROOM)
         .display(
@@ -381,11 +384,11 @@ public final class SFTAdvancements {
         .obtain(GTItems.MAINFRAME_IV)
         .buildAndRegister();
 
-    public static final Advancement OIL = SFTAdvancementBuilder.create("oil")
+    public static final AdvancementHolder OIL = SFTAdvancementBuilder.create("oil")
         .parent(STAINLESS_STEEL)
         .any()
         .display(
-            GTMaterials.Oil.getBucket(),
+            GTMaterials.Oil.getFluid().getBucket(),
             "Black Gold",
             "Mine endless oil with a drilling dig"
         )
@@ -394,21 +397,22 @@ public final class SFTAdvancements {
         .form(GTMultiMachines.FLUID_DRILLING_RIG[GTValues.EV])
         .buildAndRegister();
 
-    public static final Advancement LARGE_CHEMICAL_REACTOR = SFTAdvancementBuilder.create("large_chemical_reactor")
+    public static final AdvancementHolder LARGE_CHEMICAL_REACTOR = SFTAdvancementBuilder
+        .create("large_chemical_reactor")
         .parent(OIL)
         .display(
-            GTMultiMachines.LARGE_CHEMICAL_REACTOR.getItem(),
+            GTMultiMachines.LARGE_CHEMICAL_REACTOR.asItem(),
             "Dark Mage",
             "Build a large chemical reactor to process on a large scale"
         )
         .form(GTMultiMachines.LARGE_CHEMICAL_REACTOR)
         .buildAndRegister();
 
-    public static final Advancement PETROCHEMICAL = SFTAdvancementBuilder.create("petrochemical")
+    public static final AdvancementHolder PETROCHEMICAL = SFTAdvancementBuilder.create("petrochemical")
         .parent(LARGE_CHEMICAL_REACTOR)
         .goal()
         .display(
-            GTMultiMachines.DISTILLATION_TOWER.getItem(),
+            GTMultiMachines.DISTILLATION_TOWER.asItem(),
             "Petrochemical",
             "Process oil into petrochemical products"
         )
@@ -417,18 +421,18 @@ public final class SFTAdvancements {
         .form(GTMultiMachines.LARGE_CHEMICAL_REACTOR)
         .buildAndRegister();
 
-    public static final Advancement OXYGEN_BOOSTED_COMBUSTION = SFTAdvancementBuilder
+    public static final AdvancementHolder OXYGEN_BOOSTED_COMBUSTION = SFTAdvancementBuilder
         .create("oxygen_boosted_combustion")
         .parent(OIL)
         .display(
-            GTMultiMachines.LARGE_COMBUSTION_ENGINE.getItem(),
+            GTMultiMachines.LARGE_COMBUSTION_ENGINE.asItem(),
             "Oxy-Fuel Combustion",
             "Feed oxygen or liquid oxygen into a large combustion engine to boost its output."
         )
         .simple(SFTCriteriaTriggers.OXYGEN_BOOSTED_COMBUSTION)
         .buildAndRegister();
 
-    public static final Advancement SMD = SFTAdvancementBuilder.create("smd")
+    public static final AdvancementHolder SMD = SFTAdvancementBuilder.create("smd")
         .parent(STAINLESS_STEEL)
         .display(
             GTItems.SMD_CAPACITOR,
@@ -442,12 +446,12 @@ public final class SFTAdvancements {
         .obtain(GTItems.SMD_TRANSISTOR)
         .buildAndRegister();
 
-    public static final Advancement LARGE_TURBINE_FULL_SPEED = SFTAdvancementBuilder
+    public static final AdvancementHolder LARGE_TURBINE_FULL_SPEED = SFTAdvancementBuilder
         .create("large_turbine_full_speed")
         .hidden()
         .parent(STAINLESS_STEEL)
         .display(
-            GTMultiMachines.LARGE_STEAM_TURBINE.getItem(),
+            GTMultiMachines.LARGE_STEAM_TURBINE.asItem(),
             "Run with the Wind",
             "Run a large turbine until its rotor reaches maximum speed."
         )
@@ -455,7 +459,7 @@ public final class SFTAdvancements {
         .buildAndRegister();
 
     // EV
-    public static final Advancement TITANIUM = SFTAdvancementBuilder.create("titanium")
+    public static final AdvancementHolder TITANIUM = SFTAdvancementBuilder.create("titanium")
         .parent(LARGE_CHEMICAL_REACTOR)
         .goal()
         .display(
@@ -466,7 +470,7 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.ingot, GTMaterials.Titanium).getItem())
         .buildAndRegister();
 
-    public static final Advancement NANO_MAINFRAME = SFTAdvancementBuilder.create("nano_mainframe")
+    public static final AdvancementHolder NANO_MAINFRAME = SFTAdvancementBuilder.create("nano_mainframe")
         .parent(TITANIUM)
         .display(
             GTItems.NANO_MAINFRAME_LuV,
@@ -476,7 +480,7 @@ public final class SFTAdvancements {
         .obtain(GTItems.NANO_MAINFRAME_LuV)
         .buildAndRegister();
 
-    public static final Advancement TUNGSTEN = SFTAdvancementBuilder.create("tungsten")
+    public static final AdvancementHolder TUNGSTEN = SFTAdvancementBuilder.create("tungsten")
         .parent(TITANIUM)
         .display(
             ChemicalHelper.get(TagPrefix.dust, GTMaterials.Tungsten).getItem(),
@@ -486,7 +490,7 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.dust, GTMaterials.Tungsten).getItem())
         .buildAndRegister();
 
-    public static final Advancement PLATINUM_GROUP = SFTAdvancementBuilder.create("platinum_group")
+    public static final AdvancementHolder PLATINUM_GROUP = SFTAdvancementBuilder.create("platinum_group")
         .parent(TITANIUM)
         .display(
             ChemicalHelper.get(TagPrefix.dust, GTMaterials.Platinum).getItem(),
@@ -501,10 +505,10 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.dust, GTMaterials.Osmium).getItem())
         .buildAndRegister();
 
-    public static final Advancement BLAST_ALLOY_SMELTER = SFTAdvancementBuilder.create("blast_alloy_smelter")
+    public static final AdvancementHolder BLAST_ALLOY_SMELTER = SFTAdvancementBuilder.create("blast_alloy_smelter")
         .parent(PLATINUM_GROUP)
         .display(
-            GCYMMachines.BLAST_ALLOY_SMELTER.getItem(),
+            GCYMMachines.BLAST_ALLOY_SMELTER.asItem(),
             "Melt! Melt!",
             "Build an alloy blast furnace to make advanced alloys"
         )
@@ -512,7 +516,7 @@ public final class SFTAdvancements {
         .buildAndRegister();
 
     // IV
-    public static final Advancement TUNGSTEN_STEEL = SFTAdvancementBuilder.create("tungsten_steel")
+    public static final AdvancementHolder TUNGSTEN_STEEL = SFTAdvancementBuilder.create("tungsten_steel")
         .parent(TUNGSTEN)
         .goal()
         .display(
@@ -523,7 +527,7 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.ingot, GTMaterials.TungstenSteel).getItem())
         .buildAndRegister();
 
-    public static final Advancement ADVANCED_SMD = SFTAdvancementBuilder.create("advanced_smd")
+    public static final AdvancementHolder ADVANCED_SMD = SFTAdvancementBuilder.create("advanced_smd")
         .parent(TUNGSTEN_STEEL)
         .display(
             GTItems.ADVANCED_SMD_CAPACITOR,
@@ -537,7 +541,7 @@ public final class SFTAdvancements {
         .obtain(GTItems.ADVANCED_SMD_TRANSISTOR)
         .buildAndRegister();
 
-    public static final Advancement QUANTUM_MAINFRAME = SFTAdvancementBuilder.create("quantum_mainframe")
+    public static final AdvancementHolder QUANTUM_MAINFRAME = SFTAdvancementBuilder.create("quantum_mainframe")
         .parent(ADVANCED_SMD)
         .display(
             GTItems.QUANTUM_MAINFRAME_ZPM,
@@ -547,25 +551,25 @@ public final class SFTAdvancements {
         .obtain(GTItems.QUANTUM_MAINFRAME_ZPM)
         .buildAndRegister();
 
-    public static final Advancement PARALLEL_HATCH = SFTAdvancementBuilder.create("parallel_hatch")
+    public static final AdvancementHolder PARALLEL_HATCH = SFTAdvancementBuilder.create("parallel_hatch")
         .parent(TUNGSTEN_STEEL)
         .any()
         .display(
-            GCYMMachines.PARALLEL_HATCH[GTValues.IV].getItem(),
+            GCYMMachines.PARALLEL_HATCH[GTValues.IV].asItem(),
             "Parallelization",
             "Build a parallel hatch and put it on a large machine"
         )
-        .obtain(GCYMMachines.PARALLEL_HATCH[GTValues.IV].getItem())
-        .obtain(GCYMMachines.PARALLEL_HATCH[GTValues.LuV].getItem())
-        .obtain(GCYMMachines.PARALLEL_HATCH[GTValues.ZPM].getItem())
-        .obtain(GCYMMachines.PARALLEL_HATCH[GTValues.UV].getItem())
+        .obtain(GCYMMachines.PARALLEL_HATCH[GTValues.IV].asItem())
+        .obtain(GCYMMachines.PARALLEL_HATCH[GTValues.LuV].asItem())
+        .obtain(GCYMMachines.PARALLEL_HATCH[GTValues.ZPM].asItem())
+        .obtain(GCYMMachines.PARALLEL_HATCH[GTValues.UV].asItem())
         .buildAndRegister();
 
-    public static final Advancement LARGE_MACHINE = SFTAdvancementBuilder.create("large_machine")
+    public static final AdvancementHolder LARGE_MACHINE = SFTAdvancementBuilder.create("large_machine")
         .parent(PARALLEL_HATCH)
         .any()
         .display(
-            GCYMMachines.LARGE_ASSEMBLER.getItem(),
+            GCYMMachines.LARGE_ASSEMBLER.asItem(),
             "Large-scale Processing",
             "Build a large machine"
         )
@@ -592,11 +596,11 @@ public final class SFTAdvancements {
         .form(GCYMMachines.LARGE_WIREMILL)
         .buildAndRegister();
 
-    public static final Advancement GCYM_COLLECTOR = SFTAdvancementBuilder.create("gcym_collector")
+    public static final AdvancementHolder GCYM_COLLECTOR = SFTAdvancementBuilder.create("gcym_collector")
         .parent(LARGE_MACHINE)
         .challenge()
         .display(
-            GCYMMachines.LARGE_ASSEMBLER.getItem(),
+            GCYMMachines.LARGE_ASSEMBLER.asItem(),
             "Full Metal Panic!",
             "Build all parallelizable GCYM machines"
         )
@@ -623,30 +627,30 @@ public final class SFTAdvancements {
         .form(GCYMMachines.LARGE_WIREMILL)
         .buildAndRegister();
 
-    public static final Advancement POWER_SUBSTATION = SFTAdvancementBuilder.create("power_substation")
+    public static final AdvancementHolder POWER_SUBSTATION = SFTAdvancementBuilder.create("power_substation")
         .parent(TUNGSTEN_STEEL)
         .display(
-            GTMultiMachines.POWER_SUBSTATION.getItem(),
+            GTMultiMachines.POWER_SUBSTATION.asItem(),
             "Global Power Grid",
             "Build a power substation to distribute power to multiple machines"
         )
         .form(GTMultiMachines.POWER_SUBSTATION)
         .buildAndRegister();
 
-    public static final Advancement ASSEMBLY_LINE = SFTAdvancementBuilder.create("assembly_line")
+    public static final AdvancementHolder ASSEMBLY_LINE = SFTAdvancementBuilder.create("assembly_line")
         .parent(TUNGSTEN_STEEL)
         .display(
-            GTMultiMachines.ASSEMBLY_LINE.getItem(),
+            GTMultiMachines.ASSEMBLY_LINE.asItem(),
             "16 Slots, Not 16 Bits",
             "Build an assembly line"
         )
         .form(GTMultiMachines.ASSEMBLY_LINE)
         .buildAndRegister();
 
-    public static final Advancement COMPUTER = SFTAdvancementBuilder.create("computer")
+    public static final AdvancementHolder COMPUTER = SFTAdvancementBuilder.create("computer")
         .parent(ASSEMBLY_LINE)
         .display(
-            GTResearchMachines.RESEARCH_STATION.getItem(),
+            GTResearchMachines.RESEARCH_STATION.asItem(),
             "This Is Not MySQL",
             "Build the research station and data bank to provide data"
         )
@@ -654,20 +658,20 @@ public final class SFTAdvancements {
         .form(GTResearchMachines.DATA_BANK)
         .buildAndRegister();
 
-    public static final Advancement HPCA = SFTAdvancementBuilder.create("hpca")
+    public static final AdvancementHolder HPCA = SFTAdvancementBuilder.create("hpca")
         .parent(COMPUTER)
         .display(
-            GTResearchMachines.HIGH_PERFORMANCE_COMPUTING_ARRAY.getItem(),
+            GTResearchMachines.HIGH_PERFORMANCE_COMPUTING_ARRAY.asItem(),
             "FLOPs Rules Everything",
             "Build an HPCA"
         )
         .form(GTResearchMachines.HIGH_PERFORMANCE_COMPUTING_ARRAY)
         .buildAndRegister();
 
-    public static final Advancement NETWORK_SWITCH = SFTAdvancementBuilder.create("network_switch")
+    public static final AdvancementHolder NETWORK_SWITCH = SFTAdvancementBuilder.create("network_switch")
         .parent(HPCA)
         .display(
-            GTResearchMachines.NETWORK_SWITCH.getItem(),
+            GTResearchMachines.NETWORK_SWITCH.asItem(),
             "5G WIFI",
             "Build a network switch"
         )
@@ -675,7 +679,8 @@ public final class SFTAdvancements {
         .buildAndRegister();
 
     // LuV
-    public static final Advancement RHODIUM_PLATED_PALLADIUM = SFTAdvancementBuilder.create("rhodium_plated_palladium")
+    public static final AdvancementHolder RHODIUM_PLATED_PALLADIUM = SFTAdvancementBuilder
+        .create("rhodium_plated_palladium")
         .parent(BLAST_ALLOY_SMELTER)
         .goal()
         .display(
@@ -686,7 +691,7 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.ingot, GTMaterials.RhodiumPlatedPalladium).getItem())
         .buildAndRegister();
 
-    public static final Advancement ADVANCED_RUBBER = SFTAdvancementBuilder.create("advanced_rubber")
+    public static final AdvancementHolder ADVANCED_RUBBER = SFTAdvancementBuilder.create("advanced_rubber")
         .parent(RHODIUM_PLATED_PALLADIUM)
         .display(
             ChemicalHelper.get(TagPrefix.ingot, GTMaterials.SiliconeRubber).getItem(),
@@ -697,17 +702,17 @@ public final class SFTAdvancements {
         .recipeExecute(GTRecipeTypes.CHEMICAL_RECIPES, "styrene_butadiene_rubber")
         .buildAndRegister();
 
-    public static final Advancement FUSION_REACTOR_MK1 = SFTAdvancementBuilder.create("fusion_reactor_mk1")
+    public static final AdvancementHolder FUSION_REACTOR_MK1 = SFTAdvancementBuilder.create("fusion_reactor_mk1")
         .parent(RHODIUM_PLATED_PALLADIUM)
         .display(
-            GTMultiMachines.FUSION_REACTOR[GTValues.LuV].getItem(),
+            GTMultiMachines.FUSION_REACTOR[GTValues.LuV].asItem(),
             "Tasty Doughnut",
             "Build a fusion reactor"
         )
         .form(GTMultiMachines.FUSION_REACTOR[GTValues.LuV])
         .buildAndRegister();
 
-    public static final Advancement CRYSTAL_CYCLE = SFTAdvancementBuilder.create("crystal_cycle")
+    public static final AdvancementHolder CRYSTAL_CYCLE = SFTAdvancementBuilder.create("crystal_cycle")
         .parent(FUSION_REACTOR_MK1)
         .display(
             GTItems.RAW_CRYSTAL_CHIP,
@@ -723,7 +728,7 @@ public final class SFTAdvancements {
         .recipeExecute(GTRecipeTypes.FORGE_HAMMER_RECIPES, "raw_crystal_chip_part")
         .buildAndRegister();
 
-    public static final Advancement CRYSTAL_MAINFRAME = SFTAdvancementBuilder.create("crystal_mainframe")
+    public static final AdvancementHolder CRYSTAL_MAINFRAME = SFTAdvancementBuilder.create("crystal_mainframe")
         .parent(CRYSTAL_CYCLE)
         .display(
             GTItems.CRYSTAL_MAINFRAME_UV,
@@ -733,21 +738,21 @@ public final class SFTAdvancements {
         .obtain(GTItems.CRYSTAL_MAINFRAME_UV)
         .buildAndRegister();
 
-    public static final Advancement ACTIVE_TRANSFORMER = SFTAdvancementBuilder.create("active_transformer")
+    public static final AdvancementHolder ACTIVE_TRANSFORMER = SFTAdvancementBuilder.create("active_transformer")
         .parent(ADVANCED_RUBBER)
         .display(
-            GTMultiMachines.ACTIVE_TRANSFORMER.getItem(),
+            GTMultiMachines.ACTIVE_TRANSFORMER.asItem(),
             "Not Only A Transformer",
             "Build an active transformer"
         )
         .form(GTMultiMachines.ACTIVE_TRANSFORMER)
         .buildAndRegister();
 
-    public static final Advancement ACTIVE_TRANSFORMER_LASER = SFTAdvancementBuilder
+    public static final AdvancementHolder ACTIVE_TRANSFORMER_LASER = SFTAdvancementBuilder
         .create("active_transformer_laser")
         .parent(ACTIVE_TRANSFORMER)
         .display(
-            GTMultiMachines.ACTIVE_TRANSFORMER.getItem(),
+            GTMultiMachines.ACTIVE_TRANSFORMER.asItem(),
             "Be Careful of your eyes!",
             "Use active transformer to transmit a laser beam"
         )
@@ -755,7 +760,7 @@ public final class SFTAdvancements {
         .buildAndRegister();
 
     // ZPM
-    public static final Advancement NAQUADAH_ALLOY = SFTAdvancementBuilder.create("naquadah_alloy")
+    public static final AdvancementHolder NAQUADAH_ALLOY = SFTAdvancementBuilder.create("naquadah_alloy")
         .parent(RHODIUM_PLATED_PALLADIUM)
         .goal()
         .display(
@@ -766,7 +771,7 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.ingot, GTMaterials.NaquadahAlloy).getItem())
         .buildAndRegister();
 
-    public static final Advancement ZERO_POINT_MODULE = SFTAdvancementBuilder.create("zero_point_module")
+    public static final AdvancementHolder ZERO_POINT_MODULE = SFTAdvancementBuilder.create("zero_point_module")
         .parent(NAQUADAH_ALLOY)
         .hidden()
         .display(
@@ -777,17 +782,17 @@ public final class SFTAdvancements {
         .obtain(GTItems.ZERO_POINT_MODULE)
         .buildAndRegister();
 
-    public static final Advancement FUSION_REACTOR_MK2 = SFTAdvancementBuilder.create("fusion_reactor_mk2")
+    public static final AdvancementHolder FUSION_REACTOR_MK2 = SFTAdvancementBuilder.create("fusion_reactor_mk2")
         .parent(NAQUADAH_ALLOY)
         .display(
-            GTMultiMachines.FUSION_REACTOR[GTValues.ZPM].getItem(),
+            GTMultiMachines.FUSION_REACTOR[GTValues.ZPM].asItem(),
             "Golden Doughnut?",
             "Upgrade your fusion reactor to MK2"
         )
         .form(GTMultiMachines.FUSION_REACTOR[GTValues.ZPM])
         .buildAndRegister();
 
-    public static final Advancement TRITANIUM = SFTAdvancementBuilder.create("tritanium")
+    public static final AdvancementHolder TRITANIUM = SFTAdvancementBuilder.create("tritanium")
         .parent(FUSION_REACTOR_MK2)
         .display(
             ChemicalHelper.get(TagPrefix.ingot, GTMaterials.Tritanium).getItem(),
@@ -797,7 +802,7 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.ingot, GTMaterials.Tritanium).getItem())
         .buildAndRegister();
 
-    public static final Advancement STEM_CELLS = SFTAdvancementBuilder.create("stem_cells")
+    public static final AdvancementHolder STEM_CELLS = SFTAdvancementBuilder.create("stem_cells")
         .parent(NAQUADAH_ALLOY)
         .display(
             GTItems.STEM_CELLS,
@@ -807,7 +812,7 @@ public final class SFTAdvancements {
         .obtain(GTItems.STEM_CELLS)
         .buildAndRegister();
 
-    public static final Advancement WETWARE_MAINFRAME = SFTAdvancementBuilder.create("wetware_mainframe")
+    public static final AdvancementHolder WETWARE_MAINFRAME = SFTAdvancementBuilder.create("wetware_mainframe")
         .parent(STEM_CELLS)
         .display(
             GTItems.WETWARE_MAINFRAME_UHV,
@@ -818,7 +823,7 @@ public final class SFTAdvancements {
         .buildAndRegister();
 
     // UV
-    public static final Advancement DARMSTADTIUM = SFTAdvancementBuilder.create("darmstadtium")
+    public static final AdvancementHolder DARMSTADTIUM = SFTAdvancementBuilder.create("darmstadtium")
         .parent(FUSION_REACTOR_MK2)
         .goal()
         .display(
@@ -829,10 +834,10 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.ingot, GTMaterials.Darmstadtium).getItem())
         .buildAndRegister();
 
-    public static final Advancement FUSION_REACTOR_MK3 = SFTAdvancementBuilder.create("fusion_reactor_mk3")
+    public static final AdvancementHolder FUSION_REACTOR_MK3 = SFTAdvancementBuilder.create("fusion_reactor_mk3")
         .parent(DARMSTADTIUM)
         .display(
-            GTMultiMachines.FUSION_REACTOR[GTValues.UV].getItem(),
+            GTMultiMachines.FUSION_REACTOR[GTValues.UV].asItem(),
             "That Seems Spicy",
             "Upgrade your fusion reactor to MK3"
         )
@@ -840,7 +845,7 @@ public final class SFTAdvancements {
         .buildAndRegister();
 
     // UHV
-    public static final Advancement NEUTRONIUM = SFTAdvancementBuilder.create("neutronium")
+    public static final AdvancementHolder NEUTRONIUM = SFTAdvancementBuilder.create("neutronium")
         .parent(FUSION_REACTOR_MK3)
         .goal()
         .display(
@@ -851,7 +856,7 @@ public final class SFTAdvancements {
         .obtain(ChemicalHelper.get(TagPrefix.ingot, GTMaterials.Neutronium).getItem())
         .buildAndRegister();
 
-    public static final Advancement ULTIMATE_BATTERY = SFTAdvancementBuilder.create("battery")
+    public static final AdvancementHolder ULTIMATE_BATTERY = SFTAdvancementBuilder.create("battery")
         .parent(NEUTRONIUM)
         .display(
             GTItems.ULTIMATE_BATTERY,
@@ -861,7 +866,7 @@ public final class SFTAdvancements {
         .obtain(GTItems.ULTIMATE_BATTERY)
         .buildAndRegister();
 
-    public static final Advancement ULTIMATE_BATTERY_FULL = SFTAdvancementBuilder.create("ultimate_battery_full")
+    public static final AdvancementHolder ULTIMATE_BATTERY_FULL = SFTAdvancementBuilder.create("ultimate_battery_full")
         .parent(ULTIMATE_BATTERY)
         .challenge()
         .hidden()
@@ -873,7 +878,7 @@ public final class SFTAdvancements {
         .simple(SFTCriteriaTriggers.ULTIMATE_BATTERY_FULL)
         .buildAndRegister();
 
-    public static final Advancement NAN_CERTIFICATE = SFTAdvancementBuilder.create("nan_certificate")
+    public static final AdvancementHolder NAN_CERTIFICATE = SFTAdvancementBuilder.create("nan_certificate")
         .parent(NEUTRONIUM)
         .challenge()
         .display(

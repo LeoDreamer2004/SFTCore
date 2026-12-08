@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/hssg"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:hssg_plate"
+    }
+  ]
+}

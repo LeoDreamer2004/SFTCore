@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/bismuth_bronze"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:bismuth_bronze_plate"
+    }
+  ]
+}

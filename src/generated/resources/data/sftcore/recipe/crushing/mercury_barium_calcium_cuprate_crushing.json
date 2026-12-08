@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/mercury_barium_calcium_cuprate"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:mercury_barium_calcium_cuprate_dust"
+    }
+  ]
+}

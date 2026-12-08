@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:gems/uvarovite"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:uvarovite_dust"
+    }
+  ]
+}

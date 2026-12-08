@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/ender_pearl"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:ender_pearl_dust"
+    }
+  ]
+}

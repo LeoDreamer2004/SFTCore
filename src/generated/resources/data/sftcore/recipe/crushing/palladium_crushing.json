@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/palladium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:palladium_dust"
+    }
+  ]
+}

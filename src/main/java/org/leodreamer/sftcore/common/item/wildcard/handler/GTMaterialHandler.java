@@ -1,7 +1,5 @@
 package org.leodreamer.sftcore.common.item.wildcard.handler;
 
-import org.leodreamer.sftcore.mixin.gregtech.data.GTBucketItemAccessor;
-
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
@@ -9,9 +7,10 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
-import com.gregtechceu.gtceu.common.item.GTBucketItem;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 
 import com.mojang.serialization.Codec;
@@ -52,15 +51,16 @@ public class GTMaterialHandler extends CustomItemStackHandler {
         if (id.isBlank()) {
             return null;
         }
-        return GTRegistries.MATERIALS.get(id);
+        var key = ResourceLocation.tryParse(id);
+        return key == null ? null : GTRegistries.MATERIALS.get(key);
     }
 
     public static @Nullable Material materialFromSample(ItemStack stack) {
         if (stack.isEmpty()) {
             return null;
         }
-        if (stack.getItem() instanceof GTBucketItem bucket) {
-            return ((GTBucketItemAccessor) bucket).getMaterial();
+        if (stack.getItem() instanceof BucketItem bucket) {
+            return ChemicalHelper.getMaterial(bucket.content);
         }
         try {
             return ChemicalHelper.getMaterialEntry(stack.getItem()).material();
@@ -82,7 +82,7 @@ public class GTMaterialHandler extends CustomItemStackHandler {
             return material.getFluid().getBucket().getDefaultInstance();
         } catch (Exception ignored) {}
 
-        for (var tag : GTRegistries.TAG_PREFIXES.values()) {
+        for (var tag : GTRegistries.TAG_PREFIXES) {
             var stack = ChemicalHelper.get(tag, material);
             if (!stack.isEmpty()) {
                 return stack;

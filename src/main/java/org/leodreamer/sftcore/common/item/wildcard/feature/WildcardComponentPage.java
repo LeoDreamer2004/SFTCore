@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.common.item.wildcard.feature;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternUIProvider;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import brachy.modularui.api.ISyncedAction;
 import brachy.modularui.api.drawable.Text;
@@ -41,7 +41,7 @@ public abstract class WildcardComponentPage<T extends WildcardComponentUI> {
     private final List<Integer> componentIds = new ArrayList<>();
     private final Function<CompoundTag, List<T>> reader;
     private final BiConsumer<CompoundTag, List<T>> writer;
-    private final GenericSyncValue<CompoundTag> structureValue;
+    private final GenericSyncValue<RegistryFriendlyByteBuf, CompoundTag> structureValue;
     private final List<Supplier<ButtonWidget<?>>> addButtonSuppliers = new ArrayList<>();
     private CompoundTag structure;
     private int nextId;
@@ -61,9 +61,9 @@ public abstract class WildcardComponentPage<T extends WildcardComponentUI> {
             .collect(Collectors.toCollection(ArrayList::new));
         this.components.forEach(component -> componentIds.add(nextId++));
         structure = writeStructure();
-        structureValue = GenericSyncValue.builder(CompoundTag.class)
+        structureValue = GenericSyncValue.<RegistryFriendlyByteBuf, CompoundTag>builder(CompoundTag.class)
             .getter(() -> structure).setter(this::readStructure)
-            .serializer((buf, tag) -> buf.writeNbt(tag)).deserializer(FriendlyByteBuf::readNbt)
+            .serializer((buf, tag) -> buf.writeNbt(tag)).deserializer(buf -> buf.readNbt())
             .copy(CompoundTag::copy).build();
         syncManager.syncValue(syncPrefix + "_components", structureValue);
         registerPageAction("remove", packet -> removeComponent(componentIds.indexOf(packet.readVarInt())));

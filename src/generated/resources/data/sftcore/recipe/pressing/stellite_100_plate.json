@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/stellite_100"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:stellite_100_plate"
+    }
+  ]
+}

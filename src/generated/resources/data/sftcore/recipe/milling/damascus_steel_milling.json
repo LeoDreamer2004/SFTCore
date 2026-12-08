@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/damascus_steel"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:damascus_steel_dust"
+    }
+  ]
+}

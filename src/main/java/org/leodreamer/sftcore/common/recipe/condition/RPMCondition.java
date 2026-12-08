@@ -10,20 +10,25 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeCondition;
 import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.jetbrains.annotations.NotNull;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 @Getter
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @NoArgsConstructor
 @DataGenScanned
 public class RPMCondition extends RecipeCondition<RPMCondition> {
 
-    public static final Codec<RPMCondition> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<RPMCondition> CODEC = RecordCodecBuilder.mapCodec(
         instance -> RecipeCondition.isReverse(instance)
             .and(Codec.FLOAT.fieldOf("rpm").forGetter(val -> val.rpm))
             .apply(instance, RPMCondition::new)
@@ -42,7 +47,7 @@ public class RPMCondition extends RecipeCondition<RPMCondition> {
 
     @Override
     public RecipeConditionType<RPMCondition> getType() {
-        return SFTRecipeConditions.RPM;
+        return SFTRecipeConditions.RPM.get();
     }
 
     @RegisterLanguage("Requires Input RPM: %s RPM")
@@ -54,7 +59,7 @@ public class RPMCondition extends RecipeCondition<RPMCondition> {
     }
 
     @Override
-    public boolean testCondition(@NotNull GTRecipe recipe, @NotNull RecipeLogic recipeLogic) {
+    public boolean testCondition(GTRecipe recipe, RecipeLogic recipeLogic) {
         return KineticRecipeHelper.getMaxInputRPM(recipeLogic) >= rpm;
     }
 

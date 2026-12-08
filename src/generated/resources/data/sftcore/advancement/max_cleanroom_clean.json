@@ -1,0 +1,28 @@
+{
+  "parent": "sftcore:cleanroom",
+  "criteria": {
+    "max_cleanroom_clean": {
+      "trigger": "sftcore:max_cleanroom_clean"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.max_cleanroom_clean.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "gtceu:cleanroom"
+    },
+    "title": {
+      "translate": "advancements.sftcore.max_cleanroom_clean.title"
+    }
+  },
+  "requirements": [
+    [
+      "max_cleanroom_clean"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

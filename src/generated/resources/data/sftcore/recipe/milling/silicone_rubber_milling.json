@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/silicone_rubber"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:silicone_rubber_dust"
+    }
+  ]
+}

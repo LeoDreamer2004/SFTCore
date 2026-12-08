@@ -1,10 +1,10 @@
 package org.leodreamer.sftcore.common.data;
 
-import org.leodreamer.sftcore.api.recipe.content.MapGasStackIngredient;
+import org.leodreamer.sftcore.api.recipe.content.MapChemicalStackIngredient;
 
 import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.MapIngredientTypeManager;
 
-import mekanism.api.chemical.gas.GasStack;
+import mekanism.api.chemical.ChemicalStack;
 
 import java.util.List;
 
@@ -14,8 +14,8 @@ public final class SFTRecipeLookupIngredients {
 
     public static void init() {
         MapIngredientTypeManager.registerMapIngredient(
-            GasStack.class,
-            stack -> List.of(new MapGasStackIngredient(stack.getType()))
+            ChemicalStack.class,
+            stack -> List.of(new MapChemicalStackIngredient(stack.getChemical()))
         );
     }
 }

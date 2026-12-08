@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/molybdenum"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:molybdenum_dust"
+    }
+  ]
+}

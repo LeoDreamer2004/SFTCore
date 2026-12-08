@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/gallium_arsenide"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:gallium_arsenide_dust"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/yttrium_barium_cuprate"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:yttrium_barium_cuprate_dust"
+    }
+  ]
+}

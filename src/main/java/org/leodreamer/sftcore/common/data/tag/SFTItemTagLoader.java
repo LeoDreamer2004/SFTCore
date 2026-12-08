@@ -3,10 +3,10 @@ package org.leodreamer.sftcore.common.data.tag;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.Tags;
 
 import com.tterrag.registrate.providers.RegistrateItemTagsProvider;
 import mekanism.common.registries.MekanismItems;
+import net.neoforged.neoforge.common.Tags;
 
 public final class SFTItemTagLoader {
 

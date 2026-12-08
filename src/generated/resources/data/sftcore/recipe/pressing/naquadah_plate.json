@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/naquadah"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:naquadah_plate"
+    }
+  ]
+}

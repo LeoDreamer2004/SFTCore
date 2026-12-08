@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/uvarovite"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:uvarovite_dust"
+    }
+  ]
+}

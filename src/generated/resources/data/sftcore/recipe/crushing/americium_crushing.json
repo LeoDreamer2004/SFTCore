@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/americium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:americium_dust"
+    }
+  ]
+}

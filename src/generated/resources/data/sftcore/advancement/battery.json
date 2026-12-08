@@ -1,0 +1,34 @@
+{
+  "parent": "sftcore:neutronium",
+  "criteria": {
+    "has_gtceu_max_battery": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:max_battery"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.battery.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "gtceu:max_battery"
+    },
+    "title": {
+      "translate": "advancements.sftcore.battery.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_gtceu_max_battery"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

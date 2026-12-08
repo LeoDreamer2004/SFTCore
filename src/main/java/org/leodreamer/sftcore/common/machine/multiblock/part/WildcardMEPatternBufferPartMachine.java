@@ -7,12 +7,7 @@ import org.leodreamer.sftcore.integration.ae2.feature.HackyContainerGroupProxy;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
-import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
-import com.gregtechceu.gtceu.api.capability.recipe.IFilteredHandler;
-import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
-import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
-import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.*;
 import com.gregtechceu.gtceu.api.item.spoilage.ISpoilableItem;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
@@ -24,12 +19,10 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroupDistinct
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
-import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredient;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
-import com.gregtechceu.gtceu.common.data.GTRecipeCapabilities;
+import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
@@ -39,6 +32,7 @@ import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -50,9 +44,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.common.util.INBTSerializable;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidType;
 
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.implementations.blockentities.PatternContainerGroup;
@@ -86,6 +77,11 @@ import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import lombok.Getter;
 import lombok.Setter;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -242,7 +238,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
             return List.of();
         }
 
-        return WildcardPatternLogic.on(stack)
+        return WildcardPatternLogic.on(stack, getLevel().registryAccess())
             .generateAllPatterns(getLevel(), true)
             .toList();
     }
@@ -329,7 +325,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
             var id = ResourceLocation.tryParse(recipeId);
             var recipe = id == null ? null : getLevel().getRecipeManager().byKey(id).orElse(null);
-            if (recipe instanceof GTRecipe gtRecipe) {
+            if (recipe != null && recipe.value() instanceof GTRecipe gtRecipe) {
                 cachedRecipes[slot] = gtRecipe;
             } else {
                 cachedRecipeIds[slot] = "";
@@ -361,7 +357,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         if (itemContents != null && !slot.isItemEmpty()) {
             Set<Item> itemTypes = slot.getItemTypes();
             for (var obj : itemContents) {
-                if (!(obj instanceof Ingredient ingredient) || ingredient.isEmpty()) {
+                if (!(obj instanceof SizedIngredient ingredient) || ingredient.ingredient().hasNoItems()) {
                     continue;
                 }
                 for (var stack : ingredient.getItems()) {
@@ -376,10 +372,10 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         if (fluidContents != null && !slot.isFluidEmpty()) {
             Set<Fluid> fluidTypes = slot.getFluidTypes();
             for (var obj : fluidContents) {
-                if (!(obj instanceof FluidIngredient ingredient) || ingredient.isEmpty()) {
+                if (!(obj instanceof SizedFluidIngredient ingredient) || ingredient.ingredient().hasNoFluids()) {
                     continue;
                 }
-                for (var stack : ingredient.getStacks()) {
+                for (var stack : ingredient.getFluids()) {
                     if (fluidTypes.contains(stack.getFluid())) {
                         return true;
                     }
@@ -390,7 +386,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         return false;
     }
 
-    private <T> void recordConsumedInput(GTRecipe recipe, RecipeCapability<T> capability, T content) {
+    private <T> void recordConsumedInput(@Nullable GTRecipe recipe, RecipeCapability<T> capability, T content) {
         for (var controller : getControllers()) {
             var logic = controller.getTrait(RecipeLogic.class);
             if (logic != null && logic.getStartingRecipe() == recipe) {
@@ -412,7 +408,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         }
     }
 
-    private class SlotItemHandler implements IRecipeHandler<Ingredient> {
+    private class SlotItemHandler implements IRecipeHandler<SizedIngredient> {
 
         private final InternalSlot slot;
 
@@ -421,7 +417,9 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         }
 
         @Override
-        public List<Ingredient> handleRecipeInner(IO io, GTRecipe recipe, List<Ingredient> left, boolean simulate) {
+        public List<SizedIngredient> handleRecipeInner(
+            IO io, @Nullable GTRecipe recipe, List<SizedIngredient> left, boolean simulate
+        ) {
             if (io != IO.IN || slot.isItemEmpty()) {
                 return left;
             }
@@ -439,7 +437,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         }
 
         @Override
-        public RecipeCapability<Ingredient> getCapability() {
+        public RecipeCapability<SizedIngredient> getCapability() {
             return ItemRecipeCapability.CAP;
         }
 
@@ -454,7 +452,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         }
     }
 
-    private class SlotFluidHandler implements IRecipeHandler<FluidIngredient> {
+    private class SlotFluidHandler implements IRecipeHandler<SizedFluidIngredient> {
 
         private final InternalSlot slot;
 
@@ -463,10 +461,10 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         }
 
         @Override
-        public List<FluidIngredient> handleRecipeInner(
+        public List<SizedFluidIngredient> handleRecipeInner(
             IO io,
-            GTRecipe recipe,
-            List<FluidIngredient> left,
+            @Nullable GTRecipe recipe,
+            List<SizedFluidIngredient> left,
             boolean simulate
         ) {
             if (io != IO.IN || slot.isFluidEmpty()) {
@@ -486,7 +484,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         }
 
         @Override
-        public RecipeCapability<FluidIngredient> getCapability() {
+        public RecipeCapability<SizedFluidIngredient> getCapability() {
             return FluidRecipeCapability.CAP;
         }
 
@@ -502,14 +500,16 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     }
 
     @Getter
-    private class AggregateItemHandler extends NotifiableRecipeHandlerTrait<Ingredient> {
+    private class AggregateItemHandler extends NotifiableRecipeHandlerTrait<SizedIngredient> {
 
-        private final RecipeCapability<Ingredient> capability = ItemRecipeCapability.CAP;
+        private final RecipeCapability<SizedIngredient> capability = ItemRecipeCapability.CAP;
         private final IO handlerIO = IO.IN;
         private final boolean isDistinct = true;
 
         @Override
-        public List<Ingredient> handleRecipeInner(IO io, GTRecipe recipe, List<Ingredient> left, boolean simulate) {
+        public List<SizedIngredient> handleRecipeInner(
+            IO io, @Nullable GTRecipe recipe, List<SizedIngredient> left, boolean simulate
+        ) {
             return left;
         }
 
@@ -538,17 +538,17 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     }
 
     @Getter
-    private class AggregateFluidHandler extends NotifiableRecipeHandlerTrait<FluidIngredient> {
+    private class AggregateFluidHandler extends NotifiableRecipeHandlerTrait<SizedFluidIngredient> {
 
-        private final RecipeCapability<FluidIngredient> capability = FluidRecipeCapability.CAP;
+        private final RecipeCapability<SizedFluidIngredient> capability = FluidRecipeCapability.CAP;
         private final IO handlerIO = IO.IN;
         private final boolean isDistinct = true;
 
         @Override
-        public List<FluidIngredient> handleRecipeInner(
+        public List<SizedFluidIngredient> handleRecipeInner(
             IO io,
-            GTRecipe recipe,
-            List<FluidIngredient> left,
+            @Nullable GTRecipe recipe,
+            List<SizedFluidIngredient> left,
             boolean simulate
         ) {
             return left;
@@ -969,13 +969,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     @Override
     public InteractionResult onDataStickShiftUse(Player player, ItemStack dataStick) {
-        dataStick.getOrCreateTag().putIntArray(
-            "pos", new int[] {
-                getBlockPos().getX(),
-                getBlockPos().getY(),
-                getBlockPos().getZ()
-            }
-        );
+        dataStick.set(GTDataComponents.DATA_COPY_POS, getBlockPos());
         return InteractionResult.SUCCESS;
     }
 
@@ -1222,13 +1216,15 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
             onContentsChanged();
         }
 
-        public List<Ingredient> handleItemInternal(GTRecipe recipe, List<Ingredient> left, boolean simulate) {
+        public List<SizedIngredient> handleItemInternal(
+            @Nullable GTRecipe recipe, List<SizedIngredient> left, boolean simulate
+        ) {
             boolean changed = false;
 
             for (var it = left.listIterator(); it.hasNext();) {
                 var ingredient = it.next();
 
-                if (ingredient.isEmpty()) {
+                if (ingredient.ingredient().hasNoItems()) {
                     it.remove();
                     continue;
                 }
@@ -1239,7 +1235,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                     continue;
                 }
 
-                int amount = items[0].getCount();
+                int amount = ingredient.count();
 
                 for (var it2 = itemInventory.object2LongEntrySet().iterator(); it2.hasNext();) {
                     var entry = it2.next();
@@ -1251,7 +1247,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                         continue;
                     }
 
-                    if (!ingredient.test(stack)) {
+                    if (!ingredient.ingredient().test(stack)) {
                         continue;
                     }
 
@@ -1263,7 +1259,9 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                         if (spoilable != null) {
                             spoilable.freezeSpoiling();
                         }
-                        recordConsumedInput(recipe, GTRecipeCapabilities.ITEM, Ingredient.of(copied));
+                        recordConsumedInput(
+                            recipe, ItemRecipeCapability.CAP, new SizedIngredient(Ingredient.of(copied), extracted)
+                        );
                     }
 
                     if (!simulate && extracted > 0) {
@@ -1285,11 +1283,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                 }
 
                 if (amount > 0) {
-                    if (ingredient instanceof SizedIngredient sizedIngredient) {
-                        sizedIngredient.setAmount(amount);
-                    } else {
-                        items[0].setCount(amount);
-                    }
+                    it.set(new SizedIngredient(ingredient.ingredient(), amount));
                 }
             }
 
@@ -1299,9 +1293,9 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
             return left;
         }
 
-        public List<FluidIngredient> handleFluidInternal(
-            GTRecipe recipe,
-            List<FluidIngredient> left,
+        public List<SizedFluidIngredient> handleFluidInternal(
+            @Nullable GTRecipe recipe,
+            List<SizedFluidIngredient> left,
             boolean simulate
         ) {
             boolean changed = false;
@@ -1309,18 +1303,18 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
             for (var it = left.listIterator(); it.hasNext();) {
                 var ingredient = it.next();
 
-                if (ingredient.isEmpty()) {
+                if (ingredient.ingredient().hasNoFluids()) {
                     it.remove();
                     continue;
                 }
 
-                var fluids = ingredient.getStacks();
+                var fluids = ingredient.getFluids();
                 if (fluids.length == 0 || fluids[0].isEmpty()) {
                     it.remove();
                     continue;
                 }
 
-                int amount = fluids[0].getAmount();
+                int amount = ingredient.amount();
 
                 for (var it2 = fluidInventory.object2LongEntrySet().iterator(); it2.hasNext();) {
                     var entry = it2.next();
@@ -1332,7 +1326,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                         continue;
                     }
 
-                    if (!ingredient.test(stack)) {
+                    if (!ingredient.ingredient().test(stack)) {
                         continue;
                     }
 
@@ -1341,7 +1335,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                     if (!simulate && extracted > 0) {
                         var copied = stack.copy();
                         copied.setAmount(extracted);
-                        recordConsumedInput(recipe, GTRecipeCapabilities.FLUID, FluidIngredient.of(copied));
+                        recordConsumedInput(recipe, FluidRecipeCapability.CAP, SizedFluidIngredient.of(copied));
                     }
 
                     if (!simulate && extracted > 0) {
@@ -1363,7 +1357,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                 }
 
                 if (amount > 0) {
-                    ingredient.setAmount(amount);
+                    it.set(new SizedFluidIngredient(ingredient.ingredient(), amount));
                 }
             }
 
@@ -1374,12 +1368,12 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         }
 
         @Override
-        public CompoundTag serializeNBT() {
+        public CompoundTag serializeNBT(HolderLookup.Provider registries) {
             var tag = new CompoundTag();
 
             var itemsTag = new ListTag();
             for (var entry : itemInventory.object2LongEntrySet()) {
-                var ct = entry.getKey().serializeNBT();
+                var ct = (CompoundTag) entry.getKey().save(registries);
                 ct.putLong("real", entry.getLongValue());
                 itemsTag.add(ct);
             }
@@ -1389,7 +1383,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
             var fluidsTag = new ListTag();
             for (var entry : fluidInventory.object2LongEntrySet()) {
-                var ct = entry.getKey().writeToNBT(new CompoundTag());
+                var ct = (CompoundTag) entry.getKey().save(registries);
                 ct.putLong("real", entry.getLongValue());
                 fluidsTag.add(ct);
             }
@@ -1401,7 +1395,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         }
 
         @Override
-        public void deserializeNBT(CompoundTag tag) {
+        public void deserializeNBT(HolderLookup.Provider registries, CompoundTag tag) {
             itemInventory.clear();
             fluidInventory.clear();
 
@@ -1411,7 +1405,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                     continue;
                 }
 
-                var stack = ItemStack.of(ct);
+                var stack = ItemStack.parseOptional(registries, ct);
                 var count = ct.getLong("real");
 
                 if (!stack.isEmpty() && count > 0) {
@@ -1425,7 +1419,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                     continue;
                 }
 
-                var stack = FluidStack.loadFluidStackFromNBT(ct);
+                var stack = FluidStack.parseOptional(registries, ct);
                 var amount = ct.getLong("real");
 
                 if (!stack.isEmpty() && amount > 0) {

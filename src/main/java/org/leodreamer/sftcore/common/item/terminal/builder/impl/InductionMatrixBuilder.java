@@ -23,7 +23,7 @@ public class InductionMatrixBuilder implements ISimpleRelativePosition, ICubeSha
 
     @Override
     public Block clickAt() {
-        return MekanismBlocks.INDUCTION_CASING.getBlock();
+        return MekanismBlocks.INDUCTION_CASING.get();
     }
 
     @Override

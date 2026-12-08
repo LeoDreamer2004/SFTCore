@@ -4,15 +4,15 @@ import org.leodreamer.sftcore.SFTCore;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import com.mojang.brigadier.builder.ArgumentBuilder;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.function.Consumer;
 
-@Mod.EventBusSubscriber(modid = SFTCore.MOD_ID)
+@EventBusSubscriber(modid = SFTCore.MOD_ID)
 public class SFTCommands {
 
     @SubscribeEvent

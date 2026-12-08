@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/invar"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:invar_dust"
+    }
+  ]
+}

@@ -16,11 +16,11 @@ public final class IndustrialTurbineConfig extends BuilderBaseConfig {
 
     public IndustrialTurbineConfig(CompoundTag terminalTag) {
         super(terminalTag, "industrial_turbine");
-        this.rotors = new BoundedIntEntry(
-            tag, TAG_ROTORS, 1, 14, 4
+        this.rotors = entry(
+            TAG_ROTORS, 1, 14, 4
         );
-        this.height = new BoundedIntEntry(
-            tag, TAG_HEIGHT,
+        this.height = entry(
+            TAG_HEIGHT,
             this::getMinimumHeight, () -> 18, 8
         );
         if (!tag.contains(TAG_WIDTH)) {
@@ -58,6 +58,7 @@ public final class IndustrialTurbineConfig extends BuilderBaseConfig {
             normalized = roundUpOdd(normalized);
         }
         tag.putInt(TAG_WIDTH, normalized);
+        changed();
     }
 
     public int getMinimumWidth() {

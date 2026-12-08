@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.integration.jade;
 
+import org.leodreamer.sftcore.integration.jade.provider.ChemicalRecipeOutputProvider;
 import org.leodreamer.sftcore.integration.jade.provider.ConfigurableMaintenanceHatchProvider;
-import org.leodreamer.sftcore.integration.jade.provider.GasRecipeOutputProvider;
 import org.leodreamer.sftcore.integration.jade.provider.PatternContainerProvider;
 
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
@@ -27,7 +27,7 @@ public class SFTJadePlugin implements IWailaPlugin {
             PatternContainerProvider.INSTANCE, BlockEntity.class
         );
         registration.registerBlockDataProvider(
-            GasRecipeOutputProvider.INSTANCE, MetaMachine.class
+            ChemicalRecipeOutputProvider.INSTANCE, MetaMachine.class
         );
     }
 
@@ -40,7 +40,7 @@ public class SFTJadePlugin implements IWailaPlugin {
             PatternContainerProvider.INSTANCE, Block.class
         );
         registration.registerBlockComponent(
-            GasRecipeOutputProvider.INSTANCE, MetaMachineBlock.class
+            ChemicalRecipeOutputProvider.INSTANCE, MetaMachineBlock.class
         );
     }
 }

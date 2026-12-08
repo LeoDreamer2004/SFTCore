@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/amethyst"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:amethyst_dust"
+    }
+  ]
+}

@@ -11,19 +11,18 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 
-@Mod.EventBusSubscriber(
+@EventBusSubscriber(
     modid = SFTCore.MOD_ID,
-    value = Dist.CLIENT,
-    bus = Mod.EventBusSubscriber.Bus.FORGE
+    value = Dist.CLIENT
 )
 public final class SelectStickSelectionRenderer {
 
@@ -108,10 +107,8 @@ public final class SelectStickSelectionRenderer {
     }
 
     private static void drawFilledBox(PoseStack poseStack, AABB box) {
-        var builder = Tesselator.getInstance().getBuilder();
+        var builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         var matrix = poseStack.last().pose();
-
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
         double minX = box.minX;
         double minY = box.minY;
@@ -156,14 +153,12 @@ public final class SelectStickSelectionRenderer {
         vertex(builder, matrix, maxX, maxY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
         vertex(builder, matrix, maxX, minY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
 
-        BufferUploader.drawWithShader(builder.end());
+        BufferUploader.drawWithShader(builder.buildOrThrow());
     }
 
     private static void drawLineBox(PoseStack poseStack, AABB box) {
-        var builder = Tesselator.getInstance().getBuilder();
+        var builder = Tesselator.getInstance().begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
         var matrix = poseStack.last().pose();
-
-        builder.begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
 
         double minX = box.minX;
         double minY = box.minY;
@@ -187,7 +182,7 @@ public final class SelectStickSelectionRenderer {
         line(builder, matrix, maxX, minY, maxZ, maxX, maxY, maxZ);
         line(builder, matrix, minX, minY, maxZ, minX, maxY, maxZ);
 
-        BufferUploader.drawWithShader(builder.end());
+        BufferUploader.drawWithShader(builder.buildOrThrow());
     }
 
     private static void line(
@@ -206,8 +201,6 @@ public final class SelectStickSelectionRenderer {
         double x, double y, double z,
         float r, float g, float b, float a
     ) {
-        builder.vertex(matrix, (float) x, (float) y, (float) z)
-            .color(r, g, b, a)
-            .endVertex();
+        builder.addVertex(matrix, (float) x, (float) y, (float) z).setColor(r, g, b, a);
     }
 }

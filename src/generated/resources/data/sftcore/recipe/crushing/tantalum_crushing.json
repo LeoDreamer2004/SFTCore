@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/tantalum"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:tantalum_dust"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/thorium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:thorium_dust"
+    }
+  ]
+}

@@ -51,7 +51,7 @@ public abstract class ProcessingEncodingPanelMixin extends EncodingModePanel {
         widgets.add("x64Pattern", sftcore$x64Btn);
         widgets.add("halfPattern", sftcore$halfBtn);
         sftcore$virtualCatalystBtn = new TinyTextButton(
-            Component.literal("V"), button -> {
+            Component.literal("催"), button -> {
                 var encoding = (IVirtualCatalystEncoding) menu;
                 encoding.sftcore$setVirtualCatalystsEnabled(!encoding.sftcore$getVirtualCatalystsEnabled());
             }

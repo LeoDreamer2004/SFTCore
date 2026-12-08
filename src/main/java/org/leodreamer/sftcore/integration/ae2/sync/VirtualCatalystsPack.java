@@ -1,44 +1,30 @@
 package org.leodreamer.sftcore.integration.ae2.sync;
 
-import org.leodreamer.sftcore.util.RLUtils;
-
-import net.minecraft.nbt.TagParser;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
+
+import com.google.gson.JsonElement;
+import com.mojang.serialization.JsonOps;
 
 import java.util.List;
 
-public record VirtualCatalystsPack(List<ItemPack> items) {
+public record VirtualCatalystsPack(List<JsonElement> items) {
 
-    public record ItemPack(ResourceLocation item, String tag) {
-
-        private static ItemPack pack(ItemStack stack) {
-            return new ItemPack(
-                RLUtils.getItemRL(stack.getItem()),
-                stack.hasTag() ? stack.getTag().toString() : ""
-            );
-        }
-
-        private ItemStack unpack() {
-            var value = RLUtils.getItemByRL(item);
-            if (value == null) {
-                return ItemStack.EMPTY;
-            }
-            var stack = new ItemStack(value);
-            if (!tag.isEmpty()) {
-                try {
-                    stack.setTag(TagParser.parseTag(tag));
-                } catch (Exception ignored) {}
-            }
-            return stack;
-        }
+    public VirtualCatalystsPack {
+        items = List.copyOf(items);
     }
 
-    public static VirtualCatalystsPack pack(List<ItemStack> stacks) {
-        return new VirtualCatalystsPack(stacks.stream().map(ItemPack::pack).toList());
+    public static VirtualCatalystsPack pack(List<ItemStack> stacks, HolderLookup.Provider registries) {
+        var ops = registries.createSerializationContext(JsonOps.INSTANCE);
+        return new VirtualCatalystsPack(
+            stacks.stream().filter(stack -> !stack.isEmpty())
+                .map(stack -> ItemStack.CODEC.encodeStart(ops, stack.copyWithCount(1)).getOrThrow()).toList()
+        );
     }
 
-    public List<ItemStack> unpack() {
-        return items.stream().map(ItemPack::unpack).filter(stack -> !stack.isEmpty()).toList();
+    public List<ItemStack> unpack(HolderLookup.Provider registries) {
+        var ops = registries.createSerializationContext(JsonOps.INSTANCE);
+        return items.stream().map(item -> ItemStack.CODEC.parse(ops, item).getOrThrow())
+            .filter(stack -> !stack.isEmpty()).map(stack -> stack.copyWithCount(1)).toList();
     }
 }

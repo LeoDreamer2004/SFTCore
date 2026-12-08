@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/polycaprolactam"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:polycaprolactam_dust"
+    }
+  ]
+}

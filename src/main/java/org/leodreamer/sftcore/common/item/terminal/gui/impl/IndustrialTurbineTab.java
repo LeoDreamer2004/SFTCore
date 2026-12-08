@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.terminal.gui.impl;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.common.item.terminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.terminal.builder.impl.IndustrialTurbineBuilder;
 import org.leodreamer.sftcore.common.item.terminal.config.impl.IndustrialTurbineConfig;
 import org.leodreamer.sftcore.common.item.terminal.gui.MekTerminalTab;
@@ -43,7 +44,8 @@ public final class IndustrialTurbineTab extends MekTerminalTab<IndustrialTurbine
 
     @Override
     protected Flow createContent(Flow container) {
-        var config = IndustrialTurbineConfig.resolve(terminal.getOrCreateTag());
+        var config = IndustrialTurbineConfig.resolve(MekTerminalData.read(terminal));
+        config.bind(terminal);
         return container.child(intRow("width", WIDTH, config::getWidth, config::setWidth))
             .child(intRow("height", HEIGHT, config.height::get, config.height::set))
             .child(intRow("rotors", ROTORS, config.rotors::get, config.rotors::set))

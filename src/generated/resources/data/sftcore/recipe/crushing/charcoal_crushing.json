@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/charcoal"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:charcoal_dust"
+    }
+  ]
+}

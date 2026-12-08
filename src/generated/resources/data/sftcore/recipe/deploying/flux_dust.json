@@ -1,0 +1,17 @@
+{
+  "type": "create:deploying",
+  "ingredients": [
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "minecraft:obsidian"
+    }
+  ],
+  "keep_held_item": true,
+  "results": [
+    {
+      "id": "fluxnetworks:flux_dust"
+    }
+  ]
+}

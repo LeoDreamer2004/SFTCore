@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/osmiridium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:osmiridium_plate"
+    }
+  ]
+}

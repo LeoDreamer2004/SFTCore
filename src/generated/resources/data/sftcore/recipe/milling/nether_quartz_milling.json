@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:gems/nether_quartz"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:nether_quartz_dust"
+    }
+  ]
+}

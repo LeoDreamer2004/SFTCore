@@ -1,18 +1,17 @@
 package org.leodreamer.sftcore.common.data.recipe;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.api.feature.IGTRecipeTypeGas;
+import org.leodreamer.sftcore.api.gui.chemical.ChemicalRecipeUI;
+import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.recipe.GTRecipeSerializer;
-import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
-import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.api.registry.registrate.builder.GTRecipeTypeBuilder;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.recipe.gui.GTRecipeUIModifiers;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.crafting.RecipeType;
 
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.GENERATOR;
@@ -26,86 +25,92 @@ public final class SFTRecipeTypes {
     public static void init() {}
 
     // create integration
-    public static final GTRecipeType FISHBIG_MAKER_RECIPES = register("fishbig_maker", KINETIC)
+    public static final GTRecipeTypeEntry FISHBIG_MAKER_RECIPES = register("fishbig_maker", KINETIC)
         .setMaxIOSize(9, 1, 3, 0)
         .UI(
             builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW)
                 .addRecipeUIModifier(RecipeUIModifier.all(SHAFT_INFO, STRESS_INFO))
         )
         .setSound(GTSoundEntries.CHEMICAL)
-        .setMaxTooltips(4);
+        .register();
 
-    public static final GTRecipeType MECHANICAL_BOX_RECIPES = register("mechanical_box", KINETIC)
+    public static final GTRecipeTypeEntry MECHANICAL_BOX_RECIPES = register("mechanical_box", KINETIC)
         .setMaxIOSize(18, 18, 9, 9)
         .UI(
             builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW)
                 .addRecipeUIModifier(RecipeUIModifier.all(SHAFT_INFO, STRESS_INFO))
         )
         .setSound(GTSoundEntries.ASSEMBLER)
-        .setMaxTooltips(4);
+        .register();
 
     // ae2 integration
-    public static final GTRecipeType CERTUS_QUARTZ_CHARGE_RECIPES = register("certus_quartz_charge", MULTIBLOCK)
+    public static final GTRecipeTypeEntry CERTUS_QUARTZ_CHARGE_RECIPES = register("certus_quartz_charge", MULTIBLOCK)
         .setEUIO(IO.IN)
         .setMaxIOSize(2, 1, 1, 0)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
-        .setSound(GTSoundEntries.ELECTROLYZER);
+        .setSound(GTSoundEntries.ELECTROLYZER).register();
 
-    public static final GTRecipeType LARGE_INSCRIBER = register("large_inscriber", MULTIBLOCK)
+    public static final GTRecipeTypeEntry LARGE_INSCRIBER = register("large_inscriber", MULTIBLOCK)
         .setEUIO(IO.IN)
         .setMaxIOSize(3, 1, 1, 0)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
-        .setSound(GTSoundEntries.ASSEMBLER);
+        .setSound(GTSoundEntries.ASSEMBLER).register();
 
     // mekanism integration
-    public static final GTRecipeType MEKANISM_NUCLEAR_REACTION_RECIPES = registerGas(
+    public static final GTRecipeTypeEntry MEKANISM_NUCLEAR_REACTION_RECIPES = register(
         "mekanism_nuclear_reaction",
         GENERATOR
-    ).sftcore$setMaxIOSize(1, 0, 1, 1, 1, 1)
-        .sftcore$gasUI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_FUSION))
-        .sftcore$self()
+    ).setMaxIOSize(1, 0, 1, 1)
+        .setMaxSize(IO.IN, ChemicalRecipeCapability.CAP, 1)
+        .setMaxSize(IO.OUT, ChemicalRecipeCapability.CAP, 1)
+        .UI(builder -> ChemicalRecipeUI.apply(builder).setProgressBar(GTGuiTextures.PROGRESS_FUSION))
         .setEUIO(IO.OUT)
-        .setSound(GTSoundEntries.TURBINE);
+        .setSound(GTSoundEntries.TURBINE).register();
 
-    public static final GTRecipeType MEKANISM_PROCESSING_RECIPES = registerGas("common_mekanism_processing", MULTIBLOCK)
-        .sftcore$setMaxIOSize(3, 3, 3, 3, 3, 3)
-        .sftcore$gasUI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
-        .sftcore$self()
+    public static final GTRecipeTypeEntry MEKANISM_PROCESSING_RECIPES = register(
+        "common_mekanism_processing", MULTIBLOCK
+    )
+        .setMaxIOSize(3, 3, 3, 3)
+        .setMaxSize(IO.IN, ChemicalRecipeCapability.CAP, 3)
+        .setMaxSize(IO.OUT, ChemicalRecipeCapability.CAP, 3)
+        .UI(builder -> ChemicalRecipeUI.apply(builder).setProgressBar(GTGuiTextures.PROGRESS_ARROW))
         .setEUIO(IO.IN)
-        .setSound(GTSoundEntries.MIXER);
+        .setSound(GTSoundEntries.MIXER).register();
 
     // GT recipe
-    public static final GTRecipeType GREENHOUSE_RECIPES = register("greenhouse", MULTIBLOCK)
+    public static final GTRecipeTypeEntry GREENHOUSE_RECIPES = register("greenhouse", MULTIBLOCK)
         .setEUIO(IO.IN)
         .setMaxIOSize(3, 4, 1, 0)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
-        .setSound(GTSoundEntries.SCIENCE);
+        .setSound(GTSoundEntries.SCIENCE).register();
 
-    public static final GTRecipeType OIL_DRILLING_RECIPES = register("oil_drilling_rig", MULTIBLOCK)
+    public static final GTRecipeTypeEntry OIL_DRILLING_RECIPES = register("oil_drilling_rig", MULTIBLOCK)
         .setEUIO(IO.IN)
         .setMaxIOSize(1, 1, 1, 1)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
-        .setSound(GTSoundEntries.DRILL_TOOL);
+        .setSound(GTSoundEntries.DRILL_TOOL).register();
 
-    public static final GTRecipeType DESULFURIZE_RECIPES = register("desulfurize", MULTIBLOCK)
+    public static final GTRecipeTypeEntry DESULFURIZE_RECIPES = register("desulfurize", MULTIBLOCK)
         .setEUIO(IO.IN)
         .setMaxIOSize(1, 2, 1, 2)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW_MULTIPLE))
-        .setSound(GTSoundEntries.CHEMICAL);
+        .setSound(GTSoundEntries.CHEMICAL).register();
 
-    public static final GTRecipeType HURRY_UP_RECIPES = register("hurry_up", MULTIBLOCK)
+    public static final GTRecipeTypeEntry HURRY_UP_RECIPES = register("hurry_up", MULTIBLOCK)
         .setEUIO(IO.IN)
         .setMaxIOSize(2, 1, 2, 0)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
-        .setSound(GTSoundEntries.ASSEMBLER);
+        .setSound(GTSoundEntries.ASSEMBLER).register();
 
-    public static final GTRecipeType LARGE_GAS_COLLECTOR_RECIPES = register("large_gas_collector", MULTIBLOCK)
+    public static final GTRecipeTypeEntry LARGE_GAS_COLLECTOR_RECIPES = register("large_gas_collector", MULTIBLOCK)
         .setEUIO(IO.IN)
         .setMaxIOSize(2, 0, 0, 1)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_GAS_COLLECTOR))
-        .setSound(GTSoundEntries.COOLING);
+        .setSound(GTSoundEntries.COOLING).register();
 
-    public static final GTRecipeType SEMICONDUCTOR_BLAST_RECIPES = register("semiconductor_blast_furnace", MULTIBLOCK)
+    public static final GTRecipeTypeEntry SEMICONDUCTOR_BLAST_RECIPES = register(
+        "semiconductor_blast_furnace", MULTIBLOCK
+    )
         .setEUIO(IO.IN)
         .setMaxIOSize(3, 1, 1, 0)
         .UI(
@@ -113,26 +118,15 @@ public final class SFTRecipeTypes {
                 .setProgressBar(GTGuiTextures.PROGRESS_ARROW)
                 .addRecipeUIModifier(GTRecipeUIModifiers.TEMP_COIL_INFO)
         )
-        .setSound(GTSoundEntries.FURNACE);
+        .setSound(GTSoundEntries.FURNACE).register();
 
-    public static final GTRecipeType ORE_PROCESSING = register("ore_processing", MULTIBLOCK)
+    public static final GTRecipeTypeEntry ORE_PROCESSING = register("ore_processing", MULTIBLOCK)
         .setEUIO(IO.IN)
         .setMaxIOSize(2, 12, 1, 0)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
-        .setSound(GTSoundEntries.MACERATOR);
+        .setSound(GTSoundEntries.MACERATOR).register();
 
-    @SuppressWarnings("deprecation")
-    public static GTRecipeType register(String name, String group, RecipeType<?>... proxyRecipes) {
-        var recipeType = new GTRecipeType(SFTCore.id(name), group, proxyRecipes);
-        GTRegistries.register(BuiltInRegistries.RECIPE_TYPE, recipeType.registryName, recipeType);
-        GTRegistries.register(
-            BuiltInRegistries.RECIPE_SERIALIZER, recipeType.registryName, new GTRecipeSerializer()
-        );
-        GTRegistries.RECIPE_TYPES.register(recipeType.registryName, recipeType);
-        return recipeType;
-    }
-
-    public static IGTRecipeTypeGas registerGas(String name, String group, RecipeType<?>... proxyRecipe) {
-        return (IGTRecipeTypeGas) register(name, group, proxyRecipe);
+    public static GTRecipeTypeBuilder register(String name, String group, RecipeType<?>... proxyRecipes) {
+        return SFTCore.REGISTRATE.recipeType(name, group, proxyRecipes);
     }
 }

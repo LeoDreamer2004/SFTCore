@@ -10,19 +10,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 import com.mojang.blaze3d.MethodsReturnNonnullByDefault;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -40,16 +38,14 @@ public class VoidPortalBlock extends Block {
     public static final BlockPos VOID_SPAWN_POINT = new BlockPos(0, 80, 0);
 
     @Override
-    @SuppressWarnings("deprecation")
-    public InteractionResult use(
+    public InteractionResult useWithoutItem(
         BlockState state,
         Level level,
         BlockPos pos,
         Player pPlayer,
-        InteractionHand hand,
         BlockHitResult hit
     ) {
-        if (!level.isClientSide && hand == InteractionHand.MAIN_HAND) {
+        if (!level.isClientSide) {
             var server = level.getServer();
             var player = (ServerPlayer) pPlayer;
             if (server == null) {
@@ -112,11 +108,11 @@ public class VoidPortalBlock extends Block {
     @Override
     public void appendHoverText(
         ItemStack pStack,
-        @Nullable BlockGetter pLevel,
+        TooltipContext context,
         List<Component> pTooltip,
         TooltipFlag pFlag
     ) {
         pTooltip.add(Component.translatable(TOOLTIP));
-        super.appendHoverText(pStack, pLevel, pTooltip, pFlag);
+        super.appendHoverText(pStack, context, pTooltip, pFlag);
     }
 }

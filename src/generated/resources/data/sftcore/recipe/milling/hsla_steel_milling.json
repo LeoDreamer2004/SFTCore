@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/hsla_steel"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:hsla_steel_dust"
+    }
+  ]
+}

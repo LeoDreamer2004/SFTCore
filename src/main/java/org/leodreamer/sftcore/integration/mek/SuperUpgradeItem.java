@@ -8,16 +8,15 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.Level;
 
 import mekanism.api.Upgrade;
 import mekanism.common.tile.interfaces.IUpgradeTile;
 import mekanism.common.util.WorldUtils;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -63,11 +62,11 @@ public class SuperUpgradeItem extends Item {
     @Override
     public void appendHoverText(
         ItemStack stack,
-        @Nullable Level level,
+        TooltipContext context,
         List<Component> components,
         TooltipFlag isAdvanced
     ) {
-        super.appendHoverText(stack, level, components, isAdvanced);
+        super.appendHoverText(stack, context, components, isAdvanced);
         components.add(Component.translatable(TOOLTIP).withStyle(ChatFormatting.YELLOW));
     }
 }

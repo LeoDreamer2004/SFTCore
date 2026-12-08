@@ -5,7 +5,7 @@ import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternLogic;
 import org.leodreamer.sftcore.integration.ae2.feature.IPatternClear;
 import org.leodreamer.sftcore.integration.ae2.logic.MemoryCardPatternInventoryProxy;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.entity.player.Player;
 
 import appeng.api.crafting.IPatternDetails;
@@ -51,7 +51,7 @@ public abstract class PatternProviderLogicMixin implements IPatternClear {
         var level = host.getBlockEntity().getLevel();
         for (var stack : patternInventory) {
             if (WildcardPatternDecoder.INSTANCE.isEncodedPattern(stack)) {
-                WildcardPatternLogic.on(stack).generateAllPatterns(level)
+                WildcardPatternLogic.on(stack, level.registryAccess()).generateAllPatterns(level)
                     .forEach(this::sftcore$updatePattern);
             }
         }
@@ -74,7 +74,7 @@ public abstract class PatternProviderLogicMixin implements IPatternClear {
      * @reason Use the safe proxy
      */
     @Overwrite
-    public void exportSettings(CompoundTag output) {
+    public void exportSettings(DataComponentMap.Builder output) {
         new MemoryCardPatternInventoryProxy(patternInventory, host.getBlockEntity().getLevel()).exportSettings(output);
     }
 

@@ -2,14 +2,13 @@ package org.leodreamer.sftcore.common.item.cepattern;
 
 import org.leodreamer.sftcore.integration.IntegrateMods;
 
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.fluids.FluidStack;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllRecipeTypes;
@@ -17,7 +16,8 @@ import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
-import com.simibubi.create.foundation.fluid.FluidIngredient;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,38 +32,39 @@ public record CERecipeStep(
     String titleKey,
     ItemStack machineIcon,
     List<Ingredient> itemInputs,
-    List<FluidIngredient> fluidInputs,
+    List<SizedFluidIngredient> fluidInputs,
     List<ProcessingOutput> itemOutputs,
     List<FluidStack> fluidOutputs,
     int duration
 ) {
 
-    public static Optional<CERecipeStep> fromRecipe(Recipe<?> recipe) {
-        if (recipe instanceof ProcessingRecipe<?> processingRecipe) {
-            return Optional.of(from(processingRecipe));
+    public static Optional<CERecipeStep> fromRecipe(RecipeHolder<?> holder, HolderLookup.Provider registries) {
+        var recipe = holder.value();
+        if (recipe instanceof ProcessingRecipe<?, ?> processingRecipe) {
+            return Optional.of(from(holder.id(), processingRecipe));
         }
         if (recipe instanceof MechanicalCraftingRecipe mechanicalCraftingRecipe) {
-            return Optional.of(from(mechanicalCraftingRecipe));
+            return Optional.of(from(holder.id(), mechanicalCraftingRecipe, registries));
         }
         if (recipe instanceof SequencedAssemblyRecipe sequencedAssemblyRecipe) {
-            return Optional.of(from(sequencedAssemblyRecipe));
+            return Optional.of(from(holder.id(), sequencedAssemblyRecipe));
         }
         return Optional.empty();
     }
 
     public static Optional<CERecipeStep> fromId(ResourceLocation id, Level level) {
         var recipe = level.getRecipeManager().byKey(id);
-        return recipe.flatMap(CERecipeStep::fromRecipe);
+        return recipe.flatMap(holder -> fromRecipe(holder, level.registryAccess()));
     }
 
     public Component typeName() {
         return Component.translatable(titleKey);
     }
 
-    private static CERecipeStep from(ProcessingRecipe<?> recipe) {
+    private static CERecipeStep from(ResourceLocation id, ProcessingRecipe<?, ?> recipe) {
         var typeId = recipe.getTypeInfo().getId();
         return new CERecipeStep(
-            recipe.getId(),
+            id,
             typeId,
             titleKey(typeId),
             machineIcon(typeId),
@@ -75,13 +76,15 @@ public record CERecipeStep(
         );
     }
 
-    private static CERecipeStep from(MechanicalCraftingRecipe recipe) {
-        var output = recipe.getResultItem(RegistryAccess.EMPTY);
+    private static CERecipeStep from(
+        ResourceLocation id, MechanicalCraftingRecipe recipe, HolderLookup.Provider registries
+    ) {
+        var output = recipe.getResultItem(registries);
         var outputs = output.isEmpty() ? List.<ProcessingOutput>of() :
             List.of(new ProcessingOutput(output.copy(), 1.0F));
         var typeId = AllRecipeTypes.MECHANICAL_CRAFTING.getId();
         return new CERecipeStep(
-            recipe.getId(),
+            id,
             typeId,
             titleKey(typeId),
             AllBlocks.MECHANICAL_CRAFTER.asStack(),
@@ -93,10 +96,10 @@ public record CERecipeStep(
         );
     }
 
-    private static CERecipeStep from(SequencedAssemblyRecipe recipe) {
+    private static CERecipeStep from(ResourceLocation id, SequencedAssemblyRecipe recipe) {
         var itemInputs = new ArrayList<Ingredient>();
         itemInputs.add(recipe.getIngredient());
-        var fluidInputs = new ArrayList<FluidIngredient>();
+        var fluidInputs = new ArrayList<SizedFluidIngredient>();
         int loops = Math.max(1, recipe.getLoops());
         int duration = 0;
 
@@ -112,7 +115,7 @@ public record CERecipeStep(
         var itemOutputs = normalizeSequencedOutputs(recipe.resultPool);
         var typeId = AllRecipeTypes.SEQUENCED_ASSEMBLY.getId();
         return new CERecipeStep(
-            recipe.getId(),
+            id,
             typeId,
             titleKey(typeId),
             AllBlocks.MECHANICAL_ARM.asStack(),
@@ -146,8 +149,8 @@ public record CERecipeStep(
     }
 
     private static String titleKey(ResourceLocation typeId) {
-        if (!typeId.getNamespace().equals(IntegrateMods.CREATE)) {
-            return "emi.category.%s.%s".formatted(typeId.getNamespace(), typeId.getPath().replace('/', '.'));
+        if (!IntegrateMods.CREATE.equals(typeId.getNamespace())) {
+            return typeId.toLanguageKey("recipe_type");
         }
         return "create.recipe." + switch (typeId.getPath()) {
             case "compacting" -> "automatic_packing";

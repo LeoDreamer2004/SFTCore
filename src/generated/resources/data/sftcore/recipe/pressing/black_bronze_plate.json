@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/black_bronze"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:black_bronze_plate"
+    }
+  ]
+}

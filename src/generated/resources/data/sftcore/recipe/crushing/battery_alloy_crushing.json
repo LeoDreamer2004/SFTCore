@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/battery_alloy"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:battery_alloy_dust"
+    }
+  ]
+}

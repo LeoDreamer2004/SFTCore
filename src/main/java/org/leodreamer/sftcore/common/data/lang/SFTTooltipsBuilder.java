@@ -4,7 +4,7 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 
-import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
@@ -230,7 +230,7 @@ public class SFTTooltipsBuilder {
     @RegisterLanguage("§5Δ §lRecipe Types: %s, %s, %s, %s")
     static final String AVAILABLE_RECIPE_MAP_4 = "gtceu.machine.available_recipe_map_4.tooltip";
 
-    public SFTTooltipsBuilder availableTypes(GTRecipeType... recipeTypes) {
+    public SFTTooltipsBuilder availableTypes(GTRecipeTypeEntry... recipeTypes) {
         int number = recipeTypes.length;
         if (number == 0) {
             return this;
@@ -242,7 +242,7 @@ public class SFTTooltipsBuilder {
             Component.translatable(
                 "gtceu.machine.available_recipe_map_" + number + ".tooltip",
                 Arrays.stream(recipeTypes)
-                    .map(rt -> Component.translatable(rt.registryName.toLanguageKey()))
+                    .map(GTRecipeTypeEntry::getName)
                     .toArray()
             )
         );

@@ -1,26 +1,25 @@
 package org.leodreamer.sftcore.common.advancement.trigger;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.advancement.SFTCriteriaTriggers;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.DeserializationContext;
-import net.minecraft.advancements.critereon.SerializationContext;
+import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.GsonHelper;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.Arrays;
-import java.util.Collection;
-import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -36,35 +35,8 @@ public class RecipeExecutedTrigger extends SimpleCriterionTrigger<RecipeExecuted
     private static final Set<ResourceLocation> WATCHED_RECIPES = ConcurrentHashMap.newKeySet();
 
     @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    @Override
-    protected Instance createInstance(
-        JsonObject json,
-        ContextAwarePredicate player,
-        DeserializationContext context
-    ) {
-        var recipes = new LinkedHashSet<ResourceLocation>();
-
-        if (json.has("recipe")) {
-            recipes.add(ResourceLocation.parse(GsonHelper.getAsString(json, "recipe")));
-        }
-
-        if (json.has("recipes")) {
-            var array = GsonHelper.getAsJsonArray(json, "recipes");
-
-            for (var element : array) {
-                recipes.add(ResourceLocation.parse(GsonHelper.convertToString(element, "recipe id")));
-            }
-        }
-
-        if (recipes.isEmpty()) {
-            throw new JsonSyntaxException("Expected at least one recipe id in 'recipe' or 'recipes'");
-        }
-
-        return new Instance(player, recipes);
+    public Codec<Instance> codec() {
+        return Instance.CODEC;
     }
 
     public void trigger(ServerPlayer player, ResourceLocation recipeId) {
@@ -83,41 +55,47 @@ public class RecipeExecutedTrigger extends SimpleCriterionTrigger<RecipeExecuted
         }
     }
 
-    public static class Instance extends AbstractCriterionTriggerInstance {
+    public record Instance(Optional<ContextAwarePredicate> player, Set<ResourceLocation> recipes)
+        implements SimpleInstance {
 
-        private final Set<ResourceLocation> recipes;
+        private static final Codec<Set<ResourceLocation>> RECIPE_SET = ResourceLocation.CODEC.listOf()
+            .xmap(Set::copyOf, List::copyOf)
+            .validate(
+                recipes -> recipes.isEmpty() ? DataResult.error(() -> "Expected at least one recipe id") :
+                    DataResult.success(recipes)
+            );
+        private static final Codec<Instance> MULTIPLE = RecordCodecBuilder.create(
+            instance -> instance.group(
+                EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Instance::player),
+                RECIPE_SET.fieldOf("recipes").forGetter(Instance::recipes)
+            ).apply(instance, Instance::new)
+        );
+        private static final Codec<Instance> SINGLE = RecordCodecBuilder.create(
+            instance -> instance.group(
+                EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Instance::player),
+                ResourceLocation.CODEC.xmap(Set::of, recipes -> recipes.iterator().next())
+                    .fieldOf("recipe").forGetter(Instance::recipes)
+            ).apply(instance, Instance::new)
+        );
+        public static final Codec<Instance> CODEC = Codec.withAlternative(MULTIPLE, SINGLE);
 
-        public Instance(ContextAwarePredicate player, Collection<ResourceLocation> recipes) {
-            super(ID, player);
-
+        public Instance {
             if (recipes.isEmpty()) {
                 throw new IllegalArgumentException("RecipeExecutedTrigger requires at least one recipe id");
             }
 
-            this.recipes = Set.copyOf(recipes);
-            WATCHED_RECIPES.addAll(this.recipes);
+            recipes = Set.copyOf(recipes);
+            WATCHED_RECIPES.addAll(recipes);
         }
 
-        public static Instance recipes(ResourceLocation... recipes) {
-            return new Instance(ContextAwarePredicate.ANY, Arrays.asList(recipes));
+        public static Criterion<Instance> recipes(ResourceLocation... recipes) {
+            return SFTCriteriaTriggers.RECIPE_EXECUTED.createCriterion(
+                new Instance(Optional.empty(), Set.copyOf(Arrays.asList(recipes)))
+            );
         }
 
         public boolean matches(ResourceLocation recipeId) {
             return recipes.contains(recipeId);
-        }
-
-        @Override
-        public JsonObject serializeToJson(SerializationContext context) {
-            var json = super.serializeToJson(context);
-
-            var array = new JsonArray();
-            recipes.stream()
-                .map(ResourceLocation::toString)
-                .sorted()
-                .forEach(array::add);
-
-            json.add("recipes", array);
-            return json;
         }
     }
 }

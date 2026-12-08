@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.common.item.terminal.api;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -8,7 +9,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import mekanism.api.providers.IBlockProvider;
 
 import java.util.Arrays;
 
@@ -33,15 +33,16 @@ public class PlacementCandidate {
         return AIR;
     }
 
-    public static PlacementCandidate simple(IBlockProvider block) {
-        return simple(block.getBlock());
+    public static PlacementCandidate simple(Holder<? extends Block> block) {
+        return simple(block.value());
     }
 
     public static PlacementCandidate simple(Block block) {
         return new PlacementCandidate().state(block.defaultBlockState()).item(block.asItem());
     }
 
-    public static PlacementCandidate anyOf(InventorySnapshot snapshot, IBlockProvider... candidates) {
+    @SafeVarargs
+    public static PlacementCandidate anyOf(InventorySnapshot snapshot, Holder<? extends Block>... candidates) {
         return anyOf(
             snapshot, Arrays.stream(candidates).map(PlacementCandidate::simple).toArray(PlacementCandidate[]::new)
         );

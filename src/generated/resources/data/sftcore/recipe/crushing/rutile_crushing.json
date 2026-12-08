@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/rutile"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:rutile_dust"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/neutronium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:neutronium_dust"
+    }
+  ]
+}

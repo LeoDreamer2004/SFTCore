@@ -8,34 +8,29 @@ import org.leodreamer.sftcore.integration.ae2.item.MemoryCardUtils;
 import org.leodreamer.sftcore.integration.ae2.logic.MemoryCardPatternInventoryProxy;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
-import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
-import com.gregtechceu.gtceu.api.capability.recipe.IFilteredHandler;
-import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
-import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
-import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.*;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroupDistinctness;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEBusPartMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.fluids.FluidStack;
 
 import appeng.api.implementations.blockentities.PatternContainerGroup;
 import appeng.api.inventories.InternalInventory;
 import appeng.core.definitions.AEBlocks;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -148,7 +143,7 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
 
     @Unique
     @Override
-    public void sftcore$exportSettings(CompoundTag output, @Nullable Player player) {
+    public void sftcore$exportSettings(DataComponentMap.Builder output, @Nullable Player player) {
         new MemoryCardPatternInventoryProxy(internalPatternInventory, getLevel()).exportSettings(output);
 
         if (player == null) {
@@ -164,7 +159,7 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
 
     @Unique
     @Override
-    public void sftcore$importSettings(CompoundTag input, @Nullable Player player) {
+    public void sftcore$importSettings(DataComponentMap input, @Nullable Player player) {
         new MemoryCardPatternInventoryProxy(internalPatternInventory, getLevel()).importSettings(input, player);
     }
 
@@ -188,7 +183,7 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
 
             var id = ResourceLocation.tryParse(recipeId);
             var recipe = id == null ? null : getLevel().getRecipeManager().byKey(id).orElse(null);
-            if (recipe instanceof GTRecipe gtRecipe) {
+            if (recipe != null && recipe.value() instanceof GTRecipe gtRecipe) {
                 sftcore$cachedRecipes[slot] = gtRecipe;
                 sftcore$cachedRecipeMask |= 1 << slot;
             } else {
@@ -330,16 +325,14 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
     }
 
     @Unique
-    private static class SlotItemRecipeHandler implements IRecipeHandler<Ingredient> {
-
-        private final MEPatternBufferPartMachine.InternalSlot slot;
-
-        SlotItemRecipeHandler(MEPatternBufferPartMachine.InternalSlot slot) {
-            this.slot = slot;
-        }
+    private record SlotItemRecipeHandler(
+        MEPatternBufferPartMachine.InternalSlot slot
+    ) implements IRecipeHandler<SizedIngredient> {
 
         @Override
-        public List<Ingredient> handleRecipeInner(IO io, GTRecipe recipe, List<Ingredient> left, boolean simulate) {
+        public List<SizedIngredient> handleRecipeInner(
+            IO io, @Nullable GTRecipe recipe, List<SizedIngredient> left, boolean simulate
+        ) {
             if (io != IO.IN || slot.isItemEmpty()) {
                 return left;
             }
@@ -357,7 +350,7 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
         }
 
         @Override
-        public RecipeCapability<Ingredient> getCapability() {
+        public RecipeCapability<SizedIngredient> getCapability() {
             return ItemRecipeCapability.CAP;
         }
 
@@ -373,19 +366,15 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
     }
 
     @Unique
-    private static class SlotFluidRecipeHandler implements IRecipeHandler<FluidIngredient> {
-
-        private final MEPatternBufferPartMachine.InternalSlot slot;
-
-        SlotFluidRecipeHandler(MEPatternBufferPartMachine.InternalSlot slot) {
-            this.slot = slot;
-        }
+    private record SlotFluidRecipeHandler(
+        MEPatternBufferPartMachine.InternalSlot slot
+    ) implements IRecipeHandler<SizedFluidIngredient> {
 
         @Override
-        public List<FluidIngredient> handleRecipeInner(
+        public List<SizedFluidIngredient> handleRecipeInner(
             IO io,
-            GTRecipe recipe,
-            List<FluidIngredient> left,
+            @Nullable GTRecipe recipe,
+            List<SizedFluidIngredient> left,
             boolean simulate
         ) {
             if (io != IO.IN || slot.isFluidEmpty()) {
@@ -405,7 +394,7 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
         }
 
         @Override
-        public RecipeCapability<FluidIngredient> getCapability() {
+        public RecipeCapability<SizedFluidIngredient> getCapability() {
             return FluidRecipeCapability.CAP;
         }
 

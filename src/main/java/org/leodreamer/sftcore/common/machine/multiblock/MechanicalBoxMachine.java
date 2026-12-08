@@ -63,7 +63,7 @@ public class MechanicalBoxMachine extends WorkableKineticMultiblockMachine {
             var recipes = new ArrayList<GTRecipe>();
             var patterns = hatch.getEncodedPatterns();
             for (int i = 0; i < patterns.size(); i++) {
-                var data = CEPatternData.read(patterns.get(i).getOrCreateTag());
+                var data = CEPatternData.read(patterns.get(i));
                 var recipe = data.compile(level).toGTRecipe(recipeId(i, data));
                 if (recipe != null) {
                     recipes.add(recipe);

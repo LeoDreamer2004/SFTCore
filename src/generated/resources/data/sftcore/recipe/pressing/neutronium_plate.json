@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/neutronium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:neutronium_plate"
+    }
+  ]
+}

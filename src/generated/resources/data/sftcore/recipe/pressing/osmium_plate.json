@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/osmium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:osmium_plate"
+    }
+  ]
+}

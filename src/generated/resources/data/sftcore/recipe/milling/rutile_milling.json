@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:gems/rutile"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:rutile_dust"
+    }
+  ]
+}

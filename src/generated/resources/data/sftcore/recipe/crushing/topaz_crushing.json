@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:gems/topaz"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:topaz_dust"
+    }
+  ]
+}

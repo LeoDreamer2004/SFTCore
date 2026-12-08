@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/tungsten_carbide"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:tungsten_carbide_plate"
+    }
+  ]
+}

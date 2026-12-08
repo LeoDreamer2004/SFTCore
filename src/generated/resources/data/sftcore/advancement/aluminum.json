@@ -1,0 +1,35 @@
+{
+  "parent": "sftcore:electric_blast_furnace",
+  "criteria": {
+    "has_gtceu_aluminium_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "gtceu:aluminium_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.aluminum.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "gtceu:aluminium_ingot"
+    },
+    "title": {
+      "translate": "advancements.sftcore.aluminum.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_gtceu_aluminium_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

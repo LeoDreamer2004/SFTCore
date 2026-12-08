@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/gallium"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:gallium_plate"
+    }
+  ]
+}

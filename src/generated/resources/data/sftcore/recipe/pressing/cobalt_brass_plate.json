@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/cobalt_brass"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:cobalt_brass_plate"
+    }
+  ]
+}

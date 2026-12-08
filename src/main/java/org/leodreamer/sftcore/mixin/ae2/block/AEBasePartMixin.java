@@ -4,29 +4,27 @@ import org.leodreamer.sftcore.integration.ae2.feature.IPatternClear;
 import org.leodreamer.sftcore.integration.ae2.item.MemoryCardUtils;
 
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import appeng.parts.AEBasePart;
 import appeng.parts.crafting.PatternProviderPart;
 import com.glodblock.github.extendedae.common.parts.PartExPatternProvider;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AEBasePart.class)
 public class AEBasePartMixin {
 
-    @Inject(method = "useMemoryCard", at = @At("HEAD"), remap = false, cancellable = true)
-    public void cancelCutIfCutting(Player player, CallbackInfoReturnable<Boolean> cir) {
-        if (MemoryCardUtils.isCutting(player) == MemoryCardUtils.CuttingResult.DANGER) {
+    @WrapMethod(method = "useMemoryCard", remap = false)
+    private boolean sftcore$copyOrCutPatterns(ItemStack memCardIS, Player player, Operation<Boolean> original) {
+        var cutting = MemoryCardUtils.isCutting(player);
+        if (cutting == MemoryCardUtils.CuttingResult.DANGER) {
             MemoryCardUtils.sendDangerousWarning(player);
-            cir.setReturnValue(true);
+            return true;
         }
-    }
-
-    @Inject(method = "useMemoryCard", at = @At("RETURN"), remap = false)
-    public void allowCut(Player player, CallbackInfoReturnable<Boolean> cir) {
-        if (MemoryCardUtils.isCutting(player) != MemoryCardUtils.CuttingResult.NOT) {
+        boolean handled = original.call(memCardIS, player);
+        if (handled && !player.level().isClientSide && cutting == MemoryCardUtils.CuttingResult.YES) {
             var self = (Object) this;
             if (self instanceof PatternProviderPart patternProvider) {
                 ((IPatternClear) patternProvider.getLogic()).sftcore$clearPatterns(player);
@@ -34,5 +32,6 @@ public class AEBasePartMixin {
                 ((IPatternClear) patternProvider.getLogic()).sftcore$clearPatterns(player);
             }
         }
+        return handled;
     }
 }

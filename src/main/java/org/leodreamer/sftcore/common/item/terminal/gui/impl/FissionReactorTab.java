@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.terminal.gui.impl;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.common.item.terminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.terminal.builder.impl.FissionReactorBuilder;
 import org.leodreamer.sftcore.common.item.terminal.config.impl.FissionReactorConfig;
 import org.leodreamer.sftcore.common.item.terminal.gui.MekTerminalTab;
@@ -41,7 +42,8 @@ public final class FissionReactorTab extends MekTerminalTab<FissionReactorBuilde
 
     @Override
     protected Flow createContent(Flow container) {
-        var config = FissionReactorConfig.resolve(terminal.getOrCreateTag());
+        var config = FissionReactorConfig.resolve(MekTerminalData.read(terminal));
+        config.bind(terminal);
         return container.child(intRow("width", WIDTH, config.width::get, config.width::set))
             .child(intRow("height", HEIGHT, config.height::get, config.height::set))
             .child(intRow("depth", DEPTH, config.depth::get, config.depth::set))

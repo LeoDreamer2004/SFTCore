@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/uranium_rhodium_dinaquadide"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:uranium_rhodium_dinaquadide_plate"
+    }
+  ]
+}

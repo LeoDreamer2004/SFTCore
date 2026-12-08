@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/uranium_triplatinum"
+    }
+  ],
+  "results": [
+    {
+      "id": "gtceu:uranium_triplatinum_dust"
+    }
+  ]
+}
