@@ -26,17 +26,13 @@ public final class SFTMachineBuilders {
         S extends MachineBuilder<D, M, S>> NonNullUnaryOperator<S> tooltips(
             UnaryOperator<SFTTooltipsBuilder> configure
         ) {
-        return builder -> builder.tooltips(
-            configure.apply(SFTTooltipsBuilder.machine(SFTCore.id(builder.getName()))).list()
-        );
+        return builder -> builder
+            .tooltips(configure.apply(SFTTooltipsBuilder.machine(SFTCore.id(builder.getName()))).list());
     }
 
     public static <
         M extends MultiblockControllerMachine> NonNullUnaryOperator<MultiblockMachineBuilder<M>> recoverAsh() {
-        return builder -> builder.recoveryItems(
-            () -> new ItemLike[] {
-                ChemicalHelper.getItemOrThrow(TagPrefix.dustTiny, GTMaterials.Ash)
-            }
-        );
+        return builder -> builder
+            .recoveryItems(() -> new ItemLike[] { ChemicalHelper.getItemOrThrow(TagPrefix.dustTiny, GTMaterials.Ash) });
     }
 }

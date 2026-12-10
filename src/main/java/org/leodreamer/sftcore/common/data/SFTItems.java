@@ -2,12 +2,24 @@ package org.leodreamer.sftcore.common.data;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.cover.AccelerateCover;
+import org.leodreamer.sftcore.common.cover.AdvancedWirelessTransferCover;
+import org.leodreamer.sftcore.common.cover.CreativeEnergyCover;
+import org.leodreamer.sftcore.common.cover.ProgrammableCover;
+import org.leodreamer.sftcore.common.cover.WirelessEnergyReceiveCover;
+import org.leodreamer.sftcore.common.cover.WirelessTransferCover;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
+import org.leodreamer.sftcore.common.item.AdvancedTerminalBehavior;
+import org.leodreamer.sftcore.common.item.CreativeFluidBehavior;
 import org.leodreamer.sftcore.common.item.MekTerminalBehavior;
 import org.leodreamer.sftcore.common.item.OrderBehavior;
 import org.leodreamer.sftcore.common.item.SelectStickBehavior;
 import org.leodreamer.sftcore.common.item.TimeBottleBehavior;
+import org.leodreamer.sftcore.common.item.VirtualItemProviderBehavior;
+import org.leodreamer.sftcore.common.item.VirtualItemProviderCellItem;
 import org.leodreamer.sftcore.common.item.WildcardPatternBehavior;
+import org.leodreamer.sftcore.common.item.WirelessEnergyBindingToolBehavior;
+import org.leodreamer.sftcore.common.item.WirelessEnergyTerminalBehavior;
+import org.leodreamer.sftcore.common.item.WirelessTransferCoverBehavior;
 import org.leodreamer.sftcore.common.item.cepattern.CEPatternBehavior;
 import org.leodreamer.sftcore.integration.IntegrateMods;
 import org.leodreamer.sftcore.integration.ae2.item.SuperUpgradeCardItem;
@@ -17,33 +29,45 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
+import com.gregtechceu.gtceu.api.item.component.ICustomDescriptionId;
+import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.item.behavior.CoverPlaceBehavior;
+import com.gregtechceu.gtceu.common.item.behavior.ItemFluidContainer;
 import com.gregtechceu.gtceu.common.item.behavior.TooltipBehavior;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
 
 import appeng.api.stacks.AEFluidKey;
 import appeng.core.definitions.AEItems;
 import com.glodblock.github.extendedae.common.items.ItemInfinityCell;
 import com.tterrag.registrate.providers.DataGenContext;
+import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import mekanism.api.Upgrade;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 import static com.gregtechceu.gtceu.common.data.GTItems.attach;
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
+import static org.leodreamer.sftcore.common.data.ItemUtilities.*;
+import static org.leodreamer.sftcore.common.data.SFTCovers.*;
 
 public final class SFTItems {
+
+    public static void init() {}
 
     public static final ItemEntry<ItemInfinityCell> INFINITY_LAVA_CELL = REGISTRATE
         .item("infinity_lava_cell", properties -> new ItemInfinityCell(() -> AEFluidKey.of(Fluids.LAVA), properties))
@@ -122,7 +146,7 @@ public final class SFTItems {
 
     public static final List<ItemEntry<ComponentItem>> UNIVERSAL_CIRCUITS = Arrays
         .stream(GTValues.tiersBetween(GTValues.ULV, GTValues.UHV))
-        .mapToObj(SFTItems::registerUniversalCircuit)
+        .mapToObj(ItemUtilities::registerUniversalCircuit)
         .toList();
 
     public static final ItemEntry<ComponentItem> MEK_TERMINAL = REGISTRATE
@@ -133,7 +157,112 @@ public final class SFTItems {
         .onRegister(attach(new MekTerminalBehavior()))
         .register();
 
-    private static ItemEntry<SuperUpgradeItem> registerSuperUpgrade(Upgrade upgrade) {
+    public static final ItemEntry<ComponentItem> WIRELESS_ITEM_TRANSFER_COVER = REGISTRATE
+        .item("wireless_item_transfer_cover", ComponentItem::new)
+        .lang("Wireless Item Transfer Cover")
+        .onRegister(attach(new WirelessTransferCoverBehavior(WirelessTransferCover.TRANSFER_ITEM)))
+        .onRegister(attach(new CoverPlaceBehavior(SFTCovers.WIRELESS_ITEM_TRANSFER)))
+        .onRegister(tooltip(WirelessTransferCover.getTooltips(WirelessTransferCover.TRANSFER_ITEM)::addTo))
+        .register();
+
+    public static final ItemEntry<ComponentItem> WIRELESS_FLUID_TRANSFER_COVER = REGISTRATE
+        .item("wireless_fluid_transfer_cover", ComponentItem::new)
+        .lang("Wireless Fluid Transfer Cover")
+        .onRegister(attach(new WirelessTransferCoverBehavior(WirelessTransferCover.TRANSFER_FLUID)))
+        .onRegister(attach(new CoverPlaceBehavior(SFTCovers.WIRELESS_FLUID_TRANSFER)))
+        .onRegister(tooltip(WirelessTransferCover.getTooltips(WirelessTransferCover.TRANSFER_FLUID)::addTo))
+        .register();
+
+    public static final ItemEntry<ComponentItem> ADVANCED_WIRELESS_ITEM_TRANSFER_COVER = REGISTRATE
+        .item("advanced_wireless_item_transfer_cover", ComponentItem::new)
+        .lang("§bAdvanced Wireless Item Transfer Cover")
+        .onRegister(attach(new WirelessTransferCoverBehavior(WirelessTransferCover.TRANSFER_ITEM)))
+        .onRegister(attach(new CoverPlaceBehavior(SFTCovers.ADVANCED_WIRELESS_ITEM_TRANSFER)))
+        .onRegister(tooltip(AdvancedWirelessTransferCover.getTooltips(WirelessTransferCover.TRANSFER_ITEM)::addTo))
+        .register();
+
+    public static final ItemEntry<ComponentItem> ADVANCED_WIRELESS_FLUID_TRANSFER_COVER = REGISTRATE
+        .item("advanced_wireless_fluid_transfer_cover", ComponentItem::new)
+        .lang("§bAdvanced Wireless Fluid Transfer Cover")
+        .onRegister(attach(new WirelessTransferCoverBehavior(WirelessTransferCover.TRANSFER_FLUID)))
+        .onRegister(attach(new CoverPlaceBehavior(SFTCovers.ADVANCED_WIRELESS_FLUID_TRANSFER)))
+        .onRegister(tooltip(AdvancedWirelessTransferCover.getTooltips(WirelessTransferCover.TRANSFER_FLUID)::addTo))
+        .register();
+
+    public static final ItemEntry<ComponentItem> ADVANCED_TERMINAL = REGISTRATE
+        .item("advanced_terminal", ComponentItem::new)
+        .lang("§bAdvanced Terminal")
+        .properties(p -> p.stacksTo(1))
+        .onRegister(attach(new AdvancedTerminalBehavior()))
+        .register();
+
+    public static final ItemEntry<ComponentItem> WIRELESS_ENERGY_TERMINAL = REGISTRATE
+        .item("wireless_energy_terminal", ComponentItem::new)
+        .lang("Wireless Energy Terminal")
+        .properties(p -> p.stacksTo(1))
+        .onRegister(attach(new WirelessEnergyTerminalBehavior()))
+        .onRegister(attach(new WirelessEnergyBindingToolBehavior()))
+        .register();
+
+    public static final ItemEntry<ComponentItem> WIRELESS_ENERGY_BINDING_TOOL = REGISTRATE
+        .item("wireless_energy_binding_tool", ComponentItem::new)
+        .lang("Wireless Energy Binding Tool")
+        .properties(p -> p.stacksTo(1))
+        .onRegister(attach(new WirelessEnergyBindingToolBehavior()))
+        .register();
+
+    public static final ItemEntry<ComponentItem>[] WIRELESS_ENERGY_RECEIVE_COVERS = registerWirelessEnergyCovers(1);
+
+    public static final ItemEntry<ComponentItem>[] WIRELESS_ENERGY_RECEIVE_COVERS_4A = registerWirelessEnergyCovers(4);
+
+    public static final ItemEntry<VirtualItemProviderCellItem> VIRTUAL_ITEM_PROVIDER_CELL = REGISTRATE
+        .item("virtual_item_provider_cell", VirtualItemProviderCellItem::new)
+        .register();
+
+    public static final ItemEntry<ComponentItem> VIRTUAL_ITEM_PROVIDER = REGISTRATE
+        .item("virtual_item_provider", ComponentItem::new)
+        .properties(p -> p.stacksTo(1))
+        .onRegister(attach(VirtualItemProviderBehavior.INSTANCE))
+        .register();
+
+    public static final ItemEntry<ComponentItem> PROGRAMMABLE_COVER = REGISTRATE
+        .item("programmable_cover", ComponentItem::new)
+        .onRegister(attach(new CoverPlaceBehavior(SFTCovers.PROGRAMMABLE_COVER)))
+        .onRegister(tooltip(ProgrammableCover.getTooltips()::addTo))
+        .register();
+
+    public static final ItemEntry<ComponentItem> CREATIVE_ENERGY_COVER = REGISTRATE
+        .item("creative_energy_cover", ComponentItem::new)
+        .lang("Creative Energy Cover")
+        .onRegister(attach(new CoverPlaceBehavior(SFTCovers.CREATIVE_ENERGY)))
+        .onRegister(tooltip(CreativeEnergyCover.getTooltips()::addTo))
+        .register();
+
+    public static final ItemEntry<ComponentItem> CREATIVE_FLUID_CELL = REGISTRATE
+        .item("creative_fluid_cell", ComponentItem::new)
+        .lang("Creative Fluid Cell")
+        .color(() -> GTItems::cellColor)
+        .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
+        .onRegister(attach(cellName(), new CreativeFluidBehavior(), new ItemFluidContainer()))
+        .register();
+}
+
+final class ItemUtilities {
+
+    private ItemUtilities() {}
+
+    static <T extends IComponentItem> NonNullConsumer<T> tooltip(Consumer<List<Component>> tooltips) {
+        return attach(new TooltipBehavior(tooltips));
+    }
+
+    static <
+        T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, RegistrateItemModelProvider> generatedModel(
+            ResourceLocation... layers
+        ) {
+        return (ctx, prov) -> prov.generated(ctx::getEntry, layers);
+    }
+
+    static ItemEntry<SuperUpgradeItem> registerSuperUpgrade(Upgrade upgrade) {
         return REGISTRATE
             .item("super_upgrade_" + upgrade.getSerializedName(), (p) -> new SuperUpgradeItem(p, upgrade))
             .model(
@@ -145,7 +274,7 @@ public final class SFTItems {
             .register();
     }
 
-    private static ItemEntry<ComponentItem>[] registerAccelerateCovers() {
+    static ItemEntry<ComponentItem>[] registerAccelerateCovers() {
         @SuppressWarnings("unchecked")
         ItemEntry<ComponentItem>[] entries = new ItemEntry[GTValues.TIER_COUNT];
 
@@ -166,7 +295,7 @@ public final class SFTItems {
         return entries;
     }
 
-    private static ItemEntry<ComponentItem> registerUniversalCircuit(int tier) {
+    static ItemEntry<ComponentItem> registerUniversalCircuit(int tier) {
         var name = GTValues.VN[tier].toLowerCase();
         return REGISTRATE
             .item("%s_universal_circuit".formatted(name), ComponentItem::new)
@@ -176,16 +305,43 @@ public final class SFTItems {
             .register();
     }
 
-    private static <T extends IComponentItem> NonNullConsumer<T> tooltip(Consumer<List<Component>> tooltips) {
-        return attach(new TooltipBehavior(tooltips));
+    private static ItemEntry<ComponentItem> registerTieredCover(int tier, int amperage) {
+        return REGISTRATE
+            .item(
+                GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_" + (amperage == 1 ? "" : amperage + "a_") +
+                    "wireless_energy_receive_cover",
+                ComponentItem::new
+            )
+            .lang(GTValues.VNF[tier] + " " + "Wireless Energy Receive Cover")
+            .onRegister(
+                attach(
+                    new CoverPlaceBehavior(
+                        amperage == 1 ? WIRELESS_ENERGY_RECEIVE[tier - 1] : WIRELESS_ENERGY_RECEIVE_4A[tier - 1]
+                    )
+                )
+            )
+            .onRegister(tooltip(WirelessEnergyReceiveCover.getTooltips(tier, amperage)::addTo))
+            .register();
     }
 
-    private static <
-        T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, RegistrateItemModelProvider> generatedModel(
-            ResourceLocation... layers
-        ) {
-        return (ctx, prov) -> prov.generated(ctx::getEntry, layers);
+    static ICustomDescriptionId cellName() {
+        return new ICustomDescriptionId() {
+
+            @Override
+            public Component getItemName(ItemStack stack) {
+                Component prefix = FluidUtil.getFluidContained(stack).map(FluidStack::getHoverName)
+                    .orElse(Component.translatable("gtceu.fluid.empty"));
+                return Component.translatable(stack.getDescriptionId(), prefix);
+            }
+        };
     }
 
-    public static void init() {}
+    @SuppressWarnings("unchecked")
+    static ItemEntry<ComponentItem>[] registerWirelessEnergyCovers(int amperage) {
+        var entries = (ItemEntry<ComponentItem>[]) new ItemEntry<?>[GTValues.UV + 1];
+        for (int tier = GTValues.LV; tier <= GTValues.UV; tier++) {
+            entries[tier] = registerTieredCover(tier, amperage);
+        }
+        return entries;
+    }
 }

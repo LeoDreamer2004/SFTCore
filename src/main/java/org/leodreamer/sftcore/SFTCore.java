@@ -1,9 +1,11 @@
 package org.leodreamer.sftcore;
 
+import org.leodreamer.sftcore.api.pattern.TerminalBlockCategories;
 import org.leodreamer.sftcore.common.advancement.SFTCriteriaTriggers;
 import org.leodreamer.sftcore.common.data.*;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeCapabilities;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
+import org.leodreamer.sftcore.common.input.SyncedKeyMappings;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
 import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler;
 
@@ -47,6 +49,7 @@ public class SFTCore {
         SFTItems.init();
         SFTBlocks.init();
         SFTMachines.init();
+        SyncedKeyMappings.init();
         SFTDataGen.init();
 
         bus.addListener(this::commonSetup);
@@ -54,6 +57,7 @@ public class SFTCore {
         bus.addListener(EventPriority.LOWEST, SFTDataGen::gatherData);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
+            bus.addListener(SFTClient::registerHud);
             bus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(SFTClient::init));
         }
     }
@@ -77,6 +81,7 @@ public class SFTCore {
 
     public void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(SFTRecipeLookupIngredients::init);
+        event.enqueueWork(TerminalBlockCategories::build);
         event.enqueueWork(() -> PatternDetailsHelper.registerDecoder(WildcardPatternDecoder.INSTANCE));
     }
 }

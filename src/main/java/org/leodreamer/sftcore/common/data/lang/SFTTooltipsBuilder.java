@@ -5,12 +5,14 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
+import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 
@@ -41,6 +43,10 @@ public class SFTTooltipsBuilder {
 
     public static SFTTooltipsBuilder machine(ResourceLocation id) {
         return new SFTTooltipsBuilder(id);
+    }
+
+    public SFTTooltipsBuilder component(String translateKey, Object... args) {
+        return insert(Component.translatable(translateKey, args));
     }
 
     public SFTTooltipsBuilder insert(Component component) {
@@ -96,6 +102,11 @@ public class SFTTooltipsBuilder {
         return this;
     }
 
+    public SFTTooltipsBuilder creativeOnly() {
+        GTMachines.CREATIVE_TOOLTIPS.accept(ItemStack.EMPTY, tooltips);
+        return this;
+    }
+
     @RegisterLanguage(
         "§2- §lBlast Furnace Coil Bonus: §7§oFor every voltage tier above §bMV§7§o, temperature is increased by §r100K."
     )
@@ -110,50 +121,44 @@ public class SFTTooltipsBuilder {
     static final String EBF_2 = "gtceu.machine.electric_blast_furnace.tooltip.2";
 
     public SFTTooltipsBuilder ebf() {
-        return this.insert(
-            Component.translatable(EBF_0),
-            Component.translatable(EBF_1),
-            Component.translatable(EBF_2)
-        );
+        return this.component(EBF_0)
+            .component(EBF_1)
+            .component(EBF_2);
     }
 
     @RegisterLanguage("§co §lParallelizable§r")
     static final String PARALLELIZABLE = "gtceu.multiblock.parallelizable.tooltip";
 
     public SFTTooltipsBuilder parallelizable() {
-        return this.insert(Component.translatable(PARALLELIZABLE));
+        return this.component(PARALLELIZABLE);
     }
 
     @RegisterLanguage("§e- Sharing: §a✔§r")
     static final String ENABLE_SHARING = "gtceu.part_sharing.enabled";
 
     public SFTTooltipsBuilder enableSharing() {
-        return this.insert(Component.translatable(ENABLE_SHARING));
+        return this.component(ENABLE_SHARING);
     }
 
     @RegisterLanguage("§e- Sharing: §4✘§r")
     static final String DISABLE_SHARING = "gtceu.part_sharing.disabled";
 
     public SFTTooltipsBuilder disableSharing() {
-        return this.insert(Component.translatable(DISABLE_SHARING));
+        return this.component(DISABLE_SHARING);
     }
 
     @RegisterLanguage("§a- §lEnergy Multiplier§r§a: %s§r")
     static final String ENERGY_MULTIPLIER = "sftcore.multiblock.energy_multiplier.tooltip";
 
     public SFTTooltipsBuilder energyMultiplier(double multiplier) {
-        return this.insert(
-            Component.translatable(ENERGY_MULTIPLIER, FormattingUtil.formatNumbers(multiplier))
-        );
+        return this.component(ENERGY_MULTIPLIER, FormattingUtil.formatNumbers(multiplier));
     }
 
     @RegisterLanguage("§9- §lTime Multiplier§r§9: %s§r")
     static final String TIME_MULTIPLIER = "sftcore.multiblock.time_multiplier.tooltip";
 
     public SFTTooltipsBuilder timeMultiplier(double multiplier) {
-        return this.insert(
-            Component.translatable(TIME_MULTIPLIER, FormattingUtil.formatNumbers(multiplier))
-        );
+        return this.component(TIME_MULTIPLIER, FormattingUtil.formatNumbers(multiplier));
     }
 
     @RegisterLanguage("§6o §lPerfect Overclock§r")
@@ -163,9 +168,8 @@ public class SFTTooltipsBuilder {
     static final String PERFECT_OVERLOCK_1 = "sftcore.multiblock.perfect_overclock.tooltip.1";
 
     public SFTTooltipsBuilder perfectOverlock() {
-        return this.insert(
-            Component.translatable(PERFECT_OVERLOCK), Component.translatable(PERFECT_OVERLOCK_1)
-        );
+        return this.component(PERFECT_OVERLOCK)
+            .component(PERFECT_OVERLOCK_1);
     }
 
     @RegisterLanguage("§do §lHalf Perfect Overclock§r")
@@ -175,10 +179,8 @@ public class SFTTooltipsBuilder {
     static final String HALF_PERFECT_OVERLOCK_1 = "sftcore.multiblock.half_perfect_overclock.tooltip.1";
 
     public SFTTooltipsBuilder halfPerfectOverlock() {
-        return this.insert(
-            Component.translatable(HALF_PERFECT_OVERLOCK),
-            Component.translatable(HALF_PERFECT_OVERLOCK_1)
-        );
+        return this.component(HALF_PERFECT_OVERLOCK)
+            .component(HALF_PERFECT_OVERLOCK_1);
     }
 
     @RegisterLanguage("§eo §lLaser Hatch: §a✔§r")
@@ -190,7 +192,8 @@ public class SFTTooltipsBuilder {
     static final String ALLOW_LASER_1 = "sftcore.multiblock.allow_laser.1";
 
     public SFTTooltipsBuilder allowLaser() {
-        return this.insert(Component.translatable(ALLOW_LASER), Component.translatable(ALLOW_LASER_1));
+        return this.component(ALLOW_LASER)
+            .component(ALLOW_LASER_1);
     }
 
     public SFTTooltipsBuilder gcymReduce() {
@@ -207,15 +210,13 @@ public class SFTTooltipsBuilder {
     static final String MEGA_REDUCE_WITH_COIL_1 = "sftcore.multiblock.mega_reduce_with_coil.1";
 
     public SFTTooltipsBuilder megaReduceWithCoil() {
-        return this.insert(
-            Component.translatable(MEGA_REDUCE_WITH_COIL),
-            Component.translatable(
+        return this.component(MEGA_REDUCE_WITH_COIL)
+            .component(
                 MEGA_REDUCE_WITH_COIL_1,
                 SFTRecipeModifiers.MEGA_COIL_TEMP_LEVEL,
                 FormattingUtil.formatNumbers(SFTRecipeModifiers.MEGA_COIL_DURATION_MULTIPLIER),
                 FormattingUtil.formatNumbers(SFTRecipeModifiers.MEGA_COIL_EUT_MULTIPLIER)
-            )
-        );
+            );
     }
 
     @RegisterLanguage("§5Δ §lRecipe Types: %s")
@@ -238,13 +239,11 @@ public class SFTTooltipsBuilder {
         if (number > 4) {
             throw new IllegalArgumentException("Too many recipe types to generate a component");
         }
-        return this.insert(
-            Component.translatable(
-                "gtceu.machine.available_recipe_map_" + number + ".tooltip",
-                Arrays.stream(recipeTypes)
-                    .map(GTRecipeTypeEntry::getName)
-                    .toArray()
-            )
+        return this.component(
+            "gtceu.machine.available_recipe_map_" + number + ".tooltip",
+            Arrays.stream(recipeTypes)
+                .map(GTRecipeTypeEntry::getName)
+                .toArray()
         );
     }
 

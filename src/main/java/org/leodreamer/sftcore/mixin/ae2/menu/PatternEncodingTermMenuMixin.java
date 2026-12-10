@@ -1,7 +1,9 @@
 package org.leodreamer.sftcore.mixin.ae2.menu;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.lang.MixinTooltips;
+import org.leodreamer.sftcore.common.item.VirtualItemProviderBehavior;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
 import org.leodreamer.sftcore.integration.ae2.feature.*;
 import org.leodreamer.sftcore.integration.ae2.logic.AvailableGTRow;
@@ -10,7 +12,6 @@ import org.leodreamer.sftcore.integration.ae2.sync.AvailableGTMachinesPacket;
 import org.leodreamer.sftcore.integration.ae2.sync.RecipeInfoPack;
 import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler;
 import org.leodreamer.sftcore.integration.ae2.sync.VirtualCatalystsPack;
-import org.leodreamer.sftcore.mixin.gtmoremachine.VirtualItemProviderBehaviorAccessor;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,8 +31,6 @@ import appeng.menu.me.common.MEStorageMenu;
 import appeng.menu.me.items.PatternEncodingTermMenu;
 import appeng.menu.slot.RestrictedInputSlot;
 import appeng.util.ConfigInventory;
-import cn.qiuye.gtmoremachine.common.item.VirtualItemProviderBehavior;
-import cn.qiuye.gtmoremachine.integration.ae.item.GTMMAEItems;
 import com.glodblock.github.extendedae.common.tileentities.matrix.TileAssemblerMatrixPattern;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import org.spongepowered.asm.mixin.Final;
@@ -51,8 +50,7 @@ import javax.annotation.Nullable;
 
 @Mixin(PatternEncodingTermMenu.class)
 public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
-    implements ISendToGTMachine,
-    ISendToAssemblyMatrix, IPatternMultiply, IVirtualCatalystEncoding {
+    implements ISendToGTMachine, ISendToAssemblyMatrix, IPatternMultiply, IVirtualCatalystEncoding {
 
     @Unique
     private static final AEItemKey sftcore$key = AEItemKey.of(AEItems.BLANK_PATTERN);
@@ -110,36 +108,23 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
     @Unique
     private static final String SET_VIRTUAL_CATALYSTS = "setVirtualCatalysts";
 
-    public PatternEncodingTermMenuMixin(
-        MenuType<?> menuType,
-        int id,
-        Inventory ip,
-        ITerminalHost host
-    ) {
+    public PatternEncodingTermMenuMixin(MenuType<?> menuType, int id, Inventory ip, ITerminalHost host) {
         super(menuType, id, ip, host);
     }
 
     @Inject(
         method = "<init>(Lnet/minecraft/world/inventory/MenuType;ILnet/minecraft/world/entity/player/Inventory;Lappeng/helpers/IPatternTerminalMenuHost;Z)V",
-        at = @At("TAIL"),
-        remap = false
+        at = @At("TAIL"), remap = false
     )
     private void initPattern(
-        MenuType<?> menuType,
-        int id,
-        Inventory ip,
-        IPatternTerminalMenuHost host,
-        boolean bindInventory,
+        MenuType<?> menuType, int id, Inventory ip, IPatternTerminalMenuHost host, boolean bindInventory,
         CallbackInfo ci
     ) {
         blankPatternSlot.setAllowEdit(false);
         blankPatternSlot.setStackLimit(Integer.MAX_VALUE);
-
         registerClientAction(TRANSFER_TO_MATRIX, Boolean.class, this::sftcore$setTransferToMatrix);
         registerClientAction(
-            SET_GT_RECIPE_INFO,
-            RecipeInfoPack.class,
-            (pack) -> sftcore$setGTRecipeInfo(pack.unpack())
+            SET_GT_RECIPE_INFO, RecipeInfoPack.class, (pack) -> sftcore$setGTRecipeInfo(pack.unpack())
         );
         registerClientAction(SEND_TO_GT_MACHINE, Integer.class, this::sftcore$sendToGTMachine);
         registerClientAction(MULTIPLY_PATTERN, Integer.class, this::sftcore$multiplyPattern);
@@ -208,7 +193,6 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
             sendClientAction(SEND_TO_GT_MACHINE, chooseIndex);
             return;
         }
-
         var container = sftcore$gtContainerTargets.get(chooseIndex);
         var inv = container.getTerminalPatternInventory();
         var pattern = encodedPatternSlot.getItem();
@@ -226,7 +210,6 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
             sendClientAction(MULTIPLY_PATTERN, multiplier);
             return;
         }
-
         sftcore$multiplySlotStack(encodedOutputsInv, multiplier);
         sftcore$multiplySlotStack(encodedInputsInv, multiplier);
     }
@@ -249,12 +232,10 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
             blankPatternSlot.set(ItemStack.EMPTY);
             return;
         }
-
         var inventory = host.getInventory();
         if (inventory == null) {
             return;
         }
-
         int left = (int) inventory.getAvailableStacks().get(sftcore$key);
         if (left == 0) {
             blankPatternSlot.set(ItemStack.EMPTY);
@@ -264,7 +245,8 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         if (stack.isEmpty()) {
             blankPatternSlot.set(new ItemStack(AEItems.BLANK_PATTERN, left));
         } else {
-            stack.setCount(left); // faster
+            // faster
+            stack.setCount(left);
         }
     }
 
@@ -281,8 +263,7 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
             value = "INVOKE",
             target = "Lappeng/api/crafting/PatternDetailsHelper;encodeProcessingPattern(Ljava/util/List;Ljava/util/List;)Lnet/minecraft/world/item/ItemStack;",
             remap = false
-        ),
-        index = 0
+        ), index = 0
     )
     private List<GenericStack> sftcore$wrapGTCatalysts(List<GenericStack> inputs) {
         if (isClientSide() || !sftcore$virtualCatalysts || sftcore$curRecipe == null) {
@@ -295,9 +276,8 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
             }
         }
         for (var catalyst : sftcore$virtualCatalystItems) {
-            var virtual = VirtualItemProviderBehaviorAccessor.sftcore$setVirtualItem(
-                GTMMAEItems.VIRTUAL_ITEM_PROVIDER.asStack(), catalyst.copyWithCount(1)
-            );
+            var virtual = VirtualItemProviderBehavior
+                .setVirtualItem(SFTItems.VIRTUAL_ITEM_PROVIDER.asStack(), catalyst.copyWithCount(1));
             VirtualItemProviderBehavior.markVirtualItem(virtual);
             encodedInputs.add(GenericStack.fromItemStack(virtual));
         }
@@ -309,15 +289,14 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         if (isClientSide()) {
             return;
         }
-        sftcore$gtContainerTargets = List.of(); // clear former target
-
+        // clear former target
+        sftcore$gtContainerTargets = List.of();
         boolean checkGT = false;
         if (sftcore$checkIsAlreadyCraftable()) {
             getPlayer().sendSystemMessage(Component.translatable(MixinTooltips.ALREADY_CRAFTABLE));
         } else {
             checkGT = !sftcore$tryTransferToMatrix();
         }
-
         var packet = checkGT ? sftcore$checkAvailableGTMachine() : AvailableGTMachinesPacket.empty(containerId);
         SFTPacketHandler.sendToPlayer(getPlayer(), packet);
     }
@@ -357,18 +336,17 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         ) {
             return false;
         }
-
         for (var mat : node.getGrid().getActiveMachines(TileAssemblerMatrixPattern.class)) {
             var inv = mat.getPatternInventory();
             if (!pattern.isEmpty()) {
-                pattern = inv.addItems(pattern); // overflow, try on
+                // overflow, try on
+                pattern = inv.addItems(pattern);
             }
             if (pattern.isEmpty()) {
                 encodedPatternSlot.set(ItemStack.EMPTY);
                 return true;
             }
         }
-
         return false;
     }
 
@@ -383,14 +361,12 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
             return AvailableGTMachinesPacket.empty(containerId);
         }
         SFTCore.LOGGER.info("Trying to check available GT machines to auto transfer");
-
         var rows = new ArrayList<AvailableGTRow>();
         var rowMap = new Object2ObjectArrayMap<AvailableGTRow, PatternContainer>();
         for (var clazz : thisNode.getGrid().getMachineClasses()) {
             if (PatternContainer.class.isAssignableFrom(clazz)) {
                 @SuppressWarnings("unchecked")
                 var machineClz = (Class<? extends PatternContainer>) clazz;
-
                 for (var node : thisNode.getGrid().getMachineNodes(machineClz)) {
                     var owner = node.getOwner();
                     if (!machineClz.isInstance(owner)) {
@@ -398,15 +374,13 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
                     }
                     var container = machineClz.cast(owner);
                     var row = GTTransferLogic.tryBuild(container, node, sftcore$curRecipe);
-                    row.ifPresent(
-                        r -> {
-                            if (container instanceof IPromptProvider promptProvider) {
-                                r = r.withPrompt(promptProvider.sftcore$getPrompt());
-                            }
-                            rows.add(r);
-                            rowMap.put(r, container);
+                    row.ifPresent(r -> {
+                        if (container instanceof IPromptProvider promptProvider) {
+                            r = r.withPrompt(promptProvider.sftcore$getPrompt());
                         }
-                    );
+                        rows.add(r);
+                        rowMap.put(r, container);
+                    });
                 }
             }
         }
@@ -417,10 +391,7 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         return new AvailableGTMachinesPacket(containerId, rows);
     }
 
-    @Redirect(
-        method = "encode",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V")
-    )
+    @Redirect(method = "encode", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"))
     private void extractPatternFromStorage(ItemStack instance, int decrement) {
         if (storage != null) {
             storage.extract(sftcore$key, 1, Actionable.MODULATE, getActionSource());
@@ -432,10 +403,8 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         at = @At(
             value = "INVOKE",
             target = "Lappeng/menu/slot/RestrictedInputSlot;mayPlace(Lnet/minecraft/world/item/ItemStack;)Z",
-            ordinal = 0,
-            remap = true
-        ),
-        remap = false
+            ordinal = 0, remap = true
+        ), remap = false
     )
     private boolean transferStack$skipBlankAndWildcardPattern(RestrictedInputSlot instance, ItemStack stack) {
         return instance.mayPlace(stack) && !stack.is(AEItems.BLANK_PATTERN.asItem()) &&

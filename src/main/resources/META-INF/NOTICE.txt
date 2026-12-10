@@ -1,0 +1,11 @@
+SFTCore includes code and assets adapted from GregTech-MoreMachine.
+Original project: https://github.com/QiuYe-123/GregTech-MoreMachine
+Original author: QiuYe-123 and contributors.
+License: GNU Affero General Public License, version 3.
+The complete license is included in META-INF/licenses/GTMoreMachine-AGPL-3.0.txt.
+
+The original project's third-party attribution identifies code from GTMThings:
+https://github.com/liansishen/GTMThings
+Author: liansishen. License: GNU Lesser General Public License, version 3.
+
+Original SFTCore code retains its MIT license and copyright notices.

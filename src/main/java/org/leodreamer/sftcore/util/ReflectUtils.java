@@ -57,8 +57,10 @@ public class ReflectUtils {
     }
 
     public static <A extends Annotation,
-        F> Map<A, F> getStaticFieldsWithAnnotation(Class<?> clazz, Class<A> annotationType, Class<F> fieldType) {
-        Map<A, F> result = new HashMap<>();
+        F> List<Map.Entry<A, F>> getStaticFieldsWithAnnotation(
+            Class<?> clazz, Class<A> annotationType, Class<F> fieldType
+        ) {
+        var result = new ArrayList<Map.Entry<A, F>>();
         for (var field : clazz.getDeclaredFields()) {
             if (field.isAnnotationPresent(annotationType)) {
                 A anno = field.getAnnotation(annotationType);
@@ -71,7 +73,7 @@ public class ReflectUtils {
                                 " is null. Probably not initialized yet as it is not static."
                         );
                     }
-                    result.put(anno, key);
+                    result.add(Map.entry(anno, key));
                 } catch (IllegalAccessException e) {
                     throw new RuntimeException(e);
                 }

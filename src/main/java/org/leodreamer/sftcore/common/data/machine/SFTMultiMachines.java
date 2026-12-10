@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.data.machine;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
 import org.leodreamer.sftcore.api.pattern.MultiBlockFileReader;
+import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.data.machine.ui.SFTMachineDisplays;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
@@ -29,6 +30,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.generators.common.registries.GeneratorsBlocks;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.Arrays;
 
@@ -48,7 +50,7 @@ public final class SFTMultiMachines {
         .multiblock("fishbig_maker", WorkableKineticMultiblockMachine::new)
         .rotationState(RotationState.ALL)
         .recipeType(SFTRecipeTypes.FISHBIG_MAKER_RECIPES)
-        .appearanceBlock(GeneratorsBlocks.FISSION_REACTOR_CASING::get)
+        .appearanceBlock(GeneratorsBlocks.FISSION_REACTOR_CASING)
         .pattern(
             definition -> MultiBlockFileReader.start(definition)
                 .where('R', controller(definition))
@@ -211,7 +213,7 @@ public final class SFTMultiMachines {
                     .allowLaser()
             )
         )
-        .appearanceBlock(GeneratorsBlocks.FUSION_REACTOR_FRAME::get)
+        .appearanceBlock(GeneratorsBlocks.FUSION_REACTOR_FRAME)
         .pattern(
             definition -> MultiBlockFileReader.start(definition)
                 .where('L', controller(definition))
@@ -241,16 +243,15 @@ public final class SFTMultiMachines {
     public static final MachineEntry<MultiblockMachineDefinition> COMMON_MEKANISM_PROCESS_FACTORY = REGISTRATE
         .multiblock("common_mekanism_process_factory", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.ALL)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .parallelizable()
-                    .halfPerfectOverlock()
-            )
+        .tooltips(
+            SFTTooltipsBuilder.of()
+                .parallelizable()
+                .halfPerfectOverlock()
+                .list()
         )
         .recipeType(SFTRecipeTypes.MEKANISM_PROCESSING_RECIPES)
         .recipeModifiers(PARALLEL_HATCH, OC_HALF_PERFECT, BATCH_MODE)
-        .appearanceBlock(MekanismBlocks.SPS_CASING::get)
+        .appearanceBlock(MekanismBlocks.SPS_CASING)
         .pattern(
             definition -> MultiBlockFileReader.start(definition)
                 .where('L', controller(definition))
@@ -309,7 +310,7 @@ public final class SFTMultiMachines {
                         .or(
                             autoAbilities(
                                 Arrays.stream(CommonFactoryMachine.AVAILABLE_RECIPES)
-                                    .map(entry -> entry.value()).toArray(GTRecipeType[]::new)
+                                    .map(DeferredHolder::value).toArray(GTRecipeType[]::new)
                             )
                         )
                         .or(abilities(PartAbility.MAINTENANCE).setExactLimit(1))
@@ -387,7 +388,12 @@ public final class SFTMultiMachines {
     public static final MachineEntry<MultiblockMachineDefinition> GREENHOUSE = REGISTRATE
         .multiblock("greenhouse", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.NON_Y_AXIS)
-        .transform(SFTMachineBuilders.tooltips(builder -> builder.tip("Hope our plants can grow well.")))
+        .transform(
+            SFTMachineBuilders.tooltips(
+                builder -> builder
+                    .tip("Hope our plants can grow well.")
+            )
+        )
         .recipeType(SFTRecipeTypes.GREENHOUSE_RECIPES)
         .recipeModifiers(OC_NON_PERFECT, BATCH_MODE)
         .appearanceBlock(CASING_STEEL_SOLID)
@@ -420,14 +426,13 @@ public final class SFTMultiMachines {
         .rotationState(RotationState.NON_Y_AXIS)
         .recipeType(SFTRecipeTypes.GREENHOUSE_RECIPES)
         .recipeModifiers(PARALLEL_HATCH, GCYM_MACHINE_REDUCE, OC_HALF_PERFECT, BATCH_MODE)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .parallelizable()
-                    .availableTypes(SFTRecipeTypes.GREENHOUSE_RECIPES)
-                    .gcymReduce()
-                    .halfPerfectOverlock()
-            )
+        .tooltips(
+            SFTTooltipsBuilder.of()
+                .parallelizable()
+                .availableTypes(SFTRecipeTypes.GREENHOUSE_RECIPES)
+                .gcymReduce()
+                .halfPerfectOverlock()
+                .list()
         )
         .appearanceBlock(CASING_STAINLESS_CLEAN)
         .pattern(
@@ -618,15 +623,14 @@ public final class SFTMultiMachines {
             BATCH_MODE,
             MEGA_COIL_MACHINE_REDUCE
         )
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .parallelizable()
-                    .availableTypes(GTRecipeTypes.LARGE_CHEMICAL_RECIPES)
-                    .megaReduceWithCoil()
-                    .perfectOverlock()
-                    .allowLaser()
-            )
+        .tooltips(
+            SFTTooltipsBuilder.of()
+                .parallelizable()
+                .availableTypes(GTRecipeTypes.LARGE_CHEMICAL_RECIPES)
+                .megaReduceWithCoil()
+                .perfectOverlock()
+                .allowLaser()
+                .list()
         )
         .appearanceBlock(CASING_PTFE_INERT)
         .pattern(
@@ -662,16 +666,15 @@ public final class SFTMultiMachines {
             MEGA_COIL_MACHINE_REDUCE
         )
         .recipeType(GCYMRecipeTypes.ALLOY_BLAST_RECIPES)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .parallelizable()
-                    .availableTypes(GCYMRecipeTypes.ALLOY_BLAST_RECIPES)
-                    .ebf()
-                    .gcymReduce()
-                    .megaReduceWithCoil()
-                    .allowLaser()
-            )
+        .tooltips(
+            SFTTooltipsBuilder.of()
+                .parallelizable()
+                .availableTypes(GCYMRecipeTypes.ALLOY_BLAST_RECIPES)
+                .ebf()
+                .gcymReduce()
+                .megaReduceWithCoil()
+                .allowLaser()
+                .list()
         )
         .appearanceBlock(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING)
         .pattern(

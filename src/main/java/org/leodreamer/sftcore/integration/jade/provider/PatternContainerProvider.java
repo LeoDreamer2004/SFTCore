@@ -28,26 +28,28 @@ import snownee.jade.api.fluid.JadeFluidObject;
 import snownee.jade.api.ui.IElementHelper;
 
 @DataGenScanned
-public class PatternContainerProvider implements
-    IBlockComponentProvider,
-    IServerDataProvider<BlockAccessor> {
-
-    private static final String ITEM_PATTERNS = "ae_patterns_item";
-    private static final String FLUID_PATTERNS = "ae_patterns_fluid";
-    private static final int MAX_DISPLAY = 6;
+public class PatternContainerProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
 
     public static final PatternContainerProvider INSTANCE = new PatternContainerProvider();
 
     @RegisterLanguage("Pattern Providers")
     static final String JADE_CONFIG = "config.jade.plugin_sftcore.pattern_container_provider";
 
+    private static final String ITEM_PATTERNS = "ae_patterns_item";
+
+    private static final String FLUID_PATTERNS = "ae_patterns_fluid";
+
+    private static final int MAX_DISPLAY = 6;
+
+    @RegisterLanguage("Patterns: ")
+    private static final String TOOLTIP_PATTERNS = "sftcore.jade.ae2.pattern_provider.patterns";
+
+    private PatternContainerProvider() {}
+
     @Override
     public ResourceLocation getUid() {
         return SFTCore.id("pattern_container_provider");
     }
-
-    @RegisterLanguage("Patterns: ")
-    private static final String TOOLTIP_PATTERNS = "sftcore.jade.ae2.pattern_provider.patterns";
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
@@ -57,24 +59,23 @@ public class PatternContainerProvider implements
         }
         var itemPatterns = tag.getList(ITEM_PATTERNS, Tag.TAG_STRING);
         var fluidPatterns = tag.getList(FLUID_PATTERNS, Tag.TAG_STRING);
-
         if (itemPatterns.isEmpty() && fluidPatterns.isEmpty()) {
-
             return;
-
         }
         tooltip.add(Component.translatable(TOOLTIP_PATTERNS));
-
         for (var pattern : itemPatterns) {
             var item = RLUtils.getItemByName(pattern.getAsString());
-            if (item == null) continue;
+            if (item == null) {
+                continue;
+            }
             var icon = IElementHelper.get().smallItem(new ItemStack(item));
             tooltip.append(icon);
         }
-
         for (var pattern : fluidPatterns) {
             var fluid = RLUtils.getFluidByName(pattern.getAsString());
-            if (fluid == null) continue;
+            if (fluid == null) {
+                continue;
+            }
             var icon = GTElementHelper.smallFluid(JadeFluidObject.of(fluid));
             tooltip.append(icon);
         }
@@ -91,7 +92,6 @@ public class PatternContainerProvider implements
                 if (detail == null) {
                     continue;
                 }
-
                 var key = detail.getPrimaryOutput().what();
                 var id = key.getId().toString();
                 if (key instanceof AEItemKey) {

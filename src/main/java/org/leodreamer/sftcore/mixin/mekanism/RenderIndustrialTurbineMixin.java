@@ -19,30 +19,17 @@ public abstract class RenderIndustrialTurbineMixin {
      * Bug fixes for turbine in Ponder virtual world rendering
      */
     @Inject(
-        method = "render(Lmekanism/generators/common/tile/turbine/TileEntityTurbineCasing;" +
-            "Lmekanism/generators/common/content/turbine/TurbineMultiblockData;" +
-            "FLcom/mojang/blaze3d/vertex/PoseStack;" +
-            "Lnet/minecraft/client/renderer/MultiBufferSource;" +
+        method = "render(Lmekanism/generators/common/tile/turbine/TileEntityTurbineCasing;Lmekanism/generators/common/content/turbine/TurbineMultiblockData;" +
+            "FLcom/mojang/blaze3d/vertex/PoseStack;" + "Lnet/minecraft/client/renderer/MultiBufferSource;" +
             "IILnet/minecraft/util/profiling/ProfilerFiller;)V",
-        at = @At("HEAD"),
-        cancellable = true
+        at = @At("HEAD"), cancellable = true
     )
     private void sftcore$skipInvalidVirtualTurbineRender(
-        TileEntityTurbineCasing tile,
-        TurbineMultiblockData multiblock,
-        float partialTick,
-        PoseStack matrix,
-        MultiBufferSource renderer,
-        int light,
-        int overlayLight,
-        ProfilerFiller profiler,
-        CallbackInfo ci
+        TileEntityTurbineCasing tile, TurbineMultiblockData multiblock, float partialTick, PoseStack matrix,
+        MultiBufferSource renderer, int light, int overlayLight, ProfilerFiller profiler, CallbackInfo ci
     ) {
         if (
-            multiblock == null ||
-                !tile.isMaster() ||
-                !multiblock.isFormed() ||
-                multiblock.renderLocation == null ||
+            multiblock == null || !tile.isMaster() || !multiblock.isFormed() || multiblock.renderLocation == null ||
                 multiblock.complex == null
         ) {
             ci.cancel();

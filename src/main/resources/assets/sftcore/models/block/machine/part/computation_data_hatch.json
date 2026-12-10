@@ -1,0 +1,6 @@
+{
+	"parent": "gtceu:block/overlay/front",
+	"textures": {
+		"overlay": "sftcore:block/overlay/machine/overlay_data_hatch_optical"
+	}
+}

@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.common.data.recipe.misc;
 
+import org.leodreamer.sftcore.SFTCore;
+
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.OreProperty;
@@ -42,7 +44,7 @@ public class OreProcessRecipes {
         long mass = material.getMass();
         int dur = (int) Math.max(4, Math.sqrt(mass));
         crushedStack.setCount(Math.max(oreMultiplier * 6, 1));
-        var tag = TagPrefix.ore.value().getItemTags(material).get(0);
+        var tag = TagPrefix.ore.value().getItemTags(material).getFirst();
         var byproductMaterial = property.getOreByProduct(0, material);
         var byproductStack = ChemicalHelper.get(gem, byproductMaterial).isEmpty() ?
             ChemicalHelper.get(dust, byproductMaterial) : ChemicalHelper.get(gem, byproductMaterial);
@@ -50,7 +52,7 @@ public class OreProcessRecipes {
 
         // 1 macerate-macerate-centrifuge
         var op1 = ORE_PROCESSING
-            .recipeBuilder("processor_1_" + material.getName())
+            .recipeBuilder(SFTCore.id("processor_1_" + material.getName()))
             .circuitMeta(1)
             .inputItems(tag)
             .outputItems(dust, material, crushedAmount)
@@ -70,7 +72,7 @@ public class OreProcessRecipes {
         var crushedCentrifugedStack = ChemicalHelper.get(crushedRefined, material);
         if (!crushedCentrifugedStack.isEmpty()) {
             var op2 = ORE_PROCESSING
-                .recipeBuilder("processor_2_" + material.getName())
+                .recipeBuilder(SFTCore.id("processor_2_" + material.getName()))
                 .circuitMeta(2)
                 .inputItems(tag)
                 .inputFluids(Water.getFluid(100 * crushedAmount))
@@ -89,7 +91,7 @@ public class OreProcessRecipes {
         // 3 macerate-washing-macerate-centrifuge
         var byproductStack1 = ChemicalHelper.get(dust, byproductMaterial1, crushedAmount);
         var op3 = ORE_PROCESSING
-            .recipeBuilder("processor_3_" + material.getName())
+            .recipeBuilder(SFTCore.id("processor_3_" + material.getName()))
             .circuitMeta(3)
             .inputItems(tag)
             .inputFluids(Water.getFluid(100 * crushedAmount))
@@ -111,7 +113,7 @@ public class OreProcessRecipes {
             var gemStack = ChemicalHelper.get(gem, material);
             if (material.hasFlag(HIGH_SIFTER_OUTPUT)) {
                 var op4 = ORE_PROCESSING
-                    .recipeBuilder("processor_4_" + material.getName())
+                    .recipeBuilder(SFTCore.id("processor_4_" + material.getName()))
                     .circuitMeta(4)
                     .inputItems(tag)
                     .inputFluids(Water.getFluid(100 * crushedAmount))
@@ -129,7 +131,7 @@ public class OreProcessRecipes {
                 op4.save(provider);
             } else {
                 var op4 = ORE_PROCESSING
-                    .recipeBuilder("processor_4_" + material.getName())
+                    .recipeBuilder(SFTCore.id("processor_4_" + material.getName()))
                     .circuitMeta(4)
                     .inputItems(tag)
                     .inputFluids(Water.getFluid(100 * crushedAmount))
@@ -159,7 +161,7 @@ public class OreProcessRecipes {
         // 5 macerate-bathing-thermal_centrifuge-macerate
         if (!crushedCentrifugedStack.isEmpty()) {
             var op5 = ORE_PROCESSING
-                .recipeBuilder("processor_5_" + material.getName())
+                .recipeBuilder(SFTCore.id("processor_5_" + material.getName()))
                 .circuitMeta(5)
                 .inputItems(tag)
                 .inputFluids(washedInTuple.first().getFluid(washedInTuple.rightInt() * crushedAmount))
@@ -177,7 +179,7 @@ public class OreProcessRecipes {
 
         // 6 macerate-bathing-macerate-centrifuge
         var op6 = ORE_PROCESSING
-            .recipeBuilder("processor_6_" + material.getName())
+            .recipeBuilder(SFTCore.id("processor_6_" + material.getName()))
             .circuitMeta(6)
             .inputItems(tag)
             .inputFluids(washedInTuple.first().getFluid(washedInTuple.rightInt() * crushedAmount))
@@ -199,7 +201,7 @@ public class OreProcessRecipes {
             var gemStack = ChemicalHelper.get(gem, material);
             if (material.hasFlag(HIGH_SIFTER_OUTPUT)) {
                 var op7 = ORE_PROCESSING
-                    .recipeBuilder("processor_7_" + material.getName())
+                    .recipeBuilder(SFTCore.id("processor_7_" + material.getName()))
                     .circuitMeta(7)
                     .inputItems(tag)
                     .inputFluids(washedInTuple.first().getFluid(washedInTuple.rightInt() * crushedAmount))
@@ -219,7 +221,7 @@ public class OreProcessRecipes {
                 op7.save(provider);
             } else {
                 var op7 = ORE_PROCESSING
-                    .recipeBuilder("processor_7_" + material.getName())
+                    .recipeBuilder(SFTCore.id("processor_7_" + material.getName()))
                     .circuitMeta(7)
                     .inputItems(tag)
                     .inputFluids(washedInTuple.first().getFluid(washedInTuple.rightInt() * crushedAmount))

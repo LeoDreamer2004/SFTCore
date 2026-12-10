@@ -40,16 +40,14 @@ public record CERecipeStep(
 
     public static Optional<CERecipeStep> fromRecipe(RecipeHolder<?> holder, HolderLookup.Provider registries) {
         var recipe = holder.value();
-        if (recipe instanceof ProcessingRecipe<?, ?> processingRecipe) {
-            return Optional.of(from(holder.id(), processingRecipe));
-        }
-        if (recipe instanceof MechanicalCraftingRecipe mechanicalCraftingRecipe) {
-            return Optional.of(from(holder.id(), mechanicalCraftingRecipe, registries));
-        }
-        if (recipe instanceof SequencedAssemblyRecipe sequencedAssemblyRecipe) {
-            return Optional.of(from(holder.id(), sequencedAssemblyRecipe));
-        }
-        return Optional.empty();
+        return switch (recipe) {
+            case ProcessingRecipe<?, ?> processingRecipe -> Optional.of(from(holder.id(), processingRecipe));
+            case MechanicalCraftingRecipe mechanicalCraftingRecipe ->
+                Optional.of(from(holder.id(), mechanicalCraftingRecipe, registries));
+            case SequencedAssemblyRecipe sequencedAssemblyRecipe ->
+                Optional.of(from(holder.id(), sequencedAssemblyRecipe));
+            default -> Optional.empty();
+        };
     }
 
     public static Optional<CERecipeStep> fromId(ResourceLocation id, Level level) {

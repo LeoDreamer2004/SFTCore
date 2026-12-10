@@ -1,0 +1,25 @@
+package org.leodreamer.sftcore.mixin.gregtech.machine;
+
+import org.leodreamer.sftcore.util.NumberUtils;
+
+import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+
+@Mixin(value = GTMultiblockTextUtil.class, remap = false)
+public class GTMultiblockTextUtilMixin {
+
+    @Redirect(
+        // The formatter runs in the tooltip builder's lambda; do not depend on its generated index.
+        method = "/^lambda\\$buildEutHoverTooltip\\$/",
+        at = @At(
+            value = "INVOKE",
+            target = "Lcom/gregtechceu/gtceu/utils/FormattingUtil;formatNumbers(J)Ljava/lang/String;"
+        ), remap = false
+    )
+    private static String sftcore$formatEnergy(long number) {
+        return NumberUtils.formatLong(number);
+    }
+}

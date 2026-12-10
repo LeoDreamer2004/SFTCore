@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.common.data;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.cover.WirelessTransferTarget;
 import org.leodreamer.sftcore.common.item.cepattern.CEPatternData;
 
 import net.minecraft.core.component.DataComponentType;
@@ -37,6 +38,12 @@ public final class SFTDataComponents {
         .registerComponentType(
             "mek_selected_builder", builder -> builder.persistent(ResourceLocation.CODEC)
                 .networkSynchronized(ResourceLocation.STREAM_CODEC)
+        );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<WirelessTransferTarget>> WIRELESS_TRANSFER_TARGET = COMPONENTS
+        .registerComponentType(
+            "wireless_transfer_target", builder -> builder.persistent(WirelessTransferTarget.CODEC)
+                .networkSynchronized(ByteBufCodecs.fromCodec(WirelessTransferTarget.CODEC))
         );
 
     private SFTDataComponents() {}

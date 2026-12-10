@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
@@ -56,7 +55,8 @@ public final class GTMultimachineTweaks {
                 replaceTooltip(
                     lines, "gtceu.part_sharing.disabled", Component.translatable("gtceu.part_sharing.enabled")
                 );
-                SFTTooltipsBuilder.of().modifiedBySFT().addTo(lines);
+                SFTTooltipsBuilder.of()
+                    .modifiedBySFT().addTo(lines);
             });
         } else if (name.endsWith("_dual_input_hatch") || name.endsWith("_dual_output_hatch")) {
             // dual input/output hatch
@@ -73,13 +73,20 @@ public final class GTMultimachineTweaks {
                         DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier)
                     )
                 );
-                SFTTooltipsBuilder.of().modifiedBySFT().addTo(lines);
+                SFTTooltipsBuilder.of()
+                    .modifiedBySFT().addTo(lines);
             });
         } else if (HALF_PERFECT.contains(name)) {
             modifiers(properties, OC_HALF_PERFECT, GTRecipeModifiers.BATCH_MODE);
-            appendTooltip(properties, (stack, lines) -> SFTTooltipsBuilder.of().halfPerfectOverlock().addTo(lines));
+            appendTooltip(
+                properties, (stack, lines) -> SFTTooltipsBuilder.of()
+                    .halfPerfectOverlock().addTo(lines)
+            );
         } else if (PERFECT.contains(name)) {
-            appendTooltip(properties, (stack, lines) -> SFTTooltipsBuilder.of().perfectOverlock().addTo(lines));
+            appendTooltip(
+                properties, (stack, lines) -> SFTTooltipsBuilder.of()
+                    .perfectOverlock().addTo(lines)
+            );
         } else if (GCYM.contains(name)) {
             modifiers(
                 properties, GTRecipeModifiers.PARALLEL_HATCH, OC_HALF_PERFECT_SUBTICK,
@@ -87,7 +94,9 @@ public final class GTMultimachineTweaks {
             );
             appendTooltip(
                 properties, (stack, lines) -> SFTTooltipsBuilder.of()
-                    .gcymReduce().halfPerfectOverlock().modifiedBySFT().addTo(lines)
+                    .gcymReduce()
+                    .halfPerfectOverlock()
+                    .modifiedBySFT().addTo(lines)
             );
         } else if ("rotary_hearth_furnace".equals(name)) {
             modifiers(
@@ -96,8 +105,10 @@ public final class GTMultimachineTweaks {
             );
             appendTooltip(
                 properties, (stack, lines) -> SFTTooltipsBuilder.of()
-                    .energyMultiplier(GCYM_EUT_MULTIPLIER).timeMultiplier(GCYM_DURATION_MULTIPLIER)
-                    .megaReduceWithCoil().modifiedBySFT().addTo(lines)
+                    .energyMultiplier(GCYM_EUT_MULTIPLIER)
+                    .timeMultiplier(GCYM_DURATION_MULTIPLIER)
+                    .megaReduceWithCoil()
+                    .modifiedBySFT().addTo(lines)
             );
         }
     }

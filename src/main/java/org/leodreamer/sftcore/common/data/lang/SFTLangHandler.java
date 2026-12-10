@@ -24,8 +24,9 @@ public class SFTLangHandler extends LangHandler {
         }
 
         for (var clazz : ReflectUtils.getClassesWithAnnotation(DataGenScanned.class)) {
-            var langMap = ReflectUtils.getStaticFieldsWithAnnotation(clazz, RegisterLanguage.class, String.class);
-            for (var entry : langMap.entrySet()) {
+            var languageFields = ReflectUtils
+                .getStaticFieldsWithAnnotation(clazz, RegisterLanguage.class, String.class);
+            for (var entry : languageFields) {
                 String key = entry.getValue();
                 String translation = entry.getKey().value();
                 provider.add(key, translation);

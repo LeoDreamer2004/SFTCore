@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.common.advancement.trigger;
 
-import lombok.Getter;
 import org.leodreamer.sftcore.SFTCore;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -11,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import lombok.Getter;
 
 import java.util.Optional;
 

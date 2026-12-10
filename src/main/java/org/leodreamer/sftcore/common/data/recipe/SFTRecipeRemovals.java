@@ -11,14 +11,12 @@ import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 import net.minecraft.world.level.ItemLike;
 
 import appeng.core.definitions.AEItems;
-import cn.qiuye.gtmoremachine.common.data.GTMMItems;
 import com.glodblock.github.extendedae.common.EAESingletons;
 import gripe._90.megacells.definition.MEGAItems;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import net.pedroksl.advanced_ae.common.definitions.AAEBlocks;
 
-import static cn.qiuye.gtmoremachine.common.data.machines.WirelessMachines.*;
 import static org.leodreamer.sftcore.integration.IntegrateMods.*;
 import static org.leodreamer.sftcore.util.RLUtils.getItemById;
 
@@ -34,7 +32,6 @@ public final class SFTRecipeRemovals {
             GTItems.TERMINAL,
             GTItems.NAQUADAH_BOULE,
             GTItems.NEUTRONIUM_BOULE,
-            GTMMItems.ADVANCED_TERMINAL,
             EAESingletons.INFINITY_WATER_CELL,
             EAESingletons.INFINITY_COBBLESTONE_CELL,
             EAESingletons.WIRELESS_CONNECTOR,
@@ -44,26 +41,8 @@ public final class SFTRecipeRemovals {
             getItemById(TORCHERINO, "torcherino"),
             getItemById(IDS, "facade")
         };
-
         for (var item : ITEMS) {
             registry.output(item);
-        }
-
-        var laserHatches = new ItemLike[][] {
-            WIRELESS_ENERGY_INPUT_HATCH_256A,
-            WIRELESS_ENERGY_OUTPUT_HATCH_256A,
-            WIRELESS_ENERGY_INPUT_HATCH_1024A,
-            WIRELESS_ENERGY_OUTPUT_HATCH_1024A,
-            WIRELESS_ENERGY_INPUT_HATCH_4096A,
-            WIRELESS_ENERGY_OUTPUT_HATCH_4096A
-        };
-
-        for (var hatches : laserHatches) {
-            for (var item : hatches) {
-                if (item != null) {
-                    registry.output(item.asItem());
-                }
-            }
         }
 
         registry.input(GTItems.NAN_CERTIFICATE);

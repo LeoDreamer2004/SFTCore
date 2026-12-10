@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "sftcore:block/machine/wireless_energy_interface",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "sftcore:block/machine/wireless_energy_interface",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/wireless_energy_interface"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/wireless_energy_interface",
+      "y": 180
+    },
+    "facing=up": {
+      "gtceu:z": 180,
+      "model": "sftcore:block/machine/wireless_energy_interface",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/wireless_energy_interface",
+      "y": 270
+    }
+  }
+}

@@ -38,11 +38,12 @@ public class ChemicalRecipeOutputProvider extends MachineTraitProvider<RecipeLog
 
     public static final ChemicalRecipeOutputProvider INSTANCE = new ChemicalRecipeOutputProvider();
 
-    private static final String WORKING = "Working";
-    private static final String OUTPUT_CHEMICALS = "OutputChemicals";
-
     @RegisterLanguage("Recipe Chemical Output")
     static final String JADE_CONFIG = "config.jade.plugin_sftcore.recipe_chemical_output_info";
+
+    private static final String WORKING = "working";
+
+    private static final String OUTPUT_CHEMICALS = "output_chemicals";
 
     private ChemicalRecipeOutputProvider() {
         super(SFTCore.id("recipe_chemical_output_info"), RecipeLogic.class);
@@ -51,103 +52,76 @@ public class ChemicalRecipeOutputProvider extends MachineTraitProvider<RecipeLog
     @Override
     protected CompoundTag write(RecipeLogic recipeLogic) {
         var data = new CompoundTag();
-
         if (!recipeLogic.isWorking()) {
             return data;
         }
-
         data.putBoolean(WORKING, true);
-
         var recipe = recipeLogic.getLastRecipe();
         if (recipe == null) {
             return data;
         }
-
         int runs = recipe.getTotalRuns();
-
         var chemicalTags = new ListTag();
-
         for (var chemicalContent : recipe.getOutputContents(ChemicalRecipeCapability.CAP)) {
             ChemicalStack stack;
-
             try {
                 stack = ChemicalRecipeCapability.CAP.of(chemicalContent.content());
             } catch (Exception ignored) {
                 continue;
             }
-
             if (stack.isEmpty()) {
                 continue;
             }
-
             long amount = stack.getAmount();
-
             // Same with the item/fluid in GTM
             if (chemicalContent.chance() < chemicalContent.maxChance()) {
                 double amountD = (double) amount * runs * chemicalContent.chance() / chemicalContent.maxChance();
                 amount = Math.max(1L, Math.round(amountD));
             }
-
             chemicalTags.add(stack.copyWithAmount(amount).save(recipeLogic.getMachine().getLevel().registryAccess()));
         }
-
         if (!chemicalTags.isEmpty()) {
             data.put(OUTPUT_CHEMICALS, chemicalTags);
         }
-
         return data;
     }
 
     @Override
     protected void addTooltip(
-        CompoundTag capData,
-        ITooltip tooltip,
-        Player player,
-        BlockAccessor block,
-        BlockEntity blockEntity,
+        CompoundTag capData, ITooltip tooltip, Player player, BlockAccessor block, BlockEntity blockEntity,
         IPluginConfig config
     ) {
         if (!capData.getBoolean(WORKING)) {
             return;
         }
-
         if (!capData.contains(OUTPUT_CHEMICALS, Tag.TAG_LIST)) {
             return;
         }
-
         var chemicalTags = capData.getList(OUTPUT_CHEMICALS, Tag.TAG_COMPOUND);
         if (chemicalTags.isEmpty()) {
             return;
         }
-
         for (var tag : chemicalTags) {
             if (!(tag instanceof CompoundTag chemicalTag)) {
                 continue;
             }
-
             var stack = ChemicalStack.parseOptional(player.registryAccess(), chemicalTag);
             if (stack.isEmpty()) {
                 continue;
             }
-
             addChemicalTooltip(tooltip, stack);
         }
     }
 
     private static void addChemicalTooltip(ITooltip tooltip, ChemicalStack stack) {
-        var text = CommonComponents.space()
-            .append(FluidTextHelper.getUnicodeMillibuckets(stack.getAmount(), true))
-            .append(CommonComponents.space())
-            .append(getChemicalName(stack))
-            .withStyle(ChatFormatting.WHITE);
-
+        var text = CommonComponents.space().append(FluidTextHelper.getUnicodeMillibuckets(stack.getAmount(), true))
+            .append(CommonComponents.space()).append(getChemicalName(stack)).withStyle(ChatFormatting.WHITE);
         tooltip.add(JadeChemicalStackElement.smallChemical(stack));
         tooltip.append(text);
     }
 
     private static Component getChemicalName(ChemicalStack stack) {
-        return ComponentUtils.wrapInSquareBrackets(
-            stack.getChemical().getTextComponent().copy()
-        ).withStyle(ChatFormatting.WHITE);
+        return ComponentUtils.wrapInSquareBrackets(stack.getChemical().getTextComponent().copy())
+            .withStyle(ChatFormatting.WHITE);
     }
 }

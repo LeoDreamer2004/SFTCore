@@ -14,7 +14,6 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.common.cover.detector.DetectorCover;
 
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 
 import lombok.Getter;
 import org.apache.commons.lang3.math.Fraction;
@@ -86,7 +85,7 @@ public class AccelerateCover extends DetectorCover {
         var rate = getAccelerationRate(tier);
         int accel = 100 * rate.getNumerator() / rate.getDenominator();
         return SFTTooltipsBuilder.of()
-            .insert(Component.translatable(TOOLTIP, accel))
+            .component(TOOLTIP, accel)
             .textureComeFrom("Thermal Expansion");
     }
 }

@@ -2,11 +2,11 @@ package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.common.item.terminal.MekBuilderRegistry;
-import org.leodreamer.sftcore.common.item.terminal.MekTerminalData;
-import org.leodreamer.sftcore.common.item.terminal.api.BuildContext;
-import org.leodreamer.sftcore.common.item.terminal.api.BuildExecutor;
-import org.leodreamer.sftcore.common.item.terminal.gui.MekTerminalTab;
+import org.leodreamer.sftcore.common.item.mekterminal.MekBuilderRegistry;
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
+import org.leodreamer.sftcore.common.item.mekterminal.api.BuildContext;
+import org.leodreamer.sftcore.common.item.mekterminal.api.BuildExecutor;
+import org.leodreamer.sftcore.common.item.mekterminal.gui.MekTerminalTab;
 
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;

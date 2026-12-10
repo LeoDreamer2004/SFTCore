@@ -221,6 +221,7 @@ public final class SFTAdvancements {
         )
         .obtain(
             Arrays.stream(GTMachines.WORLD_ACCELERATOR)
+                .filter(Objects::nonNull)
                 .map(MachineEntry::asItem)
                 .toList()
         )
@@ -301,6 +302,7 @@ public final class SFTAdvancements {
         )
         .obtain(
             Arrays.stream(GTMachines.SUPER_TANK)
+                .filter(Objects::nonNull)
                 .map(MachineEntry::asItem)
                 .toList()
         )

@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.util;
 
+import org.leodreamer.sftcore.common.machine.multiblock.part.HugeBusPartMachine;
+
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
@@ -9,7 +11,6 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 
-import cn.qiuye.gtmoremachine.common.machine.multiblock.part.HugeBusPartMachine;
 import org.jetbrains.annotations.Nullable;
 
 public class GTMachineUtils {

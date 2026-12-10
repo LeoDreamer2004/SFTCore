@@ -3,7 +3,9 @@ package org.leodreamer.sftcore.common.data.recipe.utils;
 import org.leodreamer.sftcore.SFTCore;
 
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.data.recipe.CraftingComponent;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
@@ -16,8 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
-import lombok.Setter;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -26,8 +26,6 @@ public class SFTVanillaRecipeHelper {
     public static class ShapedRecipeBuilder {
 
         private final ResourceLocation id;
-        @Setter
-        private boolean setMaterialInfoData = true;
         private final ArrayList<Object> recipe = new ArrayList<>();
         private ItemStack output;
         private boolean missingIngredient;
@@ -76,9 +74,9 @@ public class SFTVanillaRecipeHelper {
                     obj == Items.AIR ||
                     obj instanceof ItemStack stack && stack.isEmpty() ||
                     obj instanceof ItemLike itemLike && itemLike.asItem() == Items.AIR ||
-                    obj instanceof MaterialEntry entry &&
-                        ChemicalHelper.getTag(entry.tagPrefix(), entry.material()) == null &&
-                        ChemicalHelper.get(entry.tagPrefix(), entry.material()).isEmpty()
+                    obj instanceof MaterialEntry(TagPrefix tagPrefix, Material material) &&
+                        ChemicalHelper.getTag(tagPrefix, material) == null &&
+                        ChemicalHelper.get(tagPrefix, material).isEmpty()
             ) {
                 SFTCore.LOGGER.warn("Found empty ingredient '{}' in shaped recipe {}", sign, id);
                 missingIngredient = true;
@@ -115,7 +113,7 @@ public class SFTVanillaRecipeHelper {
                 return;
             }
             VanillaRecipeHelper.addShapedRecipe(
-                provider, setMaterialInfoData, id, output, recipe.toArray()
+                provider, true, id, output, recipe.toArray()
             );
         }
     }

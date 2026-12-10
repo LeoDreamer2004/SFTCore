@@ -2,18 +2,25 @@ package org.leodreamer.sftcore.common.data.recipe.misc;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.SFTItems;
+import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 import org.leodreamer.sftcore.integration.IntegrateMods;
 import org.leodreamer.sftcore.util.RLUtils;
 
+import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.common.data.GTItems;
+import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import appeng.core.definitions.AEBlocks;
@@ -26,6 +33,8 @@ import gripe._90.megacells.definition.MEGAItems;
 import mekanism.common.registries.MekanismItems;
 import net.pedroksl.advanced_ae.common.definitions.AAEBlocks;
 import net.pedroksl.advanced_ae.common.definitions.AAEItems;
+
+import java.util.Locale;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -40,6 +49,8 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LARGE_INS
 public final class AE2Recipes {
 
     public static void init(RecipeOutput provider) {
+        machineRecipes(provider);
+
         CERTUS_QUARTZ_CHARGE_RECIPES.recipeBuilder("certus_quartz_charge")
             .inputItems(gem, CertusQuartz, 32)
             .inputFluids(GTMaterials.Water.getFluid(1000))
@@ -107,20 +118,25 @@ public final class AE2Recipes {
             AEItems.CERTUS_QUARTZ_CRYSTAL.asItem(),
             AEItems.CALCULATION_PROCESSOR.asItem()
         );
+
         inscribe(
             provider,
             "calculation_gt",
             ChemicalHelper.get(gem, CertusQuartz).getItem(),
             AEItems.CALCULATION_PROCESSOR.asItem()
         );
+
         inscribe(provider, "logic", Items.GOLD_INGOT, AEItems.LOGIC_PROCESSOR.asItem());
+
         inscribe(provider, "engineering", Items.DIAMOND, AEItems.ENGINEERING_PROCESSOR.asItem());
+
         inscribe(
             provider,
             "accumulation",
             MEGAItems.SKY_STEEL_INGOT.asItem(),
             MEGAItems.ACCUMULATION_PROCESSOR.asItem()
         );
+
         inscribe(
             provider, "quantum", AAEItems.QUANTUM_ALLOY.asItem(), AAEItems.QUANTUM_PROCESSOR.asItem()
         );
@@ -129,6 +145,7 @@ public final class AE2Recipes {
 
         if (sink != null) {
             var waterCell = EAESingletons.INFINITY_WATER_CELL.getDefaultInstance();
+
             ASSEMBLER_RECIPES
                 .recipeBuilder(SFTCore.id("water_cell"))
                 .outputItems(waterCell)
@@ -155,6 +172,7 @@ public final class AE2Recipes {
             .save(provider);
 
         var lavaCell = SFTItems.INFINITY_LAVA_CELL.asStack();
+
         ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("lava_cell"))
             .outputItems(lavaCell)
             .inputItems(AllBlocks.FLUID_TANK.asItem(), 36)
@@ -228,6 +246,74 @@ public final class AE2Recipes {
                     .EUt(VA[LuV])
             )
             .duration(600).EUt(VA[LuV]).save(provider);
+    }
+
+    private static void machineRecipes(RecipeOutput provider) {
+        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("programmable_cover"))
+            .inputItems(GTItems.ROBOT_ARM_LV.asStack(2))
+            .inputItems(SFTItems.VIRTUAL_ITEM_PROVIDER.asStack())
+            .inputItems(CustomTags.MV_CIRCUITS, 2)
+            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
+            .outputItems(SFTItems.PROGRAMMABLE_COVER)
+            .duration(200)
+            .EUt(GTValues.VA[GTValues.LV])
+            .save(provider);
+
+        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("virtual_item_provider"))
+            .inputItems(GTItems.PROGRAMMED_CIRCUIT.asStack())
+            .inputItems(new ItemStack(AEBlocks.QUARTZ_VIBRANT_GLASS.block().asItem()))
+            .inputItems(TagPrefix.foil, GTMaterials.PolyvinylChloride, 8)
+            .outputItems(SFTItems.VIRTUAL_ITEM_PROVIDER.asStack())
+            .EUt(480)
+            .duration(200)
+            .save(provider);
+
+        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("virtual_item_provider_cell"))
+            .inputItems(new ItemStack(AEItems.ITEM_CELL_256K.asItem()))
+            .inputItems(SFTItems.VIRTUAL_ITEM_PROVIDER.asStack())
+            .inputItems(GTItems.CONVEYOR_MODULE_HV.asStack(2))
+            .inputFluids(GTMaterials.Polyethylene.getFluid(288))
+            .outputItems(SFTItems.VIRTUAL_ITEM_PROVIDER_CELL.asStack())
+            .EUt(480)
+            .duration(800)
+            .save(provider);
+
+        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("me_export_buffer"))
+            .inputItems(GTAEMachines.ITEM_EXPORT_BUS_ME.asStack())
+            .inputItems(GTAEMachines.FLUID_EXPORT_HATCH_ME.asStack())
+            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
+            .outputItems(SFTPartMachines.ME_EXPORT_BUFFER.asStack())
+            .duration(400)
+            .EUt(GTValues.VA[GTValues.HV])
+            .save(provider);
+
+        for (int tier : GTValues.tiersBetween(GTValues.LuV, GTValues.UV)) {
+            GTRecipeTypes.ASSEMBLER_RECIPES
+                .recipeBuilder(
+                    SFTCore.id("programmable_hatch_" + GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_4a")
+                )
+                .inputItems(GTMachines.DUAL_IMPORT_HATCH[tier].asStack())
+                .inputItems(SFTItems.VIRTUAL_ITEM_PROVIDER.asStack())
+                .inputItems(CustomTags.CIRCUITS_ARRAY[tier], 4)
+                .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
+                .outputItems(SFTPartMachines.PROGRAMMABLE_HATCH[tier].asStack())
+                .duration(400)
+                .EUt(GTValues.VA[tier])
+                .save(provider);
+
+            GTRecipeTypes.ASSEMBLER_RECIPES
+                .recipeBuilder(
+                    SFTCore.id("programmable_dual_hatch_" + GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_4a")
+                )
+                .inputItems(SFTPartMachines.HUGE_INPUT_DUAL_HATCH[tier].asStack())
+                .inputItems(SFTItems.VIRTUAL_ITEM_PROVIDER.asStack())
+                .inputItems(CustomTags.CIRCUITS_ARRAY[tier], 4)
+                .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
+                .outputItems(SFTPartMachines.PROGRAMMABLE_DUAL_HATCH[tier].asStack())
+                .duration(400)
+                .EUt(GTValues.VA[tier])
+                .save(provider);
+        }
     }
 
     private static void inscribe(RecipeOutput provider, String id, Item ingredient, Item processor) {

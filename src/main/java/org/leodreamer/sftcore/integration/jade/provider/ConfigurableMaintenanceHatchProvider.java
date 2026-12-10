@@ -20,23 +20,24 @@ import snownee.jade.api.config.IPluginConfig;
 
 @DataGenScanned
 public class ConfigurableMaintenanceHatchProvider
-    implements IBlockComponentProvider,
-    IServerDataProvider<BlockAccessor> {
-
-    private static final String DURATION_MULTIPLIER = "duration_multiplier";
+    implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
 
     public static final ConfigurableMaintenanceHatchProvider INSTANCE = new ConfigurableMaintenanceHatchProvider();
 
     @RegisterLanguage("Configurable Maintenance Hatch")
     static final String JADE_CONFIG = "config.jade.plugin_sftcore.configurable_maintenance_hatch";
 
+    private static final String DURATION_MULTIPLIER = "duration_multiplier";
+
+    @RegisterLanguage("Recipe Duration Multiplier: %s")
+    static final String TOOLTIP_MULTIPLIER = "sftcore.jade.gtceu.configurable_maintenance.duration_multiplier";
+
+    private ConfigurableMaintenanceHatchProvider() {}
+
     @Override
     public ResourceLocation getUid() {
         return SFTCore.id("configurable_maintenance_hatch");
     }
-
-    @RegisterLanguage("Recipe Duration Multiplier: %s")
-    static final String TOOLTIP_MULTIPLIER = "sftcore.jade.gtceu.configurable_maintenance.duration_multiplier";
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
@@ -53,9 +54,7 @@ public class ConfigurableMaintenanceHatchProvider
 
     @Override
     public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
-        if (
-            accessor.getBlockEntity() instanceof MaintenanceHatchPartMachine machine
-        ) {
+        if (accessor.getBlockEntity() instanceof MaintenanceHatchPartMachine machine) {
             tag.putFloat(DURATION_MULTIPLIER, machine.getDurationMultiplier());
         }
     }

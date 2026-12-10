@@ -17,9 +17,9 @@ import static org.leodreamer.sftcore.SFTCore.*;
 public final class SFTCreativeTabs {
 
     @RegisterLanguage("Starter For Technology")
-    private static final String CREATIVE_TAB = "sftcore.creative_tab.sftcore";
+    private static final String CREATIVE_TAB_NAME = "sftcore.creative_tab.sftcore";
 
-    public static final RegistryEntry<CreativeModeTab, CreativeModeTab> SFTCore = REGISTRATE
+    public static final RegistryEntry<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = REGISTRATE
         .defaultCreativeTab(
             MOD_ID,
             builder -> builder
@@ -28,7 +28,7 @@ public final class SFTCreativeTabs {
                         MOD_ID, REGISTRATE
                     )
                 )
-                .title(Component.translatable(CREATIVE_TAB))
+                .title(Component.translatable(CREATIVE_TAB_NAME))
                 .icon(SFTItems.UU_MATTER::asStack)
                 .build()
         )
@@ -36,7 +36,7 @@ public final class SFTCreativeTabs {
 
     static {
         REGISTRATE.defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
-        REGISTRATE.creativeModeTab(() -> SFTCore);
+        REGISTRATE.creativeModeTab(() -> CREATIVE_TAB);
     }
 
     public static void init() {}

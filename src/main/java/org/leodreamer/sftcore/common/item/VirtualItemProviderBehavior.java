@@ -1,0 +1,146 @@
+package org.leodreamer.sftcore.common.item;
+
+import org.leodreamer.sftcore.common.data.SFTItems;
+import org.leodreamer.sftcore.util.TagUtils;
+
+import com.gregtechceu.gtceu.api.item.component.IAddInformation;
+import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
+import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemContainerContents;
+
+import brachy.modularui.api.drawable.Text;
+import brachy.modularui.factory.PlayerInventoryGuiData;
+import brachy.modularui.screen.ModularPanel;
+import brachy.modularui.screen.UISettings;
+import brachy.modularui.utils.Alignment;
+import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widgets.SlotGroupWidget;
+import brachy.modularui.widgets.layout.Flow;
+import brachy.modularui.widgets.slot.ItemSlot;
+import brachy.modularui.widgets.slot.ModularSlot;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+
+public final class VirtualItemProviderBehavior implements IAddInformation, IItemUIHolder {
+
+    public static final VirtualItemProviderBehavior INSTANCE = new VirtualItemProviderBehavior();
+
+    private VirtualItemProviderBehavior() {}
+
+    public static ItemStack setVirtualItem(ItemStack stack, ItemStack virtualItem) {
+        if (virtualItem.isEmpty()) {
+            stack.remove(DataComponents.CONTAINER);
+        } else {
+            stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(virtualItem.copyWithCount(1))));
+        }
+        return stack;
+    }
+
+    public static ItemStack getVirtualItem(ItemStack item) {
+        return item.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
+    }
+
+    /**
+     * Uses the same read-only identity as items supplied by virtual provider cells.
+     */
+    public static ItemStack markVirtualItem(ItemStack stack) {
+        TagUtils.updateTag(stack, tag -> tag.putBoolean("marked", true));
+        return stack;
+    }
+
+    @Override
+    public void appendHoverText(
+        @NotNull ItemStack itemstack, Item.TooltipContext context, @NotNull List<Component> list,
+        @NotNull TooltipFlag flag
+    ) {
+        var virtualItem = getVirtualItem(itemstack);
+        if (!virtualItem.isEmpty()) {
+            list.add(
+                Component.translatable("gui.ae2.Items").append(": ").append(virtualItem.getDisplayName())
+            );
+        }
+    }
+
+    @Override
+    public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
+        var stack = data.getUsedItemStack();
+        return ModularPanel.defaultPanel("virtual_item_provider", 176, 166).background(GTGuiTextures.BACKGROUND).child(
+            Flow.column().margin(7).widthRel(1).heightRel(1).mainAxisAlignment(Alignment.MainAxis.START)
+                .child(
+                    Text.lang(SFTItems.VIRTUAL_ITEM_PROVIDER.get().getDescriptionId()).asWidget().horizontalCenter()
+                        .marginBottom(12)
+                )
+                .child(
+                    new ItemSlot().slot(new ModularSlot(new ItemHandler(stack), 0)).background(GTGuiTextures.SLOT)
+                        .horizontalCenter()
+                ).child(SlotGroupWidget.playerInventory(false).left(0).top(75).disableSortButtons())
+        );
+    }
+
+    private record ItemHandler(ItemStack stack) implements IItemHandlerModifiable {
+
+        @Override
+        public void setStackInSlot(int slot, @NotNull ItemStack value) {
+            if (!TagUtils.getTag(stack).getBoolean("marked") && (value.isEmpty() || isItemValid(slot, value))) {
+                setVirtualItem(stack, value);
+            }
+        }
+
+        @Override
+        public int getSlots() {
+            return 1;
+        }
+
+        @Override
+        @NotNull
+        public ItemStack getStackInSlot(int slot) {
+            return getVirtualItem(stack);
+        }
+
+        @Override
+        @NotNull
+        public ItemStack insertItem(int slot, @NotNull ItemStack inserted, boolean simulate) {
+            if (
+                inserted.isEmpty() || !isItemValid(slot, inserted) || !getVirtualItem(stack).isEmpty() ||
+                    TagUtils.getTag(stack).getBoolean("marked")
+            ) {
+                return inserted;
+            }
+            if (!simulate) {
+                setVirtualItem(stack, inserted);
+            }
+            return inserted.copyWithCount(inserted.getCount() - 1);
+        }
+
+        @Override
+        @NotNull
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (amount <= 0 || TagUtils.getTag(stack).getBoolean("marked")) {
+                return ItemStack.EMPTY;
+            }
+            var virtualItem = getStackInSlot(0);
+            if (!simulate) {
+                setVirtualItem(stack, ItemStack.EMPTY);
+            }
+            return virtualItem;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+            return !stack.is(SFTItems.VIRTUAL_ITEM_PROVIDER.get());
+        }
+    }
+}

@@ -19,10 +19,6 @@ repositories {
         filter { includeGroup 'com.tterrag.registrate' }
     }
     exclusiveContent {
-        forRepository { maven { url = 'https://thedarkcolour.github.io/KotlinForForge/' } }
-        filter { includeGroup 'thedarkcolour' }
-    }
-    exclusiveContent {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
     }
