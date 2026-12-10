@@ -29,6 +29,8 @@ public abstract class IngredientMixin {
         // Vanilla has already handled null stacks, custom ingredients and empty ingredients here.
         if (values.length == 1 && values[0] instanceof Ingredient.ItemValue value) {
             cir.setReturnValue(stack.getItem() == value.item().getItem());
+        } else if (values.length == 1 && values[0] instanceof Ingredient.TagValue value) {
+            cir.setReturnValue(stack.is(value.tag()));
         }
     }
 }

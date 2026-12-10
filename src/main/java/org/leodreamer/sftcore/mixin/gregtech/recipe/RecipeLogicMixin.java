@@ -1,11 +1,13 @@
 package org.leodreamer.sftcore.mixin.gregtech.recipe;
 
 import org.leodreamer.sftcore.api.feature.IMEPatternBufferCache;
+import org.leodreamer.sftcore.api.feature.IRecipeHandlerCache;
 import org.leodreamer.sftcore.common.advancement.SFTCriteriaTriggers;
 import org.leodreamer.sftcore.common.machine.trait.SlotRestrictedRecipeHolder;
 
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.ActionResult;
@@ -21,8 +23,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 @Mixin(value = RecipeLogic.class, remap = false)
 public abstract class RecipeLogicMixin extends MachineTrait {
@@ -76,6 +80,34 @@ public abstract class RecipeLogicMixin extends MachineTrait {
 
     @Shadow
     private RecipeLogic.Status status;
+
+    @Unique
+    private MultiblockPartMachine[] sftcore$parts = new MultiblockPartMachine[0];
+    @Unique
+    private List<IMEPatternBufferCache> sftcore$buffers = List.of();
+    @Unique
+    private final Map<IMEPatternBufferCache, SlotRestrictedRecipeHolder[]> sftcore$slotHolders = new IdentityHashMap<>();
+
+    @Inject(method = "resetRecipeLogic", at = @At("TAIL"))
+    private void sftcore$clearPatternHolders(CallbackInfo ci) {
+        sftcore$clearPatternHolders();
+    }
+
+    @Override
+    public void onMachineUnload() {
+        super.onMachineUnload();
+        sftcore$clearPatternHolders();
+    }
+
+    @Unique
+    private void sftcore$clearPatternHolders() {
+        sftcore$parts = new MultiblockPartMachine[0];
+        sftcore$buffers = List.of();
+        sftcore$slotHolders.clear();
+        if (getMachine() instanceof IRecipeHandlerCache cached) {
+            cached.sftcore$getRecipeHandlerCache().clear();
+        }
+    }
 
     @Inject(
         method = "onRecipeFinish",
@@ -153,23 +185,32 @@ public abstract class RecipeLogicMixin extends MachineTrait {
     private List<IMEPatternBufferCache> sftcore$getPatternBuffers() {
         var machine = getMachine();
 
-        if (!(machine instanceof MultiblockControllerMachine controller)) {
+        if (!(machine instanceof MultiblockControllerMachine controller) || !controller.isFormed()) {
+            if (sftcore$parts.length != 0) {
+                sftcore$clearPatternHolders();
+            }
             return List.of();
         }
 
-        if (!controller.isFormed()) {
-            return List.of();
+        var parts = controller.getParts();
+        boolean unchanged = parts.size() == sftcore$parts.length;
+        for (int i = 0; unchanged && i < parts.size(); i++) {
+            unchanged = parts.get(i) == sftcore$parts[i];
         }
-
+        if (unchanged) {
+            return sftcore$buffers;
+        }
+        sftcore$parts = parts.toArray(MultiblockPartMachine[]::new);
+        sftcore$slotHolders.clear();
         var result = new ArrayList<IMEPatternBufferCache>();
-
-        for (var part : controller.getParts()) {
+        for (var part : sftcore$parts) {
             if (part instanceof IMEPatternBufferCache cache) {
                 result.add(cache);
             }
         }
 
-        return result;
+        sftcore$buffers = result;
+        return sftcore$buffers;
     }
 
     @Unique
@@ -187,10 +228,10 @@ public abstract class RecipeLogicMixin extends MachineTrait {
                     continue;
                 }
 
+                // A temporary shortage does not invalidate the recipe associated with this worker slot.
                 if (sftcore$tryRecipeFromSlot(cache, slot, cached, false)) {
                     return true;
                 }
-                cache.sftcore$clearCachedRecipe(slot);
             }
         }
 
@@ -255,8 +296,18 @@ public abstract class RecipeLogicMixin extends MachineTrait {
             return false;
         }
 
-        var restrictedHolder = new SlotRestrictedRecipeHolder(getRLMachine(), slotHandler);
-        var matchResult = RecipeHelper.matchContents(restrictedHolder, modified);
+        var holders = sftcore$slotHolders.get(cache);
+        int count = cache.sftcore$getSlotCount();
+        if (holders == null || holders.length != count) {
+            holders = new SlotRestrictedRecipeHolder[count];
+            sftcore$slotHolders.put(cache, holders);
+        }
+        var restrictedHolder = holders[slot];
+        if (restrictedHolder == null || restrictedHolder.getSelectedInputSlot() != slotHandler) {
+            restrictedHolder = new SlotRestrictedRecipeHolder(getRLMachine(), slotHandler);
+            holders[slot] = restrictedHolder;
+        }
+        var matchResult = RecipeHelper.matchContents(restrictedHolder.refresh(), modified);
 
         if (!matchResult.isSuccess()) {
             return false;

@@ -1,19 +1,22 @@
 package org.leodreamer.sftcore.common.event;
 
-import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.wireless.cwu.WirelessCWUContainer;
 import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
 import org.leodreamer.sftcore.common.item.WirelessEnergyBindingToolBehavior;
 import org.leodreamer.sftcore.common.saveddata.WirelessCWUSavedData;
 import org.leodreamer.sftcore.common.saveddata.WirelessEnergySavedData;
+
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @EventBusSubscriber(modid = SFTCore.MOD_ID)
 public class WirelessNetworkEvents {

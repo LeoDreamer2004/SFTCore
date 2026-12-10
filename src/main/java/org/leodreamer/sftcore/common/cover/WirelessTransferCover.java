@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.common.cover;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
@@ -25,6 +24,7 @@ import com.gregtechceu.gtceu.common.machine.storage.QuantumTankMachine;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -199,10 +199,13 @@ public class WirelessTransferCover extends CoverBehavior {
         }
         if (transferType == TRANSFER_ITEM) {
             var source = coverHolder.getItemHandlerCap(attachedSide, false);
-            GTTransferUtils.getItemHandler(targetLevel, targetPos, facing.getOpposite()).ifPresent(target -> GTTransferUtils.transferItemsFiltered(source, target, this::testItem));
+            GTTransferUtils.getItemHandler(targetLevel, targetPos, facing.getOpposite())
+                .ifPresent(target -> GTTransferUtils.transferItemsFiltered(source, target, this::testItem));
         } else {
             var source = coverHolder.getFluidHandlerCap(attachedSide, false);
-            FluidUtil.getFluidHandler(targetLevel, targetPos, facing.getOpposite()).ifPresent(target -> GTTransferUtils.transferFluidsFiltered(source, target, this::testFluid, Integer.MAX_VALUE));
+            FluidUtil.getFluidHandler(targetLevel, targetPos, facing.getOpposite()).ifPresent(
+                target -> GTTransferUtils.transferFluidsFiltered(source, target, this::testFluid, Integer.MAX_VALUE)
+            );
         }
     }
 

@@ -42,10 +42,10 @@ public record CERecipeStep(
         var recipe = holder.value();
         return switch (recipe) {
             case ProcessingRecipe<?, ?> processingRecipe -> Optional.of(from(holder.id(), processingRecipe));
-            case MechanicalCraftingRecipe mechanicalCraftingRecipe ->
-                Optional.of(from(holder.id(), mechanicalCraftingRecipe, registries));
-            case SequencedAssemblyRecipe sequencedAssemblyRecipe ->
-                Optional.of(from(holder.id(), sequencedAssemblyRecipe));
+            case MechanicalCraftingRecipe mechanicalCraftingRecipe -> Optional
+                .of(from(holder.id(), mechanicalCraftingRecipe, registries));
+            case SequencedAssemblyRecipe sequencedAssemblyRecipe -> Optional
+                .of(from(holder.id(), sequencedAssemblyRecipe));
             default -> Optional.empty();
         };
     }

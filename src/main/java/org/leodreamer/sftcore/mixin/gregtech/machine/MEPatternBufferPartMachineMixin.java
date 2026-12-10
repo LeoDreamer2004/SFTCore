@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.mixin.gregtech.machine;
 
 import org.leodreamer.sftcore.api.feature.IMEPatternBufferCache;
+import org.leodreamer.sftcore.api.recipe.cache.RecipeSearchCache;
 import org.leodreamer.sftcore.integration.ae2.feature.HackyContainerGroupProxy;
 import org.leodreamer.sftcore.integration.ae2.feature.IMemoryCardInteraction;
 import org.leodreamer.sftcore.integration.ae2.feature.IPromptProvider;
@@ -87,6 +88,9 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
     @Unique
     private final RecipeHandlerList[] sftcore$cacheSlotHandlers = new RecipeHandlerList[27];
 
+    @Unique
+    private long sftcore$recipeGeneration = -1;
+
     public MEPatternBufferPartMachineMixin(BlockEntityCreationInfo info, IO io) {
         super(info, io, new NotifiableItemStackHandler(0, IO.NONE));
     }
@@ -167,10 +171,16 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
 
     @Inject(method = "onLoad", at = @At("TAIL"))
     private void sftcore$loadCachedRecipes(CallbackInfo ci) {
+        sftcore$refreshCachedRecipes();
+    }
+
+    @Unique
+    private void sftcore$refreshCachedRecipes() {
         if (isRemote()) {
             return;
         }
 
+        sftcore$recipeGeneration = RecipeSearchCache.generation();
         sftcore$cachedRecipeMask = 0;
 
         for (int slot = 0; slot < sftcore$cachedRecipeIds.length; slot++) {
@@ -197,6 +207,7 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
 
     @Inject(method = "onPatternChange", at = @At("HEAD"))
     private void sftcore$clearCacheOnPatternChange(int index, CallbackInfo ci) {
+        // Worker slots share the entire pattern pool; their indices are not pattern-slot indices.
         sftcore$clearAllCachedRecipes();
     }
 
@@ -221,6 +232,9 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
             return null;
         }
 
+        if (sftcore$recipeGeneration != RecipeSearchCache.generation()) {
+            sftcore$refreshCachedRecipes();
+        }
         return sftcore$cachedRecipes[slot];
     }
 
@@ -230,6 +244,9 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
             return;
         }
 
+        if (sftcore$cachedRecipes[slot] == recipe) {
+            return;
+        }
         sftcore$cachedRecipes[slot] = recipe;
         sftcore$cachedRecipeIds[slot] = recipe.getId().toString();
 

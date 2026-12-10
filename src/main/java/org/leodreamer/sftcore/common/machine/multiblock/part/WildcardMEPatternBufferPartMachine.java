@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
 import org.leodreamer.sftcore.api.feature.IMEPatternBufferCache;
+import org.leodreamer.sftcore.api.recipe.cache.RecipeSearchCache;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternLogic;
 import org.leodreamer.sftcore.integration.ae2.feature.HackyContainerGroupProxy;
@@ -176,6 +177,8 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     @SaveField
     private String[] cachedRecipeIds = new String[0];
 
+    private long recipeGeneration = -1;
+
     public WildcardMEPatternBufferPartMachine(BlockEntityCreationInfo info) {
         super(info, IO.IN, new NotifiableItemStackHandler(9, IO.IN, IO.NONE));
 
@@ -313,6 +316,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     }
 
     private void restoreCachedRecipes() {
+        recipeGeneration = RecipeSearchCache.generation();
         Arrays.fill(cachedRecipes, null);
         resizeCachedRecipeIdsTag(cachedRecipes.length);
 
@@ -993,6 +997,9 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
             return null;
         }
 
+        if (recipeGeneration != RecipeSearchCache.generation() && !isRemote()) {
+            restoreCachedRecipes();
+        }
         return cachedRecipes[slot];
     }
 
@@ -1002,6 +1009,9 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
             return;
         }
 
+        if (cachedRecipes[slot] == recipe) {
+            return;
+        }
         cachedRecipes[slot] = recipe;
         resizeCachedRecipeIdsTag(cachedRecipes.length);
         cachedRecipeIds[slot] = recipe.getId().toString();

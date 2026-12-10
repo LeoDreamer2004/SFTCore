@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.mixin.vanilla;
 
+import org.leodreamer.sftcore.api.recipe.cache.RecipeSearchCache;
 import org.leodreamer.sftcore.api.recipe.remove.RecipeRemoval;
 
 import net.minecraft.core.HolderLookup;
@@ -36,6 +37,22 @@ public class RecipeManagerMixin {
 
     @Shadow
     private Multimap<RecipeType<?>, RecipeHolder<?>> byType;
+
+    @Inject(
+        method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
+        at = @At("HEAD")
+    )
+    private void sftcore$invalidateRecipeCaches(
+        Map<ResourceLocation, JsonElement> json, ResourceManager resourceManager,
+        ProfilerFiller profiler, CallbackInfo ci
+    ) {
+        RecipeSearchCache.invalidateAll();
+    }
+
+    @Inject(method = "replaceRecipes", at = @At("HEAD"))
+    private void sftcore$invalidateReplacedRecipes(CallbackInfo ci) {
+        RecipeSearchCache.invalidateAll();
+    }
 
     @Inject(
         method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",

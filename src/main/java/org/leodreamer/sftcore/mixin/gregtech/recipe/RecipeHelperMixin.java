@@ -1,0 +1,84 @@
+package org.leodreamer.sftcore.mixin.gregtech.recipe;
+
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
+import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.api.recipe.ingredient.IRangedIngredient;
+
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
+@Mixin(value = RecipeHelper.class, remap = false)
+public abstract class RecipeHelperMixin {
+
+    @Inject(method = "doTickPrerolls", at = @At("HEAD"), cancellable = true)
+    private static void sftcore$skipFixedTickCopy(
+        GTRecipe recipe, IdentityHashMap<RecipeCapability<?>, Object2IntMap<?>> chanceCaches,
+        GTRecipe displayed, CallbackInfoReturnable<GTRecipe> cir
+    ) {
+        if (!recipe.hasTick() || displayed == null) {
+            return;
+        }
+        // Keep the original path if the displayed template differs or contains anything that must be rerolled.
+        if (
+            sftcore$sameTickContents(recipe.tickInputs, displayed.tickInputs) &&
+                sftcore$sameTickContents(recipe.tickOutputs, displayed.tickOutputs) &&
+                !sftcore$hasRangedContent(displayed.tickInputs) && !sftcore$hasRangedContent(displayed.tickOutputs)
+        ) {
+            cir.setReturnValue(recipe);
+        }
+    }
+
+    @Unique
+    private static boolean sftcore$sameTickContents(
+        Map<RecipeCapability<?>, List<Content>> current, Map<RecipeCapability<?>, List<Content>> displayed
+    ) {
+        if (current == displayed || current.equals(displayed)) {
+            return true;
+        }
+        // Recipe copies omit empty capability lists; those do not change the IO that will be executed.
+        int count = 0;
+        for (var entry : current.entrySet()) {
+            if (!entry.getValue().isEmpty()) {
+                if (!entry.getValue().equals(displayed.get(entry.getKey()))) {
+                    return false;
+                }
+                count++;
+            }
+        }
+        for (var contents : displayed.values()) {
+            if (!contents.isEmpty()) {
+                count--;
+            }
+        }
+        return count == 0;
+    }
+
+    @Unique
+    private static boolean sftcore$hasRangedContent(Map<RecipeCapability<?>, List<Content>> entries) {
+        for (var contents : entries.values()) {
+            for (var content : contents) {
+                if (
+                    content.content() instanceof SizedIngredient item &&
+                        item.ingredient().getCustomIngredient() instanceof IRangedIngredient ||
+                        content.content() instanceof SizedFluidIngredient fluid &&
+                            fluid.ingredient() instanceof IRangedIngredient
+                ) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
