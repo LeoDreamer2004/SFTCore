@@ -11,6 +11,9 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 
+import lombok.Getter;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Collections;
 import java.util.List;
 
@@ -21,7 +24,9 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class NotifiableStressTrait extends NotifiableRecipeHandlerTrait<Float> implements ICapabilityTrait {
 
     private final KineticInputPartMachine machine;
+    @Getter
     private final IO handlerIO;
+    @Getter
     private final IO capabilityIO;
 
     public NotifiableStressTrait(KineticInputPartMachine machine, IO handlerIO, IO capabilityIO) {
@@ -31,19 +36,9 @@ public class NotifiableStressTrait extends NotifiableRecipeHandlerTrait<Float> i
     }
 
     @Override
-    public IO getHandlerIO() {
-        return handlerIO;
-    }
-
-    @Override
-    public IO getCapabilityIO() {
-        return capabilityIO;
-    }
-
-    @Override
     public List<Float> handleRecipeInner(
         IO io,
-        GTRecipe recipe,
+        @Nullable GTRecipe recipe,
         List<Float> left,
         boolean simulate
     ) {

@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import com.supermartijn642.fusion.api.model.custom.ModelMaterial;
 import com.supermartijn642.fusion.api.model.custom.geometry.ModelGeometry;
 import com.supermartijn642.fusion.api.util.Either;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -16,7 +17,7 @@ public final class FusionModelCache {
 
     private static final ThreadLocal<FusionModelCache> CURRENT = new ThreadLocal<>();
 
-    private final Map<BlockModel, ModelGeometry> geometries = new IdentityHashMap<>();
+    private final Map<BlockModel, @Nullable ModelGeometry> geometries = new IdentityHashMap<>();
     private final Map<BlockModel, Map<String, Either<String, ModelMaterial>>> materials = new IdentityHashMap<>();
     private boolean active;
 
@@ -50,7 +51,7 @@ public final class FusionModelCache {
         }
     }
 
-    public static ModelGeometry geometry(BlockModel model, Supplier<ModelGeometry> convert) {
+    public static @Nullable ModelGeometry geometry(BlockModel model, Supplier<@Nullable ModelGeometry> convert) {
         var cache = current(model);
         if (cache == null) {
             return convert.get();
@@ -74,6 +75,7 @@ public final class FusionModelCache {
         return cache.materials.computeIfAbsent(model, ignored -> convert.get());
     }
 
+    @Nullable
     private static FusionModelCache current(BlockModel model) {
         var cache = CURRENT.get();
         // Only ordinary, resolved vanilla templates are immutable during this bake.

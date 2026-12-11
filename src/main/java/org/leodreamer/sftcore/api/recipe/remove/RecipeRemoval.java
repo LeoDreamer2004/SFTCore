@@ -6,6 +6,7 @@ import org.leodreamer.sftcore.common.data.recipe.SFTRecipeRemovals;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -20,6 +21,10 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class RecipeRemoval {
 
     public static final RecipeRemoval INSTANCE = new RecipeRemoval();
@@ -43,13 +48,21 @@ public final class RecipeRemoval {
         if (recipe instanceof GTRecipe gtRecipe) {
             var capability = ItemRecipeCapability.CAP;
             for (var content : gtRecipe.getOutputContents(capability)) {
-                var item = capability.of(content.content()).getItems()[0].getItem();
+                var stacks = capability.of(content.content()).getItems();
+                if (stacks.length == 0) {
+                    continue;
+                }
+                var item = stacks[0].getItem();
                 if (outputs.contains(item) || scopedOutputs != null && scopedOutputs.contains(item)) {
                     return true;
                 }
             }
             for (var content : gtRecipe.getInputContents(capability)) {
-                var item = capability.of(content.content()).getItems()[0].getItem();
+                var stacks = capability.of(content.content()).getItems();
+                if (stacks.length == 0) {
+                    continue;
+                }
+                var item = stacks[0].getItem();
                 if (inputs.contains(item)) {
                     return true;
                 }

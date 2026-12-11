@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "gtceu:item/terminal"
+    "layer0": "sftcore:item/mek_terminal"
   }
 }

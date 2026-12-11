@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.saveddata;
 
 import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
@@ -14,13 +15,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class WirelessEnergySavedData extends SavedData {
 
     public static WirelessEnergySavedData INSTANCE;
@@ -45,8 +50,7 @@ public class WirelessEnergySavedData extends SavedData {
     }
 
     @Override
-    @NotNull
-    public CompoundTag save(@NotNull CompoundTag compoundTag, HolderLookup.Provider provider) {
+    public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
         var allEnergy = new ListTag();
         for (var container : containerMap.values()) {
             var engTag = toTag(container);
@@ -90,6 +94,7 @@ public class WirelessEnergySavedData extends SavedData {
         return engTag;
     }
 
+    @Nullable
     private static GlobalPos readGlobalPos(String dimension, long pos) {
         if (dimension.isEmpty()) {
             return null;

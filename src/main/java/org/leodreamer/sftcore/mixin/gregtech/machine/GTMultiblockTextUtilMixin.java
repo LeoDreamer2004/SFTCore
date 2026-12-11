@@ -4,10 +4,16 @@ import org.leodreamer.sftcore.util.NumberUtils;
 
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(value = GTMultiblockTextUtil.class, remap = false)
 public class GTMultiblockTextUtilMixin {
 

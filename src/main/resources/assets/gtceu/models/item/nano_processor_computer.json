@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gtceu:item/nano_processor_computer",
+    "layer1": "sftcore:item/overlay/circuit_voltage/nano_processor_computer_iv"
+  }
+}

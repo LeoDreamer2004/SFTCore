@@ -6,12 +6,17 @@ import org.leodreamer.sftcore.util.TeamUtils;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 
 import java.util.UUID;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public interface ITransferData {
 
     UUID ownerId();

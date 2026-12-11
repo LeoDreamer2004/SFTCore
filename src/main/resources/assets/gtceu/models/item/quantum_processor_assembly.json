@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gtceu:item/quantum_processor_assembly",
+    "layer1": "sftcore:item/overlay/circuit_voltage/quantum_processor_assembly_iv"
+  }
+}

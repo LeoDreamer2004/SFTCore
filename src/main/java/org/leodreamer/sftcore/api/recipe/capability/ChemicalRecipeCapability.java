@@ -8,8 +8,14 @@ import org.leodreamer.sftcore.api.recipe.content.SerializerChemicalStack;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import mekanism.api.chemical.ChemicalStack;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class ChemicalRecipeCapability extends RecipeCapability<ChemicalStack> {
 

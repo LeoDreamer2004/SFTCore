@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.common.data.SFTItems;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import appeng.api.ids.AEComponents;
@@ -15,6 +16,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Set;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class VirtualItemProviderCellItem extends CreativeCellItem {
 
     public VirtualItemProviderCellItem(Properties props) {

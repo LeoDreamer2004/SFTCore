@@ -2,11 +2,16 @@ package org.leodreamer.sftcore.common.item.mekterminal.builder;
 
 import org.leodreamer.sftcore.common.item.mekterminal.api.*;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * Helper builder for cube-shaped multiblocks, where the position of each block determines its role in the structure.
  */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public interface ICubeShapedBuilder extends IMekMultiblockBuilder {
 
     enum Part {

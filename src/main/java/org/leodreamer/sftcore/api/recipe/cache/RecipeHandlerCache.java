@@ -5,10 +5,16 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroup;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class RecipeHandlerCache {
 
     private final EnumMap<IO, Groups> groups = new EnumMap<>(IO.class);

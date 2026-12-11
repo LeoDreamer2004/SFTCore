@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.mekterminal.builder;
 
 import org.leodreamer.sftcore.common.item.mekterminal.api.*;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 
 import lombok.Getter;
@@ -12,6 +13,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public interface IPatternShapedBuilder extends IMekMultiblockBuilder {
 
     Pattern pattern(CompoundTag terminalTag);

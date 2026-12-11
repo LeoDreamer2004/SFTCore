@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.cepattern;
 
 import org.leodreamer.sftcore.integration.IntegrateMods;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -23,9 +24,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /**
  * A general adapter step for create recipes
  */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public record CERecipeStep(
     ResourceLocation id,
     ResourceLocation typeId,

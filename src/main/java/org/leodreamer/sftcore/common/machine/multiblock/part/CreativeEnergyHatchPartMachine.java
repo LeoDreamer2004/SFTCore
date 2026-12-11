@@ -37,6 +37,7 @@ import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.google.common.math.LongMath;
 import lombok.Getter;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.List;
@@ -209,7 +210,9 @@ public class CreativeEnergyHatchPartMachine extends TieredIOPartMachine implemen
         }
 
         @Override
-        public List<EnergyStack> handleRecipeInner(IO io, GTRecipe recipe, List<EnergyStack> left, boolean simulate) {
+        public List<EnergyStack> handleRecipeInner(
+            IO io, @Nullable GTRecipe recipe, List<EnergyStack> left, boolean simulate
+        ) {
             return super.handleRecipeInner(io, recipe, left, true);
         }
 

@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -28,11 +29,15 @@ import brachy.modularui.widgets.slot.PhantomItemSlot;
 
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /**
  * These codes are from <a href=
  * "https://github.com/GregTech-Odyssey/GTOCore/blob/main/src/main/java/com/gtocore/common/item/OrderItem.java">GregTech
  * Odyssey</a>
  */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class OrderBehavior
     implements IItemUIHolder, ICustomDescriptionId, IAddInformation {

@@ -2,15 +2,20 @@ package org.leodreamer.sftcore.common.item.mekterminal.builder;
 
 import org.leodreamer.sftcore.common.item.mekterminal.api.*;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /**
  * For controller-based multiblocks whose controller side can be inferred
  * from the horizontal facing of the clicked controller.
  */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public interface ISidedControllerRelativePosition extends IControllerRelativePosition {
 
     /**

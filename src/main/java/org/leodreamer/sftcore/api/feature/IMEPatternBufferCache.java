@@ -3,9 +3,14 @@ package org.leodreamer.sftcore.api.feature;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import org.jetbrains.annotations.Nullable;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public interface IMEPatternBufferCache {
 
     int sftcore$getSlotCount();
@@ -15,7 +20,7 @@ public interface IMEPatternBufferCache {
     @Nullable
     GTRecipe sftcore$getCachedRecipe(int slot);
 
-    void sftcore$setCachedRecipe(int slot, @NotNull GTRecipe recipe);
+    void sftcore$setCachedRecipe(int slot, GTRecipe recipe);
 
     void sftcore$clearCachedRecipe(int slot);
 

@@ -12,6 +12,7 @@ dependencies {
 
     implementation 'org.appliedenergistics:appliedenergistics2:19.2.20'
     implementation 'mezz.jei:jei-1.21.1-neoforge:19.76.1.484'
+    implementation 'maven.modrinth:I7k4B65h:iNnJuUnx' // Just Enough Characters 4.5.30
     compileOnly 'maven.modrinth:uEfK2CXF:pTW8XhMJ' // Just Enough Resources 1.6.0.66
     compileOnly 'maven.modrinth:ugIdhQx4:g8IiDbDX' // PackagedAuto 4.0.8.23
     implementation 'curse.maven:mekanism-268560:7904058'

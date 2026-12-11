@@ -21,9 +21,9 @@ import lombok.NoArgsConstructor;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-@Getter
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
+@Getter
 @NoArgsConstructor
 @DataGenScanned
 public class RPMCondition extends RecipeCondition<RPMCondition> {

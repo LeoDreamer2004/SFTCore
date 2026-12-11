@@ -9,8 +9,9 @@ import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -18,6 +19,10 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class SlotRestrictedRecipeHolder implements IRecipeCapabilityHolder, IRecipeHandlerCache {
 
     private final IRecipeCapabilityHolder original;
@@ -27,7 +32,7 @@ public final class SlotRestrictedRecipeHolder implements IRecipeCapabilityHolder
     private final Map<IO, List<RecipeHandlerList>> originalHandlers = new EnumMap<>(IO.class);
     private final Map<IO, Map<RecipeCapability<?>, List<IRecipeHandler<?>>>> originalFlatMaps = new EnumMap<>(IO.class);
     private final Map<RecipeHandlerList, Boolean> bypass = new IdentityHashMap<>();
-
+    @Getter
     private final Map<IO, List<RecipeHandlerList>> capabilitiesProxy = new EnumMap<>(IO.class);
 
     private final Map<IO, Map<RecipeCapability<?>, List<IRecipeHandler<?>>>> capabilitiesFlat = new EnumMap<>(IO.class);
@@ -105,12 +110,7 @@ public final class SlotRestrictedRecipeHolder implements IRecipeCapabilityHolder
     }
 
     @Override
-    public @NotNull Map<IO, List<RecipeHandlerList>> getCapabilitiesProxy() {
-        return capabilitiesProxy;
-    }
-
-    @Override
-    public @NotNull Map<IO, Map<RecipeCapability<?>, List<IRecipeHandler<?>>>> getCapabilitiesFlat() {
+    public Map<IO, Map<RecipeCapability<?>, List<IRecipeHandler<?>>>> getCapabilitiesFlat() {
         return capabilitiesFlat;
     }
 }

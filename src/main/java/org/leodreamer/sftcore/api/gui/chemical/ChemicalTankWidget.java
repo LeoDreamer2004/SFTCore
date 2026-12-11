@@ -5,6 +5,7 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
@@ -25,9 +26,12 @@ import lombok.Setter;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalHandler;
 import mekanism.common.capabilities.Capabilities;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class ChemicalTankWidget extends Widget<ChemicalTankWidget> implements Interactable {
 
@@ -83,18 +87,18 @@ public class ChemicalTankWidget extends Widget<ChemicalTankWidget> implements In
     }
 
     @Override
-    public boolean isValidSyncOrValue(@NotNull ISyncOrValue syncOrValue) {
+    public boolean isValidSyncOrValue(ISyncOrValue syncOrValue) {
         return syncOrValue.isTypeOrEmpty(ChemicalSlotSyncHandler.class);
     }
 
     @Override
-    protected void setSyncOrValue(@NotNull ISyncOrValue syncOrValue) {
+    protected void setSyncOrValue(ISyncOrValue syncOrValue) {
         super.setSyncOrValue(syncOrValue);
         this.syncHandler = syncOrValue.castNullable(ChemicalSlotSyncHandler.class);
     }
 
     @Override
-    public @NotNull ChemicalSlotSyncHandler getSyncHandler() {
+    public ChemicalSlotSyncHandler getSyncHandler() {
         if (syncHandler == null) {
             throw new IllegalStateException("Widget is not initialised or not synced!");
         }
@@ -145,7 +149,7 @@ public class ChemicalTankWidget extends Widget<ChemicalTankWidget> implements In
     }
 
     @Override
-    public @NotNull Result onMousePressed(int button) {
+    public Result onMousePressed(int button) {
         if (syncHandler == null || (!syncHandler.canFillSlot() && !syncHandler.canDrainSlot())) {
             return Result.ACCEPT;
         }

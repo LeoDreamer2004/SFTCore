@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import mekanism.generators.client.render.RenderIndustrialTurbine;
 import mekanism.generators.common.content.turbine.TurbineMultiblockData;
 import mekanism.generators.common.tile.turbine.TileEntityTurbineCasing;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -25,7 +26,7 @@ public abstract class RenderIndustrialTurbineMixin {
         at = @At("HEAD"), cancellable = true
     )
     private void sftcore$skipInvalidVirtualTurbineRender(
-        TileEntityTurbineCasing tile, TurbineMultiblockData multiblock, float partialTick, PoseStack matrix,
+        TileEntityTurbineCasing tile, @Nullable TurbineMultiblockData multiblock, float partialTick, PoseStack matrix,
         MultiBufferSource renderer, int light, int overlayLight, ProfilerFiller profiler, CallbackInfo ci
     ) {
         if (

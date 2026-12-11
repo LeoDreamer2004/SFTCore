@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.api.misc;
 
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -9,10 +10,10 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
-import org.jetbrains.annotations.NotNull;
+import javax.annotation.ParametersAreNonnullByDefault;
 
-import javax.annotation.Nonnull;
-
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class UnlimitedItemStackTransfer extends CustomItemStackHandler {
 
     public UnlimitedItemStackTransfer(int size) {
@@ -28,14 +29,13 @@ public class UnlimitedItemStackTransfer extends CustomItemStackHandler {
     }
 
     @Override
-    public void setStackInSlot(int slot, @Nonnull ItemStack stack) {
+    public void setStackInSlot(int slot, ItemStack stack) {
         validateSlotIndex(slot);
         this.stacks.set(slot, stack);
         onContentsChanged(slot);
     }
 
-    @Nonnull
-    public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate, boolean notifyChanges) {
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate, boolean notifyChanges) {
         if (stack.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -69,12 +69,10 @@ public class UnlimitedItemStackTransfer extends CustomItemStackHandler {
     }
 
     @Override
-    @NotNull
-    public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
         return insertItem(slot, stack, simulate, !simulate);
     }
 
-    @NotNull
     public ItemStack extractItem(int slot, int amount, boolean simulate, boolean notifyChanges) {
         if (amount == 0) {
             return ItemStack.EMPTY;
@@ -107,7 +105,6 @@ public class UnlimitedItemStackTransfer extends CustomItemStackHandler {
     }
 
     @Override
-    @NotNull
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
         return extractItem(slot, amount, simulate, !simulate);
     }
@@ -118,7 +115,7 @@ public class UnlimitedItemStackTransfer extends CustomItemStackHandler {
     }
 
     @Override
-    protected int getStackLimit(int slot, @NotNull ItemStack stack) {
+    protected int getStackLimit(int slot, ItemStack stack) {
         return Integer.MAX_VALUE;
     }
 
@@ -156,7 +153,6 @@ public class UnlimitedItemStackTransfer extends CustomItemStackHandler {
         onLoad();
     }
 
-    @NotNull
     public Object createSnapshot() {
         var copied = new ItemStack[stacks.size()];
         for (int i = 0; i < stacks.size(); i++) {

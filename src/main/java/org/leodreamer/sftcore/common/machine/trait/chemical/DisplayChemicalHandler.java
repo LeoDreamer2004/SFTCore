@@ -11,8 +11,8 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-@MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class DisplayChemicalHandler implements IChemicalHandler {
 
     private final ArrayList<ChemicalStack> chemicals;

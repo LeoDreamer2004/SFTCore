@@ -29,9 +29,9 @@ public abstract class FusionBlockModelDataMixin {
 
     @WrapMethod(method = "bake")
     private BakedModel sftcore$scopeConversions(
-        ModelBaker baker, Function<Material, TextureAtlasSprite> textures, ModelState state,
+        ModelBaker modelBaker, Function<Material, TextureAtlasSprite> textureGetter, ModelState modelState,
         Operation<BakedModel> original
     ) {
-        return FusionModelCache.duringModel(identifier, () -> original.call(baker, textures, state));
+        return FusionModelCache.duringModel(identifier, () -> original.call(modelBaker, textureGetter, modelState));
     }
 }

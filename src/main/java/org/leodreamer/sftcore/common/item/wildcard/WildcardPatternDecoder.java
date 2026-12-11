@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.wildcard;
 
 import org.leodreamer.sftcore.common.data.SFTItems;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -10,6 +11,10 @@ import appeng.api.crafting.IPatternDetailsDecoder;
 import appeng.api.stacks.AEItemKey;
 import org.jetbrains.annotations.Nullable;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class WildcardPatternDecoder implements IPatternDetailsDecoder {
 
     public static final WildcardPatternDecoder INSTANCE = new WildcardPatternDecoder();

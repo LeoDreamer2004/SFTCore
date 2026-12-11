@@ -7,6 +7,7 @@ import org.leodreamer.sftcore.common.item.mekterminal.builder.ICubeShapedBuilder
 import org.leodreamer.sftcore.common.item.mekterminal.builder.ISimpleRelativePosition;
 import org.leodreamer.sftcore.common.item.mekterminal.config.impl.FissionReactorConfig;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +19,10 @@ import mekanism.generators.common.registries.GeneratorsBlocks;
 import java.util.ArrayList;
 import java.util.Map;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class FissionReactorBuilder implements ISimpleRelativePosition, ICubeShapedBuilder {
 

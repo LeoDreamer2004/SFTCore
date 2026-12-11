@@ -86,8 +86,7 @@ public class AEChemicalConfigWidget extends Widget<AEChemicalConfigWidget>
         amountField = new TextFieldWidget() {
 
             @Override
-            @NotNull
-            public Interactable.Result onKeyPressed(int keyCode, int scanCode, int modifiers) {
+            public @NotNull Interactable.Result onKeyPressed(int keyCode, int scanCode, int modifiers) {
                 if (
                     isFocused() && (keyCode == InputConstants.KEY_RETURN ||
                         keyCode == InputConstants.KEY_NUMPADENTER)
@@ -259,8 +258,7 @@ public class AEChemicalConfigWidget extends Widget<AEChemicalConfigWidget>
     }
 
     @Override
-    @NotNull
-    public Result onMousePressed(int button) {
+    public @NotNull Result onMousePressed(int button) {
         double localX = getContext().getMouseX();
         double localY = getContext().getMouseY();
 

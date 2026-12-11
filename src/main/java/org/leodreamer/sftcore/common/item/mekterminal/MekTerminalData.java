@@ -2,10 +2,15 @@ package org.leodreamer.sftcore.common.item.mekterminal;
 
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class MekTerminalData {
 
     private MekTerminalData() {}

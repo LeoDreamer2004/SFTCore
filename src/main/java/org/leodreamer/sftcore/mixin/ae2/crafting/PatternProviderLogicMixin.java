@@ -13,6 +13,7 @@ import appeng.api.stacks.AEKey;
 import appeng.helpers.patternprovider.PatternProviderLogic;
 import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import appeng.util.inv.AppEngInternalInventory;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -49,16 +50,19 @@ public abstract class PatternProviderLogicMixin implements IPatternClear {
     )
     void decodeWildcardPattern(CallbackInfo ci) {
         var level = host.getBlockEntity().getLevel();
+        if (level == null) {
+            return;
+        }
         for (var stack : patternInventory) {
             if (WildcardPatternDecoder.INSTANCE.isEncodedPattern(stack)) {
-                WildcardPatternLogic.on(stack, level.registryAccess()).generateAllPatterns(level)
+                WildcardPatternLogic.on(stack).generateAllPatterns(level)
                     .forEach(this::sftcore$updatePattern);
             }
         }
     }
 
     @Unique
-    private void sftcore$updatePattern(IPatternDetails details) {
+    private void sftcore$updatePattern(@Nullable IPatternDetails details) {
         if (details != null) {
             patterns.add(details);
             for (var input : details.getInputs()) {
@@ -80,7 +84,7 @@ public abstract class PatternProviderLogicMixin implements IPatternClear {
 
     @Unique
     @Override
-    public void sftcore$clearPatterns(Player player) {
+    public void sftcore$clearPatterns(@Nullable Player player) {
         if (player != null) {
             clearPatternInventory(player);
         }

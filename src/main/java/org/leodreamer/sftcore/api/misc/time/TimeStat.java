@@ -2,10 +2,16 @@ package org.leodreamer.sftcore.api.misc.time;
 
 import org.leodreamer.sftcore.api.gui.monitor.Status;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class TimeStat {
 
     private final TimeWheel minute;

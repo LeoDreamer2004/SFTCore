@@ -19,7 +19,7 @@ public abstract class TrackingResolverMixin {
 
     @Shadow
     @Final
-    private Map<ResourceLocation, UnbakedModel> resolved;
+    Map<ResourceLocation, UnbakedModel> resolved;
 
     @Inject(
         method = "apply(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/resources/model/UnbakedModel;",

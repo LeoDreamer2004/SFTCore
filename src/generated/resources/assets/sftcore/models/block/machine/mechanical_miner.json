@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:mechanical_miner",
+  "texture_overrides": {
+    "all": "sftcore:block/casings/solid/create_brass_casing"
+  },
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/solid/create_brass_casing",
+          "overlay_back": "sftcore:block/machines/miner/overlay_back",
+          "overlay_front": "sftcore:block/machines/miner/overlay_front",
+          "overlay_side": "sftcore:block/machines/miner/overlay_side",
+          "overlay_top": "sftcore:block/machines/miner/overlay_top"
+        }
+      }
+    },
+    "recipe_logic_status=suspend": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/solid/create_brass_casing",
+          "overlay_back": "sftcore:block/machines/miner/overlay_back",
+          "overlay_front": "sftcore:block/machines/miner/overlay_front",
+          "overlay_side": "sftcore:block/machines/miner/overlay_side",
+          "overlay_top": "sftcore:block/machines/miner/overlay_top"
+        }
+      }
+    },
+    "recipe_logic_status=waiting": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/solid/create_brass_casing",
+          "overlay_back": "sftcore:block/machines/miner/overlay_back",
+          "overlay_front": "sftcore:block/machines/miner/overlay_front",
+          "overlay_side": "sftcore:block/machines/miner/overlay_side",
+          "overlay_top": "sftcore:block/machines/miner/overlay_top"
+        }
+      }
+    },
+    "recipe_logic_status=working": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/solid/create_brass_casing",
+          "overlay_back": "sftcore:block/machines/miner/overlay_back",
+          "overlay_front": "sftcore:block/machines/miner/overlay_front",
+          "overlay_side": "sftcore:block/machines/miner/overlay_side",
+          "overlay_top": "sftcore:block/machines/miner/overlay_top"
+        }
+      }
+    }
+  }
+}

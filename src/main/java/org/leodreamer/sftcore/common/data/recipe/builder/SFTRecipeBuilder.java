@@ -24,8 +24,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-@MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class SFTRecipeBuilder extends GTRecipeBuilder {
 
     public static final String INPUT_STRESS = "input_stress";

@@ -27,6 +27,7 @@ import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -194,7 +195,12 @@ public class WirelessTransferCover extends CoverBehavior {
     }
 
     private void update() {
-        if (coverHolder.getOffsetTimer() % 5 != 0 || targetLevel == null || !targetLevel.hasChunkAt(targetPos)) {
+        if (
+            coverHolder.getOffsetTimer() % 5 != 0 || targetLevel == null ||
+                !targetLevel.getChunkSource().hasChunk(
+                    SectionPos.blockToSectionCoord(targetPos.getX()), SectionPos.blockToSectionCoord(targetPos.getZ())
+                )
+        ) {
             return;
         }
         if (transferType == TRANSFER_ITEM) {

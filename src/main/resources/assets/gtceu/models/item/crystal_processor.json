@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gtceu:item/crystal_processor",
+    "layer1": "sftcore:item/overlay/circuit_voltage/crystal_processor_iv"
+  }
+}

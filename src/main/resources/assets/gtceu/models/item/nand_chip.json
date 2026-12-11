@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gtceu:item/nand_chip",
+    "layer1": "sftcore:item/overlay/circuit_voltage/nand_chip_ulv"
+  }
+}

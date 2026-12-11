@@ -7,6 +7,7 @@ import org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder;
 
 import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.api.drawable.IDrawable;
@@ -16,6 +17,10 @@ import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
 import brachy.modularui.integration.recipeviewer.entry.item.ItemStackList;
 import com.simibubi.create.AllBlocks;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class SFTRecipeUIModifiers {
 

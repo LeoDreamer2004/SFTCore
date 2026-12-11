@@ -2,11 +2,16 @@ package org.leodreamer.sftcore.common.item.mekterminal.config;
 
 import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.function.IntSupplier;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public abstract class BuilderBaseConfig {
 
     protected final CompoundTag tag;

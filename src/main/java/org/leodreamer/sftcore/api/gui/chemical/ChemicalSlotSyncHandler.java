@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.api.gui.chemical;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +18,10 @@ import mekanism.common.capabilities.Capabilities;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Accessors(fluent = true, chain = true)
 public class ChemicalSlotSyncHandler
     extends ValueSyncHandler<RegistryFriendlyByteBuf, ChemicalStack, ChemicalSlotSyncHandler> {
@@ -48,7 +53,7 @@ public class ChemicalSlotSyncHandler
     }
 
     @Override
-    public void setValue(@NotNull ChemicalStack value, boolean setSource, boolean sync) {
+    public void setValue(ChemicalStack value, boolean setSource, boolean sync) {
         this.cache = value.isEmpty() ? ChemicalStack.EMPTY : value.copy();
         if (setSource) {
             chemicalTank.setChemicalInTank(tank, this.cache.copy());

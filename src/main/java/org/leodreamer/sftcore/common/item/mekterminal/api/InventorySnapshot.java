@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.common.item.mekterminal.api;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 
@@ -7,6 +8,10 @@ import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 
 import java.util.Map;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class InventorySnapshot {
 
     private final Map<Item, Integer> counts = new Object2IntArrayMap<>();

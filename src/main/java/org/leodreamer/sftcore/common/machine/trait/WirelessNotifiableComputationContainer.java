@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableComputationC
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.SectionPos;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -103,7 +104,11 @@ public class WirelessNotifiableComputationContainer extends NotifiableComputatio
         }
         var pos = receiver.getTransmitterPos();
         var level = receiver.getLevel();
-        if (level == null || !level.hasChunkAt(pos)) {
+        if (
+            level == null || !level.getChunkSource().hasChunk(
+                SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ())
+            )
+        ) {
             return null;
         }
         if (

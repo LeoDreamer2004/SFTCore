@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -25,10 +26,13 @@ import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.ModularSlot;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class VirtualItemProviderBehavior implements IAddInformation, IItemUIHolder {
 
     public static final VirtualItemProviderBehavior INSTANCE = new VirtualItemProviderBehavior();
@@ -58,8 +62,8 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
 
     @Override
     public void appendHoverText(
-        @NotNull ItemStack itemstack, Item.TooltipContext context, @NotNull List<Component> list,
-        @NotNull TooltipFlag flag
+        ItemStack itemstack, Item.TooltipContext context, List<Component> list,
+        TooltipFlag flag
     ) {
         var virtualItem = getVirtualItem(itemstack);
         if (!virtualItem.isEmpty()) {
@@ -88,7 +92,7 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
     private record ItemHandler(ItemStack stack) implements IItemHandlerModifiable {
 
         @Override
-        public void setStackInSlot(int slot, @NotNull ItemStack value) {
+        public void setStackInSlot(int slot, ItemStack value) {
             if (!TagUtils.getTag(stack).getBoolean("marked") && (value.isEmpty() || isItemValid(slot, value))) {
                 setVirtualItem(stack, value);
             }
@@ -100,14 +104,12 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
         }
 
         @Override
-        @NotNull
         public ItemStack getStackInSlot(int slot) {
             return getVirtualItem(stack);
         }
 
         @Override
-        @NotNull
-        public ItemStack insertItem(int slot, @NotNull ItemStack inserted, boolean simulate) {
+        public ItemStack insertItem(int slot, ItemStack inserted, boolean simulate) {
             if (
                 inserted.isEmpty() || !isItemValid(slot, inserted) || !getVirtualItem(stack).isEmpty() ||
                     TagUtils.getTag(stack).getBoolean("marked")
@@ -121,7 +123,6 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
         }
 
         @Override
-        @NotNull
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
             if (amount <= 0 || TagUtils.getTag(stack).getBoolean("marked")) {
                 return ItemStack.EMPTY;
@@ -139,7 +140,7 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
         }
 
         @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+        public boolean isItemValid(int slot, ItemStack stack) {
             return !stack.is(SFTItems.VIRTUAL_ITEM_PROVIDER.get());
         }
     }

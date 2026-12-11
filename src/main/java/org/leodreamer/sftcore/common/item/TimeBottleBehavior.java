@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.machine.feature.IOverclockMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -21,11 +22,15 @@ import net.minecraft.world.item.context.UseOnContext;
 
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /**
  * These codes are partially from <a href=
  * "https://github.com/GregTech-Odyssey/GTOCore/blob/main/src/main/java/com/gtocore/common/item/TimeTwisterBehavior.java">GregTech
  * Odyssey</a> (while I'm also the contributor)
  */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
 

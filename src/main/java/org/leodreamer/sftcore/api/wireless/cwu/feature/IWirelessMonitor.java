@@ -15,11 +15,18 @@ import org.leodreamer.sftcore.util.TeamUtils;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.*;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public interface IWirelessMonitor extends IWirelessCWUContainerHolder {
 
     default List<Component> getDisplayText(Statistics statistics, Format format, Status CWUStatus) {
@@ -107,6 +114,7 @@ public interface IWirelessMonitor extends IWirelessCWUContainerHolder {
         return textListCache;
     }
 
+    @Nullable
     Level getMonitorLevel();
 
     private static Component getStatisticsText(Statistics statistics) {

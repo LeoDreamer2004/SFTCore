@@ -9,6 +9,7 @@ import org.leodreamer.sftcore.common.saveddata.WirelessEnergySavedData;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
@@ -18,6 +19,10 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @EventBusSubscriber(modid = SFTCore.MOD_ID)
 public class WirelessNetworkEvents {
 

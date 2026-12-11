@@ -6,6 +6,7 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -14,11 +15,16 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public final class CEPatternTooltips {
 
@@ -30,7 +36,7 @@ public final class CEPatternTooltips {
 
     private CEPatternTooltips() {}
 
-    public static List<Component> getTooltip(ItemStack stack, Level level) {
+    public static List<Component> getTooltip(ItemStack stack, @Nullable Level level) {
         var data = CEPatternData.read(stack);
         if (data.isEmpty()) {
             return List.of(

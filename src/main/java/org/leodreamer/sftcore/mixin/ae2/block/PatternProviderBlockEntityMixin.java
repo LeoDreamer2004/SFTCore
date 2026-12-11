@@ -74,7 +74,9 @@ public abstract class PatternProviderBlockEntityMixin extends AENetworkedBlockEn
     }
 
     @Inject(method = "exportSettings", at = @At("HEAD"), remap = false, cancellable = true)
-    public void cancelCutIfCutting(SettingsFrom mode, DataComponentMap.Builder output, Player player, CallbackInfo ci) {
+    public void cancelCutIfCutting(
+        SettingsFrom mode, DataComponentMap.Builder output, @Nullable Player player, CallbackInfo ci
+    ) {
         if (player == null || mode != SettingsFrom.MEMORY_CARD) {
             return;
         }

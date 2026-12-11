@@ -26,8 +26,8 @@ import java.util.UUID;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-@MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class WirelessCWUHatchPartMachine extends MultiblockPartMachine implements IWirelessCWUContainerHolder {
 
     @Getter

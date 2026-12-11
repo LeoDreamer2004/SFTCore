@@ -141,6 +141,8 @@ public final class AE2Recipes {
             provider, "quantum", AAEItems.QUANTUM_ALLOY.asItem(), AAEItems.QUANTUM_PROCESSOR.asItem()
         );
 
+        inscribe(provider, "concurrent", EAESingletons.ENTRO_CRYSTAL, EAESingletons.CONCURRENT_PROCESSOR);
+
         var sink = RLUtils.getItemById(IntegrateMods.COOK, "sink");
 
         if (sink != null) {

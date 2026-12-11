@@ -5,9 +5,15 @@ import org.leodreamer.sftcore.common.machine.multiblock.part.ChemicalHatchPartMa
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import mekanism.common.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class ChemicalHatchBlock extends MetaMachineBlock {
 
     public ChemicalHatchBlock(Properties properties, MachineDefinition definition) {

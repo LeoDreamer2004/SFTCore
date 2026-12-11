@@ -6,9 +6,12 @@ import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IRangedIngredient;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,13 +22,17 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(value = RecipeHelper.class, remap = false)
 public abstract class RecipeHelperMixin {
 
     @Inject(method = "doTickPrerolls", at = @At("HEAD"), cancellable = true)
     private static void sftcore$skipFixedTickCopy(
         GTRecipe recipe, IdentityHashMap<RecipeCapability<?>, Object2IntMap<?>> chanceCaches,
-        GTRecipe displayed, CallbackInfoReturnable<GTRecipe> cir
+        @Nullable GTRecipe displayed, CallbackInfoReturnable<GTRecipe> cir
     ) {
         if (!recipe.hasTick() || displayed == null) {
             return;

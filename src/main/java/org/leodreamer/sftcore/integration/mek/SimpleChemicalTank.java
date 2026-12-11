@@ -1,16 +1,10 @@
 package org.leodreamer.sftcore.integration.mek;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalTank;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class SimpleChemicalTank implements IChemicalTank {
 
     private final long capacity;

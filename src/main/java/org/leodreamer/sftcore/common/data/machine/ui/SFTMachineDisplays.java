@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblo
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
@@ -16,6 +17,10 @@ import brachy.modularui.value.sync.IntSyncValue;
 import java.util.Collections;
 import java.util.function.Function;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class SFTMachineDisplays {
 
     public static AdditionalDisplayWidgetProvider coilMachineTempDisplay(

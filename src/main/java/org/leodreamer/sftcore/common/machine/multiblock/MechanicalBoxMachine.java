@@ -39,7 +39,7 @@ public class MechanicalBoxMachine extends WorkableKineticMultiblockMachine {
             .filter(MechanicalPatternHatchPartMachine.class::isInstance)
             .map(MechanicalPatternHatchPartMachine.class::cast)
             .toList();
-        return hatches.size() == 1 ? hatches.get(0) : null;
+        return hatches.size() == 1 ? hatches.getFirst() : null;
     }
 
     private static final class MechanicalBoxRecipeLogic extends RecipeLogic {

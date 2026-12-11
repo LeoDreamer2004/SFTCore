@@ -47,7 +47,7 @@ public abstract class MEStorageScreenMixin<C extends MEStorageMenu> extends AEBa
 
     @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
     private void letBlankPatternCraftable(
-        Slot slot,
+        @Nullable Slot slot,
         int slotIdx,
         int mouseButton,
         ClickType clickType,

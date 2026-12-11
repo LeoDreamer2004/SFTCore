@@ -8,4 +8,8 @@ The original project's third-party attribution identifies code from GTMThings:
 https://github.com/liansishen/GTMThings
 Author: liansishen. License: GNU Lesser General Public License, version 3.
 
+Universal circuit base textures and circuit voltage badges under assets/sftcore/textures/item/ are from GregTech Odyssey.
+Source: https://github.com/GregTech-Odyssey/GTOCore-Main/tree/e2f9b0fea30f50185b37dd970f479b0d0a340e20/src/main/resources/assets/gtocore/textures/item/circuit
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
 Original SFTCore code retains its MIT license and copyright notices.

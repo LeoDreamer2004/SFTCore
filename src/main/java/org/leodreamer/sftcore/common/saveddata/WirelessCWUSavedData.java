@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.saveddata;
 
 import org.leodreamer.sftcore.api.wireless.cwu.WirelessCWUContainer;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -9,12 +10,14 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class WirelessCWUSavedData extends SavedData {
 
     public static WirelessCWUSavedData INSTANCE;
@@ -39,8 +42,7 @@ public class WirelessCWUSavedData extends SavedData {
     }
 
     @Override
-    @NotNull
-    public CompoundTag save(@NotNull CompoundTag compoundTag, HolderLookup.Provider provider) {
+    public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
         var allcwu = new ListTag();
         for (var container : containerMap.values()) {
             var engTag = toTag(container);

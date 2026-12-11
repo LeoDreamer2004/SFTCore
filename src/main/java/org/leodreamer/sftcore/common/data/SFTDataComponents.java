@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.data;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.cover.WirelessTransferTarget;
 import org.leodreamer.sftcore.common.item.cepattern.CEPatternData;
+import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternData;
 
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -24,10 +25,10 @@ public final class SFTDataComponents {
             "ce_pattern", builder -> builder.persistent(CEPatternData.CODEC)
                 .networkSynchronized(ByteBufCodecs.fromCodec(CEPatternData.CODEC))
         );
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> WILDCARD_PATTERN = COMPONENTS
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<WildcardPatternData>> WILDCARD_PATTERN = COMPONENTS
         .registerComponentType(
-            "wildcard_pattern", builder -> builder.persistent(CustomData.CODEC)
-                .networkSynchronized(ByteBufCodecs.COMPOUND_TAG.map(CustomData::of, CustomData::copyTag))
+            "wildcard_pattern", builder -> builder.persistent(WildcardPatternData.CODEC)
+                .networkSynchronized(WildcardPatternData.STREAM_CODEC)
         );
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> MEK_TERMINAL_CONFIG = COMPONENTS
         .registerComponentType(

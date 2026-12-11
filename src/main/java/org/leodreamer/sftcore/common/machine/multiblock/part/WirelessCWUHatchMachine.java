@@ -28,9 +28,9 @@ import lombok.Getter;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-@Getter
-@MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
+@Getter
 @DataGenScanned
 public class WirelessCWUHatchMachine extends MultiblockPartMachine
     implements IDataStickInteractable, IWirelessBindableInfo {

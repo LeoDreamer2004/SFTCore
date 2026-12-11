@@ -3,14 +3,17 @@ package org.leodreamer.sftcore.common.data.recipe.misc;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.SFTTools;
+import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
 import org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
+import org.leodreamer.sftcore.common.machine.multiblock.MechanicalMinerMachine;
 import org.leodreamer.sftcore.integration.IntegrateMods;
 import org.leodreamer.sftcore.util.RLUtils;
 
+import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
@@ -19,11 +22,13 @@ import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potions;
 
 import appeng.core.definitions.AEItems;
 import com.blakebr0.extendedcrafting.init.ModBlocks;
 import com.glodblock.github.extendedae.common.EAESingletons;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.fluids.potion.PotionFluidHandler;
 import mekanism.common.registries.MekanismFluids;
 import mekanism.common.registries.MekanismItems;
 import mekanism.generators.common.registries.GeneratorsFluids;
@@ -97,6 +102,19 @@ public final class CustomGTRecipes {
             .rpm(256)
             .inputStress(131072)
             .save(provider);
+
+        SFTRecipeBuilder.of("mechanical_miner", FISHBIG_MAKER_RECIPES)
+            .inputItems(SFTSingleMachines.ORE_REPLICATOR, 4)
+            .inputItems(ELECTRIC_PUMP_LV, 2)
+            .inputItems(MekanismItems.REFINED_OBSIDIAN_INGOT, 16)
+            .input(FluidRecipeCapability.CAP, PotionFluidHandler.potionIngredient(Potions.STRENGTH, 8000))
+            .outputItems(SFTMultiMachines.MECHANICAL_MINER)
+            .duration(300)
+            .rpm(128)
+            .inputStress(65536)
+            .save(provider);
+
+        MechanicalMinerMachine.recipeBuilder().save(provider);
 
         ASSEMBLER_RECIPES
             .recipeBuilder(SFTCore.id("ore_generator"))

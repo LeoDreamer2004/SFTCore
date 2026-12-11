@@ -9,12 +9,17 @@ import org.leodreamer.sftcore.common.item.mekterminal.api.RelativeBuildPos;
 import org.leodreamer.sftcore.common.item.mekterminal.builder.IControllerRelativePosition;
 import org.leodreamer.sftcore.common.item.mekterminal.builder.IPatternShapedBuilder;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 import mekanism.generators.common.registries.GeneratorsBlocks;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class FusionReactorBuilder
     implements IPatternShapedBuilder, IControllerRelativePosition {

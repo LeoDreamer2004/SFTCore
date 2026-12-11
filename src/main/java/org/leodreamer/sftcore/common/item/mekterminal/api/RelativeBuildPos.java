@@ -1,7 +1,14 @@
 package org.leodreamer.sftcore.common.item.mekterminal.api;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 
+import org.jetbrains.annotations.Nullable;
+
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public record RelativeBuildPos(
     int x,
     int y,
@@ -13,7 +20,7 @@ public record RelativeBuildPos(
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(@Nullable Object o) {
         if (this == o) {
             return true;
         }

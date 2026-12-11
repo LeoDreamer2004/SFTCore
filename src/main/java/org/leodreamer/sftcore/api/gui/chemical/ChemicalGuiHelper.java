@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.api.gui.chemical;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -17,18 +18,25 @@ import mekanism.api.chemical.ChemicalStack;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.common.capabilities.Capabilities;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class ChemicalGuiHelper {
 
     private ChemicalGuiHelper() {}
 
-    public static void drawChemical(GuiGraphics graphics, ChemicalStack chemical, int x, int y) {
+    public static void drawChemical(GuiGraphics graphics, @Nullable ChemicalStack chemical, int x, int y) {
         drawChemical(graphics, chemical, x, y, 16, 16);
     }
 
-    public static void drawChemical(GuiGraphics graphics, ChemicalStack chemical, int x, int y, int width, int height) {
+    public static void drawChemical(
+        GuiGraphics graphics, @Nullable ChemicalStack chemical, int x, int y, int width, int height
+    ) {
         if (chemical == null || chemical.isEmpty() || width <= 0 || height <= 0) {
             return;
         }
@@ -78,7 +86,7 @@ public final class ChemicalGuiHelper {
         graphics.pose().popPose();
     }
 
-    public static ChemicalStack getChemicalStack(GenericStack stack) {
+    public static ChemicalStack getChemicalStack(@Nullable GenericStack stack) {
         if (!isChemical(stack)) {
             return ChemicalStack.EMPTY;
         }
@@ -86,15 +94,16 @@ public final class ChemicalGuiHelper {
         return key.withAmount(stack.amount());
     }
 
-    public static boolean isChemical(GenericStack stack) {
+    public static boolean isChemical(@Nullable GenericStack stack) {
         return stack != null && isChemical(stack.what());
     }
 
-    public static boolean isChemical(AEKey key) {
+    public static boolean isChemical(@Nullable AEKey key) {
         return key instanceof MekanismKey;
     }
 
-    public static MekanismKey getChemicalKey(ChemicalStack chemical) {
+    @Nullable
+    public static MekanismKey getChemicalKey(@Nullable ChemicalStack chemical) {
         if (chemical == null || chemical.isEmpty()) {
             return null;
         }
@@ -114,7 +123,7 @@ public final class ChemicalGuiHelper {
         return ChemicalStack.EMPTY;
     }
 
-    public static void renderTooltip(GuiGraphics graphics, GenericStack stack, int mouseX, int mouseY) {
+    public static void renderTooltip(GuiGraphics graphics, @Nullable GenericStack stack, int mouseX, int mouseY) {
         var chemical = getChemicalStack(stack);
         if (chemical.isEmpty()) {
             return;

@@ -3,24 +3,27 @@ package org.leodreamer.sftcore.api.misc;
 import com.gregtechceu.gtceu.api.capability.IThermalFluidHandlerItemStack;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack;
-import org.jetbrains.annotations.NotNull;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class CreativeFluidHandlerItemStack extends FluidHandlerItemStack implements IThermalFluidHandlerItemStack {
 
     /**
      * @param container The container itemStack, fluid is stored in its data component.
      * @param capacity  The maximum capacity of this fluid tank.
      */
-    public CreativeFluidHandlerItemStack(@NotNull ItemStack container, int capacity) {
+    public CreativeFluidHandlerItemStack(ItemStack container, int capacity) {
         super(GTDataComponents.FLUID_CONTENT, container, capacity);
     }
 
     @Override
-    @NotNull
     public FluidStack drain(FluidStack resource, FluidAction action) {
         if (FluidStack.isSameFluidSameComponents(resource, this.getFluid())) {
             if (capacity == Integer.MAX_VALUE) {
@@ -41,7 +44,6 @@ public class CreativeFluidHandlerItemStack extends FluidHandlerItemStack impleme
     }
 
     @Override
-    @NotNull
     public FluidStack drain(int maxDrain, FluidAction action) {
         var contained = this.getFluid();
         if (contained.isEmpty()) {

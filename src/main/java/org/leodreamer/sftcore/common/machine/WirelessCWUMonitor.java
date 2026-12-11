@@ -119,7 +119,7 @@ public class WirelessCWUMonitor extends MetaMachine implements IMuiMachine, IWir
     }
 
     @Override
-    public Level getMonitorLevel() {
+    public @Nullable Level getMonitorLevel() {
         return getLevel();
     }
 }

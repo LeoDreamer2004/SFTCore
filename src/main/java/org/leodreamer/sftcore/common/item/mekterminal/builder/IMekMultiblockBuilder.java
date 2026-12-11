@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.mekterminal.builder;
 
 import org.leodreamer.sftcore.common.item.mekterminal.api.*;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -12,9 +13,13 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /**
  * Basic interface for builder of mek multiblocks
  */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public interface IMekMultiblockBuilder {
 
     ResourceLocation id();

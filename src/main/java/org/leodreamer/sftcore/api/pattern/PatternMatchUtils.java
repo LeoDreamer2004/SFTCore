@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.api.pattern;
 
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -9,6 +10,10 @@ import net.minecraft.world.level.block.Blocks;
 
 import org.jetbrains.annotations.Nullable;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class PatternMatchUtils {
 
     private PatternMatchUtils() {}

@@ -1,12 +1,15 @@
 package org.leodreamer.sftcore.common.item;
 
+import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternLogic;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternUIProvider;
-import org.leodreamer.sftcore.common.item.wildcard.WildcardTooltips;
 
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -20,7 +23,21 @@ import brachy.modularui.value.sync.PanelSyncManager;
 
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
+@DataGenScanned
 public class WildcardPatternBehavior implements IItemUIHolder, IAddInformation {
+
+    @RegisterLanguage("Input: ")
+    private static final String INPUT_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.input";
+
+    @RegisterLanguage("Output: ")
+    private static final String OUTPUT_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.output";
+
+    @RegisterLanguage("Blacklisted materials: %s")
+    private static final String BLACKLIST_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.blacklist";
 
     @Override
     public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
@@ -33,7 +50,7 @@ public class WildcardPatternBehavior implements IItemUIHolder, IAddInformation {
                 if (player.getItemInHand(hand) == openedStack) {
                     player.setItemInHand(hand, stack);
                 }
-            }, player.registryAccess()
+            }
         );
         return provider.buildUI(data, syncManager, settings);
     }
@@ -42,8 +59,19 @@ public class WildcardPatternBehavior implements IItemUIHolder, IAddInformation {
     public void appendHoverText(
         ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag isAdvanced
     ) {
-        var logic = context.registries() == null ? WildcardPatternLogic.on(stack) :
-            WildcardPatternLogic.on(stack, context.registries());
-        new WildcardTooltips(logic).createTooltips(tooltipComponents);
+        var data = WildcardPatternLogic.on(stack).getData();
+        for (var input : data.inputs()) {
+            tooltipComponents.add(
+                Component.translatable(INPUT_TOOLTIP).withStyle(ChatFormatting.AQUA).append(input.createTooltip())
+            );
+        }
+        for (var output : data.outputs()) {
+            tooltipComponents.add(
+                Component.translatable(OUTPUT_TOOLTIP).withStyle(ChatFormatting.GREEN).append(output.createTooltip())
+            );
+        }
+        tooltipComponents.add(
+            Component.translatable(BLACKLIST_TOOLTIP, data.blacklist().size()).withStyle(ChatFormatting.GRAY)
+        );
     }
 }

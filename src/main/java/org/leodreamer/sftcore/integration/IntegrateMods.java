@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import appeng.core.AppEng;
 import com.glodblock.github.extendedae.ExtendedAE;
 import com.simibubi.create.Create;
+import me.towdium.jecharacters.JustEnoughCharacters;
 import mekanism.common.Mekanism;
 import net.pedroksl.advanced_ae.AdvancedAE;
 
@@ -21,4 +22,5 @@ public class IntegrateMods {
     public static final String EAE = ExtendedAE.MODID;
     public static final String AE2WT = "ae2wtlib";
     public static final String IDS = "integrateddynamics";
+    public static final String JECH = JustEnoughCharacters.MODID;
 }

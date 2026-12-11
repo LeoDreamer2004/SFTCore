@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gtceu:item/wetware_processor_assembly",
+    "layer1": "sftcore:item/overlay/circuit_voltage/wetware_processor_assembly_zpm"
+  }
+}

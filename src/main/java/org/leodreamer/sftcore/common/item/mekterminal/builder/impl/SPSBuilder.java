@@ -8,6 +8,7 @@ import org.leodreamer.sftcore.common.item.mekterminal.api.PlacementCandidate;
 import org.leodreamer.sftcore.common.item.mekterminal.api.RelativeBuildPos;
 import org.leodreamer.sftcore.common.item.mekterminal.builder.IPatternShapedBuilder;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -15,6 +16,10 @@ import net.minecraft.world.level.block.Block;
 
 import mekanism.common.registries.MekanismBlocks;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class SPSBuilder implements IPatternShapedBuilder {
 

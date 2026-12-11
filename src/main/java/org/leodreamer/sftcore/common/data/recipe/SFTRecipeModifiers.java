@@ -11,14 +11,17 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 
-import org.jetbrains.annotations.NotNull;
+import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.recipe.OverclockingLogic.STD_VOLTAGE_FACTOR;
 import static com.gregtechceu.gtceu.api.recipe.OverclockingLogic.create;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.ELECTRIC_OVERCLOCK;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class SFTRecipeModifiers {
 
     public static final OverclockingLogic HALF_PERFECT_OVERCLOCK = create(0.33, 4.0, false);
@@ -37,7 +40,7 @@ public final class SFTRecipeModifiers {
         implements RecipeModifier {
 
         @Override
-        public @NotNull ModifierFunction getModifier(@NotNull MetaMachine machine, @NotNull GTRecipe recipe) {
+        public ModifierFunction getModifier(MetaMachine machine, GTRecipe recipe) {
             return ModifierFunction.builder()
                 .eutMultiplier(eutMultiplier)
                 .durationMultiplier(durationMultiplier)
@@ -57,7 +60,7 @@ public final class SFTRecipeModifiers {
         implements RecipeModifier {
 
         @Override
-        public @NotNull ModifierFunction getModifier(@NotNull MetaMachine machine, @NotNull GTRecipe recipe) {
+        public ModifierFunction getModifier(MetaMachine machine, GTRecipe recipe) {
             if (!(machine instanceof CoilWorkableElectricMultiblockMachine coilMachine)) {
                 return RecipeModifier.nullWrongType(CoilWorkableElectricMultiblockMachine.class, machine);
             }
@@ -78,8 +81,7 @@ public final class SFTRecipeModifiers {
         MEGA_COIL_TEMP_LEVEL, MEGA_COIL_EUT_MULTIPLIER, MEGA_COIL_DURATION_MULTIPLIER
     );
 
-    @NotNull
-    public static ModifierFunction largeCrackerOverlock(@NotNull MetaMachine machine, @NotNull GTRecipe recipe) {
+    public static ModifierFunction largeCrackerOverlock(MetaMachine machine, GTRecipe recipe) {
         if (!(machine instanceof CoilWorkableElectricMultiblockMachine coilMachine)) {
             return RecipeModifier.nullWrongType(CoilWorkableElectricMultiblockMachine.class, machine);
         }
@@ -90,8 +92,7 @@ public final class SFTRecipeModifiers {
             .build();
     }
 
-    @NotNull
-    public static ModifierFunction commonFactoryParallel(@NotNull MetaMachine machine, @NotNull GTRecipe recipe) {
+    public static ModifierFunction commonFactoryParallel(MetaMachine machine, GTRecipe recipe) {
         if (!(machine instanceof CommonFactoryMachine cMachine)) {
             return RecipeModifier.nullWrongType(CommonFactoryMachine.class, machine);
         }
@@ -114,8 +115,7 @@ public final class SFTRecipeModifiers {
             .build();
     }
 
-    @NotNull
-    public static ModifierFunction infiniteParallel(@NotNull MetaMachine machine, @NotNull GTRecipe recipe) {
+    public static ModifierFunction infiniteParallel(MetaMachine machine, GTRecipe recipe) {
         int parallels = ParallelLogic.getParallelAmount(machine, recipe, Integer.MAX_VALUE);
         return ModifierFunction.builder()
             .modifyAllContents(ContentModifier.multiplier(parallels))

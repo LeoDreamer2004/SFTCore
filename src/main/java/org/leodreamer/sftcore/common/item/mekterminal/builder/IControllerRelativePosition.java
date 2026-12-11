@@ -4,13 +4,18 @@ import org.leodreamer.sftcore.common.item.mekterminal.api.BuildContext;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildDimensions;
 import org.leodreamer.sftcore.common.item.mekterminal.api.RelativeBuildPos;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /**
  * For multiblocks whose build anchor is the clicked controller.
  */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public interface IControllerRelativePosition extends IMekMultiblockBuilder {
 
     /**

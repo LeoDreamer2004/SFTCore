@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.api.transfer;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -12,6 +13,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class UnlimitItemTransferHelper {
 
     private UnlimitItemTransferHelper() {}

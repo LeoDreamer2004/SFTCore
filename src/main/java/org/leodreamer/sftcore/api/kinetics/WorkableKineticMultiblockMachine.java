@@ -26,9 +26,9 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-@DataGenScanned
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
+@DataGenScanned
 public class WorkableKineticMultiblockMachine extends WorkableMultiblockMachine implements IMuiMachine {
 
     public WorkableKineticMultiblockMachine(BlockEntityCreationInfo info) {

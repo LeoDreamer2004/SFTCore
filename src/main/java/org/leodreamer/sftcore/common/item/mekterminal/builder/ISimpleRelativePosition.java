@@ -3,12 +3,17 @@ package org.leodreamer.sftcore.common.item.mekterminal.builder;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildContext;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildDimensions;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * A rectangular box with no controller.
  */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public interface ISimpleRelativePosition extends IMekMultiblockBuilder {
 
     @Override

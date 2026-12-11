@@ -16,9 +16,9 @@ import java.util.Optional;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-@Getter
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
+@Getter
 public class SimpleAnyTrigger extends SimpleCriterionTrigger<SimpleAnyTrigger.Instance> {
 
     protected final ResourceLocation id;

@@ -2,12 +2,18 @@ package org.leodreamer.sftcore.integration.gregtech;
 
 import org.leodreamer.sftcore.SFTCore;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 
 import java.util.concurrent.atomic.AtomicLong;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @EventBusSubscriber(modid = SFTCore.MOD_ID)
 public final class FluidMaterialLookupCache {
 

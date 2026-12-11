@@ -6,20 +6,19 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
-import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.BucketItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
 
+import appeng.api.stacks.AEFluidKey;
+import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.neoforged.neoforge.fluids.FluidStack;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
@@ -53,7 +52,6 @@ public record GenericGTTag(GenericType type, String value) {
         if (prefix == null) {
             return EMPTY;
         }
-
         return new GenericGTTag(GenericType.ITEM, prefix.name);
     }
 
@@ -61,7 +59,6 @@ public record GenericGTTag(GenericType type, String value) {
         if (key == null) {
             return EMPTY;
         }
-
         return new GenericGTTag(GenericType.FLUID, key.getResourceLocation().toString());
     }
 
@@ -69,7 +66,6 @@ public record GenericGTTag(GenericType type, String value) {
         if (type != GenericType.ITEM || value.isBlank()) {
             return null;
         }
-
         return GTRegistries.TAG_PREFIXES.get(GTCEu.id(value));
     }
 
@@ -77,7 +73,6 @@ public record GenericGTTag(GenericType type, String value) {
         if (type != GenericType.FLUID) {
             return null;
         }
-
         return FluidStorageKey.getByName(ResourceLocation.parse(value));
     }
 
@@ -92,11 +87,9 @@ public record GenericGTTag(GenericType type, String value) {
         return switch (type) {
             case ITEM -> {
                 var prefix = itemTag();
-
                 if (prefix == null) {
                     yield null;
                 }
-
                 yield GenericStack.fromItemStack(ChemicalHelper.get(prefix, material, amount));
             }
 
@@ -114,35 +107,33 @@ public record GenericGTTag(GenericType type, String value) {
         };
     }
 
-    @NotNull
-    public ItemStack createItemOrBucket(Material material) {
-        return switch (type) {
-            case ITEM -> {
-                var prefix = itemTag();
-
-                if (prefix == null) {
-                    yield ItemStack.EMPTY;
+    public static GenericGTTag fromIngredient(Ingredient ingredient) {
+        // Empty tags expand to barrier display stacks in NeoForge, so resolve their definitions first.
+        if (!ingredient.isCustom()) {
+            for (var value : ingredient.getValues()) {
+                if (value instanceof Ingredient.TagValue tag) {
+                    var entry = ChemicalHelper.getMaterialEntry(tag.tag());
+                    if (entry != null) {
+                        return item(entry.tagPrefix());
+                    }
                 }
-
-                yield ChemicalHelper.get(prefix, material);
             }
-
-            case FLUID -> {
-                FluidStorageKey key = fluidTag();
-
-                if (key == null) {
-                    yield ItemStack.EMPTY;
-                }
-
-                var fluid = getFluidByKey(material, key);
-                yield fluid == null ? ItemStack.EMPTY : new ItemStack(fluid.getBucket());
+        }
+        for (var stack : ingredient.getItems()) {
+            var tag = fromKey(AEItemKey.of(stack));
+            if (!tag.equals(EMPTY)) {
+                return tag;
             }
-        };
+        }
+        return EMPTY;
     }
 
-    public static GenericGTTag fromItemOrBucket(Item item) {
-        if (item instanceof BucketItem bucket) {
-            var fluid = bucket.content;
+    public static GenericGTTag fromKey(@Nullable AEKey ingredient) {
+        if (ingredient instanceof AEItemKey item) {
+            return item(ChemicalHelper.getPrefix(item.getItem()));
+        }
+        if (ingredient instanceof AEFluidKey fluidKey) {
+            var fluid = fluidKey.getFluid();
             var material = ChemicalHelper.getMaterial(fluid);
             if (material != null) {
                 for (var key : FluidStorageKey.allKeys()) {
@@ -152,9 +143,9 @@ public record GenericGTTag(GenericType type, String value) {
                     }
                 }
             }
-            return fluid(FluidStorageKeys.LIQUID);
+            return EMPTY;
         }
-        return item(ChemicalHelper.getPrefix(item));
+        return EMPTY;
     }
 
     @Nullable

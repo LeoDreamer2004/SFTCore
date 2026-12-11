@@ -6,6 +6,7 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 
 import brachy.modularui.api.drawable.Text;
@@ -21,6 +22,10 @@ import brachy.modularui.widgets.layout.Flow;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public final class WirelessMonitorUI {
 

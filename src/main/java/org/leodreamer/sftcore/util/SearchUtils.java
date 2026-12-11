@@ -7,6 +7,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.SlotResult;
 
 public final class SearchUtils {
 
@@ -17,7 +18,7 @@ public final class SearchUtils {
             return ItemStack.EMPTY;
         }
         return CuriosApi.getCuriosInventory(player).flatMap(inventory -> inventory.findFirstCurio(item))
-            .map(slot -> slot.stack()).orElse(ItemStack.EMPTY);
+            .map(SlotResult::stack).orElse(ItemStack.EMPTY);
     }
 
     public static ItemStack getItemInventoryEquipped(Player player, Item item) {

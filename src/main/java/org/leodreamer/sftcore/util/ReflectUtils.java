@@ -1,17 +1,17 @@
 package org.leodreamer.sftcore.util;
 
 import net.neoforged.fml.ModList;
+import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Type;
 
 import java.lang.annotation.Annotation;
-import java.lang.reflect.Field;
 import java.util.*;
 
 public class ReflectUtils {
 
-    public static <T> T getFieldValue(Object obj, String fieldName, Class<T> fieldType) {
+    public static <T> @Nullable T getFieldValue(Object obj, String fieldName, Class<T> fieldType) {
         try {
-            Field field = obj.getClass().getDeclaredField(fieldName);
+            var field = obj.getClass().getDeclaredField(fieldName);
             field.setAccessible(true);
             return fieldType.cast(field.get(obj));
         } catch (Exception e) {
@@ -19,9 +19,9 @@ public class ReflectUtils {
         }
     }
 
-    public static void setFieldValue(Object obj, String fieldName, Object value) {
+    public static void setFieldValue(Object obj, String fieldName, @Nullable Object value) {
         try {
-            Field field = obj.getClass().getDeclaredField(fieldName);
+            var field = obj.getClass().getDeclaredField(fieldName);
             field.setAccessible(true);
             field.set(obj, value);
         } catch (Exception e) {
@@ -39,11 +39,11 @@ public class ReflectUtils {
     }
 
     public static List<Class<?>> getClassesWithAnnotation(Class<? extends Annotation> annotation) {
-        List<Class<?>> classes = new ArrayList<>();
-        Type annoType = Type.getType(annotation);
+        var classes = new ArrayList<Class<?>>();
+        var annoType = Type.getType(annotation);
         for (var data : ModList.get().getAllScanData()) {
             for (var annoData : data.getAnnotations()) {
-                Type a = annoData.annotationType();
+                var a = annoData.annotationType();
                 if (Objects.equals(a, annoType)) {
                     try {
                         classes.add(Class.forName(annoData.memberName()));
@@ -63,7 +63,7 @@ public class ReflectUtils {
         var result = new ArrayList<Map.Entry<A, F>>();
         for (var field : clazz.getDeclaredFields()) {
             if (field.isAnnotationPresent(annotationType)) {
-                A anno = field.getAnnotation(annotationType);
+                var anno = field.getAnnotation(annotationType);
                 field.setAccessible(true);
                 try {
                     F key = fieldType.cast(field.get(null));

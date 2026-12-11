@@ -7,6 +7,12 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.DualHatchPartMachine;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class ProgrammableHatchPartMachine extends DualHatchPartMachine {
 
     public ProgrammableHatchPartMachine(BlockEntityCreationInfo holder, int tier) {

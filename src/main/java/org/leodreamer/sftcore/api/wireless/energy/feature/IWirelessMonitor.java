@@ -19,6 +19,8 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.Duration;
@@ -180,6 +182,7 @@ public interface IWirelessMonitor extends IWirelessEnergyContainerHolder {
         return textListCache;
     }
 
+    @Nullable
     Level getMonitorLevel();
 
     private static Component getTimeToFillDrainText(BigInteger timeToFillSeconds) {

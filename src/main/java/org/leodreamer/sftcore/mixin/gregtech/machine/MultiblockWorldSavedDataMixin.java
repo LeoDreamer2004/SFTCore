@@ -5,6 +5,7 @@ import org.leodreamer.sftcore.api.feature.IMultiblockUpdateCache;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 
@@ -23,6 +24,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(value = MultiblockWorldSavedData.class, remap = false)
 public abstract class MultiblockWorldSavedDataMixin implements IMultiblockUpdateCache {
 

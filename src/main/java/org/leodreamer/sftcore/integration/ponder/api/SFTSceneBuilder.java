@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.integration.ponder.api;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -16,10 +15,6 @@ import net.createmod.ponder.api.scene.Selection;
 
 import java.util.function.UnaryOperator;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class SFTSceneBuilder extends CreateSceneBuilder {
 
     private final SFTWorldInstructions world;

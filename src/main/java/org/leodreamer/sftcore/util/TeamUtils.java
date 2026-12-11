@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
+import dev.ftb.mods.ftbteams.api.Team;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -21,7 +22,7 @@ public final class TeamUtils {
             var api = FTBTeamsAPI.api();
             if (api.isManagerLoaded()) {
                 var team = api.getManager().getTeamForPlayerID(playerUUID);
-                return team.map(value -> value.getTeamId()).orElse(playerUUID);
+                return team.map(Team::getTeamId).orElse(playerUUID);
             }
         }
         return playerUUID;

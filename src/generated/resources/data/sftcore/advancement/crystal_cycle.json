@@ -4,9 +4,9 @@
     "execute_gtceu_autoclave_raw_crystal_chip_from_part_europium_raw_crystal_chip_from_part_mutagen_raw_crystal_chip_from_part_bacterial_sludge": {
       "conditions": {
         "recipes": [
+          "gtceu:autoclave/raw_crystal_chip_from_part_bacterial_sludge",
           "gtceu:autoclave/raw_crystal_chip_from_part_mutagen",
-          "gtceu:autoclave/raw_crystal_chip_from_part_europium",
-          "gtceu:autoclave/raw_crystal_chip_from_part_bacterial_sludge"
+          "gtceu:autoclave/raw_crystal_chip_from_part_europium"
         ]
       },
       "trigger": "sftcore:recipe_executed"

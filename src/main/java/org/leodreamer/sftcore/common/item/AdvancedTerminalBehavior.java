@@ -25,6 +25,7 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -67,8 +68,12 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.*;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 import static org.leodreamer.sftcore.api.pattern.TerminalBlockCategories.MAP;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class AdvancedTerminalBehavior implements IInteractionItem, IItemUIHolder {
 
@@ -278,7 +283,7 @@ public class AdvancedTerminalBehavior implements IInteractionItem, IItemUIHolder
 
     private IWidget createTierBlockRow(ItemStack stack, PanelSyncManager syncManager, String key, Block[] blocks) {
         var value = new IntSyncValue(
-            () -> getTierBlock(stack, key), v -> setTierBlock(stack, key, Math.max(0, Math.min(blocks.length, v)))
+            () -> getTierBlock(stack, key), v -> setTierBlock(stack, key, Math.clamp(blocks.length, 0, v))
         ).allowC2S();
         syncManager.syncValue("tier_block_" + key, value);
         return Flow.row().widthRel(1).height(18).child(Text.str(key).asWidget().expanded())
@@ -373,7 +378,7 @@ public class AdvancedTerminalBehavior implements IInteractionItem, IItemUIHolder
         private AutoBuildSetting() {}
 
         public List<Block> apply(Block[] blocks) {
-            if (blocks == null || blocks.length == 0) {
+            if (blocks.length == 0) {
                 return Collections.emptyList();
             }
             if (blocks.length > 1) {
@@ -399,7 +404,7 @@ public class AdvancedTerminalBehavior implements IInteractionItem, IItemUIHolder
         }
 
         public Block[] getPlaceableCandidates(Block[] blocks, boolean allowHatches) {
-            if (blocks == null || blocks.length == 0) {
+            if (blocks.length == 0) {
                 return new Block[0];
             }
             var candidates = new ObjectArrayList<Block>(blocks.length);

@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.data.recipe.CraftingComponent;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -18,9 +19,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class SFTVanillaRecipeHelper {
 
     public static class ShapedRecipeBuilder {
@@ -68,7 +75,7 @@ public class SFTVanillaRecipeHelper {
             return arg(sign, component.get(tier));
         }
 
-        private ShapedRecipeBuilder arg(char sign, Object obj) {
+        private ShapedRecipeBuilder arg(char sign, @Nullable Object obj) {
             if (
                 obj == null ||
                     obj == Items.AIR ||

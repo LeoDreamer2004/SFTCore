@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.mixin.gregtech.client;
 
 import com.gregtechceu.gtceu.client.util.TextureMetadataHelper;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -15,6 +16,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(value = TextureMetadataHelper.class, remap = false)
 public class TextureMetadataHelperMixin {
 

@@ -11,6 +11,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LocalMobCapCalculator;
 import net.minecraft.world.level.NaturalSpawner;
 
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -38,6 +39,7 @@ public class ServerChunkCacheMixin {
         return level.dimension() == SFTDimensions.VOID_DIMENSION;
     }
 
+    @Nullable
     @Redirect(
         method = "tickChunks",
         at = @At(

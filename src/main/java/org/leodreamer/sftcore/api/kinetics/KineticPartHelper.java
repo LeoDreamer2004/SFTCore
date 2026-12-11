@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.api.kinetics;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -13,11 +14,15 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class KineticPartHelper {
 
     private KineticPartHelper() {}
 
-    public static @Nullable IKineticConsumer getKineticPart(Level level, BlockPos pos) {
+    public static @Nullable IKineticConsumer getKineticPart(@Nullable Level level, BlockPos pos) {
         if (level == null || !level.isLoaded(pos)) {
             return null;
         }
@@ -61,7 +66,7 @@ public final class KineticPartHelper {
         return from.getTheoreticalSpeed();
     }
 
-    public static void addToNetwork(IKineticConsumer consumer, KineticNetwork network) {
+    public static void addToNetwork(@Nullable IKineticConsumer consumer, @Nullable KineticNetwork network) {
         if (network == null || consumer == null) {
             return;
         }
@@ -98,15 +103,17 @@ public final class KineticPartHelper {
         );
     }
 
-    public static void removeFromNetwork(IKineticConsumer consumer) {
+    public static void removeFromNetwork(@Nullable IKineticConsumer consumer) {
         removeFromNetwork(consumer, true, true);
     }
 
-    public static void removeFromNetworkSilently(IKineticConsumer consumer) {
+    public static void removeFromNetworkSilently(@Nullable IKineticConsumer consumer) {
         removeFromNetwork(consumer, false, false);
     }
 
-    private static void removeFromNetwork(IKineticConsumer consumer, boolean updateNetwork, boolean notifyConsumer) {
+    private static void removeFromNetwork(
+        @Nullable IKineticConsumer consumer, boolean updateNetwork, boolean notifyConsumer
+    ) {
         if (consumer == null) {
             return;
         }
@@ -139,7 +146,7 @@ public final class KineticPartHelper {
         consumer.onKineticStatsChanged(theoreticalSpeed, overstressed ? 0.0F : theoreticalSpeed, overstressed);
     }
 
-    public static void refreshConsumersAround(Level level, BlockPos pos) {
+    public static void refreshConsumersAround(@Nullable Level level, @Nullable BlockPos pos) {
         if (level == null || level.isClientSide || pos == null) {
             return;
         }
@@ -152,11 +159,13 @@ public final class KineticPartHelper {
         }
     }
 
-    public static boolean isAttachedToNetwork(IKineticConsumer consumer, KineticNetwork network) {
+    public static boolean isAttachedToNetwork(@Nullable IKineticConsumer consumer, @Nullable KineticNetwork network) {
         return consumer != null && network != null && Objects.equals(consumer.getLinkedKineticNetwork(), network);
     }
 
-    public static boolean isValidConsumerConnection(IKineticConsumer consumer, KineticNetwork network) {
+    public static boolean isValidConsumerConnection(
+        @Nullable IKineticConsumer consumer, @Nullable KineticNetwork network
+    ) {
         if (!isAttachedToNetwork(consumer, network)) {
             return false;
         }
@@ -181,7 +190,7 @@ public final class KineticPartHelper {
             getConveyedSpeedFromKinetic(sourceKinetic, consumer) != 0.0F;
     }
 
-    public static void clearNetworkLink(IKineticConsumer consumer) {
+    public static void clearNetworkLink(@Nullable IKineticConsumer consumer) {
         if (consumer == null) {
             return;
         }
@@ -191,7 +200,7 @@ public final class KineticPartHelper {
         consumer.onKineticStatsChanged(0.0F, 0.0F, false);
     }
 
-    public static @Nullable KineticBlockEntity getKineticBlockEntity(Level level, BlockPos pos) {
+    public static @Nullable KineticBlockEntity getKineticBlockEntity(@Nullable Level level, BlockPos pos) {
         if (level == null || !level.isLoaded(pos)) {
             return null;
         }

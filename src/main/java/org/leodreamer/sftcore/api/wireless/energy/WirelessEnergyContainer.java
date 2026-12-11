@@ -11,15 +11,21 @@ import org.leodreamer.sftcore.util.TeamUtils;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
 
 import lombok.Getter;
+import org.jetbrains.annotations.Nullable;
 
 import java.math.BigInteger;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Getter
 public class WirelessEnergyContainer {
 
@@ -60,15 +66,15 @@ public class WirelessEnergyContainer {
         this.EnergyStat = new TimeStat(currentTick);
     }
 
-    public long addTierEnergy(long energy, MetaMachine machine) {
+    public long addTierEnergy(long energy, @Nullable MetaMachine machine) {
         return this.addEnergy(energy, machine);
     }
 
-    public long removeTierEnergy(long energy, MetaMachine machine) {
+    public long removeTierEnergy(long energy, @Nullable MetaMachine machine) {
         return this.removeEnergy(energy, machine);
     }
 
-    public long addEnergy(long energy, MetaMachine machine) {
+    public long addEnergy(long energy, @Nullable MetaMachine machine) {
         long change = energy;
         if (WirelessConfig.INSTANCE.isWirelessRateEnable) {
             change = Math.min(BigNumberUtils.getLongValue(this.rate), energy);
@@ -89,7 +95,7 @@ public class WirelessEnergyContainer {
         return loss.getCabinEnergy();
     }
 
-    public long removeEnergy(long energy, MetaMachine machine) {
+    public long removeEnergy(long energy, @Nullable MetaMachine machine) {
         long storageLong = BigNumberUtils.getLongValue(this.storage);
         long change = Math.min(storageLong, energy);
         if (WirelessConfig.INSTANCE.isWirelessRateEnable) {
@@ -111,7 +117,7 @@ public class WirelessEnergyContainer {
         return loss.getCabinEnergy();
     }
 
-    public BigInteger addEnergy(BigInteger energy, MetaMachine machine) {
+    public BigInteger addEnergy(BigInteger energy, @Nullable MetaMachine machine) {
         var change = energy;
         if (change.compareTo(BigInteger.ZERO) <= 0) {
             return BigInteger.ZERO;
@@ -127,7 +133,7 @@ public class WirelessEnergyContainer {
         return change;
     }
 
-    public BigInteger removeEnergy(BigInteger energy, MetaMachine machine) {
+    public BigInteger removeEnergy(BigInteger energy, @Nullable MetaMachine machine) {
         var change = this.storage.min(energy);
         if (change.compareTo(BigInteger.ZERO) <= 0) {
             return BigInteger.ZERO;
@@ -158,7 +164,7 @@ public class WirelessEnergyContainer {
         WirelessEnergySavedData.INSTANCE.setDirty(true);
     }
 
-    private LossEnergy remainingEnergy(long energy, MetaMachine machine) {
+    private LossEnergy remainingEnergy(long energy, @Nullable MetaMachine machine) {
         if (!(machine instanceof IWirelessLoss lossMachine)) {
             return new LossEnergy(energy, energy);
         }

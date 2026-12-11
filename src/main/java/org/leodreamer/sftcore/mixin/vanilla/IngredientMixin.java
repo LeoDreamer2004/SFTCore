@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.mixin.vanilla;
 
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -27,10 +29,10 @@ public abstract class IngredientMixin {
     )
     private void sftcore$testSingleItem(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
         // Vanilla has already handled null stacks, custom ingredients and empty ingredients here.
-        if (values.length == 1 && values[0] instanceof Ingredient.ItemValue value) {
-            cir.setReturnValue(stack.getItem() == value.item().getItem());
-        } else if (values.length == 1 && values[0] instanceof Ingredient.TagValue value) {
-            cir.setReturnValue(stack.is(value.tag()));
+        if (values.length == 1 && values[0] instanceof Ingredient.ItemValue(ItemStack item)) {
+            cir.setReturnValue(stack.getItem() == item.getItem());
+        } else if (values.length == 1 && values[0] instanceof Ingredient.TagValue(TagKey<Item> tag)) {
+            cir.setReturnValue(stack.is(tag));
         }
     }
 }

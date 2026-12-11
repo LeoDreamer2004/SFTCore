@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.api.misc.time;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import lombok.Getter;
 
 import java.math.BigDecimal;
@@ -8,6 +10,10 @@ import java.math.RoundingMode;
 import java.util.ArrayDeque;
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class TimeWheel {
 
     public static final int SECOND = 20;

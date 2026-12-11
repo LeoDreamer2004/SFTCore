@@ -2,6 +2,8 @@ package org.leodreamer.sftcore.mixin.gregtech.data;
 
 import com.gregtechceu.gtceu.api.registry.registrate.builder.MachineBuilder;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import net.neoforged.fml.ModContainer;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
@@ -13,6 +15,10 @@ import org.spongepowered.asm.mixin.Mixin;
 
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(value = MachineBuilder.class, remap = false)
 public abstract class MachineBuilderMixin {
 

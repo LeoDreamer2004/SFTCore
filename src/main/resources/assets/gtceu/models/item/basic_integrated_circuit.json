@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gtceu:item/basic_integrated_circuit",
+    "layer1": "sftcore:item/overlay/circuit_voltage/basic_integrated_circuit_lv"
+  }
+}

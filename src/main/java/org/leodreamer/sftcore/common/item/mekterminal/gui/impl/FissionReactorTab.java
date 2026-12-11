@@ -7,12 +7,17 @@ import org.leodreamer.sftcore.common.item.mekterminal.builder.impl.FissionReacto
 import org.leodreamer.sftcore.common.item.mekterminal.config.impl.FissionReactorConfig;
 import org.leodreamer.sftcore.common.item.mekterminal.gui.MekTerminalTab;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.layout.Flow;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public final class FissionReactorTab extends MekTerminalTab<FissionReactorBuilder> {
 

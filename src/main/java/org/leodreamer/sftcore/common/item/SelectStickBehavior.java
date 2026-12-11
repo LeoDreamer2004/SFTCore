@@ -6,12 +6,15 @@ import org.leodreamer.sftcore.common.command.DumpCommand;
 
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
 
-import org.jetbrains.annotations.NotNull;
+import javax.annotation.ParametersAreNonnullByDefault;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class SelectStickBehavior implements IInteractionItem {
 
@@ -22,7 +25,7 @@ public class SelectStickBehavior implements IInteractionItem {
     private static final String SELECT_SECOND = "item.sftcore.dump.select_stick.second";
 
     @Override
-    public @NotNull InteractionResult useOn(@NotNull UseOnContext context) {
+    public InteractionResult useOn(UseOnContext context) {
         var player = context.getPlayer();
         if (player == null) {
             return InteractionResult.PASS;

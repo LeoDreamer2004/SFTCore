@@ -1,9 +1,14 @@
 package org.leodreamer.sftcore.common.item.mekterminal.config;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 
 import java.util.function.IntSupplier;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class BoundedIntEntry {
 
     private final CompoundTag tag;

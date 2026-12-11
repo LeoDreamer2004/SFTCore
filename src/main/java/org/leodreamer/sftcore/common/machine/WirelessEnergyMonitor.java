@@ -133,7 +133,7 @@ public class WirelessEnergyMonitor extends MetaMachine implements IMuiMachine, I
     }
 
     @Override
-    public Level getMonitorLevel() {
+    public @Nullable Level getMonitorLevel() {
         return this.getLevel();
     }
 }

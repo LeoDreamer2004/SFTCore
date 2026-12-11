@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
 
 import com.simibubi.create.content.kinetics.KineticNetwork;
 import com.simibubi.create.content.kinetics.base.IRotate;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -51,22 +52,22 @@ public abstract class KineticNetworkMixin implements IKineticNetwork {
 
     @Override
     public void sftcore$addStressConsumer(
-        Level level,
-        BlockPos pos,
+        @Nullable Level level,
+        @Nullable BlockPos pos,
         float stressImpact,
         float speed,
-        IKineticConsumer consumer
+        @Nullable IKineticConsumer consumer
     ) {
         sftcore$updateStressConsumer(level, pos, stressImpact, speed, consumer);
     }
 
     @Override
     public void sftcore$updateStressConsumer(
-        Level level,
-        BlockPos pos,
+        @Nullable Level level,
+        @Nullable BlockPos pos,
         float stressImpact,
         float speed,
-        IKineticConsumer consumer
+        @Nullable IKineticConsumer consumer
     ) {
         if (level == null || level.isClientSide || pos == null || consumer == null) {
             return;
@@ -78,7 +79,7 @@ public abstract class KineticNetworkMixin implements IKineticNetwork {
     }
 
     @Override
-    public void sftcore$removeStressConsumer(Level level, BlockPos pos, boolean updateNetwork) {
+    public void sftcore$removeStressConsumer(@Nullable Level level, @Nullable BlockPos pos, boolean updateNetwork) {
         if ((level != null && level.isClientSide) || pos == null) {
             return;
         }

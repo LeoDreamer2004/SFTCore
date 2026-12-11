@@ -9,6 +9,7 @@ import org.leodreamer.sftcore.util.TeamUtils;
 import com.gregtechceu.gtceu.api.capability.IOpticalComputationProvider;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.server.MinecraftServer;
 
 import org.jetbrains.annotations.Nullable;
@@ -20,6 +21,10 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class WirelessCWUContainer implements IOpticalComputationProvider {
 
     public static boolean observed;

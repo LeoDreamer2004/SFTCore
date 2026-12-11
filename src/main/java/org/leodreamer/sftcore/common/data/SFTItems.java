@@ -25,11 +25,11 @@ import org.leodreamer.sftcore.integration.IntegrateMods;
 import org.leodreamer.sftcore.integration.ae2.item.SuperUpgradeCardItem;
 import org.leodreamer.sftcore.integration.mek.SuperUpgradeItem;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.component.ICustomDescriptionId;
+import com.gregtechceu.gtceu.client.model.item.CustomItemRendererWrapperModel;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.item.behavior.CoverPlaceBehavior;
 import com.gregtechceu.gtceu.common.item.behavior.ItemFluidContainer;
@@ -92,6 +92,10 @@ public final class SFTItems {
         .item("order", ComponentItem::new)
         .lang("%sOrder")
         .properties(p -> p.stacksTo(1))
+        .model(
+            (ctx, prov) -> prov.generated(ctx::getEntry, SFTCore.id("item/order"))
+                .customLoader(CustomItemRendererWrapperModel.Builder::begin)
+        )
         .onRegister(attach(new OrderBehavior()))
         .register();
 
@@ -119,7 +123,7 @@ public final class SFTItems {
     public static final ItemEntry<ComponentItem> WILDCARD_PATTERN = REGISTRATE
         .item("wildcard_pattern", ComponentItem::new)
         .lang("Wildcard Pattern")
-        .model(generatedModel(ResourceLocation.fromNamespaceAndPath(IntegrateMods.AE, "item/processing_pattern")))
+        .model(generatedModel(SFTCore.id("item/wildcard_pattern")))
         .properties(p -> p.stacksTo(1))
         .onRegister(attach(new WildcardPatternBehavior()))
         .register();
@@ -127,7 +131,7 @@ public final class SFTItems {
     public static final ItemEntry<ComponentItem> CREATE_ENCAPSULATION_PATTERN = REGISTRATE
         .item("create_encapsulation_pattern", ComponentItem::new)
         .lang("Create Encapsulation Pattern")
-        .model(generatedModel(ResourceLocation.fromNamespaceAndPath(IntegrateMods.AE, "item/processing_pattern")))
+        .model(generatedModel(SFTCore.id("item/create_encapsulation_pattern")))
         .properties(p -> p.stacksTo(1))
         .onRegister(attach(new CEPatternBehavior()))
         .register();
@@ -152,7 +156,7 @@ public final class SFTItems {
     public static final ItemEntry<ComponentItem> MEK_TERMINAL = REGISTRATE
         .item("mek_terminal", ComponentItem::new)
         .lang("Mekanism Terminal")
-        .model(generatedModel(GTCEu.id("item/terminal")))
+        .model(generatedModel(SFTCore.id("item/mek_terminal")))
         .properties(p -> p.stacksTo(1))
         .onRegister(attach(new MekTerminalBehavior()))
         .register();
@@ -222,6 +226,10 @@ public final class SFTItems {
     public static final ItemEntry<ComponentItem> VIRTUAL_ITEM_PROVIDER = REGISTRATE
         .item("virtual_item_provider", ComponentItem::new)
         .properties(p -> p.stacksTo(1))
+        .model(
+            (ctx, prov) -> prov.generated(ctx::getEntry, SFTCore.id("item/virtual_item_provider"))
+                .customLoader(CustomItemRendererWrapperModel.Builder::begin)
+        )
         .onRegister(attach(VirtualItemProviderBehavior.INSTANCE))
         .register();
 
@@ -296,12 +304,14 @@ final class ItemUtilities {
     }
 
     static ItemEntry<ComponentItem> registerUniversalCircuit(int tier) {
-        var name = GTValues.VN[tier].toLowerCase();
+        String name = GTValues.VN[tier].toLowerCase(Locale.ROOT);
+        String id = name + "_universal_circuit";
         return REGISTRATE
-            .item("%s_universal_circuit".formatted(name), ComponentItem::new)
+            .item(id, ComponentItem::new)
             .lang("%s §rUniversal Circuit".formatted(GTValues.VNF[tier]))
             .tag(CustomTags.CIRCUITS_ARRAY[tier])
-            .onRegister(tooltip(SFTTooltipsBuilder.of().textureComeFrom("GregTech New Horizon")::addTo))
+            .model(generatedModel(SFTCore.id("item/" + id), SFTCore.id("item/overlay/circuit_voltage/" + name)))
+            .onRegister(tooltip(SFTTooltipsBuilder.of().textureComeFrom("GregTech Odyssey")::addTo))
             .register();
     }
 

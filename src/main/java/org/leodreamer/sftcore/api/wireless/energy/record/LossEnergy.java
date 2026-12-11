@@ -1,8 +1,14 @@
 package org.leodreamer.sftcore.api.wireless.energy.record;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Data
 @AllArgsConstructor
 public class LossEnergy {

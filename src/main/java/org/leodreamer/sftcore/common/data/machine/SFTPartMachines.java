@@ -27,6 +27,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
+import com.simibubi.create.api.stress.BlockStressValues;
+import com.simibubi.create.foundation.item.KineticStats;
+import com.simibubi.create.foundation.item.TooltipModifier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
@@ -694,6 +697,11 @@ final class MachineUtilities {
                 .block(KineticMachineBlock::new)
                 .properties(BlockBehaviour.Properties::dynamicShape)
                 .properties(BlockBehaviour.Properties::noOcclusion)
+                .onRegister(
+                    block -> BlockStressValues.IMPACTS.register(
+                        block, () -> KineticInputPartMachine.getStressImpactAtBaseSpeed(tier)
+                    )
+                )
                 .register();
             definitions[tier] = builder
                 .langValue("%s Kinetic Input Box".formatted(VNF[tier]))
@@ -707,6 +715,7 @@ final class MachineUtilities {
                 .hasBER(false)
                 .transform(machine -> {
                     machine.item()
+                        .onRegister(item -> TooltipModifier.REGISTRY.register(item, new KineticStats(item.getBlock())))
                         .model((ctx, prov) -> {
                             var texturePath = GTCEu.id("block/casings/voltage/" + tierName + "/");
                             prov.withExistingParent(
@@ -834,8 +843,7 @@ final class MachineUtilities {
         );
     }
 
-    @NotNull
-    private static String getRender(int amperage) {
+    private static @NotNull String getRender(int amperage) {
         return switch (amperage) {
             case 2 -> "wireless_energy_hatch";
             case 4 -> "wireless_energy_hatch_4a";

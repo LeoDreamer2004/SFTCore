@@ -25,6 +25,15 @@ public final class SFTRecipeTypes {
     public static void init() {}
 
     // create integration
+    public static final GTRecipeTypeEntry MECHANICAL_MINER_RECIPES = register("mechanical_miner", KINETIC)
+        .setMaxIOSize(0, 1, 0, 0)
+        .UI(
+            builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW)
+                .addRecipeUIModifier(RecipeUIModifier.all(SHAFT_INFO, STRESS_INFO))
+        )
+        .setSound(GTSoundEntries.MINER)
+        .register();
+
     public static final GTRecipeTypeEntry FISHBIG_MAKER_RECIPES = register("fishbig_maker", KINETIC)
         .setMaxIOSize(9, 1, 3, 0)
         .UI(

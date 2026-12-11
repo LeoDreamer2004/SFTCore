@@ -12,12 +12,17 @@ import com.gregtechceu.gtceu.api.registry.registrate.builder.MachineBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.MultiblockMachineBuilder;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.level.ItemLike;
 
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 
 import java.util.function.UnaryOperator;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class SFTMachineBuilders {
 
     private SFTMachineBuilders() {}

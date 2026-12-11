@@ -1,12 +1,10 @@
 package org.leodreamer.sftcore.common.item.mekterminal.gui;
 
-import org.leodreamer.sftcore.common.item.MekTerminalBehavior;
 import org.leodreamer.sftcore.common.item.mekterminal.MekBuilderRegistry;
 import org.leodreamer.sftcore.common.item.mekterminal.builder.IMekMultiblockBuilder;
+import org.leodreamer.sftcore.integration.ae2.gui.AEMuiStyle;
 
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-
-import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -15,17 +13,19 @@ import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.ItemDrawable;
 import brachy.modularui.utils.Alignment;
-import brachy.modularui.utils.Color;
 import brachy.modularui.value.StringValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
 
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public abstract class MekTerminalTab<T extends IMekMultiblockBuilder> {
 
     protected final T builder;
@@ -44,24 +44,20 @@ public abstract class MekTerminalTab<T extends IMekMultiblockBuilder> {
         return new ItemDrawable(builder.clickAt());
     }
 
-    public boolean isSelected() {
-        return MekBuilderRegistry.selected(terminal).id().equals(builder.id());
-    }
-
     public void select() {
         MekBuilderRegistry.setSelected(terminal, builder);
     }
 
     public IWidget createPage() {
         return Flow.column()
-            .width(MekTerminalBehavior.PAGE_WIDTH)
-            .height(MekTerminalBehavior.PAGE_HEIGHT)
-            .padding(MekTerminalBehavior.PAGE_PADDING)
+            .width(MekTerminalUI.PAGE_WIDTH)
+            .height(MekTerminalUI.PAGE_HEIGHT)
+            .padding(MekTerminalUI.PAGE_PADDING)
             .childPadding(4)
             .crossAxisAlignment(Alignment.CrossAxis.START)
-            .background(GTGuiTextures.DISPLAY)
+            .background(AEMuiStyle.INSET)
             .child(
-                Text.of(title()).style(ChatFormatting.YELLOW, ChatFormatting.BOLD)
+                Text.of(title()).color(AEMuiStyle::textColor).shadow(false)
                     .asWidget()
                     .widthRel(1)
                     .height(16)
@@ -86,23 +82,21 @@ public abstract class MekTerminalTab<T extends IMekMultiblockBuilder> {
         return Flow.row()
             .widthRel(1)
             .height(18)
-            .child(Text.lang(label).color(0x999999).asWidget().expanded())
+            .child(Text.lang(label).color(AEMuiStyle::textColor).shadow(false).asWidget().expanded())
             .child(
-                new TextFieldWidget()
+                AEMuiStyle.textField()
                     .size(42, 16)
                     .value(new StringValue.Dynamic(value::getStringValue, value::setStringValue))
                     .setNumbers(0, 64)
                     .setTextAlignment(Alignment.Center)
-                    .setTextColor(Color.WHITE.main)
             );
     }
 
     protected IWidget wrappedText(String translationKey, int height) {
-        return new TextWidget<>(Text.lang(translationKey))
-            .width(MekTerminalBehavior.PAGE_WIDTH - MekTerminalBehavior.PAGE_PADDING * 2)
-            .maxWidth(MekTerminalBehavior.PAGE_WIDTH - MekTerminalBehavior.PAGE_PADDING * 2)
+        return new TextWidget<>(Text.lang(translationKey).color(AEMuiStyle::textColor).shadow(false))
+            .width(MekTerminalUI.PAGE_WIDTH - MekTerminalUI.PAGE_PADDING * 2)
+            .maxWidth(MekTerminalUI.PAGE_WIDTH - MekTerminalUI.PAGE_PADDING * 2)
             .height(height)
-            .textAlign(Alignment.TopLeft)
-            .color(Color.WHITE.main);
+            .textAlign(Alignment.TopLeft);
     }
 }

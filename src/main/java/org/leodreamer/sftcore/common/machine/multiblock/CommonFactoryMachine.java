@@ -34,18 +34,18 @@ import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.ModularSlot;
 import lombok.Getter;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 
-@DataGenScanned
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
+@DataGenScanned
 public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine {
 
     public static final GTRecipeTypeEntry[] AVAILABLE_RECIPES = {

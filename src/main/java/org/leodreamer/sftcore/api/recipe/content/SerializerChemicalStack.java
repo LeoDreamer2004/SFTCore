@@ -2,9 +2,15 @@ package org.leodreamer.sftcore.api.recipe.content;
 
 import com.gregtechceu.gtceu.api.recipe.content.IContentSerializer;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import com.mojang.serialization.Codec;
 import mekanism.api.chemical.ChemicalStack;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class SerializerChemicalStack implements IContentSerializer<ChemicalStack> {
 
     public static final SerializerChemicalStack INSTANCE = new SerializerChemicalStack();

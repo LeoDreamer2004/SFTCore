@@ -9,6 +9,7 @@ import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
 import org.leodreamer.sftcore.common.machine.multiblock.CommonFactoryMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalBoxMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.MechanicalMinerMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -17,6 +18,7 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.common.data.*;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 
 import appeng.core.definitions.AEBlocks;
+import com.glodblock.github.extendedae.common.EAESingletons;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import mekanism.common.registries.MekanismBlocks;
@@ -45,6 +48,41 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers.*;
 public final class SFTMultiMachines {
 
     public static void init() {}
+
+    public static final MachineEntry<MultiblockMachineDefinition> MECHANICAL_MINER = REGISTRATE
+        .multiblock("mechanical_miner", MechanicalMinerMachine::new)
+        .langValue("Mechanical Miner")
+        .rotationState(RotationState.ALL)
+        .tooltips(
+            SFTTooltipsBuilder.machine(SFTCore.id("mechanical_miner"))
+                .intro(
+                    "Kinetic input hatches continuously consume stress, even while idle.",
+                    "At least 65,536su and 128 RPM: produces 10 of one random ore every second."
+                )
+                .array()
+        )
+        .recipeType(SFTRecipeTypes.MECHANICAL_MINER_RECIPES)
+        .alwaysTryModifyRecipe(true)
+        .appearanceBlock(AllBlocks.BRASS_CASING)
+        .pattern(
+            definition -> MultiBlockFileReader.start(
+                definition, RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.RIGHT
+            )
+                .where('B', controller(definition))
+                .where(
+                    'A', blocks(AllBlocks.BRASS_CASING.get())
+                        .or(abilities(PartAbility.EXPORT_ITEMS).setMinGlobalLimited(1))
+                        .or(abilities(SFTPartAbility.INPUT_KINETIC).setMinGlobalLimited(1))
+                )
+                .where('C', blocks(EAESingletons.ASSEMBLER_MATRIX_GLASS))
+                .where('D', blocks(EAESingletons.FISHBIG))
+                .build()
+        )
+        .workableCasingModel(
+            SFTCore.id("block/casings/solid/create_brass_casing"),
+            SFTCore.id("block/machines/miner")
+        )
+        .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> FISHBIG_MAKER = REGISTRATE
         .multiblock("fishbig_maker", WorkableKineticMultiblockMachine::new)

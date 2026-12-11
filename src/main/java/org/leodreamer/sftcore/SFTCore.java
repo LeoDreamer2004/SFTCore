@@ -58,6 +58,7 @@ public class SFTCore {
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             bus.addListener(SFTClient::registerHud);
+            bus.addListener(SFTClient::registerItemExtensions);
             bus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(SFTClient::init));
         }
     }

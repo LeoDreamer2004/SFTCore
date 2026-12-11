@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.PatternSlice;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -56,6 +57,10 @@ import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class AdvancedBlockPattern {
 
     static final Direction[] FACINGS = { Direction.SOUTH, Direction.NORTH, Direction.WEST, Direction.EAST, Direction.UP,
@@ -106,7 +111,7 @@ public class AdvancedBlockPattern {
         for (int i = 0; i < slices.length; i++) {
             int min = slices[i].getMinRepeats();
             int max = slices[i].getMaxRepeats();
-            repeat[i] = min != max ? Math.max(min, Math.min(max, autoBuildSetting.getRepeatCount())) : min;
+            repeat[i] = min != max ? Math.clamp(autoBuildSetting.getRepeatCount(), min, max) : min;
         }
         var meStorage = autoBuildSetting.isUseAEMode() ? findFirstAETerminalStorage(player) : null;
         var itemEntities = new ArrayList<ItemEntity>();
@@ -129,12 +134,10 @@ public class AdvancedBlockPattern {
                 for (int row = 0; row < dimensions[1]; row++) {
                     for (int column = 0; column < dimensions[2]; column++) {
                         var predicate = pattern.getPredicates().get(slice.charAt(row, column));
-                        if (predicate != null) {
-                            checkPredicate(
-                                player, level, centerPos, controller, blockPos.immutable(), predicate, currentBlockInfo,
-                                globalCount, layerCount, blocks, posset, itemEntities, meStorage, autoBuildSetting
-                            );
-                        }
+                        checkPredicate(
+                            player, level, centerPos, controller, blockPos.immutable(), predicate, currentBlockInfo,
+                            globalCount, layerCount, blocks, posset, itemEntities, meStorage, autoBuildSetting
+                        );
                         blockPos.move(columnDirection);
                     }
                     rowStart.move(rowDirection);
@@ -253,7 +256,7 @@ public class AdvancedBlockPattern {
         if (fluidKeys.isEmpty()) {
             return;
         }
-        var key = fluidKeys.get(0);
+        var key = fluidKeys.getFirst();
         if (
             player.getAbilities().instabuild || meStorage != null &&
                 meStorage.extract(key, 1000, Actionable.MODULATE, IActionSource.ofPlayer(player)) == 1000
@@ -355,7 +358,7 @@ public class AdvancedBlockPattern {
 
     private Block[] getCandidates(BasePredicate subPredicate) {
         var candidates = subPredicate.getCandidates();
-        if (candidates == null || candidates.isEmpty()) {
+        if (candidates.isEmpty()) {
             return new Block[0];
         }
         return candidates.stream().map(info -> info.getBlockState().getBlock()).toArray(Block[]::new);
@@ -476,7 +479,7 @@ public class AdvancedBlockPattern {
     }
 
     private void resetFacing(
-        BlockPos pos, BlockState blockState, Direction facing, BiPredicate<BlockPos, Direction> checker,
+        BlockPos pos, BlockState blockState, @Nullable Direction facing, BiPredicate<BlockPos, Direction> checker,
         Consumer<BlockState> consumer
     ) {
         if (blockState.hasProperty(BlockStateProperties.FACING)) {

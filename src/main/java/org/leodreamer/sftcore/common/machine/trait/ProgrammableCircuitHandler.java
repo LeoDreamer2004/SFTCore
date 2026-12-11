@@ -10,12 +10,14 @@ import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
+import com.gregtechceu.gtceu.common.machine.trait.ItemHandlerProxyTrait;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import lombok.Setter;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import java.util.Collections;
 import java.util.List;
@@ -46,6 +48,60 @@ public class ProgrammableCircuitHandler extends NotifiableItemStackHandler {
             }
             circuitSlot.notifyListeners();
         });
+    }
+
+    public static ItemHandlerProxyTrait createInput(ProgrammableCircuitSlotTrait circuitSlot) {
+        return new ItemHandlerProxyTrait(IO.IN).setProxy(new CircuitInput(circuitSlot));
+    }
+
+    private record CircuitInput(ProgrammableCircuitSlotTrait circuitSlot) implements IItemHandlerModifiable {
+
+        @Override
+        public int getSlots() {
+            return 1;
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public void setStackInSlot(int slot, ItemStack stack) {
+            insertItem(slot, stack, false);
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            if (!isItemValid(slot, stack)) {
+                return stack;
+            }
+            if (!simulate) {
+                circuitSlot.storage.setStackInSlot(0, VirtualItemProviderBehavior.getVirtualItem(stack));
+            }
+            return stack.copyWithCount(stack.getCount() - 1);
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            if (
+                !circuitSlot.isEnabled() || !canProgram(circuitSlot.getMachine()) ||
+                    !stack.is(SFTItems.VIRTUAL_ITEM_PROVIDER.get())
+            ) {
+                return false;
+            }
+            return !VirtualItemProviderBehavior.getVirtualItem(stack).isEmpty();
+        }
     }
 
     @Override
@@ -85,7 +141,7 @@ public class ProgrammableCircuitHandler extends NotifiableItemStackHandler {
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (!stack.is(SFTItems.VIRTUAL_ITEM_PROVIDER.get()) || !canProgram()) {
+            if (!stack.is(SFTItems.VIRTUAL_ITEM_PROVIDER.get()) || !canProgram(machine)) {
                 return stack;
             }
             var virtualItem = VirtualItemProviderBehavior.getVirtualItem(stack);
@@ -98,21 +154,21 @@ public class ProgrammableCircuitHandler extends NotifiableItemStackHandler {
             return ItemStack.EMPTY;
         }
 
-        private boolean canProgram() {
-            if (!(machine instanceof SimpleTieredMachine tieredMachine)) {
-                return true;
-            }
-            for (var cover : tieredMachine.getCoverContainer().getCovers()) {
-                if (cover instanceof ProgrammableCover) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
             return simulate ? super.extractItem(slot, amount, true) : ItemStack.EMPTY;
         }
+    }
+
+    private static boolean canProgram(MetaMachine machine) {
+        if (!(machine instanceof SimpleTieredMachine tieredMachine)) {
+            return true;
+        }
+        for (var cover : tieredMachine.getCoverContainer().getCovers()) {
+            if (cover instanceof ProgrammableCover) {
+                return true;
+            }
+        }
+        return false;
     }
 }

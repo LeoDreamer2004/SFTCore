@@ -2,11 +2,17 @@ package org.leodreamer.sftcore.api.recipe.content;
 
 import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.AbstractMapIngredient;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 
 import mekanism.api.MekanismAPI;
 import mekanism.api.chemical.Chemical;
+import org.jetbrains.annotations.Nullable;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class MapChemicalStackIngredient extends AbstractMapIngredient {
 
     private final ResourceLocation chemicalId;
@@ -21,7 +27,7 @@ public final class MapChemicalStackIngredient extends AbstractMapIngredient {
     }
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(@Nullable Object obj) {
         if (!super.equals(obj)) {
             return false;
         }

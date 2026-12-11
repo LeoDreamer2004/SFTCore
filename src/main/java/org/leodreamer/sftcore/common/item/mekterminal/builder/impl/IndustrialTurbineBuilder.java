@@ -9,6 +9,7 @@ import org.leodreamer.sftcore.common.item.mekterminal.builder.ICubeShapedBuilder
 import org.leodreamer.sftcore.common.item.mekterminal.builder.ISimpleRelativePosition;
 import org.leodreamer.sftcore.common.item.mekterminal.config.impl.IndustrialTurbineConfig;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -16,6 +17,10 @@ import net.minecraft.world.level.block.Block;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class IndustrialTurbineBuilder
     implements ISimpleRelativePosition, ICubeShapedBuilder {
 

@@ -7,12 +7,17 @@ import org.leodreamer.sftcore.common.item.mekterminal.builder.ICubeShapedBuilder
 import org.leodreamer.sftcore.common.item.mekterminal.builder.ISidedControllerRelativePosition;
 import org.leodreamer.sftcore.common.item.mekterminal.config.impl.ThermalEvaporationConfig;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 import mekanism.common.registries.MekanismBlocks;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class ThermalEvaporationBuilder implements ISidedControllerRelativePosition, ICubeShapedBuilder {
 

@@ -241,7 +241,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
             return List.of();
         }
 
-        return WildcardPatternLogic.on(stack, getLevel().registryAccess())
+        return WildcardPatternLogic.on(stack)
             .generateAllPatterns(getLevel(), true)
             .toList();
     }
