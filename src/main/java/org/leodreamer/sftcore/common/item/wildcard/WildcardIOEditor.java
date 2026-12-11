@@ -31,10 +31,10 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public final class WildcardIOEditor {
 
-    @RegisterLanguage("Create an ingredient with a fixed item")
+    @RegisterLanguage("Add a fixed item or fluid ingredient shared by all generated recipes.")
     public static final String ADD_SINGLE_TOOLTIP = "item.sftcore.wildcard_pattern.ui.io.add_single";
 
-    @RegisterLanguage("Create an ingredient with the GT tag")
+    @RegisterLanguage("Add a wildcard tag to generate one recipe per matching material.")
     public static final String ADD_TAG_TOOLTIP = "item.sftcore.wildcard_pattern.ui.io.add_tag";
 
     @RegisterLanguage("Input Configuration")
@@ -63,6 +63,10 @@ public final class WildcardIOEditor {
 
     public List<WildcardIOComponent> getComponents() {
         return components.stream().map(WildcardIOComponent::copy).toList();
+    }
+
+    public boolean hasWildcardTag() {
+        return components.stream().anyMatch(component -> component instanceof TagIOComponent && !component.isEmpty());
     }
 
     public void removeEmpty() {

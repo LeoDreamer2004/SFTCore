@@ -21,6 +21,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -112,6 +114,7 @@ public record WildcardPatternData(
                     return null;
                 }
                 if (catalyst) {
+                    // for catalyst, use the virtual item provider
                     if (!(stack.what() instanceof AEItemKey item)) {
                         return null;
                     }
@@ -121,6 +124,7 @@ public record WildcardPatternData(
                     VirtualItemProviderBehavior.markVirtualItem(virtual);
                     components.add(new SimpleIOComponent(new GenericStack(AEItemKey.of(virtual), stack.amount())));
                 } else {
+                    // try to use tag first
                     var tag = GenericGTTag.fromKey(stack.what());
                     components.add(
                         tag.equals(GenericGTTag.EMPTY) ? new SimpleIOComponent(stack) :
@@ -151,11 +155,11 @@ public record WildcardPatternData(
     private static @Nullable ItemStack readItemStack(Ingredient ingredient) {
         if (!ingredient.isCustom()) {
             for (var value : ingredient.getValues()) {
-                if (value instanceof Ingredient.ItemValue item && !item.item().isEmpty()) {
-                    return item.item();
+                if (value instanceof Ingredient.ItemValue(ItemStack item) && !item.isEmpty()) {
+                    return item;
                 }
-                if (value instanceof Ingredient.TagValue tag) {
-                    for (var item : BuiltInRegistries.ITEM.getTagOrEmpty(tag.tag())) {
+                if (value instanceof Ingredient.TagValue(TagKey<Item> tag)) {
+                    for (var item : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
                         return new ItemStack(item);
                     }
                 }

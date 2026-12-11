@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import appeng.api.crafting.PatternDetailsHelper;
 import appeng.client.gui.Icon;
 import appeng.core.definitions.AEItems;
 import brachy.modularui.api.drawable.Text;
@@ -28,10 +29,12 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.SingleChildWidget;
 import brachy.modularui.widgets.ItemDisplayWidget;
 import brachy.modularui.widgets.ListWidget;
+import brachy.modularui.widgets.SlotGroupWidget;
 import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.ModularSlot;
+import brachy.modularui.widgets.slot.SlotGroup;
 
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -87,7 +90,9 @@ public class CEPatternUIProvider {
         this.stack = stack;
         this.onSave = onSave;
         this.data = CEPatternData.read(stack);
-        this.inputInventory.setFilter(AEItems.BLANK_PATTERN::is);
+        this.inputInventory.setFilter(
+            item -> AEItems.BLANK_PATTERN.is(item) || PatternDetailsHelper.isEncodedPattern(item)
+        );
     }
 
     public ModularPanel<?> buildUI(PanelSyncManager syncManager) {
@@ -99,7 +104,7 @@ public class CEPatternUIProvider {
             syncManager.addOpenListener(player -> sendData(syncManager));
         }
 
-        return ModularPanel.defaultPanel(PANEL_NAME, 230, 196)
+        return ModularPanel.defaultPanel(PANEL_NAME, 230, 276)
             .background(AEMuiStyle.PANEL)
             .child(
                 Flow.column()
@@ -114,6 +119,13 @@ public class CEPatternUIProvider {
                     .child(createRecipeIdRow(syncManager))
                     .child(recipeList)
                     .child(createGenerateRow(syncManager))
+                    .child(
+                        SlotGroupWidget.playerInventory(
+                            false, (index, slot) -> slot
+                                .background(AEMuiStyle.SLOT).disableHoverBackground()
+                        )
+                            .horizontalCenter().disableSortButtons()
+                    )
             );
     }
 
@@ -199,7 +211,6 @@ public class CEPatternUIProvider {
         var id = data.recipeIds().get(index);
         var recipe = CERecipeStep.fromId(id, level).orElse(null);
         var icon = recipe == null ? SFTItems.CREATE_ENCAPSULATION_PATTERN.asStack() : recipe.machineIcon().copy();
-        var description = recipe == null ? id.toString() : CEPatternTooltips.describeStep(recipe);
         var multiplier = new StringValue.Dynamic(
             () -> Integer.toString(data.multipliers().get(index)),
             text -> syncManager.callSyncedAction(SET_MULTIPLIER_ACTION, buf -> {
@@ -236,7 +247,12 @@ public class CEPatternUIProvider {
             )
             .child(
                 AEMuiStyle.button(32, Text.lang(VIEW).scale(0.8f), () -> CEPatternJeiViewer.openRecipe(id))
-                    .tooltip(new RichTooltip().addLine(Text.str(description)))
+                    .tooltip(
+                        recipe == null ? new RichTooltip().addLine(Component.literal(id.toString())) :
+                            new RichTooltip().addDrawableLine(
+                                CEPatternRecipePreview.create(recipe, () -> data.multipliers().get(index))
+                            )
+                    )
             )
             .child(
                 AEMuiStyle.button(
@@ -247,6 +263,9 @@ public class CEPatternUIProvider {
     }
 
     private IWidget createGenerateRow(PanelSyncManager syncManager) {
+        var patternSlots = new SlotGroup("ce_patterns", 2);
+        syncManager.registerSlotGroup(patternSlots);
+        var patternIcon = AEMuiStyle.icon(Icon.BACKGROUND_BLANK_PATTERN).asIcon().size(16);
         return Flow.row()
             .widthRel(1)
             .height(26)
@@ -255,19 +274,17 @@ public class CEPatternUIProvider {
             .child(Text.lang(GENERATE).color(AEMuiStyle::textColor).shadow(false).asWidget().width(68))
             .child(
                 new ItemSlot()
-                    .slot(new ModularSlot(inputInventory, 0).accessibility(true, true))
-                    .background(AEMuiStyle.SLOT).disableHoverBackground()
+                    .slot(new ModularSlot(inputInventory, 0).slotGroup(patternSlots))
+                    .background(AEMuiStyle.SLOT, (context, x, y, width, height, theme) -> {
+                        if (inputInventory.getStackInSlot(0).isEmpty()) {
+                            patternIcon.draw(context, x, y, width, height, theme);
+                        }
+                    }).disableHoverBackground()
             )
             .child(AEMuiStyle.icon(Icon.ARROW_RIGHT).asWidget().size(16))
             .child(
                 new ItemSlot()
-                    .slot(new ModularSlot(outputInventory, 0) {
-
-                        @Override
-                        public boolean mayPlace(ItemStack stack) {
-                            return false;
-                        }
-                    }.accessibility(false, true))
+                    .slot(new ModularSlot(outputInventory, 0).accessibility(false, true).slotGroup(patternSlots))
                     .background(AEMuiStyle.SLOT).disableHoverBackground()
             )
             .child(
@@ -304,7 +321,7 @@ public class CEPatternUIProvider {
         }
 
         var input = inputInventory.getStackInSlot(0);
-        if (!AEItems.BLANK_PATTERN.is(input)) {
+        if (input.isEmpty() || !inputInventory.isItemValid(0, input)) {
             return;
         }
 
@@ -317,8 +334,7 @@ public class CEPatternUIProvider {
         }
 
         outputInventory.insertItem(0, encoded, false);
-        input.shrink(1);
-        inputInventory.setStackInSlot(0, input);
+        inputInventory.extractItem(0, 1, false);
     }
 
     private void commit(PanelSyncManager syncManager) {

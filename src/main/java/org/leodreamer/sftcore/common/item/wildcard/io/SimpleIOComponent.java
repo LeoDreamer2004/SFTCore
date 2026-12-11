@@ -34,7 +34,7 @@ public final class SimpleIOComponent extends WildcardIOComponent {
         )
     ).xmap(stack -> new SimpleIOComponent(stack.orElse(null)), component -> Optional.ofNullable(component.getStack()));
 
-    @RegisterLanguage("Single")
+    @RegisterLanguage("Add Fixed Entry")
     public static final String LABEL = "item.sftcore.wildcard_pattern.ui.io.single";
 
     @RegisterLanguage("Empty")

@@ -48,7 +48,7 @@ public final class TagIOComponent extends WildcardIOComponent {
         return valid ? DataResult.success(component) : DataResult.error(() -> "Unknown wildcard tag: " + tag.value());
     });
 
-    @RegisterLanguage("Tag")
+    @RegisterLanguage("Add Wildcard Tag")
     public static final String LABEL = "item.sftcore.wildcard_pattern.ui.io.tag";
 
     private GenericGTTag tag;

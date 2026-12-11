@@ -1,12 +1,14 @@
 package org.leodreamer.sftcore.common.data.machine;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
 import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
 import org.leodreamer.sftcore.api.pattern.MultiBlockFileReader;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.data.machine.ui.SFTMachineDisplays;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
+import org.leodreamer.sftcore.common.item.cepattern.CECompiledRecipe;
 import org.leodreamer.sftcore.common.machine.multiblock.CommonFactoryMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalBoxMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalMinerMachine;
@@ -129,6 +131,19 @@ public final class SFTMultiMachines {
     public static final MachineEntry<MultiblockMachineDefinition> MECHANICAL_BOX = REGISTRATE
         .multiblock("mechanical_box", MechanicalBoxMachine::new)
         .rotationState(RotationState.ALL)
+        .transform(
+            SFTMachineBuilders.tooltips(
+                tips -> tips
+                    .tip("Combines multiple Create recipe steps into one operation.")
+                    .intro(
+                        "Put Create Encapsulation Patterns in the Mechanical Pattern Hatch.",
+                        "Supply at least %s RPM through a Kinetic Input Box."
+                            .formatted(KineticRecipeHelper.format(CECompiledRecipe.REQUIRED_RPM)),
+                        "Each step adds %s SU times its multiplier."
+                            .formatted(KineticRecipeHelper.format(CECompiledRecipe.STRESS_PER_STEP))
+                    )
+            )
+        )
         .recipeType(SFTRecipeTypes.MECHANICAL_BOX_RECIPES)
         .appearanceBlock(AllBlocks.BRASS_CASING)
         .pattern(

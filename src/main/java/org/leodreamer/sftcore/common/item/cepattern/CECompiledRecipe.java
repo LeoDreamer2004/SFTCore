@@ -20,8 +20,6 @@ import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import appeng.crafting.pattern.AEProcessingPattern;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
-import lombok.Getter;
-import lombok.experimental.Accessors;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -39,8 +37,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
  */
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-@Accessors(fluent = true)
-@Getter
 public final class CECompiledRecipe {
 
     public static final float REQUIRED_RPM = 64.0F;
@@ -71,7 +67,7 @@ public final class CECompiledRecipe {
         }
     }
 
-    public boolean isEmpty() {
+    private boolean isEmpty() {
         return itemInputs.isEmpty() && itemOutputs.isEmpty() && chancedItemOutputs.isEmpty() &&
             fluidInputs.isEmpty() && fluidOutputs.isEmpty();
     }
@@ -298,5 +294,5 @@ public final class CECompiledRecipe {
         return builder.build();
     }
 
-    record ChancedItemOutput(ItemStack stack, int chance) {}
+    private record ChancedItemOutput(ItemStack stack, int chance) {}
 }

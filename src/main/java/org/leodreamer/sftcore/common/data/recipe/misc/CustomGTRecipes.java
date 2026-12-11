@@ -105,7 +105,7 @@ public final class CustomGTRecipes {
 
         SFTRecipeBuilder.of("mechanical_miner", FISHBIG_MAKER_RECIPES)
             .inputItems(SFTSingleMachines.ORE_REPLICATOR, 4)
-            .inputItems(ELECTRIC_PUMP_LV, 2)
+            .inputItems(MekanismItems.TELEPORTATION_CORE, 2)
             .inputItems(MekanismItems.REFINED_OBSIDIAN_INGOT, 16)
             .input(FluidRecipeCapability.CAP, PotionFluidHandler.potionIngredient(Potions.STRENGTH, 8000))
             .outputItems(SFTMultiMachines.MECHANICAL_MINER)

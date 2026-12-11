@@ -30,6 +30,15 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public class WildcardPatternBehavior implements IItemUIHolder, IAddInformation {
 
+    @RegisterLanguage("Expands GT material tags into a processing pattern for each matching material.")
+    private static final String DESCRIPTION_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.description";
+
+    @RegisterLanguage("Right-click to edit inputs, outputs, and the material blacklist.")
+    private static final String EDIT_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.edit";
+
+    @RegisterLanguage("Use in an ME Pattern Provider or Wildcard ME Pattern Buffer.")
+    private static final String USAGE_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.usage";
+
     @RegisterLanguage("Input: ")
     private static final String INPUT_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.input";
 
@@ -59,6 +68,10 @@ public class WildcardPatternBehavior implements IItemUIHolder, IAddInformation {
     public void appendHoverText(
         ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag isAdvanced
     ) {
+        tooltipComponents.add(Component.translatable(DESCRIPTION_TOOLTIP).withStyle(ChatFormatting.GRAY));
+        tooltipComponents.add(Component.translatable(EDIT_TOOLTIP).withStyle(ChatFormatting.GRAY));
+        tooltipComponents.add(Component.translatable(USAGE_TOOLTIP).withStyle(ChatFormatting.GRAY));
+
         var data = WildcardPatternLogic.on(stack).getData();
         for (var input : data.inputs()) {
             tooltipComponents.add(

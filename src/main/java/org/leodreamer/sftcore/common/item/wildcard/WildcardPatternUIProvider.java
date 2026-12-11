@@ -7,7 +7,9 @@ import org.leodreamer.sftcore.integration.ae2.gui.AEMuiStyle;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.api.drawable.IDrawable;
@@ -21,6 +23,7 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.SingleChildWidget;
 import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.layout.Flow;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.function.Consumer;
 
@@ -52,6 +55,9 @@ public class WildcardPatternUIProvider implements IItemUIHolder {
 
     @RegisterLanguage("Save")
     public static final String SAVE_LABEL = "item.sftcore.wildcard_pattern.ui.save";
+
+    @RegisterLanguage("Inputs and outputs must each contain at least one wildcard tag!")
+    private static final String TAG_REQUIRED = "item.sftcore.wildcard_pattern.ui.tag_required";
 
     public WildcardPatternUIProvider(ItemStack stack, Consumer<ItemStack> onSave) {
         this.stack = stack;
@@ -124,8 +130,42 @@ public class WildcardPatternUIProvider implements IItemUIHolder {
         input = new WildcardIOEditor(COLUMN_WIDTH);
         output = new WildcardIOEditor(COLUMN_WIDTH);
 
-        Runnable saveAction = () -> {
-            if (initialized) {
+        var editor = Flow.row().name(EDITOR_NAME).coverChildren().childPadding(COLUMN_GAP)
+            .child(input.createWidget(WildcardIOEditor.INPUT_TITLE))
+            .child(output.createWidget(WildcardIOEditor.OUTPUT_TITLE))
+            .setEnabledIf(widget -> initialized);
+        var footer = Flow.row().width(CONTENT_WIDTH).height(18)
+            .mainAxisAlignment(Alignment.MainAxis.CENTER)
+            .child(createSaveButton(syncManager));
+        panel.background(IDrawable.EMPTY)
+            .disableHoverBackground()
+            .child(page.child(mainPage.child(preview.createWidget()).child(editor).child(footer)))
+            .coverChildren();
+        return panel;
+    }
+
+    private boolean canSave() {
+        return initialized && input.hasWildcardTag() && output.hasWildcardTag();
+    }
+
+    private ButtonWidget<?> createSaveButton(PanelSyncManager syncManager) {
+        return new ButtonWidget<>()
+            .size(80, 18)
+            .overlay(Text.lang(SAVE_LABEL).scale(0.8f).color(() -> canSave() ? 0xFFFFFFFF : 0xFFA0A0A0))
+            .background(
+                (context, x, y, width, height, theme) -> (canSave() ? AEMuiStyle.BUTTON : AEMuiStyle.BUTTON_DISABLED)
+                    .draw(context, x, y, width, height, theme)
+            )
+            .hoverBackground(
+                (
+                    context, x, y, width, height, theme
+                ) -> (canSave() ? AEMuiStyle.BUTTON_HOVERED : AEMuiStyle.BUTTON_DISABLED)
+                    .draw(context, x, y, width, height, theme)
+            )
+            .onMousePressed((context, button) -> {
+                if (button != InputConstants.MOUSE_BUTTON_LEFT || !canSave()) {
+                    return false;
+                }
                 var data = new WildcardPatternData(
                     input.getComponents(), output.getComponents(), logic.getData().blacklist()
                 );
@@ -133,23 +173,14 @@ public class WildcardPatternUIProvider implements IItemUIHolder {
                     .callSyncedAction(SAVE_ACTION, buffer -> WildcardPatternData.STREAM_CODEC.encode(buffer, data));
                 input.removeEmpty();
                 output.removeEmpty();
-            }
-        };
-        var editor = Flow.row().name(EDITOR_NAME).coverChildren().childPadding(COLUMN_GAP)
-            .child(input.createWidget(WildcardIOEditor.INPUT_TITLE))
-            .child(output.createWidget(WildcardIOEditor.OUTPUT_TITLE))
-            .setEnabledIf(widget -> initialized);
-        var footer = Flow.row().width(CONTENT_WIDTH).height(18)
-            .mainAxisAlignment(Alignment.MainAxis.CENTER)
-            .child(
-                createButton(80, Text.lang(SAVE_LABEL).scale(0.8f), saveAction)
-                    .setEnabledIf(widget -> initialized)
-            );
-        panel.background(IDrawable.EMPTY)
-            .disableHoverBackground()
-            .child(page.child(mainPage.child(preview.createWidget()).child(editor).child(footer)))
-            .coverChildren();
-        return panel;
+                return true;
+            })
+            .tooltipAutoUpdate(true)
+            .tooltipDynamic(tooltip -> {
+                if (!canSave()) {
+                    tooltip.addLine(Component.translatable(TAG_REQUIRED).withStyle(ChatFormatting.RED));
+                }
+            });
     }
 
     private static void showPage(SingleChildWidget<?> page, IWidget content) {

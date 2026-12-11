@@ -16,8 +16,11 @@ import net.minecraft.network.chat.Component;
 import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
 import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
+import brachy.modularui.integration.recipeviewer.entry.EntryList;
 import brachy.modularui.widgets.SlotGroupWidget;
 import mekanism.api.chemical.ChemicalStack;
+
+import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -61,7 +64,10 @@ public final class ChemicalRecipeUI {
         if (widget instanceof RecipeViewerSlotWidget<?, ?> slot) {
             @SuppressWarnings("unchecked")
             var chemicalSlot = (RecipeViewerSlotWidget<ChemicalStack, ?>) slot;
-            chemicalSlot.value(ChemicalRecipeCapability.CAP.of(content.content()))
+            // MUI defaults custom ingredient entries to an item-slot background when setting their value.
+            var background = chemicalSlot.getBackground();
+            chemicalSlot.value(new ChemicalEntryList(ChemicalRecipeCapability.CAP.of(content.content())))
+                .background(background == null ? GuiTextures.SLOT_FLUID : background)
                 .overlay(new ContentOverlay(content, perTick));
             chemicalSlot.chance((float) content.chance() / content.maxChance());
             chemicalSlot.recipeSlotRole(
@@ -82,7 +88,7 @@ public final class ChemicalRecipeUI {
 
     private static RecipeViewerSlotWidget<ChemicalStack, ?> createSlot(GTRecipeTypeUILayout layout, IO io, int index) {
         return RecipeViewerSlotWidget.create(ChemicalStack.class)
-            .value(ChemicalStack.EMPTY)
+            .value(new ChemicalEntryList(ChemicalStack.EMPTY))
             .size(18)
             .recipeSlotRole(io == IO.IN ? RecipeSlotRole.INPUT : RecipeSlotRole.OUTPUT)
             .background(
@@ -98,5 +104,23 @@ public final class ChemicalRecipeUI {
         return builder
             .setRecipeViewerLayoutCapabilityLayoutBuilder(ChemicalRecipeCapability.CAP, LAYOUT)
             .setCapabilityContentBuilder(ChemicalRecipeCapability.CAP, CONTENT);
+    }
+
+    private record ChemicalEntryList(ChemicalStack stack) implements EntryList<ChemicalStack> {
+
+        @Override
+        public List<ChemicalStack> getStacks() {
+            return stack.isEmpty() ? List.of() : List.of(stack);
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return stack.isEmpty();
+        }
+
+        @Override
+        public Class<ChemicalStack> getType() {
+            return ChemicalStack.class;
+        }
     }
 }
