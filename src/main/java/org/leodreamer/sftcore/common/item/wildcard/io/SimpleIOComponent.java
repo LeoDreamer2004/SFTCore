@@ -12,7 +12,6 @@ import net.minecraft.util.ExtraCodecs;
 
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
-import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import org.jetbrains.annotations.Nullable;
@@ -61,11 +60,6 @@ public final class SimpleIOComponent extends WildcardIOComponent {
     @Override
     protected @Nullable AEKey createSample() {
         return key;
-    }
-
-    @Override
-    protected void addLineContent(Flow row) {
-        addAmountField(row, 80);
     }
 
     @Override

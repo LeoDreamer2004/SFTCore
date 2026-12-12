@@ -14,7 +14,7 @@ public class SFTConfig {
         .define("keepDistinct", true);
     private static final ModConfigSpec.DoubleValue DURATION_MULTIPLIER = BUILDER
         .comment("Duration Multiplier for GT Machines")
-        .defineInRange("durationMultiplier", 0.33, 0.1, 1);
+        .defineInRange("durationMultiplier", 1.0 / 3, 0.1, 1);
 
     public static ModConfigSpec SPEC = BUILDER.build();
     public static boolean keepDistinct;

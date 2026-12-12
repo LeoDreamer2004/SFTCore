@@ -51,32 +51,36 @@ public class ExportOnlyAEChemicalList extends NotifiableChemicalTank implements 
     public void syncFromME(MEStorage network, IActionSource actionSource) {
         for (var slot : inventory) {
             var exceed = slot.exceedStack();
-            if (exceed != null) {
-                long inserted = network.insert(
-                    exceed.what(),
-                    exceed.amount(),
-                    Actionable.MODULATE,
-                    actionSource
-                );
+            if (exceed == null) {
+                continue;
+            }
 
-                if (inserted > 0) {
-                    slot.drainGeneric(inserted, Action.EXECUTE);
-                    continue;
-                }
+            long inserted = network.insert(
+                exceed.what(),
+                exceed.amount(),
+                Actionable.MODULATE,
+                actionSource
+            );
+
+            if (inserted > 0) {
+                slot.drainGeneric(inserted, Action.EXECUTE);
+                continue;
             }
 
             var request = slot.requestStack();
-            if (request != null) {
-                long extracted = network.extract(
-                    request.what(),
-                    request.amount(),
-                    Actionable.MODULATE,
-                    actionSource
-                );
+            if (request == null) {
+                continue;
+            }
 
-                if (extracted > 0) {
-                    slot.addStack(new GenericStack(request.what(), extracted));
-                }
+            long extracted = network.extract(
+                request.what(),
+                request.amount(),
+                Actionable.MODULATE,
+                actionSource
+            );
+
+            if (extracted > 0) {
+                slot.addStack(new GenericStack(request.what(), extracted));
             }
         }
     }

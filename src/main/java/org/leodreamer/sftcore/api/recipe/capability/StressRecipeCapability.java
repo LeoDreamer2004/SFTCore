@@ -20,8 +20,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public class StressRecipeCapability extends RecipeCapability<Float> {
 
-    @RegisterLanguage("stress")
-    private static final String NAME = "recipe.capability.su.name";
+    @RegisterLanguage("Stress")
+    private static final String NAME = "recipe_capability.sftcore.su";
 
     public static final StressRecipeCapability CAP = new StressRecipeCapability();
 

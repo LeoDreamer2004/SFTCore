@@ -36,7 +36,7 @@ public class WirelessCWUProvider implements IBlockComponentProvider, IServerData
     @RegisterLanguage("Total CWU: %s CWU")
     private static final String TOOLTIP_CWU = "config.jade.plugin_sftcore.wireless_cwu_hatch_provider.tooltip.1";
 
-    @RegisterLanguage("No owner.")
+    @RegisterLanguage("No owner")
     private static final String TOOLTIP_1 = "sftcore.jade.wireless_cwu.no_owner";
 
     @RegisterLanguage("Bind to: %s")

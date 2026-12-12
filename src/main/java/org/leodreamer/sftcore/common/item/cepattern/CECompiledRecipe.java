@@ -20,8 +20,11 @@ import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import appeng.crafting.pattern.AEProcessingPattern;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
+import lombok.AccessLevel;
+import lombok.Getter;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,15 +43,24 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public final class CECompiledRecipe {
 
     public static final float REQUIRED_RPM = 64.0F;
-    public static final float STRESS_PER_STEP = 2048.0F;
+    public static final float STRESS_PER_STEP = 1024.0F;
 
-    private final Map<AEItemKey, SizedIngredient> itemInputs = new LinkedHashMap<>();
+    @Getter(AccessLevel.PACKAGE)
+    private final Map<Ingredient, SizedIngredient> itemInputs = new LinkedHashMap<>();
+    @Getter(AccessLevel.PACKAGE)
     private final Map<AEItemKey, ItemStack> itemOutputs = new LinkedHashMap<>();
+    @Getter(AccessLevel.PACKAGE)
     private final List<ChancedItemOutput> chancedItemOutputs = new ArrayList<>();
-    private final Map<AEFluidKey, SizedFluidIngredient> fluidInputs = new LinkedHashMap<>();
+    @Getter(AccessLevel.PACKAGE)
+    private final Map<FluidIngredient, SizedFluidIngredient> fluidInputs = new LinkedHashMap<>();
+    @Getter(AccessLevel.PACKAGE)
     private final Map<AEFluidKey, FluidStack> fluidOutputs = new LinkedHashMap<>();
     private int duration;
     private int weightedSteps;
+
+    CECompiledRecipe(CERecipeStep recipe) {
+        addRecipe(recipe, 1);
+    }
 
     public CECompiledRecipe(Level level, CEPatternData data) {
         for (int i = 0; i < data.size(); i++) {
@@ -57,14 +69,20 @@ public final class CECompiledRecipe {
                 continue;
             }
 
-            int multiplier = data.multipliers().get(i);
-            weightedSteps += multiplier;
-            duration += Math.max(1, recipe.duration()) * multiplier;
-            recipe.itemInputs().forEach(ingredient -> consumeItem(ingredient, multiplier));
-            recipe.fluidInputs().forEach(ingredient -> consumeFluid(ingredient, multiplier));
-            recipe.itemOutputs().forEach(output -> produceItem(output, multiplier));
-            recipe.fluidOutputs().forEach(stack -> produceFluid(stack, multiplier));
+            addRecipe(recipe, data.multipliers().get(i));
         }
+        // Only guaranteed outputs can cancel inputs, regardless of recipe insertion order.
+        cancelIntermediateItems();
+        cancelIntermediateFluids();
+    }
+
+    private void addRecipe(CERecipeStep recipe, int multiplier) {
+        weightedSteps += multiplier;
+        duration += Math.max(1, recipe.duration()) * multiplier;
+        recipe.itemInputs().forEach(ingredient -> addItemInput(ingredient, multiplier));
+        recipe.fluidInputs().forEach(ingredient -> addFluidInput(ingredient, multiplier));
+        recipe.itemOutputs().forEach(output -> addItemOutput(output, multiplier));
+        recipe.fluidOutputs().forEach(stack -> addFluidOutput(stack, multiplier));
     }
 
     private boolean isEmpty() {
@@ -74,88 +92,36 @@ public final class CECompiledRecipe {
 
     // --- IO ---
 
-    private void consumeItem(Ingredient ingredient, int multiplier) {
-        if (ingredient.isEmpty()) {
+    private void addItemInput(SizedIngredient ingredient, int multiplier) {
+        if (ingredient.ingredient().isEmpty()) {
             return;
         }
-        var stacks = ingredient.getItems();
-        if (stacks.length == 0 || stacks[0].isEmpty()) {
-            return;
-        }
-        int amount = Math.max(1, stacks[0].getCount());
-        amount *= multiplier;
-        var key = AEItemKey.of(stacks[0]);
-        if (key == null) {
-            return;
-        }
-        int remaining = consumeItemOutput(key, amount);
-        if (remaining > 0) {
-            var copied = new SizedIngredient(ingredient, remaining);
-            itemInputs.merge(
-                key, copied,
-                (oldValue, newValue) -> new SizedIngredient(oldValue.ingredient(), oldValue.count() + newValue.count())
-            );
-        }
+        itemInputs.merge(
+            ingredient.ingredient(), new SizedIngredient(ingredient.ingredient(), ingredient.count() * multiplier),
+            (oldValue, newValue) -> new SizedIngredient(oldValue.ingredient(), oldValue.count() + newValue.count())
+        );
     }
 
-    private int consumeItemOutput(AEItemKey key, int amount) {
-        var output = itemOutputs.get(key);
-        if (output == null || output.isEmpty()) {
-            return amount;
-        }
-        int consumed = Math.min(amount, output.getCount());
-        output.shrink(consumed);
-        if (output.isEmpty()) {
-            itemOutputs.remove(key);
-        }
-        return amount - consumed;
-    }
-
-    private void consumeFluid(SizedFluidIngredient ingredient, int multiplier) {
-        var stacks = ingredient.getFluids();
-        if (stacks.length == 0 || stacks[0].isEmpty()) {
+    private void addFluidInput(SizedFluidIngredient ingredient, int multiplier) {
+        if (ingredient.ingredient().isEmpty()) {
             return;
         }
-        var stack = stacks[0].copy();
-        stack.setAmount(ingredient.amount() * multiplier);
-        var key = AEFluidKey.of(stack);
-        if (key == null) {
-            return;
-        }
-        int remaining = consumeFluidOutput(key, stack.getAmount());
-        if (remaining > 0) {
-            var remainingStack = stack.copy();
-            remainingStack.setAmount(remaining);
-            var input = SizedFluidIngredient.of(remainingStack);
-            fluidInputs.merge(
-                key, input,
-                (
-                    oldValue, newValue
-                ) -> new SizedFluidIngredient(oldValue.ingredient(), oldValue.amount() + newValue.amount())
-            );
-        }
+        fluidInputs.merge(
+            ingredient.ingredient(),
+            new SizedFluidIngredient(ingredient.ingredient(), ingredient.amount() * multiplier),
+            (
+                oldValue, newValue
+            ) -> new SizedFluidIngredient(oldValue.ingredient(), oldValue.amount() + newValue.amount())
+        );
     }
 
-    private int consumeFluidOutput(AEFluidKey key, int amount) {
-        var output = fluidOutputs.get(key);
-        if (output == null || output.isEmpty()) {
-            return amount;
-        }
-        int consumed = Math.min(amount, output.getAmount());
-        output.shrink(consumed);
-        if (output.isEmpty()) {
-            fluidOutputs.remove(key);
-        }
-        return amount - consumed;
-    }
-
-    private void produceItem(ProcessingOutput output, int multiplier) {
+    private void addItemOutput(ProcessingOutput output, int multiplier) {
         var stack = output.getStack();
         if (stack.isEmpty()) {
             return;
         }
         float chance = output.getChance();
-        if (chance >= 0.9999F) {
+        if (chance >= 1.0F) {
             var copied = stack.copy();
             copied.setCount(copied.getCount() * multiplier);
             var key = AEItemKey.of(copied);
@@ -167,14 +133,15 @@ public final class CECompiledRecipe {
                 return oldValue;
             });
         } else if (chance > 0.0F) {
-            int gtChance = Math.max(1, Math.round(chance * ChanceLogic.getMaxChancedValue()));
+            int maxChance = ChanceLogic.getMaxChancedValue();
+            int gtChance = Math.clamp(Math.round(chance * maxChance), 1, maxChance - 1);
             var copied = stack.copy();
             copied.setCount(copied.getCount() * multiplier);
             chancedItemOutputs.add(new ChancedItemOutput(copied, gtChance));
         }
     }
 
-    private void produceFluid(FluidStack stack, int multiplier) {
+    private void addFluidOutput(FluidStack stack, int multiplier) {
         if (stack.isEmpty()) {
             return;
         }
@@ -188,6 +155,60 @@ public final class CECompiledRecipe {
             oldValue.grow(newValue.getAmount());
             return oldValue;
         });
+    }
+
+    private void cancelIntermediateItems() {
+        var inputs = itemInputs.entrySet().iterator();
+        while (inputs.hasNext()) {
+            var entry = inputs.next();
+            var input = entry.getValue();
+            int remaining = input.count();
+            var outputs = itemOutputs.values().iterator();
+            while (remaining > 0 && outputs.hasNext()) {
+                var output = outputs.next();
+                if (!input.ingredient().test(output)) {
+                    continue;
+                }
+                int consumed = Math.min(remaining, output.getCount());
+                remaining -= consumed;
+                output.shrink(consumed);
+                if (output.isEmpty()) {
+                    outputs.remove();
+                }
+            }
+            if (remaining == 0) {
+                inputs.remove();
+            } else if (remaining != input.count()) {
+                entry.setValue(new SizedIngredient(input.ingredient(), remaining));
+            }
+        }
+    }
+
+    private void cancelIntermediateFluids() {
+        var inputs = fluidInputs.entrySet().iterator();
+        while (inputs.hasNext()) {
+            var entry = inputs.next();
+            var input = entry.getValue();
+            int remaining = input.amount();
+            var outputs = fluidOutputs.values().iterator();
+            while (remaining > 0 && outputs.hasNext()) {
+                var output = outputs.next();
+                if (!input.ingredient().test(output)) {
+                    continue;
+                }
+                int consumed = Math.min(remaining, output.getAmount());
+                remaining -= consumed;
+                output.shrink(consumed);
+                if (output.isEmpty()) {
+                    outputs.remove();
+                }
+            }
+            if (remaining == 0) {
+                inputs.remove();
+            } else if (remaining != input.amount()) {
+                entry.setValue(new SizedFluidIngredient(input.ingredient(), remaining));
+            }
+        }
     }
 
     // --- AE Integration ---
@@ -294,5 +315,5 @@ public final class CECompiledRecipe {
         return builder.build();
     }
 
-    private record ChancedItemOutput(ItemStack stack, int chance) {}
+    record ChancedItemOutput(ItemStack stack, int chance) {}
 }

@@ -49,7 +49,7 @@ public class HugeDualHatchPartMachine extends HugeBusPartMachine {
     @RegisterLanguage("Open Catalyst Fluid Slots")
     public static final String SHARE_TANK_DESC_0 = "gui.sftcore.share_tank.desc.0";
 
-    @RegisterLanguage("In the catalyst fluid slots, only non-consumable fluids can participate in the synthesis.")
+    @RegisterLanguage("In the catalyst fluid slots, only non-consumable fluids can participate in the synthesis")
     public static final String SHARE_TANK_DESC_1 = "gui.sftcore.share_tank.desc.1";
 
     @SaveField

@@ -11,14 +11,18 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 
+import appeng.api.stacks.GenericStack;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
+import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +40,7 @@ public record CERecipeStep(
     ResourceLocation typeId,
     String titleKey,
     ItemStack machineIcon,
-    List<Ingredient> itemInputs,
+    List<SizedIngredient> itemInputs,
     List<SizedFluidIngredient> fluidInputs,
     List<ProcessingOutput> itemOutputs,
     List<FluidStack> fluidOutputs,
@@ -64,14 +68,30 @@ public record CERecipeStep(
         return Component.translatable(titleKey);
     }
 
+    public @Nullable GenericStack primaryResult() {
+        for (var output : itemOutputs) {
+            var stack = GenericStack.fromItemStack(output.getStack());
+            if (stack != null && output.getChance() > 0) {
+                return stack;
+            }
+        }
+        for (var output : fluidOutputs) {
+            var stack = GenericStack.fromFluidStack(output);
+            if (stack != null) {
+                return stack;
+            }
+        }
+        return null;
+    }
+
     private static CERecipeStep from(ResourceLocation id, ProcessingRecipe<?, ?> recipe) {
-        var typeId = recipe.getTypeInfo().getId();
+        var type = recipe.getTypeInfo();
         return new CERecipeStep(
             id,
-            typeId,
-            titleKey(typeId),
-            machineIcon(typeId),
-            recipe.getIngredients(),
+            type.getId(),
+            titleKey(type),
+            machineIcon(type),
+            sizedInputs(recipe.getIngredients(), 1),
             recipe.getFluidIngredients(),
             recipe.getRollableResults(),
             recipe.getFluidResults(),
@@ -85,13 +105,13 @@ public record CERecipeStep(
         var output = recipe.getResultItem(registries);
         var outputs = output.isEmpty() ? List.<ProcessingOutput>of() :
             List.of(new ProcessingOutput(output.copy(), 1.0F));
-        var typeId = AllRecipeTypes.MECHANICAL_CRAFTING.getId();
+        var type = AllRecipeTypes.MECHANICAL_CRAFTING;
         return new CERecipeStep(
             id,
-            typeId,
-            titleKey(typeId),
-            AllBlocks.MECHANICAL_CRAFTER.asStack(),
-            recipe.getIngredients(),
+            type.getId(),
+            titleKey(type),
+            machineIcon(type),
+            sizedInputs(recipe.getIngredients(), 1),
             List.of(),
             outputs,
             List.of(),
@@ -101,33 +121,40 @@ public record CERecipeStep(
 
     private static CERecipeStep from(ResourceLocation id, SequencedAssemblyRecipe recipe) {
         var itemInputs = new ArrayList<Ingredient>();
-        itemInputs.add(recipe.getIngredient());
         var fluidInputs = new ArrayList<SizedFluidIngredient>();
         int loops = Math.max(1, recipe.getLoops());
         int duration = 0;
 
-        for (int i = 0; i < loops; i++) {
-            for (var sequencedRecipe : recipe.getSequence()) {
-                var processingRecipe = sequencedRecipe.getRecipe();
-                duration += Math.max(1, processingRecipe.getProcessingDuration());
-                sequencedRecipe.getAsAssemblyRecipe().addAssemblyIngredients(itemInputs);
-                sequencedRecipe.getAsAssemblyRecipe().addAssemblyFluidIngredients(fluidInputs);
-            }
+        for (var sequencedRecipe : recipe.getSequence()) {
+            duration += Math.max(1, sequencedRecipe.getRecipe().getProcessingDuration());
+            var assembly = sequencedRecipe.getAsAssemblyRecipe();
+            assembly.addAssemblyIngredients(itemInputs);
+            assembly.addAssemblyFluidIngredients(fluidInputs);
         }
+        var inputs = new ArrayList<SizedIngredient>();
+        inputs.add(new SizedIngredient(recipe.getIngredient(), 1));
+        inputs.addAll(sizedInputs(itemInputs, loops));
+        fluidInputs
+            .replaceAll(ingredient -> new SizedFluidIngredient(ingredient.ingredient(), ingredient.amount() * loops));
 
         var itemOutputs = normalizeSequencedOutputs(recipe.resultPool);
-        var typeId = AllRecipeTypes.SEQUENCED_ASSEMBLY.getId();
+        var type = AllRecipeTypes.SEQUENCED_ASSEMBLY;
         return new CERecipeStep(
             id,
-            typeId,
-            titleKey(typeId),
-            AllBlocks.MECHANICAL_ARM.asStack(),
-            itemInputs,
+            type.getId(),
+            titleKey(type),
+            machineIcon(type),
+            inputs,
             fluidInputs,
             itemOutputs,
             List.of(),
-            Math.max(1, duration)
+            Math.max(1, duration * loops)
         );
+    }
+
+    private static List<SizedIngredient> sizedInputs(List<Ingredient> ingredients, int multiplier) {
+        return ingredients.stream().filter(ingredient -> !ingredient.isEmpty())
+            .map(ingredient -> new SizedIngredient(ingredient, multiplier)).toList();
     }
 
     private static List<ProcessingOutput> normalizeSequencedOutputs(List<ProcessingOutput> resultPool) {
@@ -151,31 +178,38 @@ public record CERecipeStep(
         return outputs;
     }
 
-    private static String titleKey(ResourceLocation typeId) {
+    private static String titleKey(IRecipeTypeInfo type) {
+        var typeId = type.getId();
         if (!IntegrateMods.CREATE.equals(typeId.getNamespace())) {
             return typeId.toLanguageKey("recipe_type");
         }
-        return "create.recipe." + switch (typeId.getPath()) {
-            case "compacting" -> "automatic_packing";
-            case "cutting" -> "sawing";
-            case "emptying" -> "draining";
-            case "filling" -> "spout_filling";
-            case "splashing" -> "fan_washing";
-            case "haunting" -> "fan_haunting";
-            default -> typeId.getPath();
-        };
+        String name = type instanceof AllRecipeTypes createType ? switch (createType) {
+            case COMPACTING -> "packing";
+            case CUTTING -> "sawing";
+            case EMPTYING -> "draining";
+            case FILLING -> "spout_filling";
+            case SPLASHING -> "fan_washing";
+            case HAUNTING -> "fan_haunting";
+            default -> createType.getId().getPath();
+        } : typeId.getPath();
+        return IntegrateMods.CREATE + ".recipe." + name;
     }
 
-    private static ItemStack machineIcon(ResourceLocation typeId) {
-        return switch (typeId.getPath()) {
-            case "pressing" -> AllBlocks.MECHANICAL_PRESS.asStack();
-            case "mixing", "compacting", "basin" -> AllBlocks.MECHANICAL_MIXER.asStack();
-            case "deploying", "item_application" -> AllBlocks.DEPLOYER.asStack();
-            case "filling", "emptying" -> AllBlocks.SPOUT.asStack();
-            case "crushing" -> AllBlocks.CRUSHING_WHEEL.asStack();
-            case "milling" -> AllBlocks.MILLSTONE.asStack();
-            case "cutting" -> AllBlocks.MECHANICAL_SAW.asStack();
-            case "splashing", "haunting" -> AllBlocks.ENCASED_FAN.asStack();
+    private static ItemStack machineIcon(IRecipeTypeInfo type) {
+        if (!(type instanceof AllRecipeTypes createType)) {
+            return AllBlocks.COGWHEEL.asStack();
+        }
+        return switch (createType) {
+            case PRESSING -> AllBlocks.MECHANICAL_PRESS.asStack();
+            case MIXING, COMPACTING, BASIN -> AllBlocks.MECHANICAL_MIXER.asStack();
+            case DEPLOYING, ITEM_APPLICATION -> AllBlocks.DEPLOYER.asStack();
+            case FILLING, EMPTYING -> AllBlocks.SPOUT.asStack();
+            case CRUSHING -> AllBlocks.CRUSHING_WHEEL.asStack();
+            case MILLING -> AllBlocks.MILLSTONE.asStack();
+            case CUTTING -> AllBlocks.MECHANICAL_SAW.asStack();
+            case SPLASHING, HAUNTING -> AllBlocks.ENCASED_FAN.asStack();
+            case MECHANICAL_CRAFTING -> AllBlocks.MECHANICAL_CRAFTER.asStack();
+            case SEQUENCED_ASSEMBLY -> AllBlocks.MECHANICAL_ARM.asStack();
             default -> AllBlocks.COGWHEEL.asStack();
         };
     }

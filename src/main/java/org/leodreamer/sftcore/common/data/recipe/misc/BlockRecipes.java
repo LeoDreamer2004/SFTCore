@@ -12,7 +12,7 @@ import net.minecraft.world.item.Items;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.frameGt;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.plateDouble;
-import static com.gregtechceu.gtceu.common.data.GTItems.ELECTRIC_MOTOR_MV;
+import static com.gregtechceu.gtceu.common.data.GTItems.ELECTRIC_MOTOR_LV;
 import static com.gregtechceu.gtceu.common.data.GTItems.ROBOT_ARM_MV;
 import static com.gregtechceu.gtceu.common.data.GTMachines.HULL;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.Aluminium;
@@ -45,7 +45,7 @@ public final class BlockRecipes {
             .pattern(" A ", " B ", " C ")
             .arg('A', Items.CHEST)
             .arg('B', HULL[LV])
-            .arg('C', ELECTRIC_MOTOR_MV)
+            .arg('C', ELECTRIC_MOTOR_LV)
             .output(SFTPartMachines.MECHANICAL_PATTERN_HATCH.asStack())
             .save(provider);
     }

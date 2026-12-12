@@ -56,7 +56,7 @@ public class CreativeFluidBehavior implements IItemComponent, IComponentCapabili
     @RegisterLanguage("§2Fluid Stored: §f%s")
     public static final String TOOLTIP_1 = "item.sftcore.creative_fluid_cell.tooltip.1";
 
-    @RegisterLanguage("Right click to open GUI to set fluid.")
+    @RegisterLanguage("Right click to open GUI to set fluid")
     public static final String TOOLTIP_2 = "item.sftcore.creative_fluid_cell.tooltip.2";
 
     @RegisterLanguage("Enabled Accurate output(%1$d mB)")

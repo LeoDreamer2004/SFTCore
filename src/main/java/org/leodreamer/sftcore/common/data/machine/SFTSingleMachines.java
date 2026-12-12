@@ -20,7 +20,7 @@ public final class SFTSingleMachines {
         .machine("ore_replicator", OreReplicatorMachine::new)
         .transform(
             SFTMachineBuilders.tooltips(
-                tip -> tip.tip("Place it under an ore block and it will generate ores.")
+                tip -> tip.tip("Place it under an ore block and it will generate ores")
             )
         )
         .langValue("Ore Replicator")
@@ -31,7 +31,7 @@ public final class SFTSingleMachines {
         .machine("wireless_controller", GTWirelessControllerMachine::new)
         .transform(
             SFTMachineBuilders.tooltips(
-                tip -> tip.intro("Use Wireless Connector to connect to any GregTech ME Buses.")
+                tip -> tip.intro("Use Wireless Connector to connect to any GregTech ME Buses")
             )
         )
         .langValue("Wireless Controller")
@@ -45,7 +45,7 @@ public final class SFTSingleMachines {
     public static final MachineEntry<MachineDefinition> WIRELESS_CWU_MONITOR = REGISTRATE
         .machine("wireless_cwu_monitor", WirelessCWUMonitor::new)
         .transform(
-            SFTMachineBuilders.tooltips(tips -> tips.tip("Monitors available computation and wireless network usage."))
+            SFTMachineBuilders.tooltips(tips -> tips.tip("Monitors available computation and wireless network usage"))
         )
         .langValue("Wireless CWU Monitor")
         .rotationState(RotationState.NON_Y_AXIS)
@@ -55,7 +55,7 @@ public final class SFTSingleMachines {
 
     public static final MachineEntry<MachineDefinition> WIRELESS_ENERGY_MONITOR = REGISTRATE
         .machine("wireless_energy_monitor", WirelessEnergyMonitor::new)
-        .transform(SFTMachineBuilders.tooltips(tips -> tips.tip("You can monitor the total energy and usage.")))
+        .transform(SFTMachineBuilders.tooltips(tips -> tips.tip("You can monitor the total energy and usage")))
         .langValue("Wireless Energy Monitor")
         .rotationState(RotationState.NON_Y_AXIS)
         .workableTieredHullModel(SFTCore.id("block/machines/wireless_monitor"))

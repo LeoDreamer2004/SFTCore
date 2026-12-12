@@ -1,13 +1,18 @@
 package org.leodreamer.sftcore.common.machine.multiblock;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
 import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
+import org.leodreamer.sftcore.api.recipe.capability.StressRecipeCapability;
 import org.leodreamer.sftcore.common.item.cepattern.CEPatternData;
 import org.leodreamer.sftcore.common.machine.multiblock.part.MechanicalPatternHatchPartMachine;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
+import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
+import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
@@ -26,6 +31,31 @@ public class MechanicalBoxMachine extends WorkableKineticMultiblockMachine {
 
     public MechanicalBoxMachine(BlockEntityCreationInfo info) {
         super(info, new MechanicalBoxRecipeLogic());
+    }
+
+    @Override
+    public @Nullable GTRecipe doModifyRecipe(GTRecipe recipe) {
+        var modified = super.doModifyRecipe(recipe);
+        if (modified == null) {
+            return null;
+        }
+        float requiredStress = (float) modified.getTickInputContents(StressRecipeCapability.CAP).stream()
+            .mapToDouble(content -> StressRecipeCapability.CAP.of(content.content())).sum();
+        if (requiredStress <= 0) {
+            return modified;
+        }
+        int parallelLimit = (int) (KineticRecipeHelper.getTotalAvailableStress(recipeLogic) / requiredStress);
+        if (parallelLimit <= 1) {
+            return modified;
+        }
+        int parallels = ParallelLogic.getParallelAmount(this, modified, parallelLimit);
+        if (parallels == 1) {
+            return modified;
+        }
+        return ModifierFunction.builder()
+            .modifyAllContents(ContentModifier.multiplier(parallels))
+            .parallels(parallels)
+            .build().apply(modified);
     }
 
     public void onPatternsChanged() {

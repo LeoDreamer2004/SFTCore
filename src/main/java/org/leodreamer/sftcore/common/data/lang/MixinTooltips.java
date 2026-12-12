@@ -26,16 +26,16 @@ import java.util.Map;
 @EventBusSubscriber(modid = SFTCore.MOD_ID)
 public class MixinTooltips {
 
-    @RegisterLanguage("- Can automatically refill the blank pattern")
+    @RegisterLanguage("• Can automatically refill the blank pattern")
     public static final String PATTERN_ENCODER_0 = "sftcore.mixin.ae2.pattern_encoder.tooltip.0";
 
-    @RegisterLanguage("- Can automatically transfer encoded pattern to assembly matrix")
+    @RegisterLanguage("• Can automatically transfer encoded pattern to assembly matrix")
     public static final String PATTERN_ENCODER_1 = "sftcore.mixin.ae2.pattern_encoder.tooltip.1";
 
-    @RegisterLanguage("- Can multiply the number of items processed by patterns")
+    @RegisterLanguage("• Can multiply the number of items processed by patterns")
     public static final String PATTERN_ENCODER_2 = "sftcore.mixin.ae2.pattern_encoder.tooltip.2";
 
-    @RegisterLanguage("- Can detect the GregTech recipe type from JEI for pattern transfer")
+    @RegisterLanguage("• Can detect the GregTech recipe type from JEI for pattern transfer")
     public static final String PATTERN_ENCODER_3 = "sftcore.mixin.ae2.pattern_encoder.tooltip.3";
 
     @RegisterLanguage("Prompt...")
@@ -49,7 +49,7 @@ public class MixinTooltips {
     )
     public static final String MULTIPLY_PATTERN = "sftcore.mixin.ae2.pattern_encoding.multiply_pattern";
 
-    @RegisterLanguage("Divide the pattern by %d.")
+    @RegisterLanguage("Divide the pattern by %d")
     public static final String DIVIDE_PATTERN = "sftcore.mixin.ae2.pattern_encoding.divide_pattern";
 
     @RegisterLanguage("Virtual catalysts enabled")
@@ -97,13 +97,13 @@ public class MixinTooltips {
     @RegisterLanguage("Hold a (certus) quartz knife in the offhand to enable the cut-paste mode")
     public static final String MEMORY_CARD_CUT_MODE = "sftcore.mixin.ae2.memory_card.cut_mode.tooltip";
 
-    @RegisterLanguage("- Has been optimized to automatically scale the patterns when crafting")
+    @RegisterLanguage("• Has been optimized to automatically scale the patterns when crafting")
     public static final String PATTERN_BUFFER_0 = "sftcore.mixin.ae2.pattern_buffer.tooltip.0";
 
-    @RegisterLanguage("- Has been optimized to cache the recipe in each slot")
+    @RegisterLanguage("• Has been optimized to cache the recipe in each slot")
     public static final String PATTERN_BUFFER_1 = "sftcore.mixin.ae2.pattern_buffer.tooltip.1";
 
-    @RegisterLanguage("- Not compatible with the Wildcard Pattern, please use the Wildcard ME Pattern Buffer instead")
+    @RegisterLanguage("• Not compatible with the Wildcard Pattern, please use the Wildcard ME Pattern Buffer instead")
     public static final String PATTERN_BUFFER_2 = "sftcore.mixin.ae2.pattern_buffer.tooltip.2";
 
     @RegisterLanguage("Recipe Cached")

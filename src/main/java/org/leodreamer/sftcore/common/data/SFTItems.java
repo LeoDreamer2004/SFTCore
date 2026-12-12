@@ -1,25 +1,9 @@
 package org.leodreamer.sftcore.common.data;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.common.cover.AccelerateCover;
-import org.leodreamer.sftcore.common.cover.AdvancedWirelessTransferCover;
-import org.leodreamer.sftcore.common.cover.CreativeEnergyCover;
-import org.leodreamer.sftcore.common.cover.ProgrammableCover;
-import org.leodreamer.sftcore.common.cover.WirelessEnergyReceiveCover;
-import org.leodreamer.sftcore.common.cover.WirelessTransferCover;
+import org.leodreamer.sftcore.common.cover.*;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
-import org.leodreamer.sftcore.common.item.AdvancedTerminalBehavior;
-import org.leodreamer.sftcore.common.item.CreativeFluidBehavior;
-import org.leodreamer.sftcore.common.item.MekTerminalBehavior;
-import org.leodreamer.sftcore.common.item.OrderBehavior;
-import org.leodreamer.sftcore.common.item.SelectStickBehavior;
-import org.leodreamer.sftcore.common.item.TimeBottleBehavior;
-import org.leodreamer.sftcore.common.item.VirtualItemProviderBehavior;
-import org.leodreamer.sftcore.common.item.VirtualItemProviderCellItem;
-import org.leodreamer.sftcore.common.item.WildcardPatternBehavior;
-import org.leodreamer.sftcore.common.item.WirelessEnergyBindingToolBehavior;
-import org.leodreamer.sftcore.common.item.WirelessEnergyTerminalBehavior;
-import org.leodreamer.sftcore.common.item.WirelessTransferCoverBehavior;
+import org.leodreamer.sftcore.common.item.*;
 import org.leodreamer.sftcore.common.item.cepattern.CEPatternBehavior;
 import org.leodreamer.sftcore.integration.IntegrateMods;
 import org.leodreamer.sftcore.integration.ae2.item.SuperUpgradeCardItem;
@@ -45,6 +29,7 @@ import net.minecraft.world.level.material.Fluids;
 import appeng.api.stacks.AEFluidKey;
 import appeng.core.definitions.AEItems;
 import com.glodblock.github.extendedae.common.items.ItemInfinityCell;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateItemModelProvider;
@@ -63,7 +48,8 @@ import java.util.function.Consumer;
 import static com.gregtechceu.gtceu.common.data.GTItems.attach;
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.ItemUtilities.*;
-import static org.leodreamer.sftcore.common.data.SFTCovers.*;
+import static org.leodreamer.sftcore.common.data.SFTCovers.WIRELESS_ENERGY_RECEIVE;
+import static org.leodreamer.sftcore.common.data.SFTCovers.WIRELESS_ENERGY_RECEIVE_4A;
 
 public final class SFTItems {
 
@@ -134,6 +120,12 @@ public final class SFTItems {
         .model(generatedModel(SFTCore.id("item/create_encapsulation_pattern")))
         .properties(p -> p.stacksTo(1))
         .onRegister(attach(new CEPatternBehavior()))
+        .register();
+
+    public static final ItemEntry<SequencedAssemblyItem> INCOMPLETE_CREATE_ENCAPSULATION_PATTERN = REGISTRATE
+        .item("incomplete_create_encapsulation_pattern", SequencedAssemblyItem::new)
+        .lang("Incomplete Create Encapsulation Pattern")
+        .model(generatedModel(SFTCore.id("item/create_encapsulation_pattern")))
         .register();
 
     public static final ItemEntry<ComponentItem> UU_MATTER = REGISTRATE.item("uu_matter", ComponentItem::new)

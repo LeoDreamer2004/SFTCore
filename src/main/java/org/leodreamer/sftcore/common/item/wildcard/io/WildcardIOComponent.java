@@ -13,6 +13,7 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
 import appeng.client.gui.Icon;
 import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.value.StringValue;
 import brachy.modularui.widget.EmptyWidget;
@@ -52,6 +53,8 @@ public abstract class WildcardIOComponent {
 
     public final ParentWidget<?> createEditor(Consumer<WildcardIOComponent> onRemove) {
         sample = createSample();
+        var label = createLabel();
+        label.resizer().expanded(true);
         var row = Flow.row().widthRel(1).height(23).padding(3, 3, 3, 2).childPadding(2)
             .crossAxisAlignment(Alignment.CrossAxis.CENTER)
             .background(AEMuiStyle.BUTTON_DISABLED.withColorOverride(rowColor()))
@@ -59,21 +62,21 @@ public abstract class WildcardIOComponent {
                 if (setSample(stack)) {
                     sample = stack;
                 }
-            }));
-        var controls = Flow.row().height(18).childPadding(2)
-            .crossAxisAlignment(Alignment.CrossAxis.CENTER)
-            .transform((widget, stack) -> stack.translate(0, 1));
-        controls.resizer().expanded(true);
-        addLineContent(controls);
-        var spacer = new EmptyWidget();
-        spacer.resizer().expanded(true);
-        controls.child(spacer).child(
-            WildcardPatternUIProvider.createButton(
-                14, AEMuiStyle.icon(Icon.CLEAR).asIcon().size(8), () -> onRemove.accept(this)
+            }))
+            .child(label)
+            .child(Text.str("×").asWidget().size(7, 16).textAlign(Alignment.Center).color(0xFFCCCCCC))
+            .child(
+                AEMuiStyle.textField().size(50, 16)
+                    .value(new StringValue.Dynamic(() -> amount, value -> amount = value))
+                    .setPattern(AMOUNT_PATTERN).setMaxLength(18).autoUpdateOnChange(true)
+                    .setTextAlignment(Alignment.Center)
             )
-                .height(14)
-        );
-        return new ParentWidget<>().widthRel(1).height(24).child(row.child(controls));
+            .child(
+                WildcardPatternUIProvider.createButton(
+                    14, AEMuiStyle.icon(Icon.CLEAR).asIcon().size(8), () -> onRemove.accept(this)
+                ).height(14)
+            );
+        return new ParentWidget<>().widthRel(1).height(24).child(row);
     }
 
     public abstract String id();
@@ -90,18 +93,11 @@ public abstract class WildcardIOComponent {
 
     protected abstract @Nullable AEKey createSample();
 
-    protected abstract void addLineContent(Flow row);
+    protected IWidget createLabel() {
+        return new EmptyWidget();
+    }
 
     protected abstract int rowColor();
-
-    protected final void addAmountField(Flow row, int width) {
-        row.child(Text.str("×").asWidget().width(7).textAlign(Alignment.Center).color(0xFFCCCCCC));
-        row.child(
-            AEMuiStyle.textField().size(width, 16).value(new StringValue.Dynamic(() -> amount, value -> amount = value))
-                .setPattern(AMOUNT_PATTERN).setMaxLength(18).autoUpdateOnChange(true)
-                .setTextAlignment(Alignment.Center)
-        );
-    }
 
     protected final long getAmount() {
         try {

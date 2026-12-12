@@ -58,8 +58,8 @@ public final class SFTMultiMachines {
         .tooltips(
             SFTTooltipsBuilder.machine(SFTCore.id("mechanical_miner"))
                 .intro(
-                    "Kinetic input hatches continuously consume stress, even while idle.",
-                    "At least 65,536su and 128 RPM: produces 10 of one random ore every second."
+                    "Kinetic input hatches continuously consume stress, even while idle",
+                    "At least 65,536su and 128 RPM: produces 10 of one random ore every second"
                 )
                 .array()
         )
@@ -134,17 +134,20 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 tips -> tips
-                    .tip("Combines multiple Create recipe steps into one operation.")
+                    .tip("Combines multiple Create recipe steps into one operation")
                     .intro(
-                        "Put Create Encapsulation Patterns in the Mechanical Pattern Hatch.",
-                        "Supply at least %s RPM through a Kinetic Input Box."
+                        SFTTooltipsBuilder::bullet,
+                        "Put Create Encapsulation Patterns in the Mechanical Pattern Hatch",
+                        "Supply at least %s RPM through a Kinetic Input Box"
                             .formatted(KineticRecipeHelper.format(CECompiledRecipe.REQUIRED_RPM)),
-                        "Each step adds %s SU times its multiplier."
+                        "Each step adds %s SU times its multiplier"
                             .formatted(KineticRecipeHelper.format(CECompiledRecipe.STRESS_PER_STEP))
                     )
+                    .stressParallel()
             )
         )
         .recipeType(SFTRecipeTypes.MECHANICAL_BOX_RECIPES)
+        .alwaysTryModifyRecipe(true)
         .appearanceBlock(AllBlocks.BRASS_CASING)
         .pattern(
             definition -> MultiBlockFileReader.start(definition)
@@ -189,7 +192,7 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .tip("Release the power of Certus Quartz.")
+                    .tip("Release the power of Certus Quartz")
                     .parallelizable()
             )
         )
@@ -223,7 +226,7 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .tip("A large inscriber for advanced circuits.")
+                    .tip("A large inscriber for advanced circuits")
                     .parallelizable()
             )
         )
@@ -261,7 +264,7 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .tip("Extract energy from fuel thoroughly.")
+                    .tip("Extract energy from fuel thoroughly")
                     .perfectOverlock()
                     .allowLaser()
             )
@@ -336,9 +339,9 @@ public final class SFTMultiMachines {
             SFTMachineBuilders.tooltips(
                 builder -> builder
                     .intro(
-                        "- §7The simple machine in the controller UI slot limits the recipe type and voltage.§r",
-                        "- §7The voltage of energy hatch and machine must match, though it is allowed to use two energy hatch.§r",
-                        "- §7For every 1 level above §6Cupronickel§7, the machine gets 4 extra parallels§r"
+                        "• §7The simple machine in the controller UI slot limits the recipe type and voltage§r",
+                        "• §7The voltage of energy hatch and machine must match, though it is allowed to use two energy hatch§r",
+                        "• §7For every 1 level above §6Cupronickel§7, the machine gets 4 extra parallels§r"
                     )
                     .energyMultiplier(0.9)
                     .timeMultiplier(0.8)
@@ -381,7 +384,7 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .tip("Desulfurize oil efficiently.")
+                    .tip("Desulfurize oil efficiently")
                     .parallelizable()
                     .halfPerfectOverlock()
             )
@@ -444,7 +447,7 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .tip("Hope our plants can grow well.")
+                    .tip("Hope our plants can grow well")
             )
         )
         .recipeType(SFTRecipeTypes.GREENHOUSE_RECIPES)
@@ -552,8 +555,8 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .tip("Collect gas from the anywhere.")
-                    .intro("-§7 Has (nearly)§c§l infinite§7 parallels")
+                    .tip("Collect gas from the anywhere")
+                    .intro("•§7 Has (nearly)§c§l infinite§7 parallels")
             )
         )
         .pattern(
@@ -588,7 +591,7 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .tip("Expert in producing semiconductor.")
+                    .tip("Expert in producing semiconductor")
                     .parallelizable()
                     .ebf()
             )
@@ -634,7 +637,7 @@ public final class SFTMultiMachines {
                     .parallelizable()
                     .availableTypes(GTRecipeTypes.CRACKING_RECIPES)
                     .intro(
-                        "- §7For every 1 level above §6Cupronickel§7, recipe energy and time consumption are both reduced by 10%"
+                        "• §7For every 1 level above §6Cupronickel§7, recipe energy and time consumption are both reduced by 10%"
                     )
                     .gcymReduce()
                     .halfPerfectOverlock()
@@ -774,7 +777,7 @@ public final class SFTMultiMachines {
             SFTMachineBuilders.tooltips(
                 builder -> builder
                     .tip("Break Everything. Reconstruct Everything.")
-                    .intro("-§7 Has (nearly)§c§l infinite§7 parallels")
+                    .intro("•§7 Has (nearly)§c§l infinite§7 parallels")
                     .allowLaser()
             )
         )

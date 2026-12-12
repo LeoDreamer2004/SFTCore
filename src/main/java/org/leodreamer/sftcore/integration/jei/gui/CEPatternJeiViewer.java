@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 
+import com.simibubi.create.compat.jei.category.CreateRecipeCategory;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.runtime.IJeiRuntime;
 
@@ -26,8 +27,14 @@ public final class CEPatternJeiViewer {
             return false;
         }
         var typeId = BuiltInRegistries.RECIPE_TYPE.getKey(holder.value().getType());
-        return runtime.getRecipeManager().getRecipeType(typeId)
-            .map(type -> openRecipe(runtime, id, type)).orElse(false);
+        var manager = runtime.getRecipeManager();
+        if (manager.getRecipeType(typeId).map(type -> openRecipe(runtime, id, type)).orElse(false)) {
+            return true;
+        }
+        // Some Create categories use a different ID than the underlying recipe type.
+        return manager.createRecipeCategoryLookup().includeHidden().get()
+            .filter(CreateRecipeCategory.class::isInstance)
+            .anyMatch(category -> openRecipe(runtime, id, category.getRecipeType()));
     }
 
     private static <T> boolean openRecipe(IJeiRuntime runtime, ResourceLocation id, RecipeType<T> type) {

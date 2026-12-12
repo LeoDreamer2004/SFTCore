@@ -20,7 +20,7 @@ public final class AEMuiStyle {
         RenderSystem.setShaderColor(1, 1, 1, 1);
         BackgroundGenerator.draw(width, height, context.getGraphics(), x, y);
     };
-    public static final IDrawable INSET = UITexture.builder()
+    public static final UITexture INSET = UITexture.builder()
         .location(AppEng.makeId("textures/guis/background.png")).imageSize(256, 256)
         .adaptable(4).colorOverride(0xFFE0E0E0).build();
     public static final IDrawable SLOT = (context, x, y, width, height, theme) -> {

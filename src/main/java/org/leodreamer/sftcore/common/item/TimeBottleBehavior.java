@@ -34,7 +34,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
 
-    @RegisterLanguage("Right click on a machine and finish the current recipe instantly with the wireless energy.")
+    @RegisterLanguage("Right click on a machine and finish the current recipe instantly with the wireless energy")
     private static final String TOOLTIP = "item.sftcore.time_bottle.tooltip";
 
     @RegisterLanguage("Your wireless energy DOES NOT support the machine acceleration.")

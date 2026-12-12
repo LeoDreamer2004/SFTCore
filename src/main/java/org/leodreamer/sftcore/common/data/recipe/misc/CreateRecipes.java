@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.common.data.recipe.misc;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.SFTItems;
-import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
@@ -20,14 +19,6 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLER_RECIPES;
 public final class CreateRecipes {
 
     public static void init(RecipeOutput provider) {
-        SFTVanillaRecipeHelper.addShapedRecipe("mechanical_encapsulation_pattern")
-            .pattern("APA", "PUP", "APA")
-            .arg('A', AllItems.ANDESITE_ALLOY.asItem())
-            .arg('P', Items.PAPER)
-            .arg('U', SFTItems.WILDCARD_PATTERN)
-            .output(SFTItems.CREATE_ENCAPSULATION_PATTERN)
-            .save(provider);
-
         var lavaCell = SFTItems.INFINITY_LAVA_CELL.asStack();
 
         ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("creative_motor"))

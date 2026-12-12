@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternLogic;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternUIProvider;
 
@@ -30,13 +31,13 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public class WildcardPatternBehavior implements IItemUIHolder, IAddInformation {
 
-    @RegisterLanguage("Expands GT material tags into a processing pattern for each matching material.")
+    @RegisterLanguage("Expands GT material tags into a processing pattern for each matching material")
     private static final String DESCRIPTION_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.description";
 
-    @RegisterLanguage("Right-click to edit inputs, outputs, and the material blacklist.")
+    @RegisterLanguage("Right-click to edit inputs, outputs, and the material blacklist")
     private static final String EDIT_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.edit";
 
-    @RegisterLanguage("Use in an ME Pattern Provider or Wildcard ME Pattern Buffer.")
+    @RegisterLanguage("Use in an ME Pattern Provider or Wildcard ME Pattern Buffer")
     private static final String USAGE_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.usage";
 
     @RegisterLanguage("Input: ")
@@ -69,8 +70,10 @@ public class WildcardPatternBehavior implements IItemUIHolder, IAddInformation {
         ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag isAdvanced
     ) {
         tooltipComponents.add(Component.translatable(DESCRIPTION_TOOLTIP).withStyle(ChatFormatting.GRAY));
-        tooltipComponents.add(Component.translatable(EDIT_TOOLTIP).withStyle(ChatFormatting.GRAY));
-        tooltipComponents.add(Component.translatable(USAGE_TOOLTIP).withStyle(ChatFormatting.GRAY));
+        tooltipComponents.add(
+            SFTTooltipsBuilder.bullet(Component.translatable(EDIT_TOOLTIP).withStyle(ChatFormatting.YELLOW))
+        );
+        tooltipComponents.add(SFTTooltipsBuilder.bullet(Component.translatable(USAGE_TOOLTIP)));
 
         var data = WildcardPatternLogic.on(stack).getData();
         for (var input : data.inputs()) {
@@ -83,8 +86,7 @@ public class WildcardPatternBehavior implements IItemUIHolder, IAddInformation {
                 Component.translatable(OUTPUT_TOOLTIP).withStyle(ChatFormatting.GREEN).append(output.createTooltip())
             );
         }
-        tooltipComponents.add(
-            Component.translatable(BLACKLIST_TOOLTIP, data.blacklist().size()).withStyle(ChatFormatting.GRAY)
-        );
+        var blacklisted = Component.literal(Integer.toString(data.blacklist().size())).withStyle(ChatFormatting.GOLD);
+        tooltipComponents.add(Component.translatable(BLACKLIST_TOOLTIP, blacklisted).withStyle(ChatFormatting.GRAY));
     }
 }

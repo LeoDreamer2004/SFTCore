@@ -71,7 +71,7 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
 
     private static final String REFUND_ACTION = "huge_bus_refund";
 
-    @RegisterLanguage("Returns all items to the container in front.")
+    @RegisterLanguage("Returns all items to the container in front")
     public static final String HUGE_ITEM_BUS_TOOLTIP_1 = "sftcore.machine.huge_item_bus.tooltip.1";
 
     @RegisterLanguage("Item slots: %s/%s")
@@ -86,10 +86,10 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
     @RegisterLanguage("Open Catalyst Slot")
     public static final String SHARE_INVENTORY_DESC_0 = "gui.sftcore.share_inventory.desc.0";
 
-    @RegisterLanguage("In the catalyst slot, only non-consumable items can participate in the synthesis.")
+    @RegisterLanguage("In the catalyst slot, only non-consumable items can participate in the synthesis")
     public static final String SHARE_INVENTORY_DESC_1 = "gui.sftcore.share_inventory.desc.1";
 
-    @RegisterLanguage("Common items can be automatically input by placing a container in front of the input bus.")
+    @RegisterLanguage("Common items can be automatically input by placing a container in front of the input bus")
     public static final String SHARE_INVENTORY_DESC_2 = "gui.sftcore.share_inventory.desc.2";
 
     public static final int INV_MULTIPLE = 2;

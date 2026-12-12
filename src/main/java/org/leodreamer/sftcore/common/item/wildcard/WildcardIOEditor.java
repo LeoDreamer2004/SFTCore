@@ -31,10 +31,10 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public final class WildcardIOEditor {
 
-    @RegisterLanguage("Add a fixed item or fluid ingredient shared by all generated recipes.")
+    @RegisterLanguage("Add a fixed item or fluid ingredient shared by all generated recipes")
     public static final String ADD_SINGLE_TOOLTIP = "item.sftcore.wildcard_pattern.ui.io.add_single";
 
-    @RegisterLanguage("Add a wildcard tag to generate one recipe per matching material.")
+    @RegisterLanguage("Add a wildcard tag to generate one recipe per matching material")
     public static final String ADD_TAG_TOOLTIP = "item.sftcore.wildcard_pattern.ui.io.add_tag";
 
     @RegisterLanguage("Input Configuration")

@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.cepattern;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
@@ -27,19 +28,19 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public class CEPatternBehavior implements IItemUIHolder, IAddInformation {
 
-    @RegisterLanguage("Right-click to add Create recipes and set their multipliers.")
+    @RegisterLanguage("Right-click to add Create recipes using JEI and set their multipliers")
     private static final String EDIT_TOOLTIP = "item.sftcore.create_encapsulation_pattern.tooltip.edit";
 
-    @RegisterLanguage("Insert the configured pattern into the Mechanical Box's Mechanical Pattern Hatch.")
+    @RegisterLanguage("Insert the configured pattern into the Mechanical Box's Mechanical Pattern Hatch")
     private static final String USAGE_TOOLTIP = "item.sftcore.create_encapsulation_pattern.tooltip.usage";
 
-    @RegisterLanguage("Use a Blank Pattern in the editor to generate an ME Processing Pattern.")
+    @RegisterLanguage("Re-encode blank or encoded patterns as ME Processing Patterns in the editor")
     private static final String ENCODE_TOOLTIP = "item.sftcore.create_encapsulation_pattern.tooltip.encode";
 
     @RegisterLanguage("Blank Pattern")
     private static final String BLANK_TOOLTIP = "item.sftcore.create_encapsulation_pattern.tooltip.blank";
 
-    @RegisterLanguage("Encapsulates %s Create recipe steps")
+    @RegisterLanguage("Total sub-steps: %s")
     private static final String STEPS_TOOLTIP = "item.sftcore.create_encapsulation_pattern.tooltip.steps";
 
     @Override
@@ -60,13 +61,19 @@ public class CEPatternBehavior implements IItemUIHolder, IAddInformation {
         List<Component> tooltips,
         TooltipFlag isAdvanced
     ) {
-        tooltips.add(Component.translatable(EDIT_TOOLTIP).withStyle(ChatFormatting.GRAY));
-        tooltips.add(Component.translatable(USAGE_TOOLTIP).withStyle(ChatFormatting.GRAY));
-        tooltips.add(Component.translatable(ENCODE_TOOLTIP).withStyle(ChatFormatting.GRAY));
+        tooltips.add(SFTTooltipsBuilder.bullet(Component.translatable(EDIT_TOOLTIP).withStyle(ChatFormatting.YELLOW)));
+        tooltips.add(SFTTooltipsBuilder.bullet(Component.translatable(USAGE_TOOLTIP)));
+        tooltips.add(SFTTooltipsBuilder.bullet(Component.translatable(ENCODE_TOOLTIP)));
 
         var data = CEPatternData.read(stack);
-        var status = data.isEmpty() ? Component.translatable(BLANK_TOOLTIP) :
-            Component.translatable(STEPS_TOOLTIP, data.size());
-        tooltips.add(status.withStyle(ChatFormatting.GRAY));
+        if (data.isEmpty()) {
+            tooltips.add(Component.translatable(BLANK_TOOLTIP).withStyle(ChatFormatting.GRAY));
+            return;
+        }
+
+        int totalSteps = data.multipliers().stream().mapToInt(Integer::intValue).sum();
+        var stepCount = Component.literal(Integer.toString(totalSteps))
+            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+        tooltips.add(Component.translatable(STEPS_TOOLTIP, stepCount).withStyle(ChatFormatting.GRAY));
     }
 }

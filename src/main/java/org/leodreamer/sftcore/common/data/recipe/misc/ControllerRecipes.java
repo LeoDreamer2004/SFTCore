@@ -109,12 +109,16 @@ public final class ControllerRecipes {
             .output(FISHBIG_MAKER.asStack())
             .save(provider);
 
-        SFTVanillaRecipeHelper.addShapedRecipe("mechanical_box")
-            .pattern("ACA", "CUC", "ACA")
-            .arg('A', AllBlocks.ANDESITE_CASING.get())
-            .arg('C', AllBlocks.COGWHEEL.get())
-            .arg('U', AllBlocks.BRASS_CASING.get())
-            .output(MECHANICAL_BOX.asStack())
+        ASSEMBLER_RECIPES
+            .recipeBuilder(SFTCore.id("mechanical_box"))
+            .inputItems(HULL[LV])
+            .inputItems(ROBOT_ARM_LV, 2)
+            .inputItems(CustomTags.LV_CIRCUITS, 2)
+            .inputItems(AllItems.PRECISION_MECHANISM.get(), 4)
+            .inputItems(AllBlocks.BRASS_CASING.asItem(), 2)
+            .outputItems(MECHANICAL_BOX)
+            .duration(200)
+            .EUt(VA[LV])
             .save(provider);
 
         SFTVanillaRecipeHelper.addShapedRecipe("oil_drilling_rig")

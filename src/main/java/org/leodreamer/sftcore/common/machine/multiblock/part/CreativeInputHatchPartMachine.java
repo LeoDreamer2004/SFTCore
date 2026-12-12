@@ -53,8 +53,14 @@ public class CreativeInputHatchPartMachine extends TieredIOPartMachine
         this.creativeTanks = new CustomFluidTank[SLOT_COUNT];
         for (int i = 0; i < this.creativeTanks.length; i++) {
             int index = i;
-            this.creativeTanks[i] = new CustomFluidTank(1);
-            this.creativeTanks[i].setOnContentsChanged(() -> updateCreativeTank(index));
+            var marker = new MarkerTank();
+            marker.setValidator(fluid -> canSetCreativeTank(index, fluid));
+            marker.setOnContentsChanged(() -> {
+                refillTank(index);
+                updateTankSubscription();
+                setChanged();
+            });
+            this.creativeTanks[i] = marker;
         }
     }
 
@@ -106,10 +112,14 @@ public class CreativeInputHatchPartMachine extends TieredIOPartMachine
 
     private void refillTanks() {
         for (int slot = 0; slot < SLOT_COUNT; slot++) {
-            var configured = creativeTanks[slot].getFluid().copyWithAmount(Integer.MAX_VALUE);
-            if (!FluidStack.matches(tank.getFluidInTank(slot), configured)) {
-                tank.setFluidInTank(slot, configured);
-            }
+            refillTank(slot);
+        }
+    }
+
+    private void refillTank(int slot) {
+        var configured = creativeTanks[slot].getFluid().copyWithAmount(Integer.MAX_VALUE);
+        if (!FluidStack.matches(tank.getFluidInTank(slot), configured)) {
+            tank.setFluidInTank(slot, configured);
         }
     }
 
@@ -128,9 +138,10 @@ public class CreativeInputHatchPartMachine extends TieredIOPartMachine
         ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager, UISettings settings
     ) {
         for (int i = 0; i < SLOT_COUNT; i++) {
+            // Applying a UI sync drains and fills the tank. Only server markers should update the machine.
+            var marker = syncManager.isClient() ? new MarkerTank() : creativeTanks[i];
             syncManager.syncValue(
-                "creative_input_hatch", i,
-                new FluidSlotSyncHandler(this.creativeTanks[i]).phantom(true).controlsAmount(false)
+                "creative_input_hatch", i, new FluidSlotSyncHandler(marker).phantom(true).controlsAmount(false)
             );
         }
         mainWidget.child(
@@ -142,18 +153,13 @@ public class CreativeInputHatchPartMachine extends TieredIOPartMachine
         );
     }
 
-    private void updateCreativeTank(int index) {
-        var fluid = creativeTanks[index].getFluid();
-        if (!fluid.isEmpty()) {
-            for (int slot = 0; slot < SLOT_COUNT; slot++) {
-                if (slot != index && FluidStack.isSameFluidSameComponents(creativeTanks[slot].getFluid(), fluid)) {
-                    creativeTanks[index].setFluid(FluidStack.EMPTY);
-                    return;
-                }
+    private boolean canSetCreativeTank(int index, FluidStack fluid) {
+        for (int slot = 0; slot < SLOT_COUNT; slot++) {
+            if (slot != index && FluidStack.isSameFluidSameComponents(creativeTanks[slot].getFluid(), fluid)) {
+                return false;
             }
         }
-        tank.setFluidInTank(index, fluid.copyWithAmount(Integer.MAX_VALUE));
-        updateTankSubscription();
+        return true;
     }
 
     @Override
@@ -169,6 +175,22 @@ public class CreativeInputHatchPartMachine extends TieredIOPartMachine
     @Override
     public boolean supportsDistinct() {
         return true;
+    }
+
+    private static final class MarkerTank extends CustomFluidTank {
+
+        private MarkerTank() {
+            super(1);
+        }
+
+        @Override
+        protected void onContentsChanged() {
+            // ModularUI keeps syncing a drained stack until it is the shared empty instance.
+            if (fluid.isEmpty()) {
+                fluid = FluidStack.EMPTY;
+            }
+            super.onContentsChanged();
+        }
     }
 
     private static class InfinityFluidTank extends NotifiableFluidTank {

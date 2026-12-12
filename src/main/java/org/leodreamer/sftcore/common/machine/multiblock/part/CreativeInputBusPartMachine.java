@@ -67,7 +67,7 @@ public class CreativeInputBusPartMachine extends TieredIOPartMachine implements 
             new NotifiableItemStackHandler(1, IO.IN, IO.NONE).setFilter(IntCircuitBehaviour::isIntegratedCircuit)
                 .shouldDropInventoryInWorld(!ConfigHolder.INSTANCE.machines.ghostCircuit).shouldSearchContent(false)
         );
-        this.creativeStorage = new UnlimitedItemStackTransfer(this.getInventorySize());
+        this.creativeStorage = new MarkerStorage(getInventorySize());
     }
 
     protected int getInventorySize() {
@@ -128,10 +128,14 @@ public class CreativeInputBusPartMachine extends TieredIOPartMachine implements 
 
     private void refillInventory() {
         for (int slot = 0; slot < getInventorySize(); slot++) {
-            var configured = creativeStorage.getStackInSlot(slot).copyWithCount(Integer.MAX_VALUE);
-            if (!ItemStack.matches(inventory.getStackInSlot(slot), configured)) {
-                inventory.setStackInSlot(slot, configured);
-            }
+            refillSlot(slot);
+        }
+    }
+
+    private void refillSlot(int slot) {
+        var configured = creativeStorage.getStackInSlot(slot).copyWithCount(Integer.MAX_VALUE);
+        if (!ItemStack.matches(inventory.getStackInSlot(slot), configured)) {
+            inventory.setStackInSlot(slot, configured);
         }
     }
 
@@ -157,39 +161,57 @@ public class CreativeInputBusPartMachine extends TieredIOPartMachine implements 
     public void buildMainUI(
         ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager, UISettings settings
     ) {
+        // ModularUI skips empty phantom slots during initial sync, so each client view must start empty.
+        var markers = syncManager.isClient() ? new CustomItemStackHandler(getInventorySize()) : creativeStorage;
         var slotGroup = new SlotGroup("creative_input_bus", GRID_SIZE, false);
         mainWidget.child(
             new Grid().coverChildren().center().gridOfSizeHeight(
                 getInventorySize(), GRID_SIZE,
                 (x, y, index) -> new PhantomItemSlot().slot(
-                    new ModularSlot(creativeStorage, index).slotGroup(slotGroup)
-                        .filter(stack -> canSetCreativeSlot(index, stack))
-                        .changeListener((newItem, amount, client, init) -> {
-                            if (!client && !init) {
-                                updateCreativeSlot(index, newItem);
-                            }
-                        })
+                    new ModularSlot(markers, index).slotGroup(slotGroup)
+                        .filter(stack -> canSetCreativeSlot(markers, index, stack))
                 )
             )
         );
     }
 
-    private boolean canSetCreativeSlot(int slot, ItemStack stack) {
+    private static boolean canSetCreativeSlot(CustomItemStackHandler markers, int slot, ItemStack stack) {
         if (stack.isEmpty()) {
             return true;
         }
-        for (int i = 0; i < getInventorySize(); i++) {
-            if (i != slot && creativeStorage.getStackInSlot(i).is(stack.getItem())) {
+        for (int i = 0; i < markers.getSlots(); i++) {
+            if (i != slot && markers.getStackInSlot(i).is(stack.getItem())) {
                 return false;
             }
         }
         return true;
     }
 
-    private void updateCreativeSlot(int slot, ItemStack stack) {
-        creativeStorage.setStackInSlot(slot, stack.copyWithCount(1));
-        inventory.setStackInSlot(slot, stack.copyWithCount(Integer.MAX_VALUE));
-        updateInventorySubscription();
+    private final class MarkerStorage extends UnlimitedItemStackTransfer {
+
+        private MarkerStorage(int slots) {
+            super(slots);
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        public void setStackInSlot(int slot, ItemStack stack) {
+            // Restoring the last marker by scrolling bypasses ModularSlot's filter.
+            if (canSetCreativeSlot(this, slot, stack)) {
+                super.setStackInSlot(slot, stack.copyWithCount(1));
+            }
+        }
+
+        @Override
+        public void onContentsChanged(int slot) {
+            refillSlot(slot);
+            updateInventorySubscription();
+            setChanged();
+        }
     }
 
     private static class InfinityItemStackHandler extends NotifiableItemStackHandler {

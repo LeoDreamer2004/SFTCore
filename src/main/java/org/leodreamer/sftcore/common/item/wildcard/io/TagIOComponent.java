@@ -16,10 +16,10 @@ import net.minecraft.resources.ResourceLocation;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
 import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
 import brachy.modularui.widgets.TextWidget;
-import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -90,13 +90,10 @@ public final class TagIOComponent extends WildcardIOComponent {
     }
 
     @Override
-    protected void addLineContent(Flow row) {
-        row.child(
-            new TextWidget<>(Text.dynamic(() -> TagTranslation.translate(tag)))
-                .size(38, 16).maxWidth(38).textAlign(Alignment.Center).color(Color.WHITE.main)
-                .tooltipDynamic(tooltip -> tooltip.addLine(Text.dynamic(() -> TagTranslation.translate(tag))))
-        );
-        addAmountField(row, 50);
+    protected IWidget createLabel() {
+        return new TextWidget<>(Text.dynamic(() -> TagTranslation.translate(tag)))
+            .height(16).maxWidth(38).textAlign(Alignment.Center).color(Color.WHITE.main)
+            .tooltipDynamic(tooltip -> tooltip.addLine(Text.dynamic(() -> TagTranslation.translate(tag))));
     }
 
     @Override

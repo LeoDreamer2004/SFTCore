@@ -30,6 +30,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public class SFTTooltipsBuilder {
 
+    private static final String TITLE_BULLET = "● ";
+
     private final List<Component> tooltips;
     @Nullable
     private final ResourceLocation id;
@@ -47,6 +49,12 @@ public class SFTTooltipsBuilder {
 
     public static SFTTooltipsBuilder machine(ResourceLocation id) {
         return new SFTTooltipsBuilder(id);
+    }
+
+    public static MutableComponent bullet(Component text) {
+        return Component.empty().withStyle(ChatFormatting.GRAY)
+            .append(Component.literal("• ").withStyle(ChatFormatting.GOLD))
+            .append(text);
     }
 
     public SFTTooltipsBuilder component(String translateKey, Object... args) {
@@ -112,16 +120,17 @@ public class SFTTooltipsBuilder {
     }
 
     @RegisterLanguage(
-        "§2- §lBlast Furnace Coil Bonus: §7§oFor every voltage tier above §bMV§7§o, temperature is increased by §r100K."
+        "§2" + TITLE_BULLET +
+            "§lBlast Furnace Coil Bonus: §7§oFor every voltage tier above §bMV§7§o, temperature is increased by §r100K"
     )
     static final String EBF_0 = "gtceu.machine.electric_blast_furnace.tooltip.0";
 
     @RegisterLanguage(
-        "§7§o   For every §f900K§7§o above the recipe temperature, energy consumption is reduced by §f5%%.§r"
+        "§7§o   For every §f900K§7§o above the recipe temperature, energy consumption is reduced by §f5%%§r"
     )
     static final String EBF_1 = "gtceu.machine.electric_blast_furnace.tooltip.1";
 
-    @RegisterLanguage("§7§o   For every §f1800K§7§o above the recipe temperature, one perfect overclock is granted.§r")
+    @RegisterLanguage("§7§o   For every §f1800K§7§o above the recipe temperature, one perfect overclock is granted§r")
     static final String EBF_2 = "gtceu.machine.electric_blast_furnace.tooltip.2";
 
     public SFTTooltipsBuilder ebf() {
@@ -130,42 +139,49 @@ public class SFTTooltipsBuilder {
             .component(EBF_2);
     }
 
-    @RegisterLanguage("§co §lParallelizable§r")
+    @RegisterLanguage("§c" + TITLE_BULLET + "§lParallelizable§r")
     static final String PARALLELIZABLE = "gtceu.multiblock.parallelizable.tooltip";
 
     public SFTTooltipsBuilder parallelizable() {
         return this.component(PARALLELIZABLE);
     }
 
-    @RegisterLanguage("§e- Sharing: §a✔§r")
+    @RegisterLanguage("Parallel limit: total input SU / recipe SU, rounded down")
+    private static final String STRESS_PARALLEL = "sftcore.multiblock.stress_parallel.tooltip";
+
+    public SFTTooltipsBuilder stressParallel() {
+        return insert(bullet(Component.translatable(STRESS_PARALLEL)));
+    }
+
+    @RegisterLanguage("§e" + TITLE_BULLET + "Sharing: §a✔§r")
     static final String ENABLE_SHARING = "gtceu.part_sharing.enabled";
 
     public SFTTooltipsBuilder enableSharing() {
         return this.component(ENABLE_SHARING);
     }
 
-    @RegisterLanguage("§e- Sharing: §4✘§r")
+    @RegisterLanguage("§e" + TITLE_BULLET + "Sharing: §4✘§r")
     static final String DISABLE_SHARING = "gtceu.part_sharing.disabled";
 
     public SFTTooltipsBuilder disableSharing() {
         return this.component(DISABLE_SHARING);
     }
 
-    @RegisterLanguage("§a- §lEnergy Multiplier§r§a: %s§r")
+    @RegisterLanguage("§a" + TITLE_BULLET + "§lEnergy Multiplier§r§a: %s§r")
     static final String ENERGY_MULTIPLIER = "sftcore.multiblock.energy_multiplier.tooltip";
 
     public SFTTooltipsBuilder energyMultiplier(double multiplier) {
         return this.component(ENERGY_MULTIPLIER, FormattingUtil.formatNumbers(multiplier));
     }
 
-    @RegisterLanguage("§9- §lTime Multiplier§r§9: %s§r")
+    @RegisterLanguage("§9" + TITLE_BULLET + "§lTime Multiplier§r§9: %s§r")
     static final String TIME_MULTIPLIER = "sftcore.multiblock.time_multiplier.tooltip";
 
     public SFTTooltipsBuilder timeMultiplier(double multiplier) {
         return this.component(TIME_MULTIPLIER, FormattingUtil.formatNumbers(multiplier));
     }
 
-    @RegisterLanguage("§6o §lPerfect Overclock§r")
+    @RegisterLanguage("§6" + TITLE_BULLET + "§lPerfect Overclock§r")
     static final String PERFECT_OVERLOCK = "sftcore.multiblock.perfect_overclock.tooltip";
 
     @RegisterLanguage("§7§o   Increase power casually without increasing total energy consumption§r")
@@ -176,7 +192,7 @@ public class SFTTooltipsBuilder {
             .component(PERFECT_OVERLOCK_1);
     }
 
-    @RegisterLanguage("§do §lHalf Perfect Overclock§r")
+    @RegisterLanguage("§d" + TITLE_BULLET + "§lHalf Perfect Overclock§r")
     static final String HALF_PERFECT_OVERLOCK = "sftcore.multiblock.half_perfect_overclock.tooltip";
 
     @RegisterLanguage("§7§o   Process 3 times faster when overclocked with 4 times power§r")
@@ -187,11 +203,11 @@ public class SFTTooltipsBuilder {
             .component(HALF_PERFECT_OVERLOCK_1);
     }
 
-    @RegisterLanguage("§eo §lLaser Hatch: §a✔§r")
+    @RegisterLanguage("§e" + TITLE_BULLET + "§lLaser Hatch: §a✔§r")
     static final String ALLOW_LASER = "sftcore.multiblock.allow_laser";
 
     @RegisterLanguage(
-        "§7§o   Laser hatch can provide huge energy, and must be used together with a normal energy hatch."
+        "§7§o   Laser hatch can provide huge energy, and must be used together with a normal energy hatch"
     )
     static final String ALLOW_LASER_1 = "sftcore.multiblock.allow_laser.1";
 
@@ -205,11 +221,11 @@ public class SFTTooltipsBuilder {
             .timeMultiplier(SFTRecipeModifiers.GCYM_DURATION_MULTIPLIER);
     }
 
-    @RegisterLanguage("§co §lCoil Discount§r")
+    @RegisterLanguage("§c" + TITLE_BULLET + "§lCoil Discount§r")
     static final String MEGA_REDUCE_WITH_COIL = "sftcore.multiblock.mega_reduce_with_coil";
 
     @RegisterLanguage(
-        "§7§o   For every §d%dK§7§o above coil temperature, recipe energy is multiplied by §a%s§r§7§o and time by §9%s§r"
+        "§7   Every §d%s K§7 increase in coil temperature multiplies recipe power by §a%s§7 and duration by §9%s§r"
     )
     static final String MEGA_REDUCE_WITH_COIL_1 = "sftcore.multiblock.mega_reduce_with_coil.1";
 
@@ -218,21 +234,21 @@ public class SFTTooltipsBuilder {
             .component(
                 MEGA_REDUCE_WITH_COIL_1,
                 SFTRecipeModifiers.MEGA_COIL_TEMP_LEVEL,
-                FormattingUtil.formatNumbers(SFTRecipeModifiers.MEGA_COIL_DURATION_MULTIPLIER),
-                FormattingUtil.formatNumbers(SFTRecipeModifiers.MEGA_COIL_EUT_MULTIPLIER)
+                FormattingUtil.formatNumbers(SFTRecipeModifiers.MEGA_COIL_EUT_MULTIPLIER),
+                FormattingUtil.formatNumbers(SFTRecipeModifiers.MEGA_COIL_DURATION_MULTIPLIER)
             );
     }
 
-    @RegisterLanguage("§5Δ §lRecipe Types: %s")
+    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %s")
     static final String AVAILABLE_RECIPE_MAP_1 = "gtceu.machine.available_recipe_map_1.tooltip";
 
-    @RegisterLanguage("§5Δ §lRecipe Types: %s, %s")
+    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %s, %s")
     static final String AVAILABLE_RECIPE_MAP_2 = "gtceu.machine.available_recipe_map_2.tooltip";
 
-    @RegisterLanguage("§5Δ §lRecipe Types: %s, %s, %s")
+    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %s, %s, %s")
     static final String AVAILABLE_RECIPE_MAP_3 = "gtceu.machine.available_recipe_map_3.tooltip";
 
-    @RegisterLanguage("§5Δ §lRecipe Types: %s, %s, %s, %s")
+    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %s, %s, %s, %s")
     static final String AVAILABLE_RECIPE_MAP_4 = "gtceu.machine.available_recipe_map_4.tooltip";
 
     public SFTTooltipsBuilder availableTypes(GTRecipeTypeEntry... recipeTypes) {

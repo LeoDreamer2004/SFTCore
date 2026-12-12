@@ -1,0 +1,64 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "ae2:blank_pattern"
+  },
+  "loops": 3,
+  "results": [
+    {
+      "id": "sftcore:create_encapsulation_pattern"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:cutting",
+      "ingredients": [
+        {
+          "item": "sftcore:incomplete_create_encapsulation_pattern"
+        }
+      ],
+      "results": [
+        {
+          "id": "sftcore:incomplete_create_encapsulation_pattern"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "sftcore:incomplete_create_encapsulation_pattern"
+        },
+        {
+          "item": "create:precision_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "sftcore:incomplete_create_encapsulation_pattern"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "sftcore:incomplete_create_encapsulation_pattern"
+        },
+        {
+          "type": "neoforge:single",
+          "amount": 100,
+          "fluid": "advanced_ae:quantum_infusion_source"
+        }
+      ],
+      "results": [
+        {
+          "id": "sftcore:incomplete_create_encapsulation_pattern"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "sftcore:incomplete_create_encapsulation_pattern"
+  }
+}

@@ -51,7 +51,7 @@ public class WirelessEnergyProvider implements IBlockComponentProvider, IServerD
     @RegisterLanguage("The Wireless Energy Receiver bind to unknow user: %s")
     private static final String COVER_BIND_3 = "sftcore.machine.wireless_energy_cover.tooltip.3";
 
-    @RegisterLanguage("No owner.")
+    @RegisterLanguage("No owner")
     private static final String HATCH_1 = "sftcore.machine.wireless_energy_hatch.tooltip.1";
 
     @RegisterLanguage("Bind to: %s")

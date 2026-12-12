@@ -17,6 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 
+import appeng.core.definitions.AEItems;
 import com.blakebr0.extendedcrafting.init.ModItems;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
@@ -29,6 +30,8 @@ import com.simibubi.create.content.kinetics.press.PressingRecipe;
 import com.simibubi.create.content.kinetics.saw.CuttingRecipe;
 import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import net.pedroksl.advanced_ae.common.definitions.AAEFluids;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -105,6 +108,20 @@ public class SFTCreateRecipeGen {
         public SequencedAssembly(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
             super(output, lookup, SFTCore.MOD_ID);
         }
+
+        GeneratedRecipe MECHANICAL_ENCAPSULATION_PATTERN = create(
+            "mechanical_encapsulation_pattern",
+            b -> b.require(AEItems.BLANK_PATTERN.asItem())
+                .transitionTo(SFTItems.INCOMPLETE_CREATE_ENCAPSULATION_PATTERN)
+                .addOutput(SFTItems.CREATE_ENCAPSULATION_PATTERN, 1)
+                .loops(3)
+                .addStep(CuttingRecipe::new, rb -> rb)
+                .addStep(DeployerApplicationRecipe::new, rb -> rb.require(AllItems.PRECISION_MECHANISM.get()))
+                .addStep(
+                    FillingRecipe::new,
+                    rb -> rb.require(SizedFluidIngredient.of(AAEFluids.QUANTUM_INFUSION.stack(100)))
+                )
+        );
 
         GeneratedRecipe UU_MATTER = create(
             "uu_matter",

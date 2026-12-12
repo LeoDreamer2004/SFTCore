@@ -8,6 +8,7 @@ import org.leodreamer.sftcore.integration.jei.gui.CEPatternJeiViewer;
 
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -16,17 +17,21 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 import appeng.api.crafting.PatternDetailsHelper;
+import appeng.api.stacks.GenericStack;
 import appeng.client.gui.Icon;
+import appeng.client.gui.style.PaletteColor;
 import appeng.core.definitions.AEItems;
+import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.drawable.text.TextRenderer;
 import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.RichTooltip;
 import brachy.modularui.utils.Alignment;
-import brachy.modularui.utils.Color;
 import brachy.modularui.value.StringValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.SingleChildWidget;
+import brachy.modularui.widget.Widget;
+import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.ItemDisplayWidget;
 import brachy.modularui.widgets.ListWidget;
 import brachy.modularui.widgets.SlotGroupWidget;
@@ -35,9 +40,13 @@ import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.ModularSlot;
 import brachy.modularui.widgets.slot.SlotGroup;
+import com.mojang.blaze3d.platform.InputConstants;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Consumer;
-import java.util.regex.Pattern;
+import java.util.function.IntSupplier;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -46,23 +55,32 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public class CEPatternUIProvider {
 
-    @RegisterLanguage("Recipe ID")
-    public static final String RECIPE_ID = "item.sftcore.create_encapsulation_pattern.recipe_id";
-
-    @RegisterLanguage("Add")
-    public static final String ADD = "item.sftcore.create_encapsulation_pattern.add";
-
-    @RegisterLanguage("No Create recipes added")
+    @RegisterLanguage("Use JEI's + button to add Create recipes")
     public static final String EMPTY = "item.sftcore.create_encapsulation_pattern.empty";
 
-    @RegisterLanguage("Generate Pattern")
-    public static final String GENERATE = "item.sftcore.create_encapsulation_pattern.generate";
+    @RegisterLanguage("Net Recipe")
+    private static final String SUMMARY = "item.sftcore.create_encapsulation_pattern.summary";
 
-    @RegisterLanguage("Generate")
+    @RegisterLanguage("Encode")
     public static final String GENERATE_BUTTON = "item.sftcore.create_encapsulation_pattern.generate.button";
 
-    @RegisterLanguage("View")
+    @RegisterLanguage("View in JEI")
     public static final String VIEW = "item.sftcore.create_encapsulation_pattern.view";
+
+    @RegisterLanguage("Select a recipe to view its details")
+    private static final String SELECT_RECIPE = "item.sftcore.create_encapsulation_pattern.select_recipe";
+
+    @RegisterLanguage("Missing recipe")
+    private static final String MISSING_RECIPE = "item.sftcore.create_encapsulation_pattern.missing_recipe";
+
+    @RegisterLanguage("Insert a blank or encoded pattern")
+    private static final String MISSING_PATTERN = "item.sftcore.create_encapsulation_pattern.missing_pattern";
+
+    @RegisterLanguage("Remove the pattern from the output slot first")
+    private static final String OUTPUT_OCCUPIED = "item.sftcore.create_encapsulation_pattern.output_occupied";
+
+    @RegisterLanguage("The net recipe has no valid inputs or outputs, or exceeds ME pattern slot limits")
+    private static final String INVALID_ENCODING = "item.sftcore.create_encapsulation_pattern.invalid_encoding";
 
     public static final String PANEL_NAME = "create_encapsulation_pattern";
     public static final String ADD_RECIPE_ACTION = "ce_pattern_add_recipe";
@@ -70,16 +88,24 @@ public class CEPatternUIProvider {
     private static final String SET_MULTIPLIER_ACTION = "ce_pattern_set_multiplier";
     private static final String GENERATE_ACTION = "ce_pattern_generate";
     private static final String DATA_ACTION = "ce_pattern_data";
-    private static final Pattern RECIPE_ID_PATTERN = Pattern.compile("[a-z0-9_./:-]*");
+    private static final int LIST_WIDTH = 152;
+    private static final int DETAILS_WIDTH = 184;
+    private static final int BODY_HEIGHT = 104;
+    private static final IDrawable ROW_BACKGROUND = AEMuiStyle.INSET.withColorOverride(0xFFFFFFFF);
+    private static final IDrawable ROW_SELECTED = AEMuiStyle.INSET.withColorOverride(0xFFD4DAE4);
 
     private final Level level;
     private final ItemStack stack;
     private final Consumer<ItemStack> onSave;
     private CEPatternData data;
-    private final SingleChildWidget<?> recipeList = new SingleChildWidget<>().widthRel(1).height(112);
+    private final Map<ResourceLocation, CERecipeStep> recipes = new HashMap<>();
+    private final SingleChildWidget<?> recipeList = new SingleChildWidget<>().size(LIST_WIDTH, BODY_HEIGHT);
+    private final SingleChildWidget<?> summary = new SingleChildWidget<>().size(248, 36);
+    private final SingleChildWidget<?> details = new SingleChildWidget<>().size(DETAILS_WIDTH, BODY_HEIGHT);
     private final CustomItemStackHandler inputInventory = new CustomItemStackHandler(1);
     private final CustomItemStackHandler outputInventory = new CustomItemStackHandler(1);
-    private String recipeIdText = "";
+    private int selected;
+    private boolean encodable;
 
     public CEPatternUIProvider(
         Level level,
@@ -99,12 +125,12 @@ public class CEPatternUIProvider {
         registerActions(syncManager);
         syncManager.addCloseListener(this::onClose);
         if (syncManager.isClient()) {
-            recipeList.child(createStepList(syncManager));
+            refresh(syncManager, true);
         } else {
             syncManager.addOpenListener(player -> sendData(syncManager));
         }
 
-        return ModularPanel.defaultPanel(PANEL_NAME, 230, 276)
+        return ModularPanel.defaultPanel(PANEL_NAME, 356, 296)
             .background(AEMuiStyle.PANEL)
             .child(
                 Flow.column()
@@ -114,10 +140,15 @@ public class CEPatternUIProvider {
                     .heightRel(1)
                     .child(
                         Text.of(stack.getHoverName()).color(AEMuiStyle::textColor).shadow(false)
-                            .asWidget().widthRel(1).height(14).textAlign(Alignment.Center)
+                            .asWidget().widthRel(1).height(12).textAlign(Alignment.Center)
                     )
-                    .child(createRecipeIdRow(syncManager))
-                    .child(recipeList)
+                    .child(
+                        Flow.column().widthRel(1).height(56).padding(4).childPadding(2)
+                            .background(AEMuiStyle.INSET)
+                            .child(Text.lang(SUMMARY).color(AEMuiStyle::textColor).shadow(false).asWidget().height(10))
+                            .child(summary.horizontalCenter())
+                    )
+                    .child(Flow.row().widthRel(1).height(BODY_HEIGHT).childPadding(8).child(recipeList).child(details))
                     .child(createGenerateRow(syncManager))
                     .child(
                         SlotGroupWidget.playerInventory(
@@ -153,10 +184,11 @@ public class CEPatternUIProvider {
             if (rebuild && recipeList.isValid()) {
                 recipeList.getContext().removeFocus();
             }
-            data = updated;
-            if (rebuild) {
-                recipeList.child(createStepList(syncManager));
+            if (updated.size() > data.size()) {
+                selected = updated.size() - 1;
             }
+            data = updated;
+            refresh(syncManager, rebuild);
         });
     }
 
@@ -164,39 +196,32 @@ public class CEPatternUIProvider {
         syncManager.callSyncedAction(DATA_ACTION, packet -> CEPatternData.STREAM_CODEC.encode(packet, data));
     }
 
-    private IWidget createRecipeIdRow(PanelSyncManager syncManager) {
-        return Flow.row()
-            .widthRel(1)
-            .height(20)
-            .childPadding(4)
-            .crossAxisAlignment(Alignment.CrossAxis.CENTER)
-            .child(Text.lang(RECIPE_ID).color(AEMuiStyle::textColor).shadow(false).asWidget().width(52))
-            .child(
-                AEMuiStyle.textField()
-                    .width(126)
-                    .height(18)
-                    .value(new StringValue.Dynamic(() -> recipeIdText, text -> recipeIdText = text))
-                    .setPattern(RECIPE_ID_PATTERN)
-                    .setMaxLength(128)
-            )
-            .child(AEMuiStyle.button(32, Text.lang(ADD).scale(0.8f), () -> {
-                var id = ResourceLocation.tryParse(recipeIdText);
-                if (id != null) {
-                    syncManager.callSyncedAction(ADD_RECIPE_ACTION, buf -> buf.writeResourceLocation(id));
-                }
-            }));
+    private void refresh(PanelSyncManager syncManager, boolean rebuildList) {
+        if (rebuildList) {
+            selected = Math.clamp(selected, 0, Math.max(0, data.size() - 1));
+            recipes.clear();
+            for (var id : data.recipeIds()) {
+                CERecipeStep.fromId(id, level).ifPresent(recipe -> recipes.put(id, recipe));
+            }
+            recipeList.child(createStepList(syncManager));
+            details.child(createDetails());
+        }
+        var compiled = data.compile(level);
+        encodable = data.recipeIds().stream().allMatch(recipes::containsKey) &&
+            !compiled.makeAEProcessingPattern().isEmpty();
+        summary.child(CEPatternRecipePreview.create(compiled, () -> 1, 6, 2));
     }
 
     private IWidget createStepList(PanelSyncManager syncManager) {
         var list = new ListWidget<>()
             .widthRel(1)
             .heightRel(1)
-            .padding(4)
-            .crossAxisAlignment(Alignment.CrossAxis.START)
+            .padding(6)
             .background(AEMuiStyle.INSET);
         if (data.recipeIds().isEmpty()) {
             list.child(
-                new TextWidget<>(Text.lang(EMPTY).color(AEMuiStyle::textColor).shadow(false)).height(18).margin(3)
+                new TextWidget<>(Component.translatable(EMPTY)).color(AEMuiStyle::textColor).shadow(false)
+                    .scale(0.8f).widthRel(1).heightRel(1).textAlign(Alignment.Center)
             );
             return list;
         }
@@ -209,10 +234,14 @@ public class CEPatternUIProvider {
 
     private IWidget createStepRow(PanelSyncManager syncManager, int index) {
         var id = data.recipeIds().get(index);
-        var recipe = CERecipeStep.fromId(id, level).orElse(null);
-        var icon = recipe == null ? SFTItems.CREATE_ENCAPSULATION_PATTERN.asStack() : recipe.machineIcon().copy();
+        var recipe = recipes.get(id);
+        var result = recipe == null ? null : recipe.primaryResult();
+        var name = result == null ? recipe == null ? Component.translatable(MISSING_RECIPE) : recipe.typeName() :
+            result.what().getDisplayName();
+        var icon = result == null ? GenericStack.fromItemStack(SFTItems.CREATE_ENCAPSULATION_PATTERN.asStack()) :
+            result;
         var multiplier = new StringValue.Dynamic(
-            () -> Integer.toString(data.multipliers().get(index)),
+            () -> Integer.toString(multiplier(index)),
             text -> syncManager.callSyncedAction(SET_MULTIPLIER_ACTION, buf -> {
                 buf.writeVarInt(index);
                 buf.writeUtf(text);
@@ -221,21 +250,40 @@ public class CEPatternUIProvider {
 
         return Flow.row()
             .widthRel(1)
-            .height(24)
-            .marginBottom(2)
-            .padding(3, 2)
-            .childPadding(3)
+            .height(28)
+            .marginTop(index == 0 ? 0 : 4)
+            .padding(5)
+            .childPadding(4)
             .crossAxisAlignment(Alignment.CrossAxis.CENTER)
-            .background(AEMuiStyle.BUTTON_DISABLED)
-            .child(
-                new ItemDisplayWidget().item(icon)
-                    .background(AEMuiStyle.SLOT).disableHoverBackground()
-                    .tooltipBuilder(tooltip -> tooltip.addFromItem(icon))
+            .background(
+                (context, x, y, width, height, theme) -> (selected == index ? ROW_SELECTED : ROW_BACKGROUND)
+                    .draw(context, x, y, width, height, theme)
             )
             .child(
-                Text.of(recipe == null ? Component.literal(id.toString()) : recipe.typeName())
-                    .color(Color.WHITE.main).shadow(true).scale(0.8f)
-                    .asWidget().expanded().height(18).textAlign(Alignment.CenterLeft)
+                new ButtonWidget<>().expanded().height(18).background(IDrawable.EMPTY).disableHoverBackground()
+                    .child(
+                        Flow.row().widthRel(1).height(18).childPadding(4)
+                            .child(CEPatternRecipePreview.icon(icon))
+                            .child(
+                                Flow.column().expanded().height(18)
+                                    .child(title(name, 10, 0.75f, AEMuiStyle::textColor).widthRel(1))
+                                    .child(
+                                        new TextWidget<>(
+                                            recipe == null ? Component.translatable(MISSING_RECIPE) : recipe.typeName()
+                                        )
+                                            .color(0xFF394252).scale(0.55f)
+                                            .shadow(false).widthRel(1).height(8)
+                                    )
+                            )
+                    )
+                    .onMousePressed((context, button) -> {
+                        if (button != InputConstants.MOUSE_BUTTON_LEFT) {
+                            return false;
+                        }
+                        selected = index;
+                        details.child(createDetails());
+                        return true;
+                    })
             )
             .child(
                 AEMuiStyle.textField()
@@ -246,53 +294,160 @@ public class CEPatternUIProvider {
                     .setTextAlignment(Alignment.Center)
             )
             .child(
-                AEMuiStyle.button(32, Text.lang(VIEW).scale(0.8f), () -> CEPatternJeiViewer.openRecipe(id))
-                    .tooltip(
-                        recipe == null ? new RichTooltip().addLine(Component.literal(id.toString())) :
-                            new RichTooltip().addDrawableLine(
-                                CEPatternRecipePreview.create(recipe, () -> data.multipliers().get(index))
-                            )
-                    )
-            )
-            .child(
                 AEMuiStyle.button(
                     16, AEMuiStyle.icon(Icon.CLEAR).asIcon().size(8),
-                    () -> syncManager.callSyncedAction(REMOVE_RECIPE_ACTION, buf -> buf.writeVarInt(index))
+                    () -> {
+                        if (index < selected || index == selected && selected == data.size() - 1) {
+                            selected = Math.max(0, selected - 1);
+                        }
+                        syncManager.callSyncedAction(REMOVE_RECIPE_ACTION, buf -> buf.writeVarInt(index));
+                    }
                 )
             );
     }
 
+    private IWidget createDetails() {
+        var content = Flow.column().size(DETAILS_WIDTH, BODY_HEIGHT).padding(4).childPadding(2)
+            .background(AEMuiStyle.INSET);
+        if (data.isEmpty()) {
+            return content.child(
+                new TextWidget<>(Component.translatable(SELECT_RECIPE)).color(AEMuiStyle::textColor)
+                    .scale(0.8f).shadow(false).widthRel(1).height(88).textAlign(Alignment.Center)
+            );
+        }
+        int index = selected;
+        var id = data.recipeIds().get(index);
+        var recipe = recipes.get(id);
+        if (recipe == null) {
+            return content.child(
+                new TextWidget<>(Component.translatable(MISSING_RECIPE)).color(ChatFormatting.RED.getColor())
+                    .shadow(false).widthRel(1).height(88).textAlign(Alignment.Center)
+                    .tooltipBuilder(tooltip -> tooltip.addLine(Component.literal(id.toString())))
+            );
+        }
+        var result = recipe.primaryResult();
+        return content
+            .child(
+                title(
+                    result == null ? recipe.typeName() : result.what().getDisplayName(), 12, 0.8f,
+                    AEMuiStyle::textColor
+                ).widthRel(1)
+            )
+            .child(
+                Flow.row().widthRel(1).height(18).childPadding(3)
+                    .child(
+                        new ItemDisplayWidget().item(recipe.machineIcon()).background(AEMuiStyle.SLOT)
+                            .disableHoverBackground()
+                            .tooltipBuilder(tooltip -> tooltip.addFromItem(recipe.machineIcon()))
+                    )
+                    .child(
+                        new TextWidget<>(recipe.typeName()).color(() -> AEMuiStyle.color(PaletteColor.MUTED_TEXT_COLOR))
+                            .scale(0.7f).shadow(false).expanded().height(18)
+                    )
+                    .child(
+                        AEMuiStyle.button(
+                            18, AEMuiStyle.icon(Icon.TAB_PROCESSING).asIcon().size(16),
+                            () -> CEPatternJeiViewer.openRecipe(id)
+                        ).marginRight(CEPatternRecipePreview.GRID_SCROLLBAR_WIDTH)
+                            .tooltip(tooltip -> tooltip.addLine(Component.translatable(VIEW)))
+                    )
+            )
+            .child(
+                CEPatternRecipePreview
+                    .create(new CECompiledRecipe(recipe), () -> multiplier(index), 4, 3)
+            );
+    }
+
+    private int multiplier(int index) {
+        return index < data.size() ? data.multipliers().get(index) : 1;
+    }
+
+    private static Widget<?> title(Component text, int height, float scale, IntSupplier color) {
+        var widget = new Widget<>().height(height);
+        return widget.overlay((context, x, y, width, drawHeight, theme) -> {
+            var renderer = TextRenderer.SHARED;
+            renderer.setAlignment(Alignment.CenterLeft, width, drawHeight);
+            renderer.setPos(x, y);
+            renderer.setScale(scale);
+            renderer.setColor(color.getAsInt());
+            renderer.setShadow(false);
+            renderer.setSimulate(false);
+            renderer.drawScrolling(
+                context.getGraphics(), renderer.line(text.getVisualOrderText()),
+                (float) (0.5 - 0.5 * Math.cos(context.getTick() / 40.0)), widget.getArea(), context
+            );
+        }).tooltipBuilder(tooltip -> tooltip.addLine(text));
+    }
+
     private IWidget createGenerateRow(PanelSyncManager syncManager) {
-        var patternSlots = new SlotGroup("ce_patterns", 2);
+        var patternSlots = new SlotGroup(PANEL_NAME, 2);
         syncManager.registerSlotGroup(patternSlots);
-        var patternIcon = AEMuiStyle.icon(Icon.BACKGROUND_BLANK_PATTERN).asIcon().size(16);
         return Flow.row()
             .widthRel(1)
-            .height(26)
-            .childPadding(4)
+            .height(20)
+            .childPadding(6)
+            .mainAxisAlignment(Alignment.MainAxis.CENTER)
             .crossAxisAlignment(Alignment.CrossAxis.CENTER)
-            .child(Text.lang(GENERATE).color(AEMuiStyle::textColor).shadow(false).asWidget().width(68))
-            .child(
-                new ItemSlot()
-                    .slot(new ModularSlot(inputInventory, 0).slotGroup(patternSlots))
-                    .background(AEMuiStyle.SLOT, (context, x, y, width, height, theme) -> {
-                        if (inputInventory.getStackInSlot(0).isEmpty()) {
-                            patternIcon.draw(context, x, y, width, height, theme);
-                        }
-                    }).disableHoverBackground()
+            .child(createPatternSlot(inputInventory, patternSlots, true))
+            .child(createEncodeButton(syncManager))
+            .child(createPatternSlot(outputInventory, patternSlots, false));
+    }
+
+    private static ItemSlot createPatternSlot(CustomItemStackHandler inventory, SlotGroup group, boolean input) {
+        var icon = AEMuiStyle.icon(input ? Icon.BACKGROUND_BLANK_PATTERN : Icon.BACKGROUND_ENCODED_PATTERN).asIcon()
+            .size(16);
+        return new ItemSlot().slot(new ModularSlot(inventory, 0).slotGroup(group).accessibility(input, true))
+            .background(AEMuiStyle.SLOT, (context, x, y, width, height, theme) -> {
+                if (inventory.getStackInSlot(0).isEmpty()) {
+                    icon.draw(context, x, y, width, height, theme);
+                }
+            }).disableHoverBackground();
+    }
+
+    private ButtonWidget<?> createEncodeButton(PanelSyncManager syncManager) {
+        return new ButtonWidget<>().size(58, 18)
+            .overlay(
+                Text.lang(GENERATE_BUTTON).scale(0.8f).shadow(false)
+                    .color(() -> encodingError() == null ? 0xFFFFFFFF : 0xFFA0A0A0)
             )
-            .child(AEMuiStyle.icon(Icon.ARROW_RIGHT).asWidget().size(16))
-            .child(
-                new ItemSlot()
-                    .slot(new ModularSlot(outputInventory, 0).accessibility(false, true).slotGroup(patternSlots))
-                    .background(AEMuiStyle.SLOT).disableHoverBackground()
+            .background(
+                (
+                    context, x, y, width, height, theme
+                ) -> (encodingError() == null ? AEMuiStyle.BUTTON : AEMuiStyle.BUTTON_DISABLED)
+                    .draw(context, x, y, width, height, theme)
             )
-            .child(
-                AEMuiStyle.button(
-                    54, Text.lang(GENERATE_BUTTON).scale(0.8f),
-                    () -> syncManager.callSyncedAction(GENERATE_ACTION)
-                )
-            );
+            .hoverBackground(
+                (
+                    context, x, y, width, height, theme
+                ) -> (encodingError() == null ? AEMuiStyle.BUTTON_HOVERED : AEMuiStyle.BUTTON_DISABLED)
+                    .draw(context, x, y, width, height, theme)
+            )
+            .onMousePressed((context, button) -> {
+                if (button != InputConstants.MOUSE_BUTTON_LEFT || encodingError() != null) {
+                    return false;
+                }
+                syncManager.callSyncedAction(GENERATE_ACTION);
+                return true;
+            })
+            .tooltipAutoUpdate(true).tooltipDynamic(tooltip -> {
+                String error = encodingError();
+                if (error != null) {
+                    tooltip.addLine(Component.translatable(error).withStyle(ChatFormatting.RED));
+                }
+            });
+    }
+
+    private @Nullable String encodingError() {
+        if (data.isEmpty()) {
+            return EMPTY;
+        }
+        if (!encodable) {
+            return INVALID_ENCODING;
+        }
+        if (inputInventory.getStackInSlot(0).isEmpty()) {
+            return MISSING_PATTERN;
+        }
+        return outputInventory.getStackInSlot(0).isEmpty() ? null : OUTPUT_OCCUPIED;
     }
 
     private void onClose(Player player) {

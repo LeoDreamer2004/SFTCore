@@ -54,10 +54,10 @@ public class WirelessTransferCover extends CoverBehavior {
     )
     private static final String TOOLTIP_2 = "item.sftcore.wireless_transfer.tooltip.2";
 
-    @RegisterLanguage("§bTransfer Item§7 to§e bound container§7 from the machine as §fCover§7.")
+    @RegisterLanguage("§bTransfer Item§7 to§e bound container§7 from the machine as §fCover§7")
     private static final String ITEM_TOOLTIP = "item.sftcore.wireless_transfer.item.tooltip.1";
 
-    @RegisterLanguage("§bTransfer Fluid§7 to§e bound container§7 from the machine as §fCover§7.")
+    @RegisterLanguage("§bTransfer Fluid§7 to§e bound container§7 from the machine as §fCover§7")
     private static final String FLUID_TOOLTIP = "item.sftcore.wireless_transfer.fluid.tooltip.1";
 
     public static SFTTooltipsBuilder getTooltips(int transferType) {

@@ -20,7 +20,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public final class ProgrammableCover extends CoverBehavior {
 
-    @RegisterLanguage("Accepts virtual catalysts in the circuit slot.")
+    @RegisterLanguage("Accepts virtual catalysts in the circuit slot")
     private static final String TOOLTIP = "item.sftcore.programmable_cover.tooltip";
 
     public static SFTTooltipsBuilder getTooltips() {

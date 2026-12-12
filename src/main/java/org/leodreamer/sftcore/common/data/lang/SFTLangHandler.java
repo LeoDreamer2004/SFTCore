@@ -87,7 +87,7 @@ public class SFTLangHandler extends LangHandler {
         provider.add("gtceu.dummy", "Null");
         provider.add(
             "gtceu.machine.cracker.tooltip.1",
-            "- §7For every 1 level above §6Cupronickel§7, recipe energy consumption is reduced by 10%%"
+            "• §7For every 1 level above §6Cupronickel§7, recipe energy consumption is reduced by 10%%"
         );
     }
 }

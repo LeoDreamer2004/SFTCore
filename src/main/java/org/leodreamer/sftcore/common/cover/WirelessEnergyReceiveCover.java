@@ -38,7 +38,7 @@ import static com.gregtechceu.gtceu.api.capability.GTCapabilityHelper.getEnergyC
 @DataGenScanned
 public class WirelessEnergyReceiveCover extends CoverBehavior implements IWirelessEnergyContainerHolder {
 
-    @RegisterLanguage("§bPull Energy§7 from EU network to the machine as §fCover§7.")
+    @RegisterLanguage("§bPull Energy§7 from EU network to the machine as §fCover§7")
     private static final String TOOLTIP_1 = "item.sftcore.wireless_energy_receive_cover.tooltip.1";
 
     @RegisterLanguage("§7Can only used for§e single block machine§7.Can't put on the machine blow the cover's voltage")
