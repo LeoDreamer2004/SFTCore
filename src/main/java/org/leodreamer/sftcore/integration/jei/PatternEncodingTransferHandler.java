@@ -3,8 +3,10 @@ package org.leodreamer.sftcore.integration.jei;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
+import org.leodreamer.sftcore.common.item.VirtualItemProviderBehavior;
 import org.leodreamer.sftcore.integration.ae2.feature.ISendToGTMachine;
 import org.leodreamer.sftcore.integration.ae2.feature.IVirtualCatalystEncoding;
+import org.leodreamer.sftcore.util.SearchUtils;
 
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
@@ -19,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
+import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import appeng.integration.modules.itemlists.EncodingHelper;
 import appeng.menu.me.items.PatternEncodingTermMenu;
@@ -78,8 +81,10 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
             return null;
         }
 
-        var data = recipe instanceof GTRecipe gtRecipe ? readGTRecipe(gtRecipe) : readSlots(slots);
-        if (data.outputs().isEmpty() || data.inputs().isEmpty()) {
+        var encoding = (IVirtualCatalystEncoding) menu;
+        var data = recipe instanceof GTRecipe gtRecipe ?
+            readGTRecipe(gtRecipe, encoding.sftcore$getVirtualCatalystsEnabled()) : readSlots(slots);
+        if (data == null || data.outputs().isEmpty() || data.inputs().isEmpty()) {
             return helper.createInternalError();
         }
         if (
@@ -90,7 +95,7 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
         }
         if (doTransfer) {
             ((ISendToGTMachine) menu).sftcore$setGTRecipeInfo(data.info());
-            ((IVirtualCatalystEncoding) menu).sftcore$setVirtualCatalysts(data.catalysts());
+            encoding.sftcore$setVirtualCatalysts(data.catalysts());
             EncodingHelper.encodeProcessingRecipe(menu, data.inputs(), data.outputs());
         }
         return null;
@@ -101,24 +106,33 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
         ((IVirtualCatalystEncoding) menu).sftcore$setVirtualCatalysts(List.of());
     }
 
-    private static RecipeData readGTRecipe(GTRecipe recipe) {
+    private static @Nullable RecipeData readGTRecipe(GTRecipe recipe, boolean includeCatalysts) {
         var inputs = new ArrayList<List<GenericStack>>();
         var outputs = new ArrayList<GenericStack>();
-        var catalysts = new ArrayList<ItemStack>();
+        var catalysts = new ArrayList<GenericStack>();
         int circuit = 0;
         for (var content : recipe.getInputContents(ItemRecipeCapability.CAP)) {
             var ingredient = ItemRecipeCapability.CAP.of(content.content());
-            var stacks = ingredient.getItems();
-            if (stacks.length == 0) {
-                continue;
-            }
-            if (stacks[0].is(GTItems.PROGRAMMED_CIRCUIT.asItem())) {
-                circuit = IntCircuitBehaviour.getCircuitConfiguration(stacks[0]);
-            }
             if (content.chance() == 0) {
-                catalysts.add(stacks[0].copyWithCount(1));
+                var stack = SearchUtils.getFirstItem(ingredient.ingredient());
+                if (stack.isEmpty()) {
+                    if (includeCatalysts) {
+                        return null;
+                    }
+                    continue;
+                }
+                if (stack.is(GTItems.PROGRAMMED_CIRCUIT.asItem())) {
+                    circuit = IntCircuitBehaviour.getCircuitConfiguration(stack);
+                }
+                var virtual = VirtualItemProviderBehavior.createVirtualCatalyst(stack);
+                catalysts.add(new GenericStack(AEItemKey.of(virtual), ingredient.count()));
             } else {
-                inputs.add(Arrays.stream(stacks).map(GenericStack::fromItemStack).toList());
+                var candidates = SearchUtils.getIngredientItems(ingredient.ingredient())
+                    .map(stack -> new GenericStack(AEItemKey.of(stack), ingredient.count())).toList();
+                if (candidates.isEmpty()) {
+                    return null;
+                }
+                inputs.add(candidates);
             }
         }
         for (var content : recipe.getInputContents(FluidRecipeCapability.CAP)) {
@@ -132,10 +146,17 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
                 inputs.add(List.of(toGenericStack(ChemicalRecipeCapability.CAP.of(content.content()))));
             }
         }
+        if (includeCatalysts) {
+            catalysts.forEach(stack -> inputs.add(List.of(stack)));
+        }
         for (var content : recipe.getOutputContents(ItemRecipeCapability.CAP)) {
-            var stacks = ItemRecipeCapability.CAP.of(content.content()).getItems();
-            if (content.chance() > 0 && stacks.length > 0) {
-                outputs.add(GenericStack.fromItemStack(stacks[0]));
+            if (content.chance() > 0) {
+                var ingredient = ItemRecipeCapability.CAP.of(content.content());
+                var stack = SearchUtils.getFirstItem(ingredient.ingredient());
+                if (stack.isEmpty()) {
+                    return null;
+                }
+                outputs.add(new GenericStack(AEItemKey.of(stack), ingredient.count()));
             }
         }
         for (var content : recipe.getOutputContents(FluidRecipeCapability.CAP)) {
@@ -180,6 +201,6 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
 
     private record RecipeData(
         List<List<GenericStack>> inputs, List<GenericStack> outputs,
-        @Nullable ISendToGTMachine.RecipeInfo info, List<ItemStack> catalysts
+        @Nullable ISendToGTMachine.RecipeInfo info, List<GenericStack> catalysts
     ) {}
 }

@@ -1,9 +1,7 @@
 package org.leodreamer.sftcore.mixin.ae2.menu;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.lang.MixinTooltips;
-import org.leodreamer.sftcore.common.item.VirtualItemProviderBehavior;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
 import org.leodreamer.sftcore.integration.ae2.feature.*;
 import org.leodreamer.sftcore.integration.ae2.logic.AvailableGTRow;
@@ -11,7 +9,6 @@ import org.leodreamer.sftcore.integration.ae2.logic.GTTransferLogic;
 import org.leodreamer.sftcore.integration.ae2.sync.AvailableGTMachinesPacket;
 import org.leodreamer.sftcore.integration.ae2.sync.RecipeInfoPack;
 import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler;
-import org.leodreamer.sftcore.integration.ae2.sync.VirtualCatalystsPack;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,6 +26,7 @@ import appeng.helpers.patternprovider.PatternContainer;
 import appeng.menu.guisync.GuiSync;
 import appeng.menu.me.common.MEStorageMenu;
 import appeng.menu.me.items.PatternEncodingTermMenu;
+import appeng.menu.slot.FakeSlot;
 import appeng.menu.slot.RestrictedInputSlot;
 import appeng.util.ConfigInventory;
 import com.glodblock.github.extendedae.common.tileentities.matrix.TileAssemblerMatrixPattern;
@@ -40,7 +38,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -58,7 +55,6 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
     @Final
     private RestrictedInputSlot blankPatternSlot;
 
-    // server side
     @Unique
     private List<PatternContainer> sftcore$gtContainerTargets = new ArrayList<>();
 
@@ -67,15 +63,18 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
     public boolean sftcore$transferToMatrix = true;
 
     @Unique
-    @GuiSync(151)
-    public boolean sftcore$virtualCatalysts = false;
-
-    @Unique
     @Nullable
     private RecipeInfo sftcore$curRecipe = null;
 
+    // JEI transfers and filter edits both run on the client.
     @Unique
-    private List<ItemStack> sftcore$virtualCatalystItems = List.of();
+    private boolean sftcore$virtualCatalysts;
+
+    @Unique
+    private List<GenericStack> sftcore$virtualCatalystItems = List.of();
+
+    @Shadow(remap = false)
+    public abstract FakeSlot[] getProcessingInputSlots();
 
     @Shadow(remap = false)
     @Final
@@ -101,12 +100,6 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
     @Unique
     private static final String MULTIPLY_PATTERN = "multiplyPattern";
 
-    @Unique
-    private static final String VIRTUAL_CATALYSTS = "virtualCatalysts";
-
-    @Unique
-    private static final String SET_VIRTUAL_CATALYSTS = "setVirtualCatalysts";
-
     public PatternEncodingTermMenuMixin(MenuType<?> menuType, int id, Inventory ip, ITerminalHost host) {
         super(menuType, id, ip, host);
     }
@@ -127,11 +120,6 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         );
         registerClientAction(SEND_TO_GT_MACHINE, Integer.class, this::sftcore$sendToGTMachine);
         registerClientAction(MULTIPLY_PATTERN, Integer.class, this::sftcore$multiplyPattern);
-        registerClientAction(VIRTUAL_CATALYSTS, Boolean.class, this::sftcore$setVirtualCatalystsEnabled);
-        registerClientAction(
-            SET_VIRTUAL_CATALYSTS, VirtualCatalystsPack.class,
-            pack -> sftcore$setVirtualCatalysts(pack.unpack(getPlayer().registryAccess()))
-        );
     }
 
     @Override
@@ -169,21 +157,43 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
     @Override
     @Unique
     public void sftcore$setVirtualCatalystsEnabled(boolean enabled) {
-        if (isClientSide()) {
-            sendClientAction(VIRTUAL_CATALYSTS, enabled);
-        } else {
-            sftcore$virtualCatalysts = enabled;
+        if (sftcore$virtualCatalysts == enabled) {
+            return;
         }
+        if (sftcore$virtualCatalystItems.isEmpty()) {
+            sftcore$virtualCatalysts = enabled;
+            return;
+        }
+
+        // Only edit catalyst filters; preserve the player's other slot and quantity changes.
+        var missing = new ArrayList<>(sftcore$virtualCatalystItems);
+        var empty = new ArrayList<FakeSlot>();
+        var slots = getProcessingInputSlots();
+        for (int i = 0; i < slots.length; i++) {
+            var key = encodedInputsInv.getKey(i);
+            if (key == null) {
+                empty.add(slots[i]);
+            } else if (enabled) {
+                missing.removeIf(stack -> stack.what().equals(key));
+            } else if (sftcore$virtualCatalystItems.stream().anyMatch(stack -> stack.what().equals(key))) {
+                slots[i].setFilterTo(ItemStack.EMPTY);
+            }
+        }
+        if (enabled) {
+            if (empty.size() < missing.size()) {
+                return;
+            }
+            for (int i = 0; i < missing.size(); i++) {
+                empty.get(i).setFilterTo(GenericStack.wrapInItemStack(missing.get(i)));
+            }
+        }
+        sftcore$virtualCatalysts = enabled;
     }
 
     @Override
     @Unique
-    public void sftcore$setVirtualCatalysts(List<ItemStack> catalysts) {
-        if (isClientSide()) {
-            sendClientAction(SET_VIRTUAL_CATALYSTS, VirtualCatalystsPack.pack(catalysts, getPlayer().registryAccess()));
-        } else {
-            sftcore$virtualCatalystItems = List.copyOf(catalysts);
-        }
+    public void sftcore$setVirtualCatalysts(List<GenericStack> catalysts) {
+        sftcore$virtualCatalystItems = List.copyOf(catalysts);
     }
 
     @Override
@@ -218,10 +228,17 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         sftcore$updateSlot();
     }
 
-    @Inject(method = "clear", at = @At("TAIL"), remap = false)
+    @Inject(method = "clear", at = @At("HEAD"), remap = false)
     private void sftcore$clearGTRecipe(CallbackInfo ci) {
         sftcore$curRecipe = null;
         sftcore$virtualCatalystItems = List.of();
+    }
+
+    @Inject(method = "setItem", at = @At("HEAD"))
+    private void sftcore$forgetCatalystsOnPatternLoad(int slot, int stateId, ItemStack stack, CallbackInfo ci) {
+        if (slot == encodedPatternSlot.index && !stack.isEmpty()) {
+            sftcore$virtualCatalystItems = List.of();
+        }
     }
 
     @Unique
@@ -254,33 +271,6 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         if (!canInteractWithGrid()) {
             ci.cancel();
         }
-    }
-
-    @ModifyArg(
-        method = "encodeProcessingPattern",
-        at = @At(
-            value = "INVOKE",
-            target = "Lappeng/api/crafting/PatternDetailsHelper;encodeProcessingPattern(Ljava/util/List;Ljava/util/List;)Lnet/minecraft/world/item/ItemStack;",
-            remap = false
-        ), index = 0
-    )
-    private List<GenericStack> sftcore$wrapGTCatalysts(List<GenericStack> inputs) {
-        if (isClientSide() || !sftcore$virtualCatalysts || sftcore$curRecipe == null) {
-            return inputs;
-        }
-        var encodedInputs = new ArrayList<GenericStack>();
-        for (var input : inputs) {
-            if (input != null) {
-                encodedInputs.add(input);
-            }
-        }
-        for (var catalyst : sftcore$virtualCatalystItems) {
-            var virtual = VirtualItemProviderBehavior
-                .setVirtualItem(SFTItems.VIRTUAL_ITEM_PROVIDER.asStack(), catalyst.copyWithCount(1));
-            VirtualItemProviderBehavior.markVirtualItem(virtual);
-            encodedInputs.add(GenericStack.fromItemStack(virtual));
-        }
-        return encodedInputs;
     }
 
     @Inject(method = "encode", at = @At("TAIL"), remap = false)

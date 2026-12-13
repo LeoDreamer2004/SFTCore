@@ -16,6 +16,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 
+import java.util.Arrays;
+import java.util.stream.Stream;
+
 public final class SearchUtils {
 
     private static final String EMPTY_TAG_PREFIX = "Empty Tag: ";
@@ -23,47 +26,40 @@ public final class SearchUtils {
     private SearchUtils() {}
 
     public static ItemStack getFirstItem(Ingredient ingredient) {
+        return getIngredientItems(ingredient).findFirst().orElse(ItemStack.EMPTY);
+    }
+
+    public static Stream<ItemStack> getIngredientItems(Ingredient ingredient) {
         if (ingredient.isCustom()) {
-            for (var item : ingredient.getItems()) {
-                var stack = resolveIngredientStack(item);
-                if (!stack.isEmpty()) {
-                    return stack;
-                }
-            }
-            return ItemStack.EMPTY;
+            return Arrays.stream(ingredient.getItems()).flatMap(SearchUtils::resolveIngredientItems);
         }
         // Resolve live tags instead of reusing an empty-tag placeholder cached before tag sync.
-        for (var value : ingredient.getValues()) {
-            var stack = switch (value) {
-                case Ingredient.ItemValue(var item) -> resolveIngredientStack(item);
-                case Ingredient.TagValue(var tag) -> firstInTag(tag);
-                default -> ItemStack.EMPTY;
-            };
-            if (!stack.isEmpty()) {
-                return stack;
-            }
-        }
-        return ItemStack.EMPTY;
+        return Arrays.stream(ingredient.getValues()).flatMap(value -> switch (value) {
+            case Ingredient.ItemValue(var item) -> resolveIngredientItems(item);
+            case Ingredient.TagValue(var tag) -> itemsInTag(tag);
+            default -> Stream.empty();
+        });
+    }
+
+    public static ItemStack resolveIngredientStack(ItemStack stack) {
+        return resolveIngredientItems(stack).findFirst().orElse(ItemStack.EMPTY);
     }
 
     // Recipe sync can flatten an unresolved tag into NeoForge's named barrier before tags arrive.
-    public static ItemStack resolveIngredientStack(ItemStack stack) {
+    private static Stream<ItemStack> resolveIngredientItems(ItemStack stack) {
         if (!stack.is(Items.BARRIER)) {
-            return stack;
+            return stack.isEmpty() ? Stream.empty() : Stream.of(stack);
         }
         var name = stack.get(DataComponents.CUSTOM_NAME);
         if (name == null || !name.getString().startsWith(EMPTY_TAG_PREFIX)) {
-            return stack;
+            return Stream.of(stack);
         }
         var id = ResourceLocation.tryParse(name.getString().substring(EMPTY_TAG_PREFIX.length()));
-        return id == null ? ItemStack.EMPTY : firstInTag(ItemTags.create(id));
+        return id == null ? Stream.empty() : itemsInTag(ItemTags.create(id));
     }
 
-    private static ItemStack firstInTag(TagKey<Item> tag) {
-        for (var item : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
-            return new ItemStack(item);
-        }
-        return ItemStack.EMPTY;
+    private static Stream<ItemStack> itemsInTag(TagKey<Item> tag) {
+        return BuiltInRegistries.ITEM.getTag(tag).stream().flatMap(items -> items.stream()).map(ItemStack::new);
     }
 
     public static ItemStack getItemCuriosEquipped(Player player, Item item) {

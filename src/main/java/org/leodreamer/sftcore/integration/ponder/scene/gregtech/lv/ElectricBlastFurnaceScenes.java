@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderScene;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScanned;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.WithPonderTags;
-import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderCoilGlow;
 import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderGTRecipePanel;
 import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderMultiblock;
 import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderPipeFlow;
@@ -591,7 +590,6 @@ public class ElectricBlastFurnaceScenes {
         var coils = coils(util, controller);
         scene.world().setMachineWorking(controller, true);
         scene.world().modifyBlocks(coils, state -> state.setValue(ACTIVE, true));
-        scene.addInstruction(ponder -> ponder.addElement(new PonderCoilGlow(coils, ticks)));
         transmitTogether(scene, ticks, 2, lines);
         scene.world().modifyBlocks(coils, state -> state.setValue(ACTIVE, false));
         scene.world().setMachineWorking(controller, false);

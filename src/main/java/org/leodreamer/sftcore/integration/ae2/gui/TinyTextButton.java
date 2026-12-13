@@ -17,6 +17,9 @@ public class TinyTextButton extends Button implements ITooltip {
     @Setter
     private List<Component> tooltips;
 
+    @Setter
+    private boolean selected;
+
     public TinyTextButton(Component pMessage, OnPress pOnPress) {
         super(0, 0, 8, 8, pMessage, pOnPress, DEFAULT_NARRATION);
     }
@@ -24,32 +27,24 @@ public class TinyTextButton extends Button implements ITooltip {
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
         if (isFocused()) {
-            // Draw 1px border with 4 quads, don't rely on the background as it can be disabled.
-            guiGraphics.fill(getX() - 1, getY() - 1, getX() + width + 1, getY(), 0xFFFFFFFF);
-            guiGraphics.fill(getX() - 1, getY(), getX(), getY() + height, 0xFFFFFFFF);
-            guiGraphics.fill(getX() + width, getY(), getX() + width + 1, getY() + height, 0xFFFFFFFF);
-            guiGraphics.fill(
-                getX() - 1, getY() + height, getX() + width + 1, getY() + height + 1, 0xFFFFFFFF
-            );
+            guiGraphics.renderOutline(getX() - 1, getY() - 1, width + 2, height + 2, 0xFFFFFFFF);
         }
 
-        var pose = guiGraphics.pose();
-        pose.pushPose();
-        pose.translate(getX(), getY(), 0.0F);
-        pose.scale(0.5f, 0.5f, 1.f);
-        Icon.TOOLBAR_BUTTON_BACKGROUND.getBlitter().dest(0, 0).blit(guiGraphics);
-        pose.popPose();
+        // AE2 bakes the small button frame and fill into the first two rows, above the clear glyph.
+        var icon = Icon.S_CLEAR;
+        var background = icon.getBlitter();
+        background.src(icon.x, icon.y, icon.width, 1)
+            .dest(getX(), getY(), width, height).blit(guiGraphics);
+        background.src(icon.x + 1, icon.y + 1, icon.width - 2, 1)
+            .dest(getX() + 1, getY() + 1, width - 2, height - 2).blit(guiGraphics);
 
         var stack = guiGraphics.pose();
         stack.pushPose();
-
         var font = Minecraft.getInstance().font;
-
         stack.scale(0.5f, 0.5f, 0.5f);
-        int x = (getX() + 4) * 2 - font.width(getMessage()) / 2;
-        int y = (getY() + 2) * 2;
-        guiGraphics.drawString(font, getMessage(), x, y, 0xffffff, true);
-
+        int x = getX() * 2 + width - font.width(getMessage()) / 2;
+        int y = getY() * 2 + height - font.lineHeight / 2;
+        guiGraphics.drawString(font, getMessage(), x, y, selected ? 0x55FF55 : 0xFFFFFF, true);
         stack.popPose();
     }
 
@@ -60,7 +55,7 @@ public class TinyTextButton extends Button implements ITooltip {
 
     @Override
     public Rect2i getTooltipArea() {
-        return new Rect2i(getX(), getY(), 8, 8);
+        return new Rect2i(getX(), getY(), width, height);
     }
 
     @Override

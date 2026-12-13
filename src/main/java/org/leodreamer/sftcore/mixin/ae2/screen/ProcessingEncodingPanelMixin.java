@@ -62,6 +62,7 @@ public abstract class ProcessingEncodingPanelMixin extends EncodingModePanel {
     @Inject(method = "updateBeforeRender", at = @At("TAIL"), remap = false)
     private void sftcore$updateVirtualCatalystButton(CallbackInfo ci) {
         boolean enabled = ((IVirtualCatalystEncoding) menu).sftcore$getVirtualCatalystsEnabled();
+        sftcore$virtualCatalystBtn.setSelected(enabled);
         sftcore$virtualCatalystBtn.setTooltips(
             List.of(
                 Component.translatable(

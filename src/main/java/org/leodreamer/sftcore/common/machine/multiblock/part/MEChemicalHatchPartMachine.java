@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
-import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -39,7 +38,7 @@ public abstract class MEChemicalHatchPartMachine extends ChemicalHatchPartMachin
     protected final IActionSource actionSource;
 
     public MEChemicalHatchPartMachine(BlockEntityCreationInfo info, IO io) {
-        super(info, GTValues.UHV, io, ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_1X, CONFIG_SIZE);
+        super(info, definitionOf(info).getTier(), io, INITIAL_TANK_CAPACITY_1X, CONFIG_SIZE);
         this.nodeHolder = attachTrait(new GridNodeHolder(this));
         this.actionSource = IActionSource.ofMachine(nodeHolder.getMainNode()::getNode);
     }

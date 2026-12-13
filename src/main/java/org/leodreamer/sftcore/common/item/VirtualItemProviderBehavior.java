@@ -39,6 +39,10 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
 
     private VirtualItemProviderBehavior() {}
 
+    public static ItemStack createVirtualCatalyst(ItemStack catalyst) {
+        return markVirtualItem(setVirtualItem(SFTItems.VIRTUAL_ITEM_PROVIDER.asStack(), catalyst));
+    }
+
     public static ItemStack setVirtualItem(ItemStack stack, ItemStack virtualItem) {
         if (virtualItem.isEmpty()) {
             stack.remove(DataComponents.CONTAINER);

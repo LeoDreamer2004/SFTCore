@@ -357,7 +357,7 @@ public enum SFTPonderGroup {
     ),
     CLEANROOM(GTMultiMachines.CLEANROOM, GTBlocks.FILTER_CASING, GTBlocks.FILTER_CASING_STERILE),
     COMMON_FACTORY(SFTMultiMachines.COMMON_FACTORY),
-    MECHANICAL_BOX(SFTMultiMachines.MECHANICAL_BOX),
+    MECHANICAL_BOX(SFTMultiMachines.MECHANICAL_BOX, SFTItems.CREATE_ENCAPSULATION_PATTERN),
     FISHBIG_MAKER(SFTMultiMachines.FISHBIG_MAKER),
 
     PARALLEL_HATCHES(Arrays.stream(GCYMMachines.PARALLEL_HATCH).filter(Objects::nonNull).toArray(ItemLike[]::new)),

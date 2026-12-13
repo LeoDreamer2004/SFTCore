@@ -23,6 +23,7 @@ import net.minecraft.world.item.Items;
 
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
+import appeng.core.definitions.AEParts;
 import appeng.datagen.providers.tags.ConventionTags;
 import com.glodblock.github.extendedae.common.EAESingletons;
 import com.simibubi.create.AllBlocks;
@@ -270,6 +271,50 @@ public final class AE2Recipes {
             .outputItems(SFTItems.VIRTUAL_ITEM_PROVIDER_CELL.asStack())
             .EUt(480)
             .duration(800)
+            .save(provider);
+
+        ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("me_chemical_input_hatch"))
+            .inputItems(SFTPartMachines.CHEMICAL_IMPORT_HATCH[HV])
+            .inputItems(AEParts.INTERFACE.stack(1))
+            .inputItems(AEItems.SPEED_CARD.stack(2))
+            .outputItems(SFTPartMachines.ME_CHEMICAL_INPUT_HATCH)
+            .duration(300)
+            .EUt(VA[HV])
+            .addMaterialInfo(true)
+            .save(provider);
+
+        ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("me_chemical_output_hatch"))
+            .inputItems(SFTPartMachines.CHEMICAL_EXPORT_HATCH[HV])
+            .inputItems(AEParts.INTERFACE.stack(1))
+            .inputItems(AEItems.SPEED_CARD.stack(2))
+            .outputItems(SFTPartMachines.ME_CHEMICAL_OUTPUT_HATCH)
+            .duration(300)
+            .EUt(VA[HV])
+            .addMaterialInfo(true)
+            .save(provider);
+
+        ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("me_chemical_stocking_input_hatch"))
+            .inputItems(SFTPartMachines.CHEMICAL_IMPORT_HATCH[EV])
+            .inputItems(AEParts.INTERFACE.stack(1))
+            .inputItems(GTItems.ELECTRIC_PUMP_EV)
+            .inputItems(GTItems.SENSOR_EV)
+            .inputItems(AEItems.SPEED_CARD.stack(4))
+            .outputItems(SFTPartMachines.ME_CHEMICAL_STOCKING_INPUT_HATCH)
+            .duration(300)
+            .EUt(VA[EV])
+            .addMaterialInfo(true)
+            .save(provider);
+
+        SFTVanillaRecipeHelper.addShapedRecipe("me_chemical_input_to_output")
+            .pattern("d", "B")
+            .arg('B', SFTPartMachines.ME_CHEMICAL_INPUT_HATCH)
+            .output(SFTPartMachines.ME_CHEMICAL_OUTPUT_HATCH.asStack())
+            .save(provider);
+
+        SFTVanillaRecipeHelper.addShapedRecipe("me_chemical_output_to_input")
+            .pattern("d", "B")
+            .arg('B', SFTPartMachines.ME_CHEMICAL_OUTPUT_HATCH)
+            .output(SFTPartMachines.ME_CHEMICAL_INPUT_HATCH.asStack())
             .save(provider);
 
         GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("me_export_buffer"))

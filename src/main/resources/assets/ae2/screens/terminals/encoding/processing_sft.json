@@ -2,20 +2,20 @@
   "$schema": "../../schema.json",
   "widgets": {
     "x2Pattern": {
-      "left": 82,
-      "bottom": 153
+      "left": 79,
+      "bottom": 113
     },
     "x64Pattern": {
-      "left": 82,
-      "bottom": 143
+      "left": 89,
+      "bottom": 113
     },
     "halfPattern": {
-      "left": 82,
-      "bottom": 133
+      "left": 99,
+      "bottom": 113
     },
     "virtualCatalysts": {
-      "left": 164,
-      "bottom": 146
+      "left": 89,
+      "bottom": 159
     }
   }
 }

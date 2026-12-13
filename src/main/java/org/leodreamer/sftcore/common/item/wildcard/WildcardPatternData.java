@@ -1,7 +1,6 @@
 package org.leodreamer.sftcore.common.item.wildcard;
 
 import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
-import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.item.VirtualItemProviderBehavior;
 import org.leodreamer.sftcore.common.item.wildcard.io.SimpleIOComponent;
 import org.leodreamer.sftcore.common.item.wildcard.io.TagIOComponent;
@@ -114,10 +113,7 @@ public record WildcardPatternData(
                     if (!(stack.what() instanceof AEItemKey item)) {
                         return null;
                     }
-                    var virtual = VirtualItemProviderBehavior.setVirtualItem(
-                        SFTItems.VIRTUAL_ITEM_PROVIDER.asStack(), item.toStack()
-                    );
-                    VirtualItemProviderBehavior.markVirtualItem(virtual);
+                    var virtual = VirtualItemProviderBehavior.createVirtualCatalyst(item.toStack());
                     components.add(new SimpleIOComponent(new GenericStack(AEItemKey.of(virtual), stack.amount())));
                 } else {
                     // try to use tag first
