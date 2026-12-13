@@ -1,10 +1,11 @@
-package org.leodreamer.sftcore.integration.ponder.scene;
+package org.leodreamer.sftcore.integration.ponder.scene.mek;
 
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderScene;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScanned;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.WithPonderTags;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -20,9 +21,13 @@ import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.*;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.MEK_MULTIBLOCK;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags(MEK_MULTIBLOCK)
 public class MEKMultiblockScenes {

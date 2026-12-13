@@ -19,6 +19,8 @@ dependencies {
     implementation 'maven.modrinth:OFVYKsAk:a6gl7srE' // Mekanism Generators 10.7.19.85
     implementation 'curse.maven:applied-mekanistics-574300:7096962'
     implementation 'maven.modrinth:LNytGWDc:UjX6dr61' // Create 6.0.10
+    implementation 'maven.modrinth:vJnhuDde:kwme0Brg' // Cooking for Blockheads 21.1.26
+    implementation 'maven.modrinth:MBAkmtvl:b9HO7oBA' // Balm 21.0.68
     compileOnly 'net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1'
     compileOnly 'dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6'
     compileOnly 'net.caffeinemc:sodium-neoforge-mod:0.8.14-beta.3+mc1.21.1'

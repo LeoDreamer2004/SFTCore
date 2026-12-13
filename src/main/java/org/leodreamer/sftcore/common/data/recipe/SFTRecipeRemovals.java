@@ -38,8 +38,7 @@ public final class SFTRecipeRemovals {
             EAESingletons.FISHBIG,
             MekanismBlocks.SPS_CASING,
             GeneratorsBlocks.TURBINE_CASING,
-            getItemById(TORCHERINO, "torcherino"),
-            getItemById(IDS, "facade")
+            getItemById(TORCHERINO, "torcherino")
         };
         for (var item : ITEMS) {
             registry.output(item);

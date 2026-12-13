@@ -7,23 +7,17 @@ import org.leodreamer.sftcore.integration.ae2.gui.AEMuiStyle;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.factory.PlayerInventoryGuiData;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.UISettings;
-import brachy.modularui.utils.Alignment;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.SingleChildWidget;
 import brachy.modularui.widgets.ButtonWidget;
-import brachy.modularui.widgets.layout.Flow;
-import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.function.Consumer;
 
@@ -40,24 +34,19 @@ public class WildcardPatternUIProvider implements IItemUIHolder {
     private static final String SAVE_ACTION = "wildcard_pattern_save";
     private static final String DATA_ACTION = "wildcard_pattern_data";
     private static final String MATERIAL_ACTION = "wildcard_pattern_material";
-    private static final int COLUMN_WIDTH = 158;
-    private static final int COLUMN_GAP = 8;
-    private static final int CONTENT_WIDTH = COLUMN_WIDTH * 2 + COLUMN_GAP;
 
     private final ItemStack stack;
     private final Consumer<ItemStack> onSave;
     private final WildcardPatternLogic logic;
-    private WildcardIOEditor input;
-    private WildcardIOEditor output;
-    private WildcardPatternPreview preview;
+    private WildcardPatternEditor editor;
     private WildcardMaterialFilter filter;
-    private boolean initialized;
+    private IWidget mainPage;
 
     @RegisterLanguage("Save")
     public static final String SAVE_LABEL = "item.sftcore.wildcard_pattern.ui.save";
 
     @RegisterLanguage("Inputs and outputs must each contain at least one wildcard tag!")
-    private static final String TAG_REQUIRED = "item.sftcore.wildcard_pattern.ui.tag_required";
+    static final String TAG_REQUIRED = "item.sftcore.wildcard_pattern.ui.tag_required";
 
     public WildcardPatternUIProvider(ItemStack stack, Consumer<ItemStack> onSave) {
         this.stack = stack;
@@ -91,20 +80,13 @@ public class WildcardPatternUIProvider implements IItemUIHolder {
         syncManager.registerClientSyncedAction(DATA_ACTION, packet -> {
             var data = WildcardPatternData.STREAM_CODEC.decode(packet);
             logic.setData(data);
-            if (!initialized) {
-                input.setComponents(data.inputs());
-                output.setComponents(data.outputs());
-                initialized = true;
-            }
             filter.refresh();
-            preview.refresh();
+            editor.refresh();
         });
         // Recipe transfer only fills the client draft; the Save action remains authoritative.
-        syncManager.registerClientSyncedAction(TRANSFER_ACTION, packet -> {
-            var data = WildcardPatternData.STREAM_CODEC.decode(packet);
-            input.setComponents(data.inputs());
-            output.setComponents(data.outputs());
-        });
+        syncManager.registerClientSyncedAction(
+            TRANSFER_ACTION, packet -> editor.setDraft(WildcardPatternData.STREAM_CODEC.decode(packet))
+        );
         var panel = new ModularPanel<>(PANEL_NAME);
         if (!syncManager.isClient()) {
             syncManager.addOpenListener(
@@ -116,71 +98,22 @@ public class WildcardPatternUIProvider implements IItemUIHolder {
         }
 
         filter = new WildcardMaterialFilter(logic, (material, enabled) -> {
-            preview.refresh();
+            editor.refresh();
             syncManager.callSyncedAction(MATERIAL_ACTION, buffer -> {
                 buffer.writeResourceLocation(material.getResourceLocation());
                 buffer.writeBoolean(enabled);
             });
         });
         var page = new SingleChildWidget<>().coverChildren();
-        var mainPage = Flow.column().background(AEMuiStyle.PANEL).padding(6).childPadding(4).coverChildren();
-        preview = new WildcardPatternPreview(
-            CONTENT_WIDTH, logic, () -> showPage(page, filter.createWidget(() -> showPage(page, mainPage)))
+        editor = new WildcardPatternEditor(
+            logic, () -> showPage(page, filter.createWidget(() -> showPage(page, mainPage)))
         );
-        input = new WildcardIOEditor(COLUMN_WIDTH);
-        output = new WildcardIOEditor(COLUMN_WIDTH);
-
-        var editor = Flow.row().name(EDITOR_NAME).coverChildren().childPadding(COLUMN_GAP)
-            .child(input.createWidget(WildcardIOEditor.INPUT_TITLE))
-            .child(output.createWidget(WildcardIOEditor.OUTPUT_TITLE))
-            .setEnabledIf(widget -> initialized);
-        var footer = Flow.row().width(CONTENT_WIDTH).height(18)
-            .mainAxisAlignment(Alignment.MainAxis.CENTER)
-            .child(createSaveButton(syncManager));
-        panel.background(IDrawable.EMPTY)
-            .disableHoverBackground()
-            .child(page.child(mainPage.child(preview.createWidget()).child(editor).child(footer)))
-            .coverChildren();
+        mainPage = editor.createWidget(
+            data -> syncManager
+                .callSyncedAction(SAVE_ACTION, buffer -> WildcardPatternData.STREAM_CODEC.encode(buffer, data))
+        );
+        panel.background(IDrawable.EMPTY).disableHoverBackground().child(page.child(mainPage)).coverChildren();
         return panel;
-    }
-
-    private boolean canSave() {
-        return initialized && input.hasWildcardTag() && output.hasWildcardTag();
-    }
-
-    private ButtonWidget<?> createSaveButton(PanelSyncManager syncManager) {
-        return new ButtonWidget<>()
-            .size(80, 18)
-            .overlay(Text.lang(SAVE_LABEL).scale(0.8f).color(() -> canSave() ? 0xFFFFFFFF : 0xFFA0A0A0))
-            .background(
-                (context, x, y, width, height, theme) -> (canSave() ? AEMuiStyle.BUTTON : AEMuiStyle.BUTTON_DISABLED)
-                    .draw(context, x, y, width, height, theme)
-            )
-            .hoverBackground(
-                (
-                    context, x, y, width, height, theme
-                ) -> (canSave() ? AEMuiStyle.BUTTON_HOVERED : AEMuiStyle.BUTTON_DISABLED)
-                    .draw(context, x, y, width, height, theme)
-            )
-            .onMousePressed((context, button) -> {
-                if (button != InputConstants.MOUSE_BUTTON_LEFT || !canSave()) {
-                    return false;
-                }
-                var data = new WildcardPatternData(
-                    input.getComponents(), output.getComponents(), logic.getData().blacklist()
-                );
-                syncManager
-                    .callSyncedAction(SAVE_ACTION, buffer -> WildcardPatternData.STREAM_CODEC.encode(buffer, data));
-                input.removeEmpty();
-                output.removeEmpty();
-                return true;
-            })
-            .tooltipAutoUpdate(true)
-            .tooltipDynamic(tooltip -> {
-                if (!canSave()) {
-                    tooltip.addLine(Component.translatable(TAG_REQUIRED).withStyle(ChatFormatting.RED));
-                }
-            });
     }
 
     private static void showPage(SingleChildWidget<?> page, IWidget content) {

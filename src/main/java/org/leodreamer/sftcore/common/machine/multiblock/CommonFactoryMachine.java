@@ -23,14 +23,14 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
+import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.ModularSlot;
 import lombok.Getter;
@@ -176,18 +176,19 @@ public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine 
     }
 
     @Override
-    public void buildMainUI(
-        ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-        UISettings settings
-    ) {
-        super.buildMainUI(mainWidget, guiData, syncManager, settings);
-        mainWidget.child(
-            new ItemSlot()
-                .slot(new ModularSlot(machineInventory.storage, 0).singletonSlotGroup())
-                .background(GTGuiTextures.SLOT, GTGuiTextures.IN_SLOT_OVERLAY)
-                .right(4)
-                .bottom(4)
-        );
+    public Widget<?> getMainTextPanel(PanelSyncManager syncManager) {
+        int inset = 4;
+        int textWidth = MULTI_UI_TEXT_PANEL_WIDTH - ItemSlot.SIZE - inset;
+        var status = super.getMainTextPanel(syncManager, textWidth, MULTI_UI_TEXT_PANEL_HEIGHT)
+            .background(IDrawable.EMPTY);
+        var machineSlot = new ItemSlot()
+            .slot(new ModularSlot(machineInventory.storage, 0).singletonSlotGroup())
+            .background(GTGuiTextures.SLOT, GTGuiTextures.IN_SLOT_OVERLAY)
+            .right(inset).bottom(inset);
+        return new ParentWidget<>().size(MULTI_UI_TEXT_PANEL_WIDTH, MULTI_UI_TEXT_PANEL_HEIGHT)
+            .background(GTGuiTextures.DISPLAY)
+            .child(status)
+            .child(machineSlot);
     }
 
     @RegisterLanguage("The voltage of energy hatch and machine don't match!")

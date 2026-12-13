@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.integration.ae2.item;
 
+import org.leodreamer.sftcore.util.SearchUtils;
+
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -119,7 +121,11 @@ public record GenericGTTag(GenericType type, String value) {
                 }
             }
         }
-        for (var stack : ingredient.getItems()) {
+        for (var item : ingredient.getItems()) {
+            var stack = SearchUtils.resolveIngredientStack(item);
+            if (stack.isEmpty()) {
+                continue;
+            }
             var tag = fromKey(AEItemKey.of(stack));
             if (!tag.equals(EMPTY)) {
                 return tag;

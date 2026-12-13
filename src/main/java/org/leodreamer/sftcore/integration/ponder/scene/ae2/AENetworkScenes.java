@@ -1,10 +1,11 @@
-package org.leodreamer.sftcore.integration.ponder.scene;
+package org.leodreamer.sftcore.integration.ponder.scene.ae2;
 
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderScene;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScanned;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.WithPonderTags;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 
 import appeng.block.networking.ControllerBlock;
@@ -15,10 +16,14 @@ import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.CONTROLLER;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.QUANTUM_BRIDGE;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.AE_NETWORK;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags(AE_NETWORK)
 public class AENetworkScenes {

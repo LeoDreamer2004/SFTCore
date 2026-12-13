@@ -72,14 +72,17 @@ public final class WirelessMonitorUI {
         return row;
     }
 
-    public static <E extends Enum<E>> ButtonWidget<?> cycle(Supplier<E> getter, Consumer<E> setter) {
+    public static ButtonWidget<?> option(Supplier<? extends Enum<?>> getter) {
         return new ButtonWidget<>()
-            .overlay(Text.dynamic(() -> label(getter.get())).fallbackStyle(ChatFormatting.WHITE).scale(0.55f))
-            .syncHandler(new InteractionSyncHandler().setOnMousePressed(mouse -> {
-                var current = getter.get();
-                var values = current.getDeclaringClass().getEnumConstants();
-                setter.accept(values[(current.ordinal() + 1) % values.length]);
-            }));
+            .overlay(Text.dynamic(() -> label(getter.get())).fallbackStyle(ChatFormatting.WHITE).scale(0.55f));
+    }
+
+    public static <E extends Enum<E>> ButtonWidget<?> cycle(Supplier<E> getter, Consumer<E> setter) {
+        return option(getter).syncHandler(new InteractionSyncHandler().setOnMousePressed(mouse -> {
+            var current = getter.get();
+            var values = current.getDeclaringClass().getEnumConstants();
+            setter.accept(values[(current.ordinal() + 1) % values.length]);
+        }));
     }
 
     public static ListWidget<?, ?> display(StringSyncValue value, int height) {
@@ -90,7 +93,7 @@ public final class WirelessMonitorUI {
             );
     }
 
-    private static Component label(Enum<?> value) {
+    public static Component label(Enum<?> value) {
         String key = switch (value) {
             case Statistics statistics -> statistics == Statistics.TEAM ? TEAM : GLOBAL;
             case Format format -> format == Format.UNIT ? UNIT : SCIENCE;

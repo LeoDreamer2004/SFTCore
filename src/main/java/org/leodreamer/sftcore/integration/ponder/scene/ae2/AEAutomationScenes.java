@@ -1,10 +1,11 @@
-package org.leodreamer.sftcore.integration.ponder.scene;
+package org.leodreamer.sftcore.integration.ponder.scene.ae2;
 
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderScene;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScanned;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.WithPonderTags;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -19,9 +20,13 @@ import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.*;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.AE_AUTOMATION;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags(AE_AUTOMATION)
 public class AEAutomationScenes {

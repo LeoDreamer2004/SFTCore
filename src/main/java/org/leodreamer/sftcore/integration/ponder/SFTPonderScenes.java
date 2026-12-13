@@ -10,46 +10,40 @@ import org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag;
 import org.leodreamer.sftcore.util.RLUtils;
 import org.leodreamer.sftcore.util.ReflectUtils;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Objects;
+import java.util.stream.Stream;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class SFTPonderScenes {
 
     public static void register(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        for (var clazz : ReflectUtils.getClassesWithAnnotation(PonderSceneScanned.class)) {
-            var withTags = clazz.getAnnotation(WithPonderTags.class);
-            var tags = withTags == null ? new ArrayList<SFTPonderTag>() : Arrays.asList(withTags.value());
-
-            for (var method : clazz.getDeclaredMethods()) {
-                var scene = method.getAnnotation(PonderScene.class);
-                if (scene == null) {
-                    continue;
-                }
-                registerOn(helper, method, new ArrayList<>(tags));
-            }
-        }
+        ReflectUtils.getClassesWithAnnotation(PonderSceneScanned.class).stream()
+            .flatMap(clazz -> Arrays.stream(clazz.getDeclaredMethods()))
+            .filter(method -> method.isAnnotationPresent(PonderScene.class))
+            .sorted(Comparator.comparingInt(method -> method.getAnnotation(PonderScene.class).order()))
+            .forEach(method -> registerOn(helper, method));
     }
 
-    public static void registerOn(
-        PonderSceneRegistrationHelper<ResourceLocation> helper, Method method, ArrayList<SFTPonderTag> classTags
-    ) {
+    private static void registerOn(PonderSceneRegistrationHelper<ResourceLocation> helper, Method method) {
         var scene = method.getAnnotation(PonderScene.class);
-        if (scene == null) {
-            return;
-        }
-        var schematic = scene.file();
-
-        var extraTags = method.getAnnotation(WithPonderTags.class);
-        if (extraTags != null) {
-            classTags.addAll(Arrays.asList(extraTags.value()));
-        }
-        var methodTags = classTags.stream().map(SFTPonderTag::getRl).toArray(ResourceLocation[]::new);
+        var methodTags = Stream.of(method.getDeclaringClass(), method)
+            .map(element -> element.getAnnotation(WithPonderTags.class))
+            .filter(Objects::nonNull)
+            .flatMap(tags -> Arrays.stream(tags.value()))
+            .map(SFTPonderTag::getRl)
+            .toArray(ResourceLocation[]::new);
 
         SFTStoryBoard func = (builder, util) -> {
             try {
@@ -71,6 +65,6 @@ public class SFTPonderScenes {
             .toList();
 
         helper.forComponents(components)
-            .addStoryBoard(schematic, func, methodTags);
+            .addStoryBoard(scene.file(), func, methodTags);
     }
 }

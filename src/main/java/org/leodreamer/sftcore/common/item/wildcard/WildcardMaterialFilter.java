@@ -88,16 +88,22 @@ public final class WildcardMaterialFilter {
         var window = Minecraft.getInstance().getWindow();
         int width = Math.min(440, window.getGuiScaledWidth() - 20);
         int height = Math.min(310, window.getGuiScaledHeight() - 20);
+        return createWidget(onBack, width, height);
+    }
+
+    public void setQuery(String query) {
+        this.query = query;
+        refreshGrid();
+    }
+
+    public IWidget createWidget(Runnable onBack, int width, int height) {
         gridWidth = width - 12;
         gridHeight = height - 36;
         columns = width >= 380 ? 3 : 2;
         content = new SingleChildWidget<>().size(gridWidth, gridHeight).padding(4).background(AEMuiStyle.INSET);
         var search = AEMuiStyle.textField().size(gridWidth - 24, 18)
             .hintText(Component.translatable(SEARCH)).setMaxLength(128)
-            .value(new StringValue.Dynamic(() -> query, text -> {
-                query = text;
-                refreshGrid();
-            }))
+            .value(new StringValue.Dynamic(() -> query, this::setQuery))
             .autoUpdateOnChange(true);
         if (dirty) {
             refreshEntries();

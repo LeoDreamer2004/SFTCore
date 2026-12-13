@@ -169,7 +169,7 @@ public class WildcardPatternPreview {
         outputStacks.addAll(pattern.outputs());
     }
 
-    static IDrawable recipePreview(WildcardMaterialPattern pattern) {
+    public static IDrawable recipePreview(WildcardMaterialPattern pattern) {
         var inputs = pattern.inputs();
         var outputs = pattern.outputs();
         int sideWidth = VISIBLE_SLOTS * 18;

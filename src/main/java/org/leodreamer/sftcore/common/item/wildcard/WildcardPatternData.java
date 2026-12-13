@@ -7,6 +7,7 @@ import org.leodreamer.sftcore.common.item.wildcard.io.SimpleIOComponent;
 import org.leodreamer.sftcore.common.item.wildcard.io.TagIOComponent;
 import org.leodreamer.sftcore.common.item.wildcard.io.WildcardIOComponent;
 import org.leodreamer.sftcore.integration.ae2.item.GenericGTTag;
+import org.leodreamer.sftcore.util.SearchUtils;
 
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
@@ -17,14 +18,9 @@ import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
@@ -139,8 +135,8 @@ public record WildcardPatternData(
     private static @Nullable GenericStack readStack(RecipeCapability<?> capability, Object content) {
         if (capability == ItemRecipeCapability.CAP) {
             var ingredient = ItemRecipeCapability.CAP.of(content);
-            var stack = readItemStack(ingredient.ingredient());
-            return stack == null ? null : new GenericStack(AEItemKey.of(stack), ingredient.count());
+            var stack = SearchUtils.getFirstItem(ingredient.ingredient());
+            return stack.isEmpty() ? null : new GenericStack(AEItemKey.of(stack), ingredient.count());
         }
         if (capability == FluidRecipeCapability.CAP) {
             var ingredient = FluidRecipeCapability.CAP.of(content);
@@ -150,27 +146,5 @@ public record WildcardPatternData(
         }
         var stack = ChemicalRecipeCapability.CAP.of(content);
         return stack.isEmpty() ? null : new GenericStack(MekanismKey.of(stack), stack.getAmount());
-    }
-
-    private static @Nullable ItemStack readItemStack(Ingredient ingredient) {
-        if (!ingredient.isCustom()) {
-            for (var value : ingredient.getValues()) {
-                if (value instanceof Ingredient.ItemValue(ItemStack item) && !item.isEmpty()) {
-                    return item;
-                }
-                if (value instanceof Ingredient.TagValue(TagKey<Item> tag)) {
-                    for (var item : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
-                        return new ItemStack(item);
-                    }
-                }
-            }
-            return null;
-        }
-        for (var stack : ingredient.getItems()) {
-            if (!stack.isEmpty()) {
-                return stack;
-            }
-        }
-        return null;
     }
 }

@@ -5,8 +5,6 @@ import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
-import org.leodreamer.sftcore.integration.IntegrateMods;
-import org.leodreamer.sftcore.util.RLUtils;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
@@ -31,6 +29,7 @@ import com.simibubi.create.AllBlocks;
 import gripe._90.megacells.definition.MEGABlocks;
 import gripe._90.megacells.definition.MEGAItems;
 import mekanism.common.registries.MekanismItems;
+import net.blay09.mods.cookingforblockheads.block.ModBlocks;
 import net.pedroksl.advanced_ae.common.definitions.AAEBlocks;
 import net.pedroksl.advanced_ae.common.definitions.AAEItems;
 
@@ -143,22 +142,15 @@ public final class AE2Recipes {
 
         inscribe(provider, "concurrent", EAESingletons.ENTRO_CRYSTAL, EAESingletons.CONCURRENT_PROCESSOR);
 
-        var sink = RLUtils.getItemById(IntegrateMods.COOK, "sink");
-
-        if (sink != null) {
-            var waterCell = EAESingletons.INFINITY_WATER_CELL.getDefaultInstance();
-
-            ASSEMBLER_RECIPES
-                .recipeBuilder(SFTCore.id("water_cell"))
-                .outputItems(waterCell)
-                .inputItems(sink, 4)
-                .inputItems(AEItems.CELL_COMPONENT_4K.asItem())
-                .inputItems(AEItems.FLUID_CELL_HOUSING.asItem())
-                .inputFluids(Glue.getFluid(500))
-                .duration(40)
-                .EUt(VA[LV])
-                .save(provider);
-        }
+        ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("water_cell"))
+            .outputItems(EAESingletons.INFINITY_WATER_CELL.getDefaultInstance())
+            .inputItems(ModBlocks.sink, 4)
+            .inputItems(AEItems.CELL_COMPONENT_4K.asItem())
+            .inputItems(AEItems.FLUID_CELL_HOUSING.asItem())
+            .inputFluids(Glue.getFluid(500))
+            .duration(40)
+            .EUt(VA[LV])
+            .save(provider);
 
         var cobblestoneCell = EAESingletons.INFINITY_COBBLESTONE_CELL.getDefaultInstance();
 

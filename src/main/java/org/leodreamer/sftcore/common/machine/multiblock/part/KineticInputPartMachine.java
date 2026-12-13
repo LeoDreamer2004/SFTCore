@@ -167,7 +167,7 @@ public class KineticInputPartMachine extends TieredIOPartMachine implements IKin
     }
 
     public static float getStressImpactAtBaseSpeed(int tier) {
-        return (float) (16L << (2 * Math.max(0, tier - GTValues.LV)));
+        return (float) (64L << (2 * Math.max(0, tier - GTValues.LV)));
     }
 
     public Direction.Axis getRotationAxis() {

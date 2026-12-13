@@ -27,4 +27,7 @@ public @interface PonderScene {
      * @return The components this scene is for
      */
     SFTPonderGroup[] groups();
+
+    /** Playback order for lessons sharing an item, including lessons in different classes. */
+    int order() default 0;
 }

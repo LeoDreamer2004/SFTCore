@@ -34,6 +34,7 @@ public class ConfigurableCleaningMaintenanceHatchPartMachine
         super(info, LuV);
         this.cleanroomType = cleanroomType;
         cleanroomProvider = attachTrait(new CleanroomProviderTrait(Set.of(cleanroomType)));
+        cleanroomProvider.setActive(true);
     }
 
     @Override

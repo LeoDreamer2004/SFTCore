@@ -1,5 +1,33 @@
 package org.leodreamer.sftcore.integration.ponder.misc;
 
+import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.data.SFTItems;
+import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
+import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
+import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
+
+import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
+import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
+import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.common.data.GTBlocks;
+import com.gregtechceu.gtceu.common.data.GTItems;
+import com.gregtechceu.gtceu.common.data.GTMachines;
+import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
+import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
+import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
+import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
+import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
+import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
+import com.gregtechceu.gtceu.common.pipelike.laser.LaserPipeType;
+import com.gregtechceu.gtceu.common.pipelike.optical.OpticalPipeType;
+
 import net.minecraft.world.level.ItemLike;
 
 import appeng.core.definitions.AEBlocks;
@@ -7,18 +35,23 @@ import appeng.core.definitions.AEItems;
 import appeng.core.definitions.AEParts;
 import com.glodblock.github.extendedae.common.EAESingletons;
 import gripe._90.megacells.definition.MEGABlocks;
-import lombok.Getter;
 import mekanism.common.content.blocktype.FactoryType;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.tier.FactoryTier;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import mekanism.generators.common.registries.GeneratorsItems;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.pedroksl.advanced_ae.common.definitions.AAEBlocks;
 import net.pedroksl.advanced_ae.common.definitions.AAEItems;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
-@Getter
+import static org.leodreamer.sftcore.integration.ponder.misc.GroupUtilities.*;
+
 public enum SFTPonderGroup {
 
     CONTROLLER(AEBlocks.CONTROLLER),
@@ -159,21 +192,291 @@ public enum SFTPonderGroup {
         MekanismBlocks.SPS_PORT,
         MekanismBlocks.SUPERCHARGED_COIL,
         MekanismBlocks.STRUCTURAL_GLASS
+    ),
+
+    /******* GregTech Explosion! ********/
+
+    SMALL_BOILERS(
+        GTMachines.STEAM_SOLID_BOILER.left(),
+        GTMachines.STEAM_SOLID_BOILER.right(),
+        GTMachines.STEAM_LIQUID_BOILER.left(),
+        GTMachines.STEAM_LIQUID_BOILER.right(),
+        GTMachines.STEAM_SOLAR_BOILER.left(),
+        GTMachines.STEAM_SOLAR_BOILER.right()
+    ),
+
+    STEAM_MACHINES(
+        Stream.of(
+            GTMachines.STEAM_EXTRACTOR, GTMachines.STEAM_MACERATOR, GTMachines.STEAM_COMPRESSOR,
+            GTMachines.STEAM_HAMMER, GTMachines.STEAM_FURNACE, GTMachines.STEAM_ALLOY_SMELTER,
+            GTMachines.STEAM_ROCK_CRUSHER, GTMachines.STEAM_MINER
+        ).flatMap(pair -> Stream.of(pair.left(), pair.right())).toArray(ItemLike[]::new)
+    ),
+
+    LV_MACHINES(electricMachines(GTValues.LV).toArray(ItemLike[]::new)),
+    MV_MACHINES(electricMachines(GTValues.MV).filter(machine -> !isGenerator(machine)).toArray(ItemLike[]::new)),
+    MV_GENERATORS(electricMachines(GTValues.MV).filter(GroupUtilities::isGenerator).toArray(ItemLike[]::new)),
+
+    TRANSFORMERS(
+        Stream.of(
+            GTMachines.TRANSFORMER, GTMachines.HI_AMP_TRANSFORMER_2A, GTMachines.HI_AMP_TRANSFORMER_4A,
+            GTMachines.POWER_TRANSFORMER
+        ).flatMap(Arrays::stream).filter(Objects::nonNull).toArray(ItemLike[]::new)
+    ),
+
+    ALL_TRANSFORMERS(TRANSFORMERS.merge(GTMultiMachines.ACTIVE_TRANSFORMER)),
+    ACTIVE_TRANSFORMER(GTMultiMachines.ACTIVE_TRANSFORMER),
+    LASER_POWER(
+        Stream.concat(
+            Stream.of(
+                GTMachines.LASER_OUTPUT_HATCH_256, GTMachines.LASER_INPUT_HATCH_256,
+                GTMachines.LASER_OUTPUT_HATCH_1024, GTMachines.LASER_INPUT_HATCH_1024,
+                GTMachines.LASER_OUTPUT_HATCH_4096, GTMachines.LASER_INPUT_HATCH_4096
+            ).flatMap(Arrays::stream).filter(Objects::nonNull),
+            Stream.of(GTBlocks.LASER_PIPES[LaserPipeType.NORMAL.ordinal()])
+        ).toArray(ItemLike[]::new)
+    ),
+
+    BATTERY_BUFFERS(
+        Stream.of(GTMachines.BATTERY_BUFFER_4, GTMachines.BATTERY_BUFFER_8, GTMachines.BATTERY_BUFFER_16)
+            .flatMap(Arrays::stream).filter(Objects::nonNull).toArray(ItemLike[]::new)
+    ),
+
+    GT_CABLES(GTMaterialBlocks.CABLE_BLOCKS.values().stream().map(DeferredHolder::get).toArray(ItemLike[]::new)),
+
+    GT_PIPES(
+        Stream
+            .concat(
+                GTMaterialBlocks.ITEM_PIPE_BLOCKS.values().stream(),
+                GTMaterialBlocks.FLUID_PIPE_BLOCKS.values().stream()
+            )
+            .map(DeferredHolder::get).toArray(ItemLike[]::new)
+    ),
+
+    GT_COVERS(),
+    COVER_CONVEYOR(GT_COVERS, GTItems.CONVEYOR_MODULES),
+    COVER_ROBOT_ARM(GT_COVERS, GTItems.ROBOT_ARMS),
+    COVER_PUMP(GT_COVERS, GTItems.ELECTRIC_PUMPS),
+    COVER_REGULATOR(GT_COVERS, GTItems.FLUID_REGULATORS),
+    COVER_ITEMS(GT_COVERS, GTItems.ITEM_FILTER),
+    COVER_ITEM_TAG(GT_COVERS, GTItems.TAG_FILTER),
+    COVER_SMART(GT_COVERS, GTItems.SMART_ITEM_FILTER),
+    COVER_COMPOSITE_ITEMS(GT_COVERS, GTItems.COMPOSITE_ITEM_FILTER),
+    COVER_FLUIDS(GT_COVERS, GTItems.FLUID_FILTER),
+    COVER_FLUID_TAG(GT_COVERS, GTItems.TAG_FLUID_FILTER),
+    COVER_COMPOSITE_FLUIDS(GT_COVERS, GTItems.COMPOSITE_FLUID_FILTER),
+    COVER_WATER(GT_COVERS, GTItems.COVER_INFINITE_WATER),
+    COVER_VOID_ITEMS(GT_COVERS, GTItems.COVER_ITEM_VOIDING),
+    COVER_OVERFLOW_ITEMS(GT_COVERS, GTItems.COVER_ITEM_VOIDING_ADVANCED),
+    COVER_VOID_FLUIDS(GT_COVERS, GTItems.COVER_FLUID_VOIDING),
+    COVER_OVERFLOW_FLUIDS(GT_COVERS, GTItems.COVER_FLUID_VOIDING_ADVANCED),
+    COVER_ENDER_ITEMS(GT_COVERS, GTItems.COVER_ENDER_ITEM_LINK),
+    COVER_ENDER_FLUIDS(GT_COVERS, GTItems.COVER_ENDER_FLUID_LINK),
+    COVER_ENDER_SIGNAL(GT_COVERS, GTItems.COVER_ENDER_REDSTONE_LINK),
+    COVER_CONTROLLER(GT_COVERS, GTItems.COVER_MACHINE_CONTROLLER),
+    COVER_SHUTTER(GT_COVERS, GTItems.COVER_SHUTTER),
+    COVER_ACTIVITY(GT_COVERS, GTItems.COVER_ACTIVITY_DETECTOR),
+    COVER_PROGRESS(GT_COVERS, GTItems.COVER_ACTIVITY_DETECTOR_ADVANCED),
+    COVER_INVENTORY(GT_COVERS, GTItems.COVER_ITEM_DETECTOR),
+    COVER_ITEM_LIMITS(GT_COVERS, GTItems.COVER_ITEM_DETECTOR_ADVANCED),
+    COVER_TANK(GT_COVERS, GTItems.COVER_FLUID_DETECTOR),
+    COVER_FLUID_LIMITS(GT_COVERS, GTItems.COVER_FLUID_DETECTOR_ADVANCED),
+    COVER_ENERGY(GT_COVERS, GTItems.COVER_ENERGY_DETECTOR),
+    COVER_ENERGY_LIMITS(GT_COVERS, GTItems.COVER_ENERGY_DETECTOR_ADVANCED),
+    COVER_MAINTENANCE(GT_COVERS, GTItems.COVER_MAINTENANCE_DETECTOR),
+    COVER_MONITOR(GT_COVERS, GTItems.COVER_SCREEN),
+    COVER_TRANSMITTER(GT_COVERS, GTItems.COVER_WIRELESS_TRANSMITTER),
+    COVER_STORAGE(GT_COVERS, GTItems.COVER_STORAGE),
+    COVER_FACADE(GT_COVERS, GTItems.COVER_FACADE),
+    COVER_SOLAR(
+        GT_COVERS, GTItems.COVER_SOLAR_PANEL, GTItems.COVER_SOLAR_PANEL_ULV, GTItems.COVER_SOLAR_PANEL_LV,
+        GTItems.COVER_SOLAR_PANEL_MV, GTItems.COVER_SOLAR_PANEL_HV, GTItems.COVER_SOLAR_PANEL_EV,
+        GTItems.COVER_SOLAR_PANEL_IV, GTItems.COVER_SOLAR_PANEL_LuV, GTItems.COVER_SOLAR_PANEL_ZPM,
+        GTItems.COVER_SOLAR_PANEL_UV
+    ),
+    COVER_WIRELESS_ITEMS(GT_COVERS, SFTItems.WIRELESS_ITEM_TRANSFER_COVER),
+    COVER_SORTED_ITEMS(GT_COVERS, SFTItems.ADVANCED_WIRELESS_ITEM_TRANSFER_COVER),
+    COVER_WIRELESS_FLUIDS(GT_COVERS, SFTItems.WIRELESS_FLUID_TRANSFER_COVER),
+    COVER_SORTED_FLUIDS(GT_COVERS, SFTItems.ADVANCED_WIRELESS_FLUID_TRANSFER_COVER),
+    COVER_RECEIVER(GT_COVERS, SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS),
+    COVER_RECEIVER_4A(GT_COVERS, SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A),
+    COVER_ACCELERATOR(GT_COVERS, SFTItems.COVER_ACCELERATES),
+    COVER_PROGRAMMABLE(GT_COVERS, SFTItems.PROGRAMMABLE_COVER),
+    COVER_CREATIVE(GT_COVERS, SFTItems.CREATIVE_ENERGY_COVER),
+
+    ORDER(SFTItems.ORDER),
+
+    PLATINUM_GROUP(
+        Stream.of(
+            GTMaterials.Platinum, GTMaterials.Palladium, GTMaterials.Rhodium, GTMaterials.Ruthenium,
+            GTMaterials.Iridium, GTMaterials.Osmium, GTMaterials.PlatinumGroupSludge
+        ).map(material -> ChemicalHelper.get(TagPrefix.dust, material).getItem()).toArray(ItemLike[]::new)
+    ),
+
+    WILDCARD_PATTERN(SFTItems.WILDCARD_PATTERN, SFTPartMachines.WILDCARD_ME_PATTERN_BUFFER_HATCH),
+    PATTERN_BUFFERS(GTAEMachines.ME_PATTERN_BUFFER, SFTPartMachines.WILDCARD_ME_PATTERN_BUFFER_HATCH),
+
+    WIRELESS_POWER(
+        SFTPartMachines.WIRELESS_ENERGY_INTERFACE, SFTSingleMachines.WIRELESS_ENERGY_MONITOR,
+        SFTItems.WIRELESS_ENERGY_BINDING_TOOL, SFTItems.WIRELESS_ENERGY_TERMINAL
+    ),
+    WIRELESS_POWER_HATCHES(
+        WIRELESS_POWER, GTRegistries.MACHINES.stream()
+            .filter(machine -> SFTCore.MOD_ID.equals(machine.getId().getNamespace()))
+            .filter(machine -> {
+                String path = machine.getId().getPath();
+                return path.endsWith("_hatch") &&
+                    (path.contains("_wireless_energy_") || path.contains("_wireless_laser_"));
+            }).toArray(ItemLike[]::new)
+    ),
+    POWER_SUBSTATION(GTMultiMachines.POWER_SUBSTATION),
+
+    ELECTRIC_BLAST_FURNACE(GTMultiMachines.ELECTRIC_BLAST_FURNACE),
+    DISTILLATION_TOWER(GTMultiMachines.DISTILLATION_TOWER),
+    LARGE_CHEMICAL_REACTOR(GTMultiMachines.LARGE_CHEMICAL_REACTOR),
+    ASSEMBLY_LINE(GTMultiMachines.ASSEMBLY_LINE),
+    NETWORK_SWITCH(GTResearchMachines.NETWORK_SWITCH),
+    HPCA(
+        GTResearchMachines.HIGH_PERFORMANCE_COMPUTING_ARRAY, GTResearchMachines.HPCA_COMPUTATION_COMPONENT,
+        GTResearchMachines.HPCA_ADVANCED_COMPUTATION_COMPONENT, GTResearchMachines.HPCA_EMPTY_COMPONENT,
+        GTResearchMachines.HPCA_HEAT_SINK_COMPONENT, GTResearchMachines.HPCA_ACTIVE_COOLER_COMPONENT,
+        GTResearchMachines.HPCA_BRIDGE_COMPONENT
+    ),
+    RESEARCH_STATION(
+        GTResearchMachines.RESEARCH_STATION, GTResearchMachines.OBJECT_HOLDER,
+        GTResearchMachines.COMPUTATION_HATCH_TRANSMITTER, GTResearchMachines.COMPUTATION_HATCH_RECEIVER
+    ),
+    FUSION_REACTORS(
+        GTMultiMachines.FUSION_REACTOR[GTValues.LuV], GTMultiMachines.FUSION_REACTOR[GTValues.ZPM],
+        GTMultiMachines.FUSION_REACTOR[GTValues.UV]
+    ),
+    DATA_BANK(
+        GTResearchMachines.DATA_BANK, GTResearchMachines.DATA_HATCH_TRANSMITTER, GTResearchMachines.DATA_HATCH_RECEIVER,
+        GTResearchMachines.BASIC_DATA_ACCESS_HATCH, GTResearchMachines.DATA_ACCESS_HATCH,
+        GTResearchMachines.ADVANCED_DATA_ACCESS_HATCH, GTBlocks.OPTICAL_PIPES[OpticalPipeType.NORMAL.ordinal()]
+    ),
+    CLEANROOM(GTMultiMachines.CLEANROOM, GTBlocks.FILTER_CASING, GTBlocks.FILTER_CASING_STERILE),
+    COMMON_FACTORY(SFTMultiMachines.COMMON_FACTORY),
+    MECHANICAL_BOX(SFTMultiMachines.MECHANICAL_BOX),
+    FISHBIG_MAKER(SFTMultiMachines.FISHBIG_MAKER),
+
+    PARALLEL_HATCHES(Arrays.stream(GCYMMachines.PARALLEL_HATCH).filter(Objects::nonNull).toArray(ItemLike[]::new)),
+    PARALLEL_MACHINES(parallelMachines()),
+
+    ME_INPUTS(
+        GTAEMachines.ITEM_IMPORT_BUS_ME, GTAEMachines.FLUID_IMPORT_HATCH_ME, SFTPartMachines.ME_CHEMICAL_INPUT_HATCH
+    ),
+    ME_STOCKING_INPUTS(
+        GTAEMachines.STOCKING_IMPORT_BUS_ME, GTAEMachines.STOCKING_IMPORT_HATCH_ME,
+        SFTPartMachines.ME_CHEMICAL_STOCKING_INPUT_HATCH
+    ),
+    ME_OUTPUTS(
+        GTAEMachines.ITEM_EXPORT_BUS_ME, GTAEMachines.FLUID_EXPORT_HATCH_ME,
+        SFTPartMachines.ME_CHEMICAL_OUTPUT_HATCH, SFTPartMachines.ME_EXPORT_BUFFER
+    ),
+    CHEMICAL_HATCHES(
+        Stream.of(
+            SFTPartMachines.CHEMICAL_IMPORT_HATCH, SFTPartMachines.CHEMICAL_EXPORT_HATCH,
+            SFTPartMachines.CHEMICAL_IMPORT_HATCH_4X, SFTPartMachines.CHEMICAL_EXPORT_HATCH_4X,
+            SFTPartMachines.CHEMICAL_IMPORT_HATCH_9X, SFTPartMachines.CHEMICAL_EXPORT_HATCH_9X,
+            new ItemLike[] {
+                SFTPartMachines.ME_CHEMICAL_INPUT_HATCH, SFTPartMachines.ME_CHEMICAL_STOCKING_INPUT_HATCH,
+                SFTPartMachines.ME_CHEMICAL_OUTPUT_HATCH
+            }
+        ).flatMap(Arrays::stream).filter(Objects::nonNull).toArray(ItemLike[]::new)
+    ),
+
+    MAINTENANCE_HATCHES(),
+    MAINTENANCE(MAINTENANCE_HATCHES, GTMachines.MAINTENANCE_HATCH),
+    CONFIGURABLE_MAINTENANCE(MAINTENANCE_HATCHES, GTMachines.CONFIGURABLE_MAINTENANCE_HATCH),
+    AUTO_MAINTENANCE(MAINTENANCE_HATCHES, GTMachines.AUTO_MAINTENANCE_HATCH),
+    CLEANING_MAINTENANCE(MAINTENANCE_HATCHES, GTMachines.CLEANING_MAINTENANCE_HATCH),
+    CONFIGURABLE_AUTO_MAINTENANCE(MAINTENANCE_HATCHES, SFTPartMachines.CONFIGURABLE_AUTO_MAINTENANCE_HATCH),
+    CONFIGURABLE_CLEANING_MAINTENANCE(MAINTENANCE_HATCHES, SFTPartMachines.CONFIGURABLE_CLEANING_MAINTENANCE_HATCH),
+
+    ORE_PRODUCTION(
+        SFTMultiMachines.MECHANICAL_MINER,
+        SFTSingleMachines.ORE_REPLICATOR
     );
 
     private final ItemLike[] components;
+    private final List<SFTPonderGroup> subgroups = new ArrayList<>();
 
     SFTPonderGroup(ItemLike... components) {
         this.components = components;
     }
 
+    /**
+     * A tiered subgroup contributes all enabled items to the parent and just its first item to the index.
+     */
+    SFTPonderGroup(SFTPonderGroup parent, ItemLike... tiers) {
+        this(Arrays.stream(tiers).filter(Objects::nonNull).toArray(ItemLike[]::new));
+        parent.subgroups.add(this);
+    }
+
+    public ItemLike[] getComponents() {
+        if (subgroups.isEmpty()) {
+            return components;
+        }
+        var nested = subgroups.stream().map(SFTPonderGroup::getComponents).flatMap(Arrays::stream);
+        return Stream.concat(Arrays.stream(components), nested)
+            .distinct().toArray(ItemLike[]::new);
+    }
+
+    public ItemLike representative() {
+        return getComponents()[0];
+    }
+
+    public Stream<ItemLike> representatives() {
+        return subgroups.stream().map(SFTPonderGroup::representative);
+    }
+
     private ItemLike[] merge(ItemLike... others) {
-        return concat(this.components, others);
+        return concat(getComponents(), others);
     }
 
     private static <T> T[] concat(T[] first, T[] second) {
         T[] result = Arrays.copyOf(first, first.length + second.length);
         System.arraycopy(second, 0, result, first.length, second.length);
         return result;
+    }
+}
+
+final class GroupUtilities {
+
+    static Stream<MachineDefinition> electricMachines(int tier) {
+        var machines = GTRegistries.MACHINES.stream()
+            .filter(machine -> machine.getTier() == tier && !(machine instanceof MultiblockMachineDefinition))
+            // High-pressure steam machines also use tier 1.
+            .filter(machine -> machine.getId().getPath().startsWith(GTValues.VNL[tier] + "_"))
+            .filter(machine -> machine.getRecipeTypes().length > 0);
+        var utilities = Stream
+            .of(GTMachines.PUMP, GTMachines.FISHER, GTMachines.BLOCK_BREAKER, GTMachines.WIRELESS_CHARGER)
+            .map(tiers -> tiers[tier]).map(DeferredHolder::value);
+        return Stream.concat(machines, utilities).distinct();
+    }
+
+    static boolean isGenerator(MachineDefinition machine) {
+        return Arrays.stream(machine.getRecipeTypes()).anyMatch(type -> type.getMaxOutputs(EURecipeCapability.CAP) > 0);
+    }
+
+    static ItemLike[] parallelMachines() {
+        var standard = GTRegistries.MACHINES.stream().filter(
+            machine -> machine instanceof MultiblockMachineDefinition && supportsParallel(machine.getRecipeModifier())
+        );
+        // Machine-specific modifiers are method references, not shared modifier instances.
+        var special = Stream.of(
+            GTMultiMachines.MULTI_SMELTER,
+            SFTMultiMachines.MECHANICAL_BOX, SFTMultiMachines.COMMON_FACTORY,
+            SFTMultiMachines.LARGE_GAS_COLLECTOR, SFTMultiMachines.ORE_PROCESSOR
+        ).map(DeferredHolder::get);
+        return Stream.concat(standard, special).distinct().toArray(ItemLike[]::new);
+    }
+
+    static boolean supportsParallel(RecipeModifier modifier) {
+        if (modifier instanceof RecipeModifierList list) {
+            return Arrays.stream(list.getModifiers()).anyMatch(GroupUtilities::supportsParallel);
+        }
+        return modifier == GTRecipeModifiers.PARALLEL_HATCH;
     }
 }
