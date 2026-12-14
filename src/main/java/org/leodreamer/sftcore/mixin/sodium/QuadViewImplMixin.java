@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(value = QuadViewImpl.class, remap = false)
 public abstract class QuadViewImplMixin implements ModelQuadView {
 
-    /** Restores the legacy name used by GTM's bloom renderer. */
+    /** GTM's bloom renderer calls this exact method name on Sodium quads. */
     @Unique
     @SuppressWarnings("unused")
     public int getAccurateNormal(int vertexIndex) {

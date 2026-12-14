@@ -15,14 +15,12 @@ public interface IMEPatternBufferCache {
 
     int sftcore$getSlotCount();
 
-    boolean sftcore$hasInternalContent(int slot);
+    boolean sftcore$isSlotEmpty(int slot);
 
     @Nullable
     GTRecipe sftcore$getCachedRecipe(int slot);
 
     void sftcore$setCachedRecipe(int slot, GTRecipe recipe);
-
-    void sftcore$clearCachedRecipe(int slot);
 
     @Nullable
     RecipeHandlerList sftcore$getSlotHandler(int slot);

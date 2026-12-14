@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.integration.ponder.scene.gregtech.lv;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.item.OrderBehavior;
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
+import org.leodreamer.sftcore.integration.ponder.api.ae2.PonderProcessingPattern;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderScene;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScanned;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.WithPonderTags;
@@ -17,8 +18,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
-import appeng.api.crafting.PatternDetailsHelper;
-import appeng.api.stacks.GenericStack;
 import appeng.block.crafting.PatternProviderBlock;
 import appeng.block.crafting.PushDirection;
 import appeng.blockentity.crafting.PatternProviderBlockEntity;
@@ -51,9 +50,7 @@ public class OrderScenes {
         var parts = kit.materials();
         var order = SFTItems.ORDER.asStack();
         OrderBehavior.setTarget(order, parts.getFirst());
-        var pattern = PatternDetailsHelper.encodeProcessingPattern(
-            parts.stream().map(GenericStack::fromItemStack).toList(), List.of(GenericStack.fromItemStack(order))
-        );
+        var pattern = PonderProcessingPattern.encode(parts, List.of(), order);
 
         var first = kit.at(util.grid().at(2, 1, 5));
         var controller = first.getController();

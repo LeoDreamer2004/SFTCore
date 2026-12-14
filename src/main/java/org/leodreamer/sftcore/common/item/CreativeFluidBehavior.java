@@ -3,8 +3,8 @@ package org.leodreamer.sftcore.common.item;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.misc.CreativeFluidHandlerItemStack;
+import org.leodreamer.sftcore.common.data.SFTDataComponents;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
-import org.leodreamer.sftcore.util.TagUtils;
 
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.IComponentCapability;
@@ -17,6 +17,7 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -151,12 +152,15 @@ public class CreativeFluidBehavior implements IItemComponent, IComponentCapabili
     }
 
     private boolean getAccurate(ItemStack fluidCell) {
-        var tagCompound = TagUtils.getTag(fluidCell);
-        return tagCompound.getBoolean("Accurate");
+        return fluidCell.has(SFTDataComponents.CREATIVE_FLUID_ACCURATE);
     }
 
-    private void setAccurate(ItemStack fluidCell, boolean isEnable) {
-        TagUtils.updateTag(fluidCell, tag -> tag.putBoolean("Accurate", isEnable));
+    private void setAccurate(ItemStack fluidCell, boolean enabled) {
+        if (enabled) {
+            fluidCell.set(SFTDataComponents.CREATIVE_FLUID_ACCURATE, Unit.INSTANCE);
+        } else {
+            fluidCell.remove(SFTDataComponents.CREATIVE_FLUID_ACCURATE);
+        }
     }
 
     private FluidStack getStored(ItemStack fluidCell) {
@@ -173,11 +177,10 @@ public class CreativeFluidBehavior implements IItemComponent, IComponentCapabili
     }
 
     private int getCapacity(ItemStack fluidCell) {
-        var tagCompound = TagUtils.getTag(fluidCell);
-        return tagCompound.contains("Capacity") ? tagCompound.getInt("Capacity") : 1000;
+        return fluidCell.getOrDefault(SFTDataComponents.CREATIVE_FLUID_CAPACITY, 1000);
     }
 
     private void setCapacity(ItemStack fluidCell, int capacity) {
-        TagUtils.updateTag(fluidCell, tag -> tag.putInt("Capacity", capacity));
+        fluidCell.set(SFTDataComponents.CREATIVE_FLUID_CAPACITY, capacity);
     }
 }

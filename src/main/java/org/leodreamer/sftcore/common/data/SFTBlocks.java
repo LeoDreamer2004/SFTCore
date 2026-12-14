@@ -7,12 +7,12 @@ import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import com.gregtechceu.gtceu.common.data.models.GTModels;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
@@ -23,14 +23,17 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiFunction;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class SFTBlocks {
 
     public static final BlockEntry<VoidPortalBlock> VOID_PORTAL = REGISTRATE
@@ -76,10 +79,10 @@ public final class SFTBlocks {
 
             @Override
             public void appendHoverText(
-                @NotNull ItemStack stack,
+                ItemStack stack,
                 TooltipContext context,
-                @NotNull List<Component> tooltip,
-                @NotNull TooltipFlag flag
+                List<Component> tooltip,
+                TooltipFlag flag
             ) {
                 // Add custom tooltips here if needed
                 tooltip.addAll(Arrays.asList(tooltips));

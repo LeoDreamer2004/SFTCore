@@ -74,7 +74,7 @@ public class ChemicalHatchPartMachine extends TieredIOPartMachine implements IMu
     @RegisterLanguage("§9Chemical Capacity: §f%d mB")
     public static final String CHEMICAL_CAPACITY = "sftcore.tooltip.chemical_storage_capacity";
 
-    @RegisterLanguage("§9Chemical Capacity: §f%d §7Tanks, §f%d mB §7each")
+    @RegisterLanguage("§9Chemical Capacity: §f%1$d §7Tanks, §f%2$d mB §7each")
     public static final String CHEMICAL_CAPACITY_MULTI = "sftcore.tooltip.chemical_storage_capacity_multi";
 
     public ChemicalHatchPartMachine(BlockEntityCreationInfo info, int tier, IO io, long initialCapacity, int slots) {

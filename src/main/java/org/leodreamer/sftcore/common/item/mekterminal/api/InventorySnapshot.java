@@ -47,14 +47,15 @@ public class InventorySnapshot {
         return counts.getOrDefault(item, 0);
     }
 
-    public void takeVirtual(Item item) {
+    public boolean tryTake(Item item) {
         if (isCreative) {
-            return;
+            return true;
         }
         int count = count(item);
         if (count <= 0) {
-            return;
+            return false;
         }
         counts.put(item, count - 1);
+        return true;
     }
 }

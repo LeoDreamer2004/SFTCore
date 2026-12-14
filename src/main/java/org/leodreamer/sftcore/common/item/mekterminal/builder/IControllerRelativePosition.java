@@ -1,12 +1,12 @@
 package org.leodreamer.sftcore.common.item.mekterminal.builder;
 
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildContext;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildDimensions;
 import org.leodreamer.sftcore.common.item.mekterminal.api.RelativeBuildPos;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -36,12 +36,12 @@ public interface IControllerRelativePosition extends IMekMultiblockBuilder {
      */
     RelativeBuildPos controllerInDimension(
         BuildContext ctx,
-        CompoundTag terminalTag,
+        MekTerminalData data,
         BuildDimensions dimensions
     );
 
     @Override
-    default BlockPos origin(BuildContext ctx, CompoundTag terminalTag, BuildDimensions dimensions) {
-        return controllerInDimension(ctx, terminalTag, dimensions).minusTo(ctx.clicked());
+    default BlockPos origin(BuildContext ctx, MekTerminalData data, BuildDimensions dimensions) {
+        return controllerInDimension(ctx, data, dimensions).minusTo(ctx.clicked());
     }
 }

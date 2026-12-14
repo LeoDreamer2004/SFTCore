@@ -7,64 +7,86 @@ import org.leodreamer.sftcore.integration.ae2.logic.AvailableGTRow;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.Slot;
 
+import appeng.api.client.AEKeyRendering;
 import appeng.client.Point;
 import appeng.client.gui.AEBaseScreen;
 import appeng.client.gui.ICompositeWidget;
 import appeng.client.gui.Tooltip;
+import appeng.client.gui.style.BackgroundGenerator;
+import appeng.client.gui.style.PaletteColor;
+import appeng.client.gui.widgets.AE2Button;
 import appeng.client.gui.widgets.Scrollbar;
-import appeng.core.AppEng;
-import lombok.Getter;
-import lombok.Setter;
+import appeng.core.definitions.AEItems;
+import appeng.menu.SlotSemantics;
+import appeng.menu.me.items.PatternEncodingTermMenu;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Consumer;
 
 @DataGenScanned
-public class GTTransferPanel implements ICompositeWidget {
+public final class GTTransferPanel implements ICompositeWidget {
 
-    private int x;
-    private int y;
-    private Rect2i bounds = new Rect2i(0, 0, 0, 0);
+    @RegisterLanguage("Upload to")
+    private static final String TITLE = "sftcore.mixin.ae2.gt_auto_transfer";
+
+    @RegisterLanguage("Keep Pattern")
+    private static final String KEEP = "sftcore.mixin.ae2.gt_auto_transfer.keep";
+
+    private static final int MARGIN = 7;
+    private static final int HEADER = 20;
+    private static final int ROW_HEIGHT = 24;
+    private static final int FOOTER = 30;
+    private static final int BUTTON_HEIGHT = 18;
 
     private final ISendToGTMachine sender;
+    private final Slot encodedPattern;
     private final Scrollbar scrollbar;
+    private final AE2Button keep = new AE2Button(Component.translatable(KEEP), button -> setRows(List.of()));
+    private List<AvailableGTRow> rows = List.of();
+    private final Rect2i panel = new Rect2i(0, 0, 0, 0);
+    private int panelTop;
+    private int maxWidth;
+    private int maxHeight;
+    private int capacity;
+    private int rowWidth;
+    private int textColor;
+    private int selectionColor;
 
-    @Setter
-    @Getter
-    private List<AvailableGTRow> rows = new ArrayList<>();
-
-    private static final ResourceLocation BACKGROUND = AppEng.makeId("textures/guis/cpu_selector.png");
-    private static final int HEADER = 19;
-    private static final int LINE_HEIGHT = 23;
-    private static final int PADDING_LEFT = 13;
-    private static final int PADDING_TOP = 3;
-    private static final int ROWS = 6;
-
-    public GTTransferPanel(ISendToGTMachine sender, Scrollbar scrollbar) {
-        this.sender = sender;
+    public GTTransferPanel(PatternEncodingTermMenu menu, Scrollbar scrollbar) {
+        this.sender = (ISendToGTMachine) menu;
+        this.encodedPattern = menu.getSlots(SlotSemantics.ENCODED_PATTERN).getFirst();
+        this.scrollbar = scrollbar;
         scrollbar.setCaptureMouseWheel(false);
         scrollbar.setVisible(false);
-        this.scrollbar = scrollbar;
+        keep.visible = false;
+    }
+
+    public void setRows(List<AvailableGTRow> rows) {
+        this.rows = rows;
+        scrollbar.setCurrentScroll(0);
+        layout();
     }
 
     @Override
     public void setPosition(Point position) {
-        x = position.getX();
-        y = position.getY();
+        panel.setX(position.getX());
+        panel.setY(position.getY());
     }
 
     @Override
     public void setSize(int width, int height) {
-        // skip
+        maxWidth = width;
+        maxHeight = height;
     }
 
     @Override
@@ -73,139 +95,150 @@ public class GTTransferPanel implements ICompositeWidget {
     }
 
     @Override
-    public void populateScreen(Consumer<AbstractWidget> addWidget, Rect2i bounds, AEBaseScreen<?> screen) {
-        this.bounds = bounds;
-    }
-
-    @Override
     public Rect2i getBounds() {
-        return new Rect2i(x, y, 94, 164);
+        return panel;
     }
 
     @Override
-    public void drawBackgroundLayer(GuiGraphics guiGraphics, Rect2i bounds, Point mouse) {
-        this.bounds = bounds;
-
-        guiGraphics.blit(BACKGROUND, absX(), absY(), 0, 0, 94, 164);
-
-        var hovered = hoveredRow(mouse);
-        var top = absY() + HEADER + hovered * LINE_HEIGHT;
-        if (hovered != -1) {
-            guiGraphics.fill(absX() + 9, top, absX() + 76, top + LINE_HEIGHT, 0x90FFFFFF);
-        }
+    public void populateScreen(Consumer<AbstractWidget> addWidget, Rect2i bounds, AEBaseScreen<?> screen) {
+        textColor = screen.getStyle().getColor(PaletteColor.DEFAULT_TEXT_COLOR).toARGB();
+        selectionColor = screen.getStyle().getColor(PaletteColor.SELECTION_COLOR).toARGB();
+        int left = bounds.getX() + panel.getX();
+        panel.setWidth(Math.min(maxWidth, screen.width - left - 2));
+        int height = Math.min(maxHeight, screen.height - bounds.getY() - panel.getY() - 2);
+        capacity = Math.max(1, (height - HEADER - FOOTER) / ROW_HEIGHT);
+        panel.setY(Math.max(panel.getY(), bounds.getHeight() - HEADER - capacity * ROW_HEIGHT - FOOTER));
+        keep.setX(left + MARGIN);
+        panelTop = bounds.getY() + panel.getY();
+        addWidget.accept(keep);
+        layout();
     }
 
-    @RegisterLanguage("Auto Transfer")
-    static final String TITLE = "sftcore.mixin.ae2.gt_auto_transfer";
+    private void layout() {
+        keep.visible = isVisible();
+        scrollbar.setVisible(rows.size() > capacity);
+        int listHeight = Math.min(capacity, rows.size()) * ROW_HEIGHT;
+        panel.setHeight(HEADER + listHeight + FOOTER);
+        int width = panel.getWidth() - 2 * MARGIN;
+        rowWidth = width - (scrollbar.isVisible() ? scrollbar.getBounds().getWidth() + 4 : 0);
+        scrollbar.setPosition(new Point(panel.getX() + MARGIN + rowWidth + 4, panel.getY() + HEADER));
+        scrollbar.setHeight(listHeight);
+        scrollbar.setRange(0, rows.size() - capacity, 1);
+        keep.setWidth(width);
+        keep.setHeight(BUTTON_HEIGHT);
+        keep.setY(panelTop + HEADER + listHeight + 5);
+    }
 
     @Override
-    public void drawForegroundLayer(GuiGraphics guiGraphics, Rect2i bounds, Point mouse) {
-        this.bounds = bounds;
-
+    public void drawBackgroundLayer(GuiGraphics graphics, Rect2i bounds, Point mouse) {
+        int x = bounds.getX() + panel.getX();
+        int y = bounds.getY() + panel.getY();
+        BackgroundGenerator.draw(panel.getWidth(), panel.getHeight(), graphics, x, y);
         var font = Minecraft.getInstance().font;
-        // draw the title
-        guiGraphics.drawString(
-            font,
-            Component.translatable(TITLE),
-            absX() + 9,
-            absY() + 6,
-            Objects.requireNonNull(ChatFormatting.DARK_GRAY.getColor()),
-            false
-        );
+        int right = x + panel.getWidth() - MARGIN;
+        String count = Integer.toString(rows.size());
+        String title = Component.translatable(TITLE).getString();
+        int titleWidth = panel.getWidth() - MARGIN * 2;
+        if (font.width(title) + font.width(count) + 5 <= titleWidth) {
+            graphics.drawString(font, count, right - font.width(count), y + 6, textColor, false);
+        }
+        graphics.drawString(font, fit(font, title, titleWidth), x + MARGIN, y + 6, textColor, false);
 
-        int scroll = scrollbar.getCurrentScroll();
-        int drawLines = Math.min(ROWS, rows.size() - scroll);
-        for (int i = 0; i < drawLines; i++) {
-            var row = rows.get(i + scroll);
-            var top = HEADER + i * LINE_HEIGHT + PADDING_TOP;
-
-            var pose = guiGraphics.pose();
-
-            // draw the item
-            guiGraphics.renderItem(row.item().toStack(), absX() + PADDING_LEFT, absY() + top);
-
-            // draw the name of machine
-            pose.pushPose();
-            float fontScale = 0.75f;
-            pose.scale(fontScale, fontScale, 1.0f);
-            guiGraphics.drawString(
-                font,
-                row.title(),
-                (int) ((absX() + PADDING_LEFT + 20) / fontScale),
-                (int) ((absY() + top) / fontScale),
-                Objects.requireNonNull(ChatFormatting.DARK_GRAY.getColor()),
-                false
-            );
-            pose.popPose();
-
-            // draw the prompt
-            pose.pushPose();
-            float promptScale = 0.6f;
-            pose.scale(promptScale, promptScale, 1.0f);
-            if (!row.prompt().isEmpty()) {
-                guiGraphics.drawString(
-                    font,
-                    row.prompt(),
-                    (int) ((absX() + PADDING_LEFT + 20) / promptScale),
-                    (int) ((absY() + top + 10) / promptScale),
-                    Objects.requireNonNull(ChatFormatting.DARK_GRAY.getColor()),
-                    false
-                );
-            }
-            pose.popPose();
+        int top = y + HEADER;
+        int bottom = y + panel.getHeight() - FOOTER;
+        graphics.fill(x + MARGIN - 1, top - 1, right + 1, bottom + 1, textColor);
+        int hover = rowAt(mouse.getX(), mouse.getY());
+        int first = scrollbar.getCurrentScroll();
+        for (int i = first; i < Math.min(rows.size(), first + capacity); i++) {
+            drawRow(graphics, font, rows.get(i), x + MARGIN, top, i == hover);
+            top += ROW_HEIGHT;
         }
     }
 
+    private void drawRow(GuiGraphics graphics, Font font, AvailableGTRow row, int x, int y, boolean hovered) {
+        int right = x + rowWidth;
+        graphics.fill(x, y, right, y + ROW_HEIGHT - 1, hovered ? selectionColor : 0xFFE1E3EB);
+        graphics.fill(x, y + ROW_HEIGHT - 1, right, y + ROW_HEIGHT, 0xFFADB1C4);
+        graphics.fill(x + 3, y + 3, x + 21, y + 21, 0xFFB8BDCF);
+        AEKeyRendering.drawInGui(Minecraft.getInstance(), graphics, x + 4, y + 4, row.item());
+        if (row.circuitMatch()) {
+            graphics.fill(x, y, x + 2, y + ROW_HEIGHT - 1, 0xFF21766D);
+        }
+        int labelX = x + 24;
+        int width = right - labelX - 3;
+        String title = row.item().getDisplayName().getString();
+        graphics.drawString(font, fit(font, title, width), labelX, y + 3, textColor, false);
+        if (row.circuit() >= 0) {
+            String circuit = "#" + row.circuit();
+            int badge = font.width(circuit) + 5;
+            if (width >= badge) {
+                int color = row.circuitMatch() ? 0xFF21766D : 0xFF626781;
+                graphics.fill(right - badge - 2, y + 12, right - 2, y + 22, color);
+                graphics.drawString(font, circuit, right - badge, y + 13, 0xFFFFFFFF, false);
+                width -= badge + 2;
+            }
+        }
+        graphics.drawString(font, fit(font, row.subtitle(), width), labelX, y + 13, 0xFF525C74, false);
+    }
+
+    private static String fit(Font font, String text, int width) {
+        if (font.width(text) <= width) {
+            return text;
+        }
+        int remaining = width - font.width("…");
+        return remaining > 0 ? font.plainSubstrByWidth(text, remaining) + "…" : "";
+    }
+
     @Override
-    public boolean onMouseUp(Point mousePos, int button) {
-        int row = hoveredRow(mousePos);
-        if (row == -1) {
+    public boolean onMouseDown(Point mouse, int button) {
+        int index = rowAt(mouse.getX(), mouse.getY());
+        if (index < 0 || button != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
-        sender.sftcore$sendToGTMachine(row + scrollbar.getCurrentScroll());
+        if (AEItems.PROCESSING_PATTERN.is(encodedPattern.getItem())) {
+            sender.sftcore$sendToGTMachine(index);
+        }
         return true;
     }
 
     @Override
-    public boolean onMouseWheel(Point mousePos, double delta) {
-        scrollbar.onMouseWheel(mousePos, delta);
-        return true;
+    public void tick() {
+        if (!AEItems.PROCESSING_PATTERN.is(encodedPattern.getItem())) {
+            setRows(List.of());
+        }
     }
 
     @Override
-    public void updateBeforeRender() {
-        var hiddenRows = Math.max(0, rows.size() - ROWS);
-        scrollbar.setVisible(isVisible());
-        scrollbar.setRange(0, hiddenRows, ROWS / 3);
+    public boolean onMouseWheel(Point mouse, double delta) {
+        scrollbar.onMouseWheel(mouse, delta);
+        return true;
     }
 
     @Override
     public @Nullable Tooltip getTooltip(int mouseX, int mouseY) {
-        int row = hoveredRow(new Point(mouseX, mouseY));
-        if (row == -1) {
-            return new Tooltip();
+        int index = rowAt(mouseX, mouseY);
+        if (index < 0) {
+            return null;
         }
-        return new Tooltip(rows.get(row).tooltips());
+        var row = rows.get(index);
+        var lines = new ArrayList<Component>();
+        lines.add(row.item().getDisplayName());
+        if (row.circuit() >= 0) {
+            lines.add(
+                Component.translatable("metaitem.int_circuit.configuration", row.circuit())
+                    .withStyle(row.circuitMatch() ? ChatFormatting.GREEN : ChatFormatting.GRAY)
+            );
+        }
+        lines.addAll(row.tooltips());
+        return new Tooltip(lines);
     }
 
-    private int absX() {
-        return bounds.getX() + x;
-    }
-
-    private int absY() {
-        return bounds.getY() + y;
-    }
-
-    private int hoveredRow(Point mouse) {
-        var relX = mouse.getX() - x;
-        if (relX < 0 || relX >= 93) {
+    private int rowAt(int mouseX, int mouseY) {
+        int dx = mouseX - panel.getX() - MARGIN;
+        int dy = mouseY - panel.getY() - HEADER;
+        if (dx < 0 || dx >= rowWidth || dy < 0 || dy >= panel.getHeight() - HEADER - FOOTER) {
             return -1;
         }
-        var relY = mouse.getY() - y - HEADER - PADDING_TOP;
-        int rowIdx = relY / LINE_HEIGHT;
-        if (relY < 0 || rowIdx < 0 || rowIdx >= rows.size()) {
-            return -1;
-        }
-        return rowIdx;
+        return scrollbar.getCurrentScroll() + dy / ROW_HEIGHT;
     }
 }

@@ -20,6 +20,7 @@ import com.gregtechceu.gtceu.common.item.behavior.ItemFluidContainer;
 import com.gregtechceu.gtceu.common.item.behavior.TooltipBehavior;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -45,12 +46,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 import static com.gregtechceu.gtceu.common.data.GTItems.attach;
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.ItemUtilities.*;
 import static org.leodreamer.sftcore.common.data.SFTCovers.WIRELESS_ENERGY_RECEIVE;
 import static org.leodreamer.sftcore.common.data.SFTCovers.WIRELESS_ENERGY_RECEIVE_4A;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class SFTItems {
 
     public static void init() {}
@@ -249,6 +254,8 @@ public final class SFTItems {
         .register();
 }
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 final class ItemUtilities {
 
     private ItemUtilities() {}
@@ -278,7 +285,7 @@ final class ItemUtilities {
 
     static ItemEntry<ComponentItem>[] registerAccelerateCovers() {
         @SuppressWarnings("unchecked")
-        ItemEntry<ComponentItem>[] entries = new ItemEntry[GTValues.TIER_COUNT];
+        var entries = (ItemEntry<ComponentItem>[]) new ItemEntry<?>[GTValues.TIER_COUNT];
 
         for (int index = 0; index < AccelerateCover.TIERS.length; index++) {
             int tier = AccelerateCover.TIERS[index];
@@ -333,7 +340,7 @@ final class ItemUtilities {
 
             @Override
             public Component getItemName(ItemStack stack) {
-                Component prefix = FluidUtil.getFluidContained(stack).map(FluidStack::getHoverName)
+                var prefix = FluidUtil.getFluidContained(stack).map(FluidStack::getHoverName)
                     .orElse(Component.translatable("gtceu.fluid.empty"));
                 return Component.translatable(stack.getDescriptionId(), prefix);
             }

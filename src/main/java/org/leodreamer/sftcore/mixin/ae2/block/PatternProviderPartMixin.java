@@ -2,12 +2,12 @@ package org.leodreamer.sftcore.mixin.ae2.block;
 
 import org.leodreamer.sftcore.integration.ae2.feature.IPromptProvider;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 
 import appeng.helpers.patternprovider.PatternProviderLogic;
 import appeng.parts.crafting.PatternProviderPart;
-import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -16,6 +16,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(PatternProviderPart.class)
 public abstract class PatternProviderPartMixin implements IPromptProvider {
 
@@ -31,13 +35,13 @@ public abstract class PatternProviderPartMixin implements IPromptProvider {
 
     @Unique
     @Override
-    public @NotNull String sftcore$getPrompt() {
+    public String sftcore$getPrompt() {
         return this.sftcore$prompt;
     }
 
     @Unique
     @Override
-    public void sftcore$setPrompt(@NotNull String prompt) {
+    public void sftcore$setPrompt(String prompt) {
         this.sftcore$prompt = prompt;
     }
 

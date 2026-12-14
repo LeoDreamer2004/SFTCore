@@ -223,7 +223,7 @@ public class AEAutomationScenes {
         var crystal = AEItems.CERTUS_QUARTZ_CRYSTAL.stack();
         scene.overlay().showControls(point, Pointing.DOWN, 40).withItem(crystal);
         scene.idle(40);
-        var quartz_list = new BlockDefinition[] {
+        var quartz_list = new BlockDefinition<?>[] {
             AEBlocks.SMALL_QUARTZ_BUD,
             AEBlocks.MEDIUM_QUARTZ_BUD,
             AEBlocks.LARGE_QUARTZ_BUD,

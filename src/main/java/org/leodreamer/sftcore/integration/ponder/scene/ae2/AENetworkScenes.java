@@ -148,10 +148,11 @@ public class AENetworkScenes {
         scene.idle(20);
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                if (i == 1 || j == 1)
+                if (i == 1 || j == 1) {
                     scene.world().modifyBlock(
                         pos.at(i, j + 1, 0), (state) -> state.setValue(QuantumBaseBlock.FORMED, true)
                     );
+                }
             }
         }
         scene.idle(30);
@@ -172,11 +173,12 @@ public class AENetworkScenes {
         scene.idle(80);
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                if (i != 1 && j != 1)
+                if (i != 1 && j != 1) {
                     scene.world().modifyBlock(
                         pos.at(i + 6, j + 1, 8),
                         (state) -> state.setValue(QuantumBaseBlock.FORMED, true)
                     );
+                }
                 scene.world().showSection(sel.position(i + 6, j + 1, 8), Direction.DOWN);
                 scene.idle(5);
             }

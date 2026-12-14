@@ -24,16 +24,17 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public abstract class NotifiableRecipeHandlerTraitMixin implements IRecipeSearchCache {
 
     @Unique
-    private RecipeSearchCache sftcore$searchCache;
+    private @Nullable RecipeSearchCache sftcore$searchCache;
+
+    @Unique
+    private static boolean sftcore$ownsStorage(Class<?> type) {
+        // Subclasses may expose live external inventories without local change notifications.
+        return type == NotifiableItemStackHandler.class || type == NotifiableFluidTank.class;
+    }
 
     @Override
     public @Nullable RecipeSearchCache sftcore$getRecipeSearchCache() {
-        // Overrides may expose live external inventories without local content-change notifications.
-        var type = ((Object) this).getClass();
-        if (type != NotifiableItemStackHandler.class && type != NotifiableFluidTank.class) {
-            return null;
-        }
-        if (sftcore$searchCache == null) {
+        if (sftcore$searchCache == null && sftcore$ownsStorage(getClass())) {
             sftcore$searchCache = new RecipeSearchCache();
         }
         return sftcore$searchCache;

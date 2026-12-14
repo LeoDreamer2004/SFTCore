@@ -29,8 +29,10 @@ public abstract class PatternStateMixin {
     ) {
         var state = (PatternState) (Object) this;
         var controller = state.getController();
+        var controllerPos = state.getControllerPos();
         if (
-            controller == null || pos.equals(state.getControllerPos()) || controller.getStructureNames().size() < 2 ||
+            controller == null || controllerPos == null || pos.equals(controllerPos) ||
+                controller.getStructureNames().size() < 2 ||
                 oldState.getBlock() == newState.getBlock() && newState.getBlock() instanceof IStructureChangeIgnored ||
                 !(state.getContext().getCurrentBlockInfo().getLevel() instanceof ServerLevel level)
         ) {
@@ -38,12 +40,13 @@ public abstract class PatternStateMixin {
             return;
         }
         long version = ((IBlockChangeVersion) level).sftcore$getBlockChangeVersion();
-        var data = MultiblockWorldSavedData.getOrCreate(level);
         if (version < 0) {
             original.call(pos, oldState, newState);
             return;
         }
-        if (!((IMultiblockUpdateCache) data).sftcore$beginStructureCheck(state.getControllerPos(), version)) {
+        var data = MultiblockWorldSavedData.getOrCreate(level);
+        var updateCache = (IMultiblockUpdateCache) data;
+        if (!updateCache.sftcore$beginStructureCheck(controllerPos, version)) {
             return;
         }
         // One upstream callback already checks every substructure, synchronously.
@@ -56,7 +59,7 @@ public abstract class PatternStateMixin {
             }
             if (((IBlockChangeVersion) level).sftcore$getBlockChangeVersion() == version) {
                 // Invalidating the default structure can remove the controller's previous index and token.
-                ((IMultiblockUpdateCache) data).sftcore$beginStructureCheck(state.getControllerPos(), version);
+                updateCache.sftcore$beginStructureCheck(controllerPos, version);
             }
         }
     }

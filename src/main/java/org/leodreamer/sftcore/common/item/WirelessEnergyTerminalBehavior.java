@@ -1,7 +1,8 @@
 package org.leodreamer.sftcore.common.item;
 
-import org.leodreamer.sftcore.api.gui.monitor.*;
-import org.leodreamer.sftcore.util.TagUtils;
+import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorSettings;
+import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorUI;
+import org.leodreamer.sftcore.common.data.SFTDataComponents;
 
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
@@ -18,6 +19,9 @@ import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.EnumSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.layout.Flow;
+
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -36,8 +40,10 @@ public class WirelessEnergyTerminalBehavior implements IItemUIHolder {
         var player = data.getPlayer();
         var monitor = WirelessMonitorUI.build(
             syncManager, player.level(), player::getUUID, 128,
-            option(stack, "statistics", Statistics.TEAM), option(stack, "format", Format.UNIT),
-            option(stack, "power_status", Status.ALL), option(stack, "sorting_rules", Sorting.ASCENDING)
+            option(stack, WirelessMonitorSettings::statistics, WirelessMonitorSettings::withStatistics),
+            option(stack, WirelessMonitorSettings::format, WirelessMonitorSettings::withFormat),
+            option(stack, WirelessMonitorSettings::status, WirelessMonitorSettings::withStatus),
+            option(stack, WirelessMonitorSettings::sorting, WirelessMonitorSettings::withSorting)
         );
         return ModularPanel.defaultPanel("wireless_energy_terminal", WirelessMonitorUI.TEXT_WIDTH + 24, 178)
             .background(GTGuiTextures.BACKGROUND).child(
@@ -47,10 +53,16 @@ public class WirelessEnergyTerminalBehavior implements IItemUIHolder {
             );
     }
 
-    private static <T extends Enum<T>> EnumSyncValue<T> option(ItemStack stack, String key, T initial) {
+    private static <T extends Enum<T>> EnumSyncValue<T> option(
+        ItemStack stack, Function<WirelessMonitorSettings, T> read,
+        BiFunction<WirelessMonitorSettings, T, WirelessMonitorSettings> write
+    ) {
+        var component = SFTDataComponents.WIRELESS_MONITOR.get();
+        var defaults = WirelessMonitorSettings.DEFAULT;
         return new EnumSyncValue<>(
-            initial.getDeclaringClass(),
-            () -> TagUtils.getEnumTag(key, stack, initial), value -> TagUtils.setEnumTag(key, value, stack)
+            read.apply(defaults).getDeclaringClass(),
+            () -> read.apply(stack.getOrDefault(component, defaults)),
+            value -> stack.update(component, defaults, value, write)
         );
     }
 }

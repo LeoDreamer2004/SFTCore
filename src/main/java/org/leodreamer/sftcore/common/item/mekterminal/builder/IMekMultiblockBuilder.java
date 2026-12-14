@@ -1,10 +1,10 @@
 package org.leodreamer.sftcore.common.item.mekterminal.builder;
 
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.*;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,20 +26,20 @@ public interface IMekMultiblockBuilder {
 
     Block clickAt();
 
-    BuildDimensions dimensions(CompoundTag rootTag);
+    BuildDimensions dimensions(MekTerminalData data);
 
     /**
      * The world pos of the origin block,
      * which means the coordinate with smallest X, Y, Z
      */
-    BlockPos origin(BuildContext ctx, CompoundTag terminalTag, BuildDimensions dimensions);
+    BlockPos origin(BuildContext ctx, MekTerminalData data, BuildDimensions dimensions);
 
     /**
      * Relative positions to the origin
      * Default: origin ~ origin + (X,Y,Z)
      */
     default Iterable<RelativeBuildPos> positions(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         BuildDimensions dimensions
     ) {
         var positions = new ArrayList<RelativeBuildPos>(dimensions.volume());
@@ -62,26 +62,26 @@ public interface IMekMultiblockBuilder {
      * more variable candidates than the player actually has.
      */
     PlacementCandidate candidateFor(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         BuildDimensions dimensions,
         RelativeBuildPos pos,
         InventorySnapshot inventory
     );
 
-    default BuildPlan createPlan(BuildContext ctx, CompoundTag terminalTag) {
-        var dimensions = dimensions(terminalTag);
+    default BuildPlan createPlan(BuildContext ctx, MekTerminalData data) {
+        var dimensions = dimensions(data);
         var inventory = InventorySnapshot.of(ctx.player());
         var plan = new BuildPlan();
 
-        var origin = origin(ctx, terminalTag, dimensions);
-        for (var pos : positions(terminalTag, dimensions)) {
+        var origin = origin(ctx, data, dimensions);
+        for (var pos : positions(data, dimensions)) {
             var worldPos = pos.addTo(origin);
             if (!ctx.level().getBlockState(worldPos).isAir()) {
                 continue; // only place blocks on air
             }
 
-            var candidate = candidateFor(terminalTag, dimensions, pos, inventory);
-            if (candidate == null || candidate.isAir()) {
+            var candidate = candidateFor(data, dimensions, pos, inventory);
+            if (candidate.isAir()) {
                 continue;
             }
             plan.add(candidate.toPlacement(worldPos));
@@ -97,13 +97,13 @@ public interface IMekMultiblockBuilder {
      * method if they need a more representative preview arrangement.
      */
     default PlacementCandidate previewCandidateFor(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         BuildDimensions dimensions,
         RelativeBuildPos pos,
         InventorySnapshot creativeInventory
     ) {
         return candidateFor(
-            terminalTag,
+            data,
             dimensions,
             pos,
             creativeInventory
@@ -113,20 +113,20 @@ public interface IMekMultiblockBuilder {
     /**
      * Generate a canonical preview using relative coordinates.
      */
-    default Map<BlockPos, BlockState> previewStates(CompoundTag terminalTag) {
-        var dimensions = dimensions(terminalTag);
+    default Map<BlockPos, BlockState> previewStates(MekTerminalData data) {
+        var dimensions = dimensions(data);
         var inventory = InventorySnapshot.creative();
         var states = new LinkedHashMap<BlockPos, BlockState>();
 
-        for (var pos : positions(terminalTag, dimensions)) {
+        for (var pos : positions(data, dimensions)) {
             var candidate = previewCandidateFor(
-                terminalTag,
+                data,
                 dimensions,
                 pos,
                 inventory
             );
 
-            if (candidate == null || candidate.isAir()) {
+            if (candidate.isAir()) {
                 continue;
             }
 

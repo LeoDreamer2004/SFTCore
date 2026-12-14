@@ -1,10 +1,10 @@
 package org.leodreamer.sftcore.common.item.mekterminal.builder;
 
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.*;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -53,7 +53,7 @@ public interface ISidedControllerRelativePosition extends IControllerRelativePos
      * How much the controller is placed above the bottom.
      */
     int controllerY(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         BuildDimensions dimensions
     );
 
@@ -61,7 +61,7 @@ public interface ISidedControllerRelativePosition extends IControllerRelativePos
      * How much the controller is placed away from the horizontal edge.
      */
     int controllerSideOffset(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         BuildDimensions dimensions
     );
 
@@ -72,12 +72,12 @@ public interface ISidedControllerRelativePosition extends IControllerRelativePos
      */
     default RelativeBuildPos controllerInDimension(
         Direction facing,
-        CompoundTag terminalTag,
+        MekTerminalData data,
         BuildDimensions dimensions
     ) {
         var side = controllerSideFromFacing(facing);
-        var y = controllerY(terminalTag, dimensions);
-        var offset = controllerSideOffset(terminalTag, dimensions);
+        var y = controllerY(data, dimensions);
+        var offset = controllerSideOffset(data, dimensions);
 
         return switch (side) {
             case NORTH -> new RelativeBuildPos(offset, y, 0);
@@ -94,12 +94,12 @@ public interface ISidedControllerRelativePosition extends IControllerRelativePos
     @Override
     default RelativeBuildPos controllerInDimension(
         BuildContext ctx,
-        CompoundTag terminalTag,
+        MekTerminalData data,
         BuildDimensions dimensions
     ) {
         return controllerInDimension(
             controllerFacing(ctx),
-            terminalTag,
+            data,
             dimensions
         );
     }
@@ -131,7 +131,7 @@ public interface ISidedControllerRelativePosition extends IControllerRelativePos
      */
     @Override
     default PlacementCandidate previewCandidateFor(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         BuildDimensions dimensions,
         RelativeBuildPos pos,
         InventorySnapshot creativeInventory
@@ -140,18 +140,16 @@ public interface ISidedControllerRelativePosition extends IControllerRelativePos
 
         var controllerPos = controllerInDimension(
             facing,
-            terminalTag,
+            data,
             dimensions
         );
 
         if (pos.equals(controllerPos)) {
-            return PlacementCandidate
-                .simple(controllerBlock())
-                .state(previewControllerState(facing));
+            return PlacementCandidate.simple(previewControllerState(facing));
         }
 
         return IControllerRelativePosition.super.previewCandidateFor(
-            terminalTag,
+            data,
             dimensions,
             pos,
             creativeInventory

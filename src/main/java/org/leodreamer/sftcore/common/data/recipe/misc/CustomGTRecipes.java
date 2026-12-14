@@ -19,6 +19,7 @@ import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
@@ -33,6 +34,8 @@ import mekanism.common.registries.MekanismFluids;
 import mekanism.common.registries.MekanismItems;
 import mekanism.generators.common.registries.GeneratorsFluids;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTItems.*;
@@ -42,6 +45,8 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.FISHBIG_MAKER_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.HURRY_UP_RECIPES;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class CustomGTRecipes {
 
     public static void init(RecipeOutput provider) {
@@ -88,7 +93,7 @@ public final class CustomGTRecipes {
             .inputFluids(MekanismFluids.SULFURIC_ACID.asStack(8000))
             .inputFluids(MekanismFluids.ETHENE.asStack(8000))
             .duration(3000)
-            .rpm(64)
+            .inputRPM(64)
             .inputStress(204800)
             .save(provider);
 
@@ -99,7 +104,7 @@ public final class CustomGTRecipes {
             .inputItems(Items.SMOOTH_STONE)
             .inputFluids(GeneratorsFluids.FUSION_FUEL.asStack(4000))
             .duration(300)
-            .rpm(256)
+            .inputRPM(256)
             .inputStress(131072)
             .save(provider);
 
@@ -110,7 +115,7 @@ public final class CustomGTRecipes {
             .input(FluidRecipeCapability.CAP, PotionFluidHandler.potionIngredient(Potions.STRENGTH, 8000))
             .outputItems(SFTMultiMachines.MECHANICAL_MINER)
             .duration(300)
-            .rpm(128)
+            .inputRPM(128)
             .inputStress(65536)
             .save(provider);
 

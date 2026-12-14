@@ -1,93 +1,110 @@
 package org.leodreamer.sftcore.common.item.advterminal;
 
-import org.leodreamer.sftcore.util.TagUtils;
+import org.leodreamer.sftcore.common.data.SFTDataComponents;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-record AdvTerminalSettings(
-    int repeats, boolean noHatches, boolean replace, boolean useAE, boolean flip,
-    boolean dismantle, Map<TierBlockCategory, Block> selected
-) {
+public record AdvTerminalSettings(int repeats, Set<Option> options, Map<String, Integer> tiers) {
 
-    static final String REPEATS = "repeatCount";
     static final int MAX_REPEATS = 1000;
-    private static final String BLOCKS = "blocks";
+    private static final AdvTerminalSettings DEFAULT = new AdvTerminalSettings(0, Set.of(Option.NO_HATCH), Map.of());
 
-    @Getter
-    @RequiredArgsConstructor
-    enum Option {
+    public static final Codec<AdvTerminalSettings> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+            Codec.intRange(0, MAX_REPEATS).fieldOf("repeats").forGetter(AdvTerminalSettings::repeats),
+            StringRepresentable.fromEnum(Option::values).listOf()
+                .xmap(Set::copyOf, options -> options.stream().sorted().toList())
+                .fieldOf("options").forGetter(AdvTerminalSettings::options),
+            Codec.unboundedMap(Codec.STRING, ExtraCodecs.POSITIVE_INT).fieldOf("tiers")
+                .forGetter(AdvTerminalSettings::tiers)
+        ).apply(instance, AdvTerminalSettings::new)
+    );
 
-        NO_HATCH("isNoHatchMode"),
-        REPLACE("isReplaceMode"),
-        USE_AE("isUseAEMode"),
-        FLIP("isFlipMode"),
-        DISMANTLE("isDemolitionMode");
+    public AdvTerminalSettings {
+        options = Set.copyOf(options);
+        tiers = Map.copyOf(tiers);
+    }
 
-        private final String key;
+    public enum Option implements StringRepresentable {
 
-        boolean read(CompoundTag tag) {
-            return tag.contains(key) ? tag.getBoolean(key) : this == NO_HATCH;
-        }
+        NO_HATCH,
+        REPLACE,
+        USE_AE,
+        FLIP,
+        DISMANTLE;
 
-        void write(ItemStack stack, boolean enabled) {
-            TagUtils.updateTag(stack, tag -> tag.putBoolean(key, enabled));
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
         }
     }
 
     static AdvTerminalSettings read(ItemStack stack) {
-        var tag = TagUtils.getTag(stack);
-        var selected = new EnumMap<TierBlockCategory, Block>(TierBlockCategory.class);
-        for (var category : TierBlockCategory.values()) {
-            int tier = tier(tag, category);
-            if (tier > 0) {
-                selected.put(category, category.getBlocks().get(tier - 1));
-            }
-        }
-        return new AdvTerminalSettings(
-            repeats(tag), Option.NO_HATCH.read(tag), Option.REPLACE.read(tag),
-            Option.USE_AE.read(tag), Option.FLIP.read(tag), Option.DISMANTLE.read(tag), Map.copyOf(selected)
-        );
-    }
-
-    static int repeats(CompoundTag tag) {
-        return Math.clamp(tag.getInt(REPEATS), 0, MAX_REPEATS);
+        return stack.getOrDefault(SFTDataComponents.ADV_TERMINAL, DEFAULT);
     }
 
     static void setRepeats(ItemStack stack, int count) {
-        TagUtils.updateTag(stack, tag -> tag.putInt(REPEATS, Math.clamp(count, 0, MAX_REPEATS)));
+        var current = read(stack);
+        stack.set(
+            SFTDataComponents.ADV_TERMINAL, new AdvTerminalSettings(
+                Math.clamp(count, 0, MAX_REPEATS), current.options, current.tiers
+            )
+        );
     }
 
-    static int tier(CompoundTag tag, TierBlockCategory category) {
-        int value = tag.getCompound(BLOCKS).getInt(category.getId());
+    boolean enabled(Option option) {
+        return options.contains(option);
+    }
+
+    static void setEnabled(ItemStack stack, Option option, boolean enabled) {
+        var current = read(stack);
+        var modes = EnumSet.noneOf(Option.class);
+        modes.addAll(current.options);
+        if (enabled) {
+            modes.add(option);
+        } else {
+            modes.remove(option);
+        }
+        stack.set(SFTDataComponents.ADV_TERMINAL, new AdvTerminalSettings(current.repeats, modes, current.tiers));
+    }
+
+    int tier(TierBlockCategory category) {
+        int value = tiers.getOrDefault(category.getId(), 0);
         return value > 0 && value <= category.getBlocks().size() ? value : 0;
     }
 
+    @Nullable
+    Block selected(TierBlockCategory category) {
+        int value = tier(category);
+        return value == 0 ? null : category.getBlocks().get(value - 1);
+    }
+
     static void setTier(ItemStack stack, TierBlockCategory category, int value) {
-        TagUtils.updateTag(stack, tag -> {
-            var blocks = tag.getCompound(BLOCKS);
-            if (value > 0 && value <= category.getBlocks().size()) {
-                blocks.putInt(category.getId(), value);
-            } else {
-                blocks.remove(category.getId());
-            }
-            if (blocks.isEmpty()) {
-                tag.remove(BLOCKS);
-            } else {
-                tag.put(BLOCKS, blocks);
-            }
-        });
+        var current = read(stack);
+        var tiers = new HashMap<>(current.tiers);
+        if (value > 0 && value <= category.getBlocks().size()) {
+            tiers.put(category.getId(), value);
+        } else {
+            tiers.remove(category.getId());
+        }
+        stack.set(SFTDataComponents.ADV_TERMINAL, new AdvTerminalSettings(current.repeats, current.options, tiers));
     }
 }

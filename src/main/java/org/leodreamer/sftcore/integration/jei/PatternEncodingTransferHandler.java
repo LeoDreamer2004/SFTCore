@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
@@ -41,6 +42,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class PatternEncodingTransferHandler implements IUniversalRecipeTransferHandler<PatternEncodingTermMenu> {
 
@@ -108,7 +113,6 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
 
     private static @Nullable RecipeData readGTRecipe(GTRecipe recipe, boolean includeCatalysts) {
         var inputs = new ArrayList<List<GenericStack>>();
-        var outputs = new ArrayList<GenericStack>();
         var catalysts = new ArrayList<GenericStack>();
         int circuit = 0;
         for (var content : recipe.getInputContents(ItemRecipeCapability.CAP)) {
@@ -138,39 +142,66 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
         for (var content : recipe.getInputContents(FluidRecipeCapability.CAP)) {
             if (content.chance() > 0) {
                 var ingredient = FluidRecipeCapability.CAP.of(content.content());
-                inputs.add(Arrays.stream(ingredient.getFluids()).map(GenericStack::fromFluidStack).toList());
+                var candidates = Arrays.stream(ingredient.getFluids())
+                    .map(GenericStack::fromFluidStack).filter(Objects::nonNull).toList();
+                if (candidates.isEmpty()) {
+                    return null;
+                }
+                inputs.add(candidates);
             }
         }
         for (var content : recipe.getInputContents(ChemicalRecipeCapability.CAP)) {
             if (content.chance() > 0) {
-                inputs.add(List.of(toGenericStack(ChemicalRecipeCapability.CAP.of(content.content()))));
+                var stack = toGenericStack(ChemicalRecipeCapability.CAP.of(content.content()));
+                if (stack == null) {
+                    return null;
+                }
+                inputs.add(List.of(stack));
             }
         }
         if (includeCatalysts) {
             catalysts.forEach(stack -> inputs.add(List.of(stack)));
         }
+        var outputs = readGTOutputs(recipe);
+        if (outputs.isEmpty()) {
+            return null;
+        }
+        return new RecipeData(inputs, outputs, new ISendToGTMachine.RecipeInfo(recipe.recipeType, circuit), catalysts);
+    }
+
+    // Reject the whole pattern if any required result cannot be represented in AE.
+    private static List<GenericStack> readGTOutputs(GTRecipe recipe) {
+        var outputs = new ArrayList<GenericStack>();
         for (var content : recipe.getOutputContents(ItemRecipeCapability.CAP)) {
             if (content.chance() > 0) {
                 var ingredient = ItemRecipeCapability.CAP.of(content.content());
                 var stack = SearchUtils.getFirstItem(ingredient.ingredient());
                 if (stack.isEmpty()) {
-                    return null;
+                    return List.of();
                 }
                 outputs.add(new GenericStack(AEItemKey.of(stack), ingredient.count()));
             }
         }
         for (var content : recipe.getOutputContents(FluidRecipeCapability.CAP)) {
-            var stacks = FluidRecipeCapability.CAP.of(content.content()).getFluids();
-            if (content.chance() > 0 && stacks.length > 0) {
-                outputs.add(GenericStack.fromFluidStack(stacks[0]));
+            if (content.chance() > 0) {
+                var stacks = FluidRecipeCapability.CAP.of(content.content()).getFluids();
+                var stack = stacks.length == 0 ? null : GenericStack.fromFluidStack(stacks[0]);
+                if (stack == null) {
+                    return List.of();
+                }
+                outputs.add(stack);
             }
         }
         for (var content : recipe.getOutputContents(ChemicalRecipeCapability.CAP)) {
             if (content.chance() > 0) {
-                outputs.add(toGenericStack(ChemicalRecipeCapability.CAP.of(content.content())));
+                var stack = toGenericStack(ChemicalRecipeCapability.CAP.of(content.content()));
+                if (stack == null) {
+                    return List.of();
+                }
+                outputs.add(stack);
             }
         }
-        return new RecipeData(inputs, outputs, new ISendToGTMachine.RecipeInfo(recipe.recipeType, circuit), catalysts);
+        return outputs;
     }
 
     private static RecipeData readSlots(IRecipeSlotsView slots) {

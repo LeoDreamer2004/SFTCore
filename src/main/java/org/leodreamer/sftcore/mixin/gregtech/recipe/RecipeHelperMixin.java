@@ -32,16 +32,17 @@ public abstract class RecipeHelperMixin {
     @Inject(method = "doTickPrerolls", at = @At("HEAD"), cancellable = true)
     private static void sftcore$skipFixedTickCopy(
         GTRecipe recipe, IdentityHashMap<RecipeCapability<?>, Object2IntMap<?>> chanceCaches,
-        @Nullable GTRecipe displayed, CallbackInfoReturnable<GTRecipe> cir
+        @Nullable GTRecipe lastDisplayedRecipe, CallbackInfoReturnable<GTRecipe> cir
     ) {
-        if (!recipe.hasTick() || displayed == null) {
+        if (!recipe.hasTick() || lastDisplayedRecipe == null) {
             return;
         }
         // Keep the original path if the displayed template differs or contains anything that must be rerolled.
         if (
-            sftcore$sameTickContents(recipe.tickInputs, displayed.tickInputs) &&
-                sftcore$sameTickContents(recipe.tickOutputs, displayed.tickOutputs) &&
-                !sftcore$hasRangedContent(displayed.tickInputs) && !sftcore$hasRangedContent(displayed.tickOutputs)
+            sftcore$sameTickContents(recipe.tickInputs, lastDisplayedRecipe.tickInputs) &&
+                sftcore$sameTickContents(recipe.tickOutputs, lastDisplayedRecipe.tickOutputs) &&
+                !sftcore$hasRangedContent(lastDisplayedRecipe.tickInputs) &&
+                !sftcore$hasRangedContent(lastDisplayedRecipe.tickOutputs)
         ) {
             cir.setReturnValue(recipe);
         }

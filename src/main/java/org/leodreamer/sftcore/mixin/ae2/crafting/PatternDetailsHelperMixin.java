@@ -5,6 +5,7 @@ import org.leodreamer.sftcore.common.item.VirtualItemProviderBehavior;
 
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import appeng.api.crafting.PatternDetailsHelper;
@@ -21,6 +22,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(value = PatternDetailsHelper.class, remap = false)
 public class PatternDetailsHelperMixin {
 
@@ -33,9 +38,9 @@ public class PatternDetailsHelperMixin {
 
     @WrapMethod(method = "encodeProcessingPattern")
     private static ItemStack sftcore$markVirtualCircuits(
-        List<GenericStack> inputs, List<GenericStack> outputs, Operation<ItemStack> original
+        List<GenericStack> sparseInputs, List<GenericStack> sparseOutputs, Operation<ItemStack> original
     ) {
-        return original.call(sftcore$markVirtualCircuits(inputs), sftcore$markVirtualCircuits(outputs));
+        return original.call(sftcore$markVirtualCircuits(sparseInputs), sftcore$markVirtualCircuits(sparseOutputs));
     }
 
     @Unique

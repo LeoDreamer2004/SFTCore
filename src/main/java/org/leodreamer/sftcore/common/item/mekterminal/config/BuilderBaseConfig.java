@@ -3,9 +3,10 @@ package org.leodreamer.sftcore.common.item.mekterminal.config;
 import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.IntSupplier;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -14,18 +15,17 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public abstract class BuilderBaseConfig {
 
-    protected final CompoundTag tag;
-    private final String subTagKey;
+    protected final Map<String, Integer> values;
+    private final String machine;
     private Runnable onChanged = () -> {};
 
-    protected BuilderBaseConfig(CompoundTag terminalTag, String subTagKey) {
-        this.tag = terminalTag.getCompound(subTagKey);
-        terminalTag.put(subTagKey, this.tag);
-        this.subTagKey = subTagKey;
+    protected BuilderBaseConfig(MekTerminalData data, String machine) {
+        this.values = new HashMap<>(data.settings(machine));
+        this.machine = machine;
     }
 
     public void bind(ItemStack terminal) {
-        onChanged = () -> MekTerminalData.saveConfig(terminal, subTagKey, tag);
+        onChanged = () -> MekTerminalData.saveConfig(terminal, machine, values);
     }
 
     protected void changed() {
@@ -33,10 +33,10 @@ public abstract class BuilderBaseConfig {
     }
 
     protected BoundedIntEntry entry(String key, int min, int max, int defaultValue) {
-        return new BoundedIntEntry(tag, key, min, max, defaultValue, this::changed);
+        return entry(key, () -> min, () -> max, defaultValue);
     }
 
     protected BoundedIntEntry entry(String key, IntSupplier min, IntSupplier max, int defaultValue) {
-        return new BoundedIntEntry(tag, key, min, max, defaultValue, this::changed);
+        return new BoundedIntEntry(values, key, min, max, defaultValue, this::changed);
     }
 }

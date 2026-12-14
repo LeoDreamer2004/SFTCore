@@ -69,7 +69,7 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
     @RegisterLanguage("Returns all items to the container in front")
     public static final String HUGE_ITEM_BUS_TOOLTIP_1 = "sftcore.machine.huge_item_bus.tooltip.1";
 
-    @RegisterLanguage("Item slots: %s/%s")
+    @RegisterLanguage("Item slots: %1$s/%2$s")
     public static final String HUGE_ITEM_BUS_TOOLTIP_2 = "sftcore.machine.huge_item_bus.tooltip.2";
 
     @RegisterLanguage("Empty")

@@ -5,6 +5,8 @@ import org.leodreamer.sftcore.api.gui.chemical.ChemicalGuiHelper;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.integration.ae2.gui.AEGuiHelper;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import appeng.api.stacks.GenericStack;
 import brachy.modularui.api.ITheme;
 import brachy.modularui.screen.viewport.ModularGuiContext;
@@ -16,9 +18,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * Copy version for chemical from {@link com.gregtechceu.gtceu.integration.ae2.gui.AEStackDisplayWidget}
- */
+import javax.annotation.ParametersAreNonnullByDefault;
+
+/** Chemical counterpart of {@link com.gregtechceu.gtceu.integration.ae2.gui.AEStackDisplayWidget}. */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class AEChemicalStackDisplayWidget extends Widget<AEChemicalStackDisplayWidget> {
 
     private final List<GenericStack> source;

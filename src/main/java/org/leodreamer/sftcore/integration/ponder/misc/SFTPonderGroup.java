@@ -28,6 +28,7 @@ import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
 import com.gregtechceu.gtceu.common.pipelike.laser.LaserPipeType;
 import com.gregtechceu.gtceu.common.pipelike.optical.OpticalPipeType;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.level.ItemLike;
 
 import appeng.core.definitions.AEBlocks;
@@ -50,8 +51,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 import static org.leodreamer.sftcore.integration.ponder.misc.GroupUtilities.*;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public enum SFTPonderGroup {
 
     CONTROLLER(AEBlocks.CONTROLLER),
@@ -436,7 +441,7 @@ public enum SFTPonderGroup {
     }
 
     private static <T> T[] concat(T[] first, T[] second) {
-        T[] result = Arrays.copyOf(first, first.length + second.length);
+        var result = Arrays.copyOf(first, first.length + second.length);
         System.arraycopy(second, 0, result, first.length, second.length);
         return result;
     }

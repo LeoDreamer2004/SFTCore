@@ -1,9 +1,9 @@
 package org.leodreamer.sftcore.common.item.mekterminal.builder;
 
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.*;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.nbt.CompoundTag;
 
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -19,29 +19,29 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public interface IPatternShapedBuilder extends IMekMultiblockBuilder {
 
-    Pattern pattern(CompoundTag terminalTag);
+    Pattern pattern(MekTerminalData data);
 
     @Override
-    default BuildDimensions dimensions(CompoundTag terminalTag) {
-        return pattern(terminalTag).dimensions();
+    default BuildDimensions dimensions(MekTerminalData data) {
+        return pattern(data).dimensions();
     }
 
     @Override
     default Iterable<RelativeBuildPos> positions(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         BuildDimensions dimensions
     ) {
-        return pattern(terminalTag).positions();
+        return pattern(data).positions();
     }
 
     @Override
     default PlacementCandidate candidateFor(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         BuildDimensions dimensions,
         RelativeBuildPos pos,
         InventorySnapshot inventory
     ) {
-        return pattern(terminalTag).candidateFor(inventory, pos);
+        return pattern(data).candidateFor(inventory, pos);
     }
 
     @FunctionalInterface

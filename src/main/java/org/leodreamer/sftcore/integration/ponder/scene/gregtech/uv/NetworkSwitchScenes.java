@@ -126,7 +126,7 @@ public class NetworkSwitchScenes {
     }
 
     private void installBridge(BlockPos controller) {
-        scene.world().modifyBlockEntity(controller, HPCAMachine.class, machine -> machine.invalidateStructure());
+        scene.world().modifyBlockEntity(controller, HPCAMachine.class, HPCAMachine::invalidateStructure);
         placeMachine(
             scene, bridgeSlot(controller), GTResearchMachines.HPCA_BRIDGE_COMPONENT.getBlock(), Direction.NORTH
         );

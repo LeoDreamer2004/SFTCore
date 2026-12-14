@@ -39,7 +39,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public class HugeDualHatchPartMachine extends HugeBusPartMachine {
 
-    @RegisterLanguage("Fluid slots: %s/%s")
+    @RegisterLanguage("Fluid slots: %1$s/%2$s")
     public static final String HUGE_DUAL_HATCH_TOOLTIP_2 = "sftcore.machine.huge_dual_hatch.tooltip.2";
 
     @RegisterLanguage("Catalyst Fluids")

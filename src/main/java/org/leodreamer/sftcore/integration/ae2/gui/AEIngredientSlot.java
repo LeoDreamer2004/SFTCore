@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.integration.ae2.gui;
 
 import com.gregtechceu.gtceu.integration.ae2.gui.AEGuiHelper;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
@@ -25,6 +26,10 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class AEIngredientSlot extends Widget<AEIngredientSlot>
     implements Interactable, GhostIngredientSlot<Object>, IngredientProvider<Object> {
 
@@ -137,7 +142,7 @@ public class AEIngredientSlot extends Widget<AEIngredientSlot>
 
     // MUI registers ghost slots in a list; removal must identify this widget, not compare its appearance.
     @Override
-    public boolean equals(Object object) {
+    public boolean equals(@Nullable Object object) {
         return this == object;
     }
 

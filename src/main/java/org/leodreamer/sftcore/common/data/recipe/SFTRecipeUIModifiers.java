@@ -27,16 +27,14 @@ public class SFTRecipeUIModifiers {
     @RegisterLanguage("Requires Total Stress: %ssu")
     private static final String ACQUIRE_STRESS = "sftcore.recipe.input_stress";
 
-    public static final RecipeUIModifier SHAFT_INFO = (recipe, widget) -> {
-        widget.child(
-            RecipeViewerSlotWidget.create(ItemStack.class)
-                .recipeSlotRole(RecipeSlotRole.RENDER_ONLY)
-                .value(ItemStackList.of(AllBlocks.SHAFT.asStack()))
-                .background(IDrawable.EMPTY)
-                .right(3)
-                .bottom(3)
-        );
-    };
+    public static final RecipeUIModifier SHAFT_INFO = (recipe, widget) -> widget.child(
+        RecipeViewerSlotWidget.create(ItemStack.class)
+            .recipeSlotRole(RecipeSlotRole.RENDER_ONLY)
+            .value(ItemStackList.of(AllBlocks.SHAFT.asStack()))
+            .background(IDrawable.EMPTY)
+            .right(3)
+            .bottom(3)
+    );
 
     public static final RecipeUIModifier STRESS_INFO = (recipe, widget) -> {
         if (recipe.data.contains(SFTRecipeBuilder.INPUT_STRESS)) {

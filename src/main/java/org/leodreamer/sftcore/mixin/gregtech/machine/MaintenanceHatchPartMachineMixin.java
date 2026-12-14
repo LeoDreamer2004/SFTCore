@@ -47,8 +47,8 @@ public abstract class MaintenanceHatchPartMachineMixin extends TieredPartMachine
     private void sftcore$wrapMaintenanceInventory(
         CallbackInfoReturnable<NotifiableItemStackHandler> cir
     ) {
-        NotifiableItemStackHandler handler = cir.getReturnValue();
-        Runnable originalListener = handler.storage.getOnContentsChanged();
+        var handler = cir.getReturnValue();
+        var originalListener = handler.storage.getOnContentsChanged();
 
         handler.storage.setOnContentsChanged(() -> {
             originalListener.run();
@@ -58,7 +58,7 @@ public abstract class MaintenanceHatchPartMachineMixin extends TieredPartMachine
 
     @Inject(method = "onLoad", at = @At("RETURN"), remap = false)
     private void sftcore$startTrackingAfterLoad(CallbackInfo ci) {
-        MaintenanceHatchPartMachine self = (MaintenanceHatchPartMachine) (Object) this;
+        var self = (MaintenanceHatchPartMachine) (Object) this;
 
         if (self.isRemote()) {
             return;

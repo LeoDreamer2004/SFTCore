@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.integration.ae2.sync;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.integration.ae2.logic.AvailableGTRow;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -10,6 +11,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public record AvailableGTMachinesPacket(int containerId, List<AvailableGTRow> rows) implements CustomPacketPayload {
 
     public static final Type<AvailableGTMachinesPacket> TYPE = new Type<>(SFTCore.id("available_gt_machines"));

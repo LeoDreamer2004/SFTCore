@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.common.item.advterminal;
 
+import org.leodreamer.sftcore.common.item.advterminal.AdvTerminalSettings.Option;
+
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -69,7 +71,7 @@ public final class AdvTerminalMultiblockBuilder {
     private void collectLayout(BlockPattern pattern) {
         var front = controller.getFrontFacing();
         var up = controller.getUpwardsFacing();
-        boolean flipped = settings.flip() != controller.isFlipped();
+        boolean flipped = settings.enabled(Option.FLIP) != controller.isFlipped();
         var start = controller.getBlockPos().mutable();
         pattern.getOffset().apply(start, front, up, flipped);
         var directions = pattern.getDirections();
@@ -101,8 +103,8 @@ public final class AdvTerminalMultiblockBuilder {
     }
 
     public void build(ServerPlayer player) {
-        var materials = new MaterialSource(player, settings.useAE());
-        if (settings.dismantle()) {
+        var materials = new MaterialSource(player, settings.enabled(Option.USE_AE));
+        if (settings.enabled(Option.DISMANTLE)) {
             dismantle(player, materials);
             return;
         }

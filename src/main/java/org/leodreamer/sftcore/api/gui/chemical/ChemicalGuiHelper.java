@@ -111,7 +111,7 @@ public final class ChemicalGuiHelper {
     }
 
     public static ChemicalStack getContainedChemical(ItemStack stack) {
-        var handler = stack.getCapability(Capabilities.CHEMICAL.item());
+        var handler = Capabilities.CHEMICAL.getCapability(stack);
         if (handler != null) {
             for (int i = 0; i < handler.getChemicalTanks(); i++) {
                 var chemical = handler.getChemicalInTank(i);

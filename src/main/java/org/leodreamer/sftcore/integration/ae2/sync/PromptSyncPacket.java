@@ -2,10 +2,15 @@ package org.leodreamer.sftcore.integration.ae2.sync;
 
 import org.leodreamer.sftcore.SFTCore;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public record PromptSyncPacket(int containerId, String prompt) implements CustomPacketPayload {
 
     public static final Type<PromptSyncPacket> TYPE = new Type<>(SFTCore.id("prompt_sync"));

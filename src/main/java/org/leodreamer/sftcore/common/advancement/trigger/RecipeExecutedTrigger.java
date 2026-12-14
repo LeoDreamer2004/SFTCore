@@ -18,7 +18,6 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -59,25 +58,17 @@ public class RecipeExecutedTrigger extends SimpleCriterionTrigger<RecipeExecuted
         implements SimpleInstance {
 
         private static final Codec<Set<ResourceLocation>> RECIPE_SET = ResourceLocation.CODEC.listOf()
-            .xmap(Set::copyOf, List::copyOf)
+            .xmap(Set::copyOf, recipes -> recipes.stream().sorted().toList())
             .validate(
                 recipes -> recipes.isEmpty() ? DataResult.error(() -> "Expected at least one recipe id") :
                     DataResult.success(recipes)
             );
-        private static final Codec<Instance> MULTIPLE = RecordCodecBuilder.create(
+        public static final Codec<Instance> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                 EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Instance::player),
                 RECIPE_SET.fieldOf("recipes").forGetter(Instance::recipes)
             ).apply(instance, Instance::new)
         );
-        private static final Codec<Instance> SINGLE = RecordCodecBuilder.create(
-            instance -> instance.group(
-                EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Instance::player),
-                ResourceLocation.CODEC.xmap(Set::of, recipes -> recipes.iterator().next())
-                    .fieldOf("recipe").forGetter(Instance::recipes)
-            ).apply(instance, Instance::new)
-        );
-        public static final Codec<Instance> CODEC = Codec.withAlternative(MULTIPLE, SINGLE);
 
         public Instance {
             if (recipes.isEmpty()) {

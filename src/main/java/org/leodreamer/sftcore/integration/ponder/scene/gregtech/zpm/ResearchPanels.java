@@ -55,7 +55,7 @@ final class ResearchPanels {
             .child(new TextWidget<>(grid.getMaxCoolantDemand() + " mB/t").pos(65, 47));
     }
 
-    static ModularPanel<?> comparison(PonderLevel level, IntSupplier tick) {
+    static ModularPanel<?> comparison(PonderLevel ignored, IntSupplier tick) {
         var panel = new ModularPanel<>("ponder_research_speed").size(132, 46).background(GTGuiTextures.BACKGROUND);
         for (int row = 0; row < 2; row++) {
             int rate = row == 0 ? 8 : 16;

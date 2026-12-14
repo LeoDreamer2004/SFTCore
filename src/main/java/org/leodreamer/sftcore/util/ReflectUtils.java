@@ -59,7 +59,7 @@ public final class ReflectUtils {
                 var anno = field.getAnnotation(annotationType);
                 field.setAccessible(true);
                 try {
-                    F key = fieldType.cast(field.get(null));
+                    var key = fieldType.cast(field.get(null));
                     if (key == null) {
                         throw new RuntimeException(
                             "Field " + field.getName() + " in class " + clazz.getName() +

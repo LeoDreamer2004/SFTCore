@@ -124,12 +124,10 @@ public abstract class RecipeLogicMixin extends MachineTrait {
     )
     private void sftcore$triggerAdvancementWhenRecipeExecuted(CallbackInfo ci) {
         var recipe = this.lastOriginRecipe != null ? this.lastOriginRecipe : this.lastRecipe;
-
-        if (recipe == null || recipe.id == null) {
-            return;
+        var id = recipe == null ? null : recipe.getId();
+        if (id != null) {
+            SFTCriteriaTriggers.RECIPE_EXECUTED.trigger(getMachine(), id);
         }
-
-        SFTCriteriaTriggers.RECIPE_EXECUTED.trigger(getMachine(), recipe.id);
     }
 
     /**
@@ -221,20 +219,14 @@ public abstract class RecipeLogicMixin extends MachineTrait {
     @Unique
     private boolean sftcore$tryCachedPatternRecipes(List<IMEPatternBufferCache> caches) {
         for (var cache : caches) {
-
             for (int slot = 0; slot < cache.sftcore$getSlotCount(); slot++) {
-                var cached = cache.sftcore$getCachedRecipe(slot);
-
-                if (cached == null) {
-                    continue;
-                }
-
-                if (!cache.sftcore$hasInternalContent(slot)) {
+                if (cache.sftcore$isSlotEmpty(slot)) {
                     continue;
                 }
 
                 // A temporary shortage does not invalidate the recipe associated with this worker slot.
-                if (sftcore$tryRecipeFromSlot(cache, slot, cached, false)) {
+                var cached = cache.sftcore$getCachedRecipe(slot);
+                if (cached != null && sftcore$tryRecipeFromSlot(cache, slot, cached, false)) {
                     return true;
                 }
             }
@@ -253,7 +245,7 @@ public abstract class RecipeLogicMixin extends MachineTrait {
             for (var cache : caches) {
 
                 for (int slot = 0; slot < cache.sftcore$getSlotCount(); slot++) {
-                    if (!cache.sftcore$hasInternalContent(slot)) {
+                    if (cache.sftcore$isSlotEmpty(slot)) {
                         continue;
                     }
 

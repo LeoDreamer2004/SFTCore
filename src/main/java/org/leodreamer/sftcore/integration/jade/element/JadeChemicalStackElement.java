@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.integration.jade.element;
 
 import com.gregtechceu.gtceu.integration.jade.GTElementHelper;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.Vec2;
@@ -15,6 +16,10 @@ import org.jetbrains.annotations.Nullable;
 import snownee.jade.api.ui.Element;
 import snownee.jade.api.ui.IElement;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @OnlyIn(Dist.CLIENT)
 public class JadeChemicalStackElement extends Element {
 

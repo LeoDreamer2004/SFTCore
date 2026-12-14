@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.common.machine.trait;
 
+import org.leodreamer.sftcore.api.kinetics.IKineticInput;
 import org.leodreamer.sftcore.api.recipe.capability.StressRecipeCapability;
-import org.leodreamer.sftcore.common.machine.multiblock.part.KineticInputPartMachine;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
@@ -23,13 +23,13 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public class NotifiableStressTrait extends NotifiableRecipeHandlerTrait<Float> implements ICapabilityTrait {
 
-    private final KineticInputPartMachine machine;
+    private final IKineticInput machine;
     @Getter
     private final IO handlerIO;
     @Getter
     private final IO capabilityIO;
 
-    public NotifiableStressTrait(KineticInputPartMachine machine, IO handlerIO, IO capabilityIO) {
+    public NotifiableStressTrait(IKineticInput machine, IO handlerIO, IO capabilityIO) {
         this.machine = machine;
         this.handlerIO = handlerIO;
         this.capabilityIO = capabilityIO;

@@ -54,7 +54,7 @@ public class MechanicalMinerMachine extends WorkableKineticMultiblockMachine {
         var ores = Ingredient.of(ORES.stream().map(material -> ChemicalHelper.get(oreEndstone, material)));
         return SFTRecipeBuilder.of("random_ore", SFTRecipeTypes.MECHANICAL_MINER_RECIPES)
             .duration(20)
-            .rpm(128)
+            .inputRPM(128)
             .inputStress(65536)
             .output(ItemRecipeCapability.CAP, new SizedIngredient(ores, 10));
     }

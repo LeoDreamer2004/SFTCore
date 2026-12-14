@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 import net.createmod.ponder.api.element.WorldSectionElement;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
+import net.createmod.ponder.api.scene.Selection;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -70,7 +71,7 @@ public final class PonderPipeNetwork {
 
     public void show(SFTSceneBuilder scene, SceneBuildingUtil util) {
         var added = ports.keySet().stream().filter(placed::add).map(util.select()::position)
-            .reduce((a, b) -> a.add(b));
+            .reduce(Selection::add);
         added.ifPresent(selection -> scene.world().setBlocks(selection, pipe.defaultBlockState()));
         updateConnections(scene);
         added.ifPresent(selection -> scene.world().showSection(selection, Direction.DOWN));

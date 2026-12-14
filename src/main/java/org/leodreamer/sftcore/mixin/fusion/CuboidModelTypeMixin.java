@@ -24,9 +24,9 @@ public abstract class CuboidModelTypeMixin {
         method = "getGeometry(Lnet/minecraft/client/renderer/block/model/BlockModel;)Lcom/supermartijn642/fusion/api/model/custom/geometry/ModelGeometry;"
     )
     private @Nullable ModelGeometry sftcore$cacheGeometry(
-        BlockModel model, Operation<@Nullable ModelGeometry> original
+        BlockModel data, Operation<@Nullable ModelGeometry> original
     ) {
-        return FusionModelCache.geometry(model, () -> original.call(model));
+        return FusionModelCache.geometry(data, () -> original.call(data));
     }
 
     @WrapMethod(method = "getMaterials(Lnet/minecraft/client/renderer/block/model/BlockModel;)Ljava/util/Map;")

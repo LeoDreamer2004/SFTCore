@@ -25,6 +25,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.common.data.*;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
@@ -39,6 +40,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.Arrays;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.*;
 import static com.gregtechceu.gtceu.common.data.GCYMBlocks.*;
 import static com.gregtechceu.gtceu.common.data.GTBlocks.*;
@@ -47,6 +50,8 @@ import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.MULTI_FUNCTIONAL_CASING;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers.*;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class SFTMultiMachines {
 
     public static void init() {}
@@ -627,7 +632,7 @@ public final class SFTMultiMachines {
         .recipeModifiers(
             PARALLEL_HATCH,
             BATCH_MODE,
-            SFTRecipeModifiers::largeCrackerOverlock,
+            SFTRecipeModifiers::largeCrackerOverclock,
             OC_HALF_PERFECT,
             GCYM_MACHINE_REDUCE
         )

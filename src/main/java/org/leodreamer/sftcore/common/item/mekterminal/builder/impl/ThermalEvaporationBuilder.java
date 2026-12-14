@@ -2,13 +2,13 @@ package org.leodreamer.sftcore.common.item.mekterminal.builder.impl;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.*;
 import org.leodreamer.sftcore.common.item.mekterminal.builder.ICubeShapedBuilder;
 import org.leodreamer.sftcore.common.item.mekterminal.builder.ISidedControllerRelativePosition;
 import org.leodreamer.sftcore.common.item.mekterminal.config.impl.ThermalEvaporationConfig;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
@@ -32,8 +32,8 @@ public class ThermalEvaporationBuilder implements ISidedControllerRelativePositi
     }
 
     @Override
-    public BuildDimensions dimensions(CompoundTag terminalTag) {
-        var config = ThermalEvaporationConfig.resolve(terminalTag);
+    public BuildDimensions dimensions(MekTerminalData data) {
+        var config = ThermalEvaporationConfig.resolve(data);
 
         return new BuildDimensions(
             ThermalEvaporationConfig.WIDTH,
@@ -43,23 +43,23 @@ public class ThermalEvaporationBuilder implements ISidedControllerRelativePositi
     }
 
     @Override
-    public int controllerY(CompoundTag terminalTag, BuildDimensions dimensions) {
+    public int controllerY(MekTerminalData data, BuildDimensions dimensions) {
         return 1;
     }
 
     @Override
-    public int controllerSideOffset(CompoundTag terminalTag, BuildDimensions dimensions) {
+    public int controllerSideOffset(MekTerminalData data, BuildDimensions dimensions) {
         return 1; // 1 or 2 are both OK. Use 1 for default
     }
 
     @Override
     public PlacementCandidate candidateForPart(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         Part part,
         RelativeBuildPos pos,
         InventorySnapshot inventory
     ) {
-        if (pos.y() == dimensions(terminalTag).height() - 1) {
+        if (pos.y() == dimensions(data).height() - 1) {
             return switch (part) {
                 case CORNER -> PlacementCandidate
                     .simple(MekanismBlocks.THERMAL_EVAPORATION_BLOCK);

@@ -92,7 +92,7 @@ public class WirelessTransferCover extends CoverBehavior {
     @Override
     public boolean canAttach() {
         var machine = MetaMachine.getMachine(coverHolder.getLevel(), coverHolder.getBlockPos());
-        if (!super.canAttach() || !supportsMachine(machine)) {
+        if (!super.canAttach() || machine == null || !supportsMachine(machine)) {
             return false;
         }
         if (allowsMultiple()) {
@@ -110,7 +110,7 @@ public class WirelessTransferCover extends CoverBehavior {
         return false;
     }
 
-    protected boolean supportsMachine(@Nullable MetaMachine machine) {
+    protected boolean supportsMachine(MetaMachine machine) {
         if (machine instanceof WorkableTieredMachine workable) {
             return transferType == TRANSFER_ITEM ? workable.exportItems.getSlots() > 0 :
                 workable.exportFluids.getTanks() > 0;

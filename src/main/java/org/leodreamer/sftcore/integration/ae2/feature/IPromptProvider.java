@@ -1,22 +1,25 @@
 package org.leodreamer.sftcore.integration.ae2.feature;
 
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.MethodsReturnNonnullByDefault;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public interface IPromptProvider {
 
-    @NotNull
     String sftcore$getPrompt();
 
-    void sftcore$setPrompt(@NotNull String prompt);
+    void sftcore$setPrompt(String prompt);
 
     IPromptProvider EMPTY = new IPromptProvider() {
 
         @Override
-        public @NotNull String sftcore$getPrompt() {
+        public String sftcore$getPrompt() {
             return "";
         }
 
         @Override
-        public void sftcore$setPrompt(@NotNull String prompt) {}
+        public void sftcore$setPrompt(String prompt) {}
     };
 }

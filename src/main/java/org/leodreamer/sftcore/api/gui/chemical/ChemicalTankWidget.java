@@ -41,7 +41,7 @@ public class ChemicalTankWidget extends Widget<ChemicalTankWidget> implements In
     @RegisterLanguage("Empty")
     public static final String CHEMICAL_EMPTY = "sftcore.gui.chemical.empty";
 
-    @RegisterLanguage("Stored: %s / %s mB")
+    @RegisterLanguage("Stored: %1$s / %2$s mB")
     public static final String CHEMICAL_STORED = "sftcore.gui.chemical.stored";
 
     @RegisterLanguage("Chemical Amount")
@@ -158,7 +158,7 @@ public class ChemicalTankWidget extends Widget<ChemicalTankWidget> implements In
             return Result.IGNORE;
         }
         var cursorStack = player.containerMenu.getCarried();
-        if (!cursorStack.isEmpty() && cursorStack.getCapability(Capabilities.CHEMICAL.item()) != null) {
+        if (!cursorStack.isEmpty() && Capabilities.CHEMICAL.hasCapability(cursorStack)) {
             var mouseData = MouseData.create(button);
             syncHandler.syncToServer(ChemicalSlotSyncHandler.SYNC_CLICK, mouseData::writeToPacket);
             return Result.SUCCESS;

@@ -136,7 +136,9 @@ public final class PickBlockAEHelper {
             var grid = terminal.getLinkedGrid(stack, player.level(), message -> {});
             if (grid != null) {
                 var host = terminal.getMenuHost(player, MenuLocators.forInventorySlot(slot), null);
-                if (host instanceof WirelessTerminalMenuHost wirelessHost && wirelessHost.getLinkStatus().connected()) {
+                if (
+                    host instanceof WirelessTerminalMenuHost<?> wirelessHost && wirelessHost.getLinkStatus().connected()
+                ) {
                     return new TerminalContext(slot, wirelessHost, grid);
                 }
             }
@@ -144,5 +146,5 @@ public final class PickBlockAEHelper {
         return null;
     }
 
-    private record TerminalContext(int slot, WirelessTerminalMenuHost host, IGrid grid) {}
+    private record TerminalContext(int slot, WirelessTerminalMenuHost<?> host, IGrid grid) {}
 }

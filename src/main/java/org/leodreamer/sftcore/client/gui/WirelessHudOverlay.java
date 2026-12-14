@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.client.gui;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.config.WirelessConfig;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,6 +17,10 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @EventBusSubscriber(modid = SFTCore.MOD_ID, value = Dist.CLIENT)
 public final class WirelessHudOverlay implements LayeredDraw.Layer {
 

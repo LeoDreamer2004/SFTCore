@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.mixin.vanilla;
 
 import org.leodreamer.sftcore.api.recipe.cache.RecipeSearchCache;
-import org.leodreamer.sftcore.api.recipe.remove.RecipeRemoval;
+import org.leodreamer.sftcore.common.data.recipe.SFTRecipeRemovals;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
@@ -64,7 +64,7 @@ public class RecipeManagerMixin {
     ) {
         var removed = new HashSet<ResourceLocation>();
         byName.forEach((id, holder) -> {
-            if (RecipeRemoval.INSTANCE.test(id, holder.value(), registries)) {
+            if (SFTRecipeRemovals.shouldRemove(id, holder.value(), registries)) {
                 removed.add(id);
             }
         });

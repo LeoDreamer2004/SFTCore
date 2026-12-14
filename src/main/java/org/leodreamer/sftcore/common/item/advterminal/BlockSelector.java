@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.common.item.advterminal;
 
+import org.leodreamer.sftcore.common.item.advterminal.AdvTerminalSettings.Option;
+
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.predicates.SettingsHolder;
@@ -49,13 +51,15 @@ final class BlockSelector {
         var all = new LinkedHashMap<Block, Candidate>();
         collect(predicate, new ArrayList<>(), all);
         var allowed = new ArrayList<>(all.values());
-        if (settings.noHatches() && all.keySet().stream().anyMatch(block -> !PART_BLOCKS.contains(block))) {
+        if (
+            settings.enabled(Option.NO_HATCH) && all.keySet().stream().anyMatch(block -> !PART_BLOCKS.contains(block))
+        ) {
             allowed.removeIf(candidate -> PART_BLOCKS.contains(candidate.state().getBlock()));
         }
         allowed.removeIf(candidate -> {
             var block = candidate.state().getBlock();
             var category = TierBlockCategory.of(block);
-            var selected = category == null ? null : settings.selected().get(category);
+            var selected = category == null ? null : settings.selected(category);
             return selected != null && selected != block && all.containsKey(selected);
         });
         return new Choices(all, allowed);
@@ -91,10 +95,10 @@ final class BlockSelector {
     @Nullable
     BlockState replacement(MultiPredicate predicate, Block current) {
         var category = TierBlockCategory.of(current);
-        if (!settings.replace() || category == null || !matches(predicate, current)) {
+        if (!settings.enabled(Option.REPLACE) || category == null || !matches(predicate, current)) {
             return null;
         }
-        var target = settings.selected().get(category);
+        var target = settings.selected(category);
         var candidate = target == null || target == current ? null : choices(predicate).all().get(target);
         return candidate == null ? null : candidate.state();
     }

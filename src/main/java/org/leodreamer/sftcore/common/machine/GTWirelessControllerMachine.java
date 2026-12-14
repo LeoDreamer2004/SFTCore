@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.common.machine;
 
-import org.leodreamer.sftcore.api.feature.IWirelessAEMachine;
 import org.leodreamer.sftcore.common.save.WirelessSavedData;
+import org.leodreamer.sftcore.integration.ae2.feature.IWirelessAEMachine;
 import org.leodreamer.sftcore.integration.ae2.logic.WirelessGrid;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
@@ -73,7 +73,7 @@ public class GTWirelessControllerMachine extends MetaMachine implements IGridCon
         }
         try {
             GridHelper.createConnection(node, otherNode);
-            otherMachine.sftcore$getWirelessHolder().setGrid(grid);
+            otherMachine.sftcore$setWirelessGrid(grid);
         } catch (IllegalStateException ignored) {}
     }
 
@@ -116,7 +116,7 @@ public class GTWirelessControllerMachine extends MetaMachine implements IGridCon
             for (var member : grid.members()) {
                 var machine = getWirelessMachineAt(member);
                 if (machine != null) {
-                    machine.sftcore$getWirelessHolder().setGrid(null);
+                    machine.sftcore$setWirelessGrid(null);
                 }
             }
             WirelessSavedData.INSTANCE.removeGrid(grid);

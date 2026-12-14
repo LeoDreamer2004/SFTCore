@@ -28,7 +28,7 @@ public final class CEPatternJeiViewer {
         }
         var typeId = BuiltInRegistries.RECIPE_TYPE.getKey(holder.value().getType());
         var manager = runtime.getRecipeManager();
-        if (manager.getRecipeType(typeId).map(type -> openRecipe(runtime, id, type)).orElse(false)) {
+        if (typeId != null && manager.getRecipeType(typeId).map(type -> openRecipe(runtime, id, type)).orElse(false)) {
             return true;
         }
         // Some Create categories use a different ID than the underlying recipe type.

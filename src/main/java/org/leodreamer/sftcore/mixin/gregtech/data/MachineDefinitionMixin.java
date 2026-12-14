@@ -20,9 +20,9 @@ public class MachineDefinitionMixin {
 
     @ModifyVariable(method = "<init>", at = @At("HEAD"), argsOnly = true)
     private static MachineDefinition.Properties sftcore$configureMachine(
-        MachineDefinition.Properties properties, ResourceLocation id, MachineDefinition.Properties original
+        MachineDefinition.Properties value, ResourceLocation id, MachineDefinition.Properties properties
     ) {
-        GTMultimachineTweaks.apply(id, properties);
-        return properties;
+        GTMultimachineTweaks.apply(id, value);
+        return value;
     }
 }

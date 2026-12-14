@@ -67,10 +67,11 @@ public class UnlimitedItemStackTransfer extends CustomItemStackHandler {
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         var ops = provider.createSerializationContext(NbtOps.INSTANCE);
         var items = CONTENTS.parse(ops, nbt).getOrThrow();
-        stacks.clear();
-        for (int slot = 0; slot < Math.min(stacks.size(), items.size()); slot++) {
-            var stack = items.get(slot);
-            stack.limitSize(getSlotLimit(slot));
+        for (int slot = 0; slot < stacks.size(); slot++) {
+            var stack = slot < items.size() ? items.get(slot) : ItemStack.EMPTY;
+            if (!stack.isEmpty()) {
+                stack.limitSize(getSlotLimit(slot));
+            }
             stacks.set(slot, stack);
         }
         onLoad();

@@ -2,8 +2,6 @@ package org.leodreamer.sftcore.api.gui.chemical;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.utils.MouseData;
 import brachy.modularui.value.sync.ValueSyncHandler;
@@ -111,13 +109,13 @@ public class ChemicalSlotSyncHandler
     }
 
     private void tryClickContainer(MouseData mouseData) {
-        Player player = getSyncManager().getPlayer();
-        ItemStack carried = player.containerMenu.getCarried();
+        var player = getSyncManager().getPlayer();
+        var carried = player.containerMenu.getCarried();
         if (carried.isEmpty()) {
             return;
         }
 
-        var itemHandler = carried.getCapability(Capabilities.CHEMICAL.item());
+        var itemHandler = Capabilities.CHEMICAL.getCapability(carried);
         if (itemHandler == null) {
             return;
         }
@@ -219,7 +217,7 @@ public class ChemicalSlotSyncHandler
 
         long capacity = chemicalTank.getChemicalTankCapacity(tank);
         long current = stored.isEmpty() ? 0 : stored.getAmount();
-        long accepted = Math.min(stack.getAmount(), Math.max(0, capacity - current));
+        long accepted = Math.clamp(capacity - current, 0L, stack.getAmount());
         if (accepted <= 0) {
             return stack;
         }

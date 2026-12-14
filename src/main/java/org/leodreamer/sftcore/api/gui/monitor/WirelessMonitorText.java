@@ -6,7 +6,6 @@ import org.leodreamer.sftcore.api.wireless.IBindable;
 import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
 import org.leodreamer.sftcore.api.wireless.WirelessStats;
 import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
-import org.leodreamer.sftcore.common.config.WirelessConfig;
 import org.leodreamer.sftcore.util.NumberFormatting;
 import org.leodreamer.sftcore.util.TeamUtils;
 
@@ -40,22 +39,22 @@ public record WirelessMonitorText(Statistics scope, Format format, Status status
     @RegisterLanguage("Owner: %s")
     private static final String OWNER = "sftcore.machine.wireless_monitor.tooltip.0";
 
-    @RegisterLanguage("Total Energy: %s EU (%s A %s§r)")
+    @RegisterLanguage("Total Energy: %1$s EU (%2$s A %3$s§r)")
     public static final String ENERGY_TOTAL = "sftcore.machine.wireless_energy_monitor.tooltip.1";
 
-    @RegisterLanguage("Single Transfer Limit: %s EU/t (%s A %s§r)")
+    @RegisterLanguage("Single Transfer Limit: %1$s EU/t (%2$s A %3$s§r)")
     public static final String ENERGY_LIMIT = "sftcore.machine.wireless_energy_monitor.tooltip.2";
 
-    @RegisterLanguage("Last minute: §a%s EU/t (%s A %s§r)")
+    @RegisterLanguage("Last minute: §a%1$s EU/t (%2$s A %3$s§r)")
     public static final String ENERGY_LAST_MINUTE = "sftcore.machine.wireless_energy_monitor.tooltip.last_minute";
 
-    @RegisterLanguage("Last hour: §a%s EU/t (%s A %s§r)")
+    @RegisterLanguage("Last hour: §a%1$s EU/t (%2$s A %3$s§r)")
     public static final String ENERGY_LAST_HOUR = "sftcore.machine.wireless_energy_monitor.tooltip.last_hour";
 
-    @RegisterLanguage("Last day: §a%s EU/t (%s A %s§r)")
+    @RegisterLanguage("Last day: §a%1$s EU/t (%2$s A %3$s§r)")
     public static final String ENERGY_LAST_DAY = "sftcore.machine.wireless_energy_monitor.tooltip.last_day";
 
-    @RegisterLanguage("Now: §a%s EU/t (%sA %s§r)")
+    @RegisterLanguage("Now: §a%1$s EU/t (%2$sA %3$s§r)")
     public static final String ENERGY_NOW = "sftcore.machine.wireless_energy_monitor.tooltip.now";
 
     @RegisterLanguage("You will never be satisfied with this for the rest of your life")
@@ -82,22 +81,24 @@ public record WirelessMonitorText(Statistics scope, Format format, Status status
     @RegisterLanguage("Now: %s CWU/t")
     public static final String CWU_NOW = "sftcore.machine.wireless_cwu_monitor.tooltip.now";
 
-    @RegisterLanguage("Electricity Statistics: %s     Display Format: %s    Power status: %s\nSorting rules: %s")
+    @RegisterLanguage(
+        "Electricity Statistics: %1$s     Display Format: %2$s    Power status: %3$s\nSorting rules: %4$s"
+    )
     public static final String STATISTICS_ENERGY = "sftcore.machine.wireless_monitor.tooltip.statistics.energy";
 
-    @RegisterLanguage("CWU Statistics: %s     Display Format: %s    CWU status: %s")
+    @RegisterLanguage("CWU Statistics: %1$s     Display Format: %2$s    CWU status: %3$s")
     public static final String STATISTICS_CWU = "sftcore.machine.wireless_monitor.tooltip.statistics.cwu";
 
-    @RegisterLanguage("Net power: %s EU/t (%s A %s§r)")
+    @RegisterLanguage("Net power: %1$s EU/t (%2$s A %3$s§r)")
     public static final String HUD_1 = "item.sftcore.wireless_energy_terminal.hud.1";
 
-    @RegisterLanguage("Input: %s EU/t (%s A %s§r)")
+    @RegisterLanguage("Input: %1$s EU/t (%2$s A %3$s§r)")
     public static final String HUD_2 = "item.sftcore.wireless_energy_terminal.hud.2";
 
-    @RegisterLanguage("Output: %s EU/t (%s A %s§r)")
+    @RegisterLanguage("Output: %1$s EU/t (%2$s A %3$s§r)")
     public static final String HUD_3 = "item.sftcore.wireless_energy_terminal.hud.3";
 
-    @RegisterLanguage("Total Energy: %s EU (%s A %s§r)")
+    @RegisterLanguage("Total Energy: %1$s EU (%2$s A %3$s§r)")
     public static final String HUD_4 = "item.sftcore.wireless_energy_terminal.hud.4";
 
     public Component render(ServerLevel level, UUID owner, boolean computation) {
@@ -118,7 +119,7 @@ public record WirelessMonitorText(Statistics scope, Format format, Status status
             sources = scope == Statistics.GLOBAL ? networks.energyStats() : Stream.of(stats);
             text.append("\n")
                 .append(readout(ENERGY_TOTAL, new BigDecimal(network.getStorage()), ChatFormatting.GOLD, false));
-            if (WirelessConfig.INSTANCE.isWirelessRateEnable) {
+            if (WirelessEnergyContainer.isRateLimitEnabled()) {
                 text.append("\n")
                     .append(readout(ENERGY_LIMIT, new BigDecimal(network.getRate()), ChatFormatting.GRAY, false));
             }
@@ -227,7 +228,7 @@ public record WirelessMonitorText(Statistics scope, Format format, Status status
         };
         text.append("\n").append(duration.withStyle(ChatFormatting.GRAY));
         var binding = network.getBindPos();
-        if (WirelessConfig.INSTANCE.isWirelessRateEnable && binding != null) {
+        if (WirelessEnergyContainer.isRateLimitEnabled() && binding != null) {
             text.append("\n").append(
                 Component.translatable(IBindable.TOOLTIP_BIND, position(binding)).withStyle(ChatFormatting.GRAY)
             );

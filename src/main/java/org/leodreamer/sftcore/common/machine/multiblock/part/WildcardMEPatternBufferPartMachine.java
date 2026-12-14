@@ -1,15 +1,15 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
 import org.leodreamer.sftcore.api.feature.IMEPatternBufferCache;
-import org.leodreamer.sftcore.api.recipe.cache.RecipeSearchCache;
+import org.leodreamer.sftcore.api.recipe.cache.PatternRecipeCache;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternLogic;
-import org.leodreamer.sftcore.integration.ae2.feature.HackyContainerGroupProxy;
+import org.leodreamer.sftcore.common.machine.trait.PatternBufferInventory;
+import org.leodreamer.sftcore.common.machine.trait.PatternBufferInventory.PatternSlot;
+import org.leodreamer.sftcore.integration.ae2.logic.GTMachineTarget;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
-import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.recipe.*;
-import com.gregtechceu.gtceu.api.item.spoilage.ISpoilableItem;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
 import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
@@ -24,27 +24,16 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
-import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.common.mui.widgets.PopupPanel;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEBusPartMachine;
-import com.gregtechceu.gtceu.utils.GTMath;
-import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.material.Fluid;
 
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.implementations.blockentities.PatternContainerGroup;
@@ -55,7 +44,6 @@ import appeng.api.networking.crafting.ICraftingProvider;
 import appeng.api.stacks.*;
 import appeng.api.storage.StorageHelper;
 import appeng.helpers.patternprovider.PatternContainer;
-import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.drawable.DynamicDrawable;
 import brachy.modularui.drawable.ItemDrawable;
@@ -72,15 +60,9 @@ import brachy.modularui.widgets.layout.Grid;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.SlotGroup;
 import com.mojang.blaze3d.platform.InputConstants;
-import it.unimi.dsi.fastutil.objects.Object2LongOpenCustomHashMap;
-import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import lombok.Getter;
-import lombok.Setter;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.common.util.INBTSerializable;
-import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
@@ -112,6 +94,11 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         }
 
         @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return patternInventory.isItemValid(slot, stack);
+        }
+
+        @Override
         public void setItemDirect(int slotIndex, ItemStack stack) {
             patternInventory.setStackInSlot(slotIndex, stack);
             patternInventory.onContentsChanged(slotIndex);
@@ -135,9 +122,8 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     /**
      * One internal slot per generated pattern.
      */
-    @Getter
     @SaveField
-    protected InternalSlot[] internalInventory = new InternalSlot[0];
+    private final PatternBufferInventory internalInventory = new PatternBufferInventory(this::onSlotChanged);
 
     /**
      * Stable ordered generated pattern list.
@@ -169,15 +155,8 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     private boolean needPatternSync;
 
-    /**
-     * One cached recipe per generated pattern / internal slot.
-     */
-    private GTRecipe[] cachedRecipes = new GTRecipe[0];
-
     @SaveField
-    private String[] cachedRecipeIds = new String[0];
-
-    private long recipeGeneration = -1;
+    private final PatternRecipeCache recipeCache = new PatternRecipeCache();
 
     public WildcardMEPatternBufferPartMachine(BlockEntityCreationInfo info) {
         super(info, IO.IN, new NotifiableItemStackHandler(9, IO.IN, IO.NONE));
@@ -205,34 +184,21 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         super.onLoad();
 
         if (!isRemote()) {
-            rebuildWildcardPatterns();
+            installGeneratedPatterns(collectWildcardPatterns(), true);
             needPatternSync = true;
         }
     }
 
     public void onPatternChange(int index) {
-        if (isRemote()) {
-            return;
-        }
-        if (index != 0) {
+        if (isRemote() || index != 0) {
             return;
         }
         refundAllInternalSlots();
-        clearAllCachedRecipes();
 
-        var generatedPatterns = collectWildcardPatterns();
-        installGeneratedPatterns(generatedPatterns, false);
+        installGeneratedPatterns(collectWildcardPatterns(), false);
 
         needPatternSync = true;
         setChanged();
-    }
-
-    private void rebuildWildcardPatterns() {
-        var generatedPatterns = collectWildcardPatterns();
-
-        // Preserve already deserialized internal contents on world load
-        installGeneratedPatterns(generatedPatterns, true);
-        restoreCachedRecipes();
     }
 
     private List<IPatternDetails> collectWildcardPatterns() {
@@ -249,53 +215,23 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     private void installGeneratedPatterns(List<IPatternDetails> generatedPatterns, boolean preserveInternalContents) {
         int size = generatedPatterns.size();
 
-        resizeInternalInventory(size, preserveInternalContents);
-        resizeCachedRecipes(size);
+        internalInventory.resize(size, preserveInternalContents);
+        if (preserveInternalContents) {
+            recipeCache.restore(getLevel().getRecipeManager(), size);
+        } else {
+            recipeCache.clear(size);
+        }
         cacheSlotHandlers.clear();
-        syncWorkerCount(size);
+        workers.clear();
 
         wildcardDetailsSlotMap.clear();
 
         for (int i = 0; i < generatedPatterns.size(); i++) {
+            workers.add(new Worker(internalInventory.get(i)));
             wildcardDetailsSlotMap.put(generatedPatterns.get(i), i);
         }
 
         wildcardDetails = List.copyOf(generatedPatterns);
-    }
-
-    private void resizeInternalInventory(int size, boolean preserveInternalContents) {
-        var oldSlots = internalInventory;
-        var newSlots = new InternalSlot[size];
-
-        for (int i = 0; i < size; i++) {
-            if (preserveInternalContents && i < oldSlots.length && oldSlots[i] != null) {
-                newSlots[i] = oldSlots[i];
-            } else {
-                newSlots[i] = new InternalSlot();
-            }
-
-            newSlots[i].setOnContentsChanged(this::onSlotChanged);
-        }
-
-        internalInventory = newSlots;
-    }
-
-    private void syncWorkerCount(int size) {
-        workers.forEach(worker -> worker.slot.setOnContentsChanged(() -> {}));
-        workers.clear();
-        while (workers.size() < size) {
-            addWorker();
-        }
-    }
-
-    private void addWorker() {
-        int idx = workers.size();
-        if (idx >= internalInventory.length) {
-            return;
-        }
-        var slot = internalInventory[idx];
-        slot.setOnContentsChanged(this::onSlotChanged);
-        workers.add(new Worker(slot));
     }
 
     private void onSlotChanged() {
@@ -304,62 +240,24 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         setChanged();
     }
 
-    private void resizeCachedRecipes(int size) {
-        cachedRecipes = Arrays.copyOf(cachedRecipes, size);
-        resizeCachedRecipeIdsTag(size);
-    }
-
-    private void clearAllCachedRecipes() {
-        Arrays.fill(cachedRecipes, null);
-        Arrays.fill(cachedRecipeIds, "");
-        setChanged();
-    }
-
-    private void restoreCachedRecipes() {
-        recipeGeneration = RecipeSearchCache.generation();
-        Arrays.fill(cachedRecipes, null);
-        resizeCachedRecipeIdsTag(cachedRecipes.length);
-
-        for (int slot = 0; slot < cachedRecipeIds.length; slot++) {
-            var recipeId = cachedRecipeIds[slot];
-            if (recipeId == null || recipeId.isEmpty()) {
-                cachedRecipeIds[slot] = "";
-                continue;
-            }
-
-            var id = ResourceLocation.tryParse(recipeId);
-            var recipe = id == null ? null : getLevel().getRecipeManager().byKey(id).orElse(null);
-            if (recipe != null && recipe.value() instanceof GTRecipe gtRecipe) {
-                cachedRecipes[slot] = gtRecipe;
-            } else {
-                cachedRecipeIds[slot] = "";
-            }
-        }
-    }
-
-    private void resizeCachedRecipeIdsTag(int size) {
-        int oldSize = cachedRecipeIds.length;
-        cachedRecipeIds = Arrays.copyOf(cachedRecipeIds, size);
-        if (size > oldSize) {
-            Arrays.fill(cachedRecipeIds, oldSize, size, "");
-        }
-    }
-
     private void refundAllInternalSlots() {
-        for (var internalSlot : internalInventory) {
-            if (internalSlot != null) {
-                internalSlot.refund();
-            }
+        var grid = getGrid();
+        if (grid == null || !internalInventory.canRefund()) {
+            return;
         }
+        var storage = grid.getStorageService().getInventory();
+        var energy = grid.getEnergyService();
+        internalInventory
+            .refund((key, amount) -> StorageHelper.poweredInsert(energy, storage, key, amount, actionSource));
     }
 
     private boolean couldSlotMatchContents(
-        InternalSlot slot,
+        PatternSlot slot,
         Map<RecipeCapability<?>, List<Object>> contents
     ) {
         var itemContents = contents.get(ItemRecipeCapability.CAP);
         if (itemContents != null && !slot.isItemEmpty()) {
-            Set<Item> itemTypes = slot.getItemTypes();
+            var itemTypes = slot.getItemTypes();
             for (var obj : itemContents) {
                 if (!(obj instanceof SizedIngredient ingredient) || ingredient.ingredient().hasNoItems()) {
                     continue;
@@ -374,7 +272,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
         var fluidContents = contents.get(FluidRecipeCapability.CAP);
         if (fluidContents != null && !slot.isFluidEmpty()) {
-            Set<Fluid> fluidTypes = slot.getFluidTypes();
+            var fluidTypes = slot.getFluidTypes();
             for (var obj : fluidContents) {
                 if (!(obj instanceof SizedFluidIngredient ingredient) || ingredient.ingredient().hasNoFluids()) {
                     continue;
@@ -401,11 +299,11 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     private class Worker {
 
-        final InternalSlot slot;
+        final PatternSlot slot;
         final SlotItemHandler itemHandler;
         final SlotFluidHandler fluidHandler;
 
-        Worker(InternalSlot slot) {
+        Worker(PatternSlot slot) {
             this.slot = slot;
             this.itemHandler = new SlotItemHandler(slot);
             this.fluidHandler = new SlotFluidHandler(slot);
@@ -414,9 +312,9 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     private class SlotItemHandler implements IRecipeHandler<SizedIngredient> {
 
-        private final InternalSlot slot;
+        private final PatternSlot slot;
 
-        SlotItemHandler(InternalSlot slot) {
+        SlotItemHandler(PatternSlot slot) {
             this.slot = slot;
         }
 
@@ -427,7 +325,8 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
             if (io != IO.IN || slot.isItemEmpty()) {
                 return left;
             }
-            return slot.handleItemInternal(recipe, left, simulate);
+            return slot
+                .handleItems(left, simulate, input -> recordConsumedInput(recipe, ItemRecipeCapability.CAP, input));
         }
 
         @Override
@@ -437,7 +336,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
         @Override
         public double getTotalContentAmount() {
-            return slot.getItems().stream().mapToLong(ItemStack::getCount).sum();
+            return slot.itemCount();
         }
 
         @Override
@@ -458,9 +357,9 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     private class SlotFluidHandler implements IRecipeHandler<SizedFluidIngredient> {
 
-        private final InternalSlot slot;
+        private final PatternSlot slot;
 
-        SlotFluidHandler(InternalSlot slot) {
+        SlotFluidHandler(PatternSlot slot) {
             this.slot = slot;
         }
 
@@ -474,7 +373,8 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
             if (io != IO.IN || slot.isFluidEmpty()) {
                 return left;
             }
-            return slot.handleFluidInternal(recipe, left, simulate);
+            return slot
+                .handleFluids(left, simulate, input -> recordConsumedInput(recipe, FluidRecipeCapability.CAP, input));
         }
 
         @Override
@@ -484,7 +384,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
         @Override
         public double getTotalContentAmount() {
-            return slot.getFluids().stream().mapToLong(FluidStack::getAmount).sum();
+            return slot.fluidAmount();
         }
 
         @Override
@@ -530,7 +430,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         public double getTotalContentAmount() {
             double sum = 0;
             for (var worker : workers) {
-                sum += worker.slot.getItems().stream().mapToLong(ItemStack::getCount).sum();
+                sum += worker.slot.itemCount();
             }
             return sum;
         }
@@ -571,7 +471,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         public double getTotalContentAmount() {
             double sum = 0;
             for (var worker : workers) {
-                sum += worker.slot.getFluids().stream().mapToLong(FluidStack::getAmount).sum();
+                sum += worker.slot.fluidAmount();
             }
             return sum;
         }
@@ -714,15 +614,16 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     private void refundAll() {
         refundAllInternalSlots();
-        clearAllCachedRecipes();
+        recipeCache.clear(internalInventory.size());
+        setChanged();
     }
 
     @Override
     public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        IPanelHandler sharedItemsPanelHandler = syncManager.syncedPanel(
+        var sharedItemsPanelHandler = syncManager.syncedPanel(
             "wildcard_shared_items", true,
             (panelSyncManager, handler) -> {
-                SlotGroup sharedItemSlotGroup = new SlotGroup("wildcard_shared_item_slots", 3, false);
+                var sharedItemSlotGroup = new SlotGroup("wildcard_shared_item_slots", 3, false);
                 return PopupPanel.createPopupPanel("wildcard_shared_items_panel", 80, 86)
                     .child(Text.lang("gui.gtceu.share_inventory.title").asWidget().margin(4))
                     .child(
@@ -746,7 +647,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
             }
         );
 
-        IPanelHandler sharedFluidsPanelHandler = syncManager.syncedPanel(
+        var sharedFluidsPanelHandler = syncManager.syncedPanel(
             "wildcard_shared_fluids", true,
             (panelSyncManager, handler) -> PopupPanel.createPopupPanel("wildcard_shared_fluids_panel", 85, 86)
                 .child(Text.lang("gui.gtceu.share_tank.title").asWidget().margin(4))
@@ -764,7 +665,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                 )
         );
 
-        BooleanSyncValue canRefundValue = new BooleanSyncValue(this::canRefund, b -> {});
+        var canRefundValue = new BooleanSyncValue(this::canRefund, b -> {});
         syncManager.syncValue("wildcard_can_refund", canRefundValue);
         syncManager.registerServerSyncedAction("wildcard_refund_all", packet -> refundAll());
 
@@ -830,9 +731,9 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
         UISettings settings
     ) {
-        SlotGroup patternSlotGroup = new SlotGroup("wildcard_pattern_slots", 1, 0, true);
+        var patternSlotGroup = new SlotGroup("wildcard_pattern_slots", 1, 0, true);
 
-        BooleanSyncValue isOnlineValue = new BooleanSyncValue(this::isOnline, this::setOnline);
+        var isOnlineValue = new BooleanSyncValue(this::isOnline, this::setOnline);
         syncManager.syncValue("wildcard_is_online", isOnlineValue);
 
         var flow = Flow.col().coverChildren();
@@ -860,8 +761,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     }
 
     public boolean canRefund() {
-        return Arrays.stream(internalInventory)
-            .anyMatch(slot -> slot != null && (!slot.isItemEmpty() || !slot.isFluidEmpty()));
+        return internalInventory.canRefund();
     }
 
     @Override
@@ -889,7 +789,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     }
 
     private boolean slotInvalid(int slot) {
-        return slot < 0 || slot >= internalInventory.length || internalInventory[slot] == null;
+        return slot < 0 || slot >= internalInventory.size();
     }
 
     @Override
@@ -897,23 +797,14 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         return false;
     }
 
-    private boolean checkInput(KeyCounter[] inputHolder) {
+    private static boolean checkInput(KeyCounter[] inputHolder) {
         for (var input : inputHolder) {
-            var illegal = input.keySet().stream()
-                .map(AEKey::getType)
-                .map(AEKeyType::getId)
-                .anyMatch(
-                    id -> !id.equals(AEKeyType.items().getId()) &&
-                        !id.equals(AEKeyType.fluids().getId())
-                );
-
-            if (illegal) {
-
-                return false;
-
+            for (var key : input.keySet()) {
+                if (!(key instanceof AEItemKey || key instanceof AEFluidKey)) {
+                    return false;
+                }
             }
         }
-
         return true;
     }
 
@@ -929,40 +820,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     @Override
     public PatternContainerGroup getTerminalGroup() {
-        PatternContainerGroup group;
-
-        if (isFormed()) {
-            var controller = getControllers().first();
-            var controllerDefinition = controller.getDefinition();
-
-            var circuitStack = getCircuitSlot().isEnabled() ? getCircuitSlot().storage.getStackInSlot(0) :
-                ItemStack.EMPTY;
-            int circuitConfiguration = circuitStack.isEmpty() ? -1 :
-                IntCircuitBehaviour.getCircuitConfiguration(circuitStack);
-
-            var groupName = circuitConfiguration != -1 ?
-                Component.translatable(controllerDefinition.getDescriptionId()).append(" - " + circuitConfiguration) :
-                Component.translatable(controllerDefinition.getDescriptionId());
-
-            group = new PatternContainerGroup(
-                AEItemKey.of(controllerDefinition.asStack()),
-                groupName,
-                Collections.emptyList()
-            );
-
-            return HackyContainerGroupProxy.of(group)
-                .setBlockPos(controller.getBlockPos())
-                .recordPartFrom(Component.translatable(getDefinition().getDescriptionId()))
-                .get();
-        }
-
-        group = new PatternContainerGroup(
-            AEItemKey.of(getDefinition().asStack()),
-            Component.translatable(getDefinition().getDescriptionId()),
-            Collections.emptyList()
-        );
-
-        return group;
+        return GTMachineTarget.of(this).terminalGroup();
     }
 
     @Override
@@ -979,55 +837,24 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     @Override
     public int sftcore$getSlotCount() {
-        return internalInventory.length;
+        return internalInventory.size();
     }
 
     @Override
-    public boolean sftcore$hasInternalContent(int slot) {
-        if (slotInvalid(slot)) {
-            return false;
-        }
-        var internalSlot = internalInventory[slot];
-        return !internalSlot.isItemEmpty() || !internalSlot.isFluidEmpty();
+    public boolean sftcore$isSlotEmpty(int slot) {
+        return slotInvalid(slot) || internalInventory.get(slot).isEmpty();
     }
 
     @Override
     public @Nullable GTRecipe sftcore$getCachedRecipe(int slot) {
-        if (slot < 0 || slot >= cachedRecipes.length) {
-            return null;
-        }
-
-        if (recipeGeneration != RecipeSearchCache.generation() && !isRemote()) {
-            restoreCachedRecipes();
-        }
-        return cachedRecipes[slot];
+        return recipeCache.get(slot, getLevel().getRecipeManager());
     }
 
     @Override
     public void sftcore$setCachedRecipe(int slot, GTRecipe recipe) {
-        if (slot < 0 || slot >= cachedRecipes.length) {
-            return;
+        if (recipeCache.put(slot, recipe)) {
+            setChanged();
         }
-
-        if (cachedRecipes[slot] == recipe) {
-            return;
-        }
-        cachedRecipes[slot] = recipe;
-        resizeCachedRecipeIdsTag(cachedRecipes.length);
-        cachedRecipeIds[slot] = recipe.getId().toString();
-        setChanged();
-    }
-
-    @Override
-    public void sftcore$clearCachedRecipe(int slot) {
-        if (slot < 0 || slot >= cachedRecipes.length) {
-            return;
-        }
-
-        cachedRecipes[slot] = null;
-        resizeCachedRecipeIdsTag(cachedRecipes.length);
-        cachedRecipeIds[slot] = "";
-        setChanged();
     }
 
     @Override
@@ -1042,7 +869,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
         var handler = cacheSlotHandlers.get(slot);
         if (handler == null) {
-            handler = new CacheSlotRecipeHandlerList(internalInventory[slot]);
+            handler = new CacheSlotRecipeHandlerList(internalInventory.get(slot));
             cacheSlotHandlers.set(slot, handler);
         }
 
@@ -1051,7 +878,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     private class CacheSlotRecipeHandlerList extends RecipeHandlerList {
 
-        CacheSlotRecipeHandlerList(InternalSlot slot) {
+        CacheSlotRecipeHandlerList(PatternSlot slot) {
             super(IO.IN);
             addHandlers(
                 getCircuitSlot(),
@@ -1070,377 +897,5 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
         @Override
         public void setDistinct(boolean ignored, boolean notify) {}
-    }
-
-    public class InternalSlot implements INBTSerializable<CompoundTag> {
-
-        @Getter
-        @Setter
-        private Runnable onContentsChanged = () -> {};
-
-        private final Object2LongOpenCustomHashMap<ItemStack> itemInventory = new Object2LongOpenCustomHashMap<>(
-            ItemStackHashStrategy.comparingAllButCount()
-        );
-
-        private final Object2LongOpenHashMap<FluidStack> fluidInventory = new Object2LongOpenHashMap<>();
-
-        private @Nullable List<ItemStack> itemStacks = null;
-        private @Nullable List<FluidStack> fluidStacks = null;
-        private @Nullable Set<Item> cachedItemTypes = null;
-        private @Nullable Set<Fluid> cachedFluidTypes = null;
-
-        public boolean isItemEmpty() {
-            return itemInventory.isEmpty();
-        }
-
-        public boolean isFluidEmpty() {
-            return fluidInventory.isEmpty();
-        }
-
-        public boolean isEmpty() {
-            return isItemEmpty() && isFluidEmpty();
-        }
-
-        public Set<Item> getItemTypes() {
-            if (cachedItemTypes == null) {
-                cachedItemTypes = new ReferenceOpenHashSet<>(itemInventory.size());
-                itemInventory.keySet().forEach(stack -> cachedItemTypes.add(stack.getItem()));
-            }
-            return cachedItemTypes;
-        }
-
-        public Set<Fluid> getFluidTypes() {
-            if (cachedFluidTypes == null) {
-                cachedFluidTypes = new ReferenceOpenHashSet<>(fluidInventory.size());
-                fluidInventory.keySet().forEach(stack -> cachedFluidTypes.add(stack.getFluid()));
-            }
-            return cachedFluidTypes;
-        }
-
-        public void onContentsChanged() {
-            itemStacks = null;
-            fluidStacks = null;
-            cachedItemTypes = null;
-            cachedFluidTypes = null;
-            onContentsChanged.run();
-        }
-
-        private void add(AEKey what, long amount) {
-            if (amount <= 0L) {
-                return;
-            }
-            if (what instanceof AEItemKey itemKey) {
-                var stack = itemKey.toStack();
-                itemInventory.addTo(stack, amount);
-            } else if (what instanceof AEFluidKey fluidKey) {
-                var stack = fluidKey.toStack(1);
-                fluidInventory.addTo(stack, amount);
-            }
-        }
-
-        public List<ItemStack> getItems() {
-            if (itemStacks == null) {
-                itemStacks = new ArrayList<>();
-                itemInventory.object2LongEntrySet().stream()
-                    .map(e -> GTMath.splitStacks(e.getKey(), e.getLongValue()))
-                    .forEach(itemStacks::addAll);
-            }
-            return itemStacks;
-        }
-
-        public List<FluidStack> getFluids() {
-            if (fluidStacks == null) {
-                fluidStacks = new ArrayList<>();
-                fluidInventory.object2LongEntrySet().stream()
-                    .map(e -> GTMath.splitFluidStacks(e.getKey(), e.getLongValue()))
-                    .forEach(fluidStacks::addAll);
-            }
-            return fluidStacks;
-        }
-
-        public void refund() {
-            var network = getMainNode().getGrid();
-            if (network == null) {
-                return;
-            }
-            var networkInv = network.getStorageService().getInventory();
-            var energy = network.getEnergyService();
-
-            for (var it = itemInventory.object2LongEntrySet().iterator(); it.hasNext();) {
-                var entry = it.next();
-                var stack = entry.getKey();
-                var count = entry.getLongValue();
-
-                if (stack.isEmpty() || count == 0) {
-                    it.remove();
-                    continue;
-                }
-
-                var key = AEItemKey.of(stack);
-                if (key == null) {
-                    continue;
-                }
-
-                long inserted = StorageHelper.poweredInsert(energy, networkInv, key, count, actionSource);
-                if (inserted > 0) {
-                    count -= inserted;
-                    if (count == 0) {
-                        it.remove();
-                    } else {
-                        entry.setValue(count);
-                    }
-                }
-            }
-
-            for (var it = fluidInventory.object2LongEntrySet().iterator(); it.hasNext();) {
-                var entry = it.next();
-                var stack = entry.getKey();
-                var amount = entry.getLongValue();
-
-                if (stack.isEmpty() || amount == 0) {
-                    it.remove();
-                    continue;
-                }
-
-                var key = AEFluidKey.of(stack);
-                if (key == null) {
-                    continue;
-                }
-
-                long inserted = StorageHelper.poweredInsert(energy, networkInv, key, amount, actionSource);
-                if (inserted > 0) {
-                    amount -= inserted;
-                    if (amount == 0) {
-                        it.remove();
-                    } else {
-                        entry.setValue(amount);
-                    }
-                }
-            }
-
-            onContentsChanged();
-        }
-
-        public void pushPattern(IPatternDetails patternDetails, KeyCounter[] inputHolder) {
-            patternDetails.pushInputsToExternalInventory(inputHolder, this::add);
-            onContentsChanged();
-        }
-
-        public List<SizedIngredient> handleItemInternal(
-            @Nullable GTRecipe recipe, List<SizedIngredient> left, boolean simulate
-        ) {
-            boolean changed = false;
-
-            for (var it = left.listIterator(); it.hasNext();) {
-                var ingredient = it.next();
-
-                if (ingredient.ingredient().hasNoItems()) {
-                    it.remove();
-                    continue;
-                }
-
-                var items = ingredient.getItems();
-                if (items.length == 0 || items[0].isEmpty()) {
-                    it.remove();
-                    continue;
-                }
-
-                int amount = ingredient.count();
-
-                for (var it2 = itemInventory.object2LongEntrySet().iterator(); it2.hasNext();) {
-                    var entry = it2.next();
-                    var stack = entry.getKey();
-                    var count = entry.getLongValue();
-
-                    if (stack.isEmpty() || count == 0) {
-                        it2.remove();
-                        continue;
-                    }
-
-                    if (!ingredient.ingredient().test(stack)) {
-                        continue;
-                    }
-
-                    int extracted = Math.min(GTMath.saturatedCast(count), amount);
-
-                    if (!simulate && extracted > 0) {
-                        var copied = stack.copyWithCount(extracted);
-                        ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(copied);
-                        if (spoilable != null) {
-                            spoilable.freezeSpoiling();
-                        }
-                        recordConsumedInput(
-                            recipe, ItemRecipeCapability.CAP, new SizedIngredient(Ingredient.of(copied), extracted)
-                        );
-                    }
-
-                    if (!simulate && extracted > 0) {
-                        changed = true;
-                        count -= extracted;
-                        if (count == 0) {
-                            it2.remove();
-                        } else {
-                            entry.setValue(count);
-                        }
-                    }
-
-                    amount -= extracted;
-
-                    if (amount <= 0) {
-                        it.remove();
-                        break;
-                    }
-                }
-
-                if (amount > 0) {
-                    it.set(new SizedIngredient(ingredient.ingredient(), amount));
-                }
-            }
-
-            if (changed) {
-                onContentsChanged();
-            }
-            return left;
-        }
-
-        public List<SizedFluidIngredient> handleFluidInternal(
-            @Nullable GTRecipe recipe,
-            List<SizedFluidIngredient> left,
-            boolean simulate
-        ) {
-            boolean changed = false;
-
-            for (var it = left.listIterator(); it.hasNext();) {
-                var ingredient = it.next();
-
-                if (ingredient.ingredient().hasNoFluids()) {
-                    it.remove();
-                    continue;
-                }
-
-                var fluids = ingredient.getFluids();
-                if (fluids.length == 0 || fluids[0].isEmpty()) {
-                    it.remove();
-                    continue;
-                }
-
-                int amount = ingredient.amount();
-
-                for (var it2 = fluidInventory.object2LongEntrySet().iterator(); it2.hasNext();) {
-                    var entry = it2.next();
-                    var stack = entry.getKey();
-                    var count = entry.getLongValue();
-
-                    if (stack.isEmpty() || count == 0) {
-                        it2.remove();
-                        continue;
-                    }
-
-                    if (!ingredient.ingredient().test(stack)) {
-                        continue;
-                    }
-
-                    int extracted = Math.min(GTMath.saturatedCast(count), amount);
-
-                    if (!simulate && extracted > 0) {
-                        var copied = stack.copy();
-                        copied.setAmount(extracted);
-                        recordConsumedInput(recipe, FluidRecipeCapability.CAP, SizedFluidIngredient.of(copied));
-                    }
-
-                    if (!simulate && extracted > 0) {
-                        changed = true;
-                        count -= extracted;
-                        if (count == 0) {
-                            it2.remove();
-                        } else {
-                            entry.setValue(count);
-                        }
-                    }
-
-                    amount -= extracted;
-
-                    if (amount <= 0) {
-                        it.remove();
-                        break;
-                    }
-                }
-
-                if (amount > 0) {
-                    it.set(new SizedFluidIngredient(ingredient.ingredient(), amount));
-                }
-            }
-
-            if (changed) {
-                onContentsChanged();
-            }
-            return left;
-        }
-
-        @Override
-        public CompoundTag serializeNBT(HolderLookup.Provider registries) {
-            var tag = new CompoundTag();
-
-            var itemsTag = new ListTag();
-            for (var entry : itemInventory.object2LongEntrySet()) {
-                var ct = (CompoundTag) entry.getKey().save(registries);
-                ct.putLong("real", entry.getLongValue());
-                itemsTag.add(ct);
-            }
-            if (!itemsTag.isEmpty()) {
-                tag.put("inventory", itemsTag);
-            }
-
-            var fluidsTag = new ListTag();
-            for (var entry : fluidInventory.object2LongEntrySet()) {
-                var ct = (CompoundTag) entry.getKey().save(registries);
-                ct.putLong("real", entry.getLongValue());
-                fluidsTag.add(ct);
-            }
-            if (!fluidsTag.isEmpty()) {
-                tag.put("fluidInventory", fluidsTag);
-            }
-
-            return tag;
-        }
-
-        @Override
-        public void deserializeNBT(HolderLookup.Provider registries, CompoundTag tag) {
-            itemInventory.clear();
-            fluidInventory.clear();
-
-            var items = tag.getList("inventory", Tag.TAG_COMPOUND);
-            for (var t : items) {
-                if (!(t instanceof CompoundTag ct)) {
-                    continue;
-                }
-
-                var stack = ItemStack.parseOptional(registries, ct);
-                var count = ct.getLong("real");
-
-                if (!stack.isEmpty() && count > 0) {
-                    itemInventory.put(stack, count);
-                }
-            }
-
-            var fluids = tag.getList("fluidInventory", Tag.TAG_COMPOUND);
-            for (var t : fluids) {
-                if (!(t instanceof CompoundTag ct)) {
-                    continue;
-                }
-
-                var stack = FluidStack.parseOptional(registries, ct);
-                var amount = ct.getLong("real");
-
-                if (!stack.isEmpty() && amount > 0) {
-                    fluidInventory.put(stack, amount);
-                }
-            }
-
-            itemStacks = null;
-            fluidStacks = null;
-            cachedItemTypes = null;
-            cachedFluidTypes = null;
-        }
     }
 }

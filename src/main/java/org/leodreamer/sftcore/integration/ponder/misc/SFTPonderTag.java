@@ -48,8 +48,8 @@ public enum SFTPonderTag {
 
     public static void register(PonderTagRegistrationHelper<ResourceLocation> helper) {
         var iHelper = helper.withKeyFunction(RLUtils::getItemRL);
-        PonderTagRegistrationHelper<ColoredItemDefinition<?>> cHelper = helper
-            .withKeyFunction((a) -> a.id(AEColor.TRANSPARENT));
+        var cHelper = helper
+            .withKeyFunction((ColoredItemDefinition<?> definition) -> definition.id(AEColor.TRANSPARENT));
 
         helper
             .registerTag(AE_NETWORK.rl)

@@ -32,12 +32,12 @@ public abstract class GuiExPatternTerminalMixin {
         )
     )
     private boolean sftcore$highlightMatchingPattern(
-        GuiExPatternTerminal<?> screen, GuiGraphics graphics, int x, int y, Rect2i region
+        GuiExPatternTerminal<?> screen, GuiGraphics guiGraphics, int offsetX, int offsetY, Rect2i srcRect
     ) {
-        if (region != HIGHLIGHT_BBOX) {
+        if (srcRect != HIGHLIGHT_BBOX) {
             return true;
         }
-        RainbowBorder.draw(graphics, x, y, region.getWidth(), region.getHeight());
+        RainbowBorder.draw(guiGraphics, offsetX, offsetY, srcRect.getWidth(), srcRect.getHeight());
         return false;
     }
 }

@@ -81,7 +81,7 @@ public final class SFTRecipeModifiers {
         MEGA_COIL_TEMP_LEVEL, MEGA_COIL_EUT_MULTIPLIER, MEGA_COIL_DURATION_MULTIPLIER
     );
 
-    public static ModifierFunction largeCrackerOverlock(MetaMachine machine, GTRecipe recipe) {
+    public static ModifierFunction largeCrackerOverclock(MetaMachine machine, GTRecipe ignored) {
         if (!(machine instanceof CoilWorkableElectricMultiblockMachine coilMachine)) {
             return RecipeModifier.nullWrongType(CoilWorkableElectricMultiblockMachine.class, machine);
         }

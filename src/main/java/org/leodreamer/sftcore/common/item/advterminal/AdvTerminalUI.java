@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.common.item.advterminal;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.item.advterminal.AdvTerminalSettings.Option;
-import org.leodreamer.sftcore.util.TagUtils;
 
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
@@ -98,9 +97,9 @@ public final class AdvTerminalUI {
 
     private static IWidget createNumberRow(ItemStack stack, PanelSyncManager syncManager) {
         var value = new IntSyncValue(
-            () -> AdvTerminalSettings.repeats(TagUtils.getTag(stack)), v -> AdvTerminalSettings.setRepeats(stack, v)
+            () -> AdvTerminalSettings.read(stack).repeats(), v -> AdvTerminalSettings.setRepeats(stack, v)
         ).allowC2S();
-        syncManager.syncValue(AdvTerminalSettings.REPEATS, value);
+        syncManager.syncValue("repeats", value);
         return Flow.row().widthRel(1).height(20)
             .child(Text.lang(REPEAT_LABEL).asWidget().expanded().tooltip(t -> t.addLine(Text.lang(REPEAT_TOOLTIP))))
             .child(
@@ -115,9 +114,9 @@ public final class AdvTerminalUI {
         ItemStack stack, PanelSyncManager syncManager, Option option, String labelKey, String tooltipKey
     ) {
         var value = new BooleanSyncValue(
-            () -> option.read(TagUtils.getTag(stack)), v -> option.write(stack, v)
+            () -> AdvTerminalSettings.read(stack).enabled(option), v -> AdvTerminalSettings.setEnabled(stack, option, v)
         ).allowC2S();
-        syncManager.syncValue(option.getKey(), value);
+        syncManager.syncValue(option.getSerializedName(), value);
         return Flow.row().widthRel(1).height(18)
             .child(Text.lang(labelKey).asWidget().expanded().tooltip(t -> t.addLine(Text.lang(tooltipKey)))).child(
                 new ToggleButton().size(18).value(value).background(GuiTextures.MC_BUTTON)
@@ -143,7 +142,7 @@ public final class AdvTerminalUI {
         ItemStack stack, PanelSyncManager syncManager, TierBlockCategory category
     ) {
         var value = new IntSyncValue(
-            () -> AdvTerminalSettings.tier(TagUtils.getTag(stack), category),
+            () -> AdvTerminalSettings.read(stack).tier(category),
             v -> AdvTerminalSettings.setTier(stack, category, v)
         ).allowC2S();
         syncManager.syncValue("tier_block_" + category.getId(), value);

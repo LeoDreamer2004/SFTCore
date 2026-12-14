@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 import appeng.api.crafting.PatternDetailsHelper;
+import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import appeng.client.gui.Icon;
 import appeng.client.gui.style.PaletteColor;
@@ -238,7 +239,7 @@ public class CEPatternUIProvider {
         var result = recipe == null ? null : recipe.primaryResult();
         var name = result == null ? recipe == null ? Component.translatable(MISSING_RECIPE) : recipe.typeName() :
             result.what().getDisplayName();
-        var icon = result == null ? GenericStack.fromItemStack(SFTItems.CREATE_ENCAPSULATION_PATTERN.asStack()) :
+        var icon = result == null ? new GenericStack(AEItemKey.of(SFTItems.CREATE_ENCAPSULATION_PATTERN.asItem()), 1) :
             result;
         var multiplier = new StringValue.Dynamic(
             () -> Integer.toString(multiplier(index)),
@@ -320,7 +321,7 @@ public class CEPatternUIProvider {
         var recipe = recipes.get(id);
         if (recipe == null) {
             return content.child(
-                new TextWidget<>(Component.translatable(MISSING_RECIPE)).color(ChatFormatting.RED.getColor())
+                new TextWidget<>(Component.translatable(MISSING_RECIPE).withStyle(ChatFormatting.RED))
                     .shadow(false).widthRel(1).height(88).textAlign(Alignment.Center)
                     .tooltipBuilder(tooltip -> tooltip.addLine(Component.literal(id.toString())))
             );

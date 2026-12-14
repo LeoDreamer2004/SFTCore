@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.mixin.jei;
 
 import net.minecraft.world.item.ItemStack;
 
-import com.llamalad7.mixinextras.injector.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import jeresources.jei.JEIConfig;
 import jeresources.jei.enchantment.EnchantmentCategory;
 import jeresources.jei.enchantment.EnchantmentWrapper;
@@ -31,7 +31,7 @@ public abstract class JERPluginMixin {
             target = "Ljeresources/jei/enchantment/EnchantmentMaker;createRecipes(Ljava/util/Collection;)Ljava/util/List;"
         )
     )
-    private List<EnchantmentWrapper> sftcore$skipEnchantmentGeneration(Collection<ItemStack> items) {
+    private List<EnchantmentWrapper> sftcore$skipEnchantmentGeneration(Collection<ItemStack> itemStacks) {
         return List.of();
     }
 

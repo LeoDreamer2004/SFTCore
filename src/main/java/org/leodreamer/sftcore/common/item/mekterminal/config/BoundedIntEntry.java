@@ -1,8 +1,8 @@
 package org.leodreamer.sftcore.common.item.mekterminal.config;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.nbt.CompoundTag;
 
+import java.util.Map;
 import java.util.function.IntSupplier;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -11,50 +11,39 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public final class BoundedIntEntry {
 
-    private final CompoundTag tag;
+    private final Map<String, Integer> values;
     private final String key;
-    private final IntSupplier minFn;
-    private final IntSupplier maxFn;
+    private final IntSupplier min;
+    private final IntSupplier max;
     private final int defaultValue;
     private final Runnable onChanged;
 
-    public BoundedIntEntry(CompoundTag tag, String key, int min, int max, int defaultValue, Runnable onChanged) {
-        this(tag, key, () -> min, () -> max, defaultValue, onChanged);
-    }
-
-    public BoundedIntEntry(
-        CompoundTag tag,
+    BoundedIntEntry(
+        Map<String, Integer> values,
         String key,
-        IntSupplier minFn,
-        IntSupplier maxFn,
+        IntSupplier min,
+        IntSupplier max,
         int defaultValue,
         Runnable onChanged
     ) {
-        this.tag = tag;
+        this.values = values;
         this.key = key;
-        this.minFn = minFn;
-        this.maxFn = maxFn;
+        this.min = min;
+        this.max = max;
         this.defaultValue = defaultValue;
         this.onChanged = onChanged;
-        ensureDefault();
     }
 
     public int get() {
-        return clamp(tag.getInt(key));
+        return clamp(values.getOrDefault(key, defaultValue));
     }
 
     public void set(int value) {
-        tag.putInt(key, clamp(value));
+        values.put(key, clamp(value));
         onChanged.run();
     }
 
     private int clamp(int value) {
-        return Math.max(minFn.getAsInt(), Math.min(maxFn.getAsInt(), value));
-    }
-
-    void ensureDefault() {
-        if (!tag.contains(key)) {
-            tag.putInt(key, defaultValue);
-        }
+        return Math.clamp(value, min.getAsInt(), max.getAsInt());
     }
 }

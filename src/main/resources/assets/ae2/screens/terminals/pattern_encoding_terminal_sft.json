@@ -7,14 +7,14 @@
   ],
   "widgets": {
     "gtPanel": {
-      "right": -2,
-      "top": 104
+      "right": -3,
+      "top": 104,
+      "width": 164,
+      "height": 196
     },
     "gtPanelScrollbar": {
-      "right": -80,
-      "top": 123,
-      "width": 12,
-      "height": 137
+      "right": 0,
+      "top": 0
     }
   }
 }

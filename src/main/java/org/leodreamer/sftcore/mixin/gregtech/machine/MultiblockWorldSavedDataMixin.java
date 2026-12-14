@@ -12,6 +12,7 @@ import net.minecraft.world.level.ChunkPos;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
@@ -55,16 +56,13 @@ public abstract class MultiblockWorldSavedDataMixin implements IMultiblockUpdate
         }
         var controller = pattern.getControllerPos();
         var previous = sftcore$chunks.get(pattern);
-        if (
-            previous != null &&
-                (!Objects.equals(previous.controller(), controller) || !previous.chunks().equals(chunks))
-        ) {
+        boolean changed = previous == null || !Objects.equals(previous.controller(), controller) ||
+            !previous.chunks().equals(chunks);
+        if (previous != null && changed) {
             sftcore$removeIndex(pattern, previous);
         }
         mapping.computeIfAbsent(controller, ignored -> new HashSet<>()).add(pattern);
-        if (
-            previous == null || !Objects.equals(previous.controller(), controller) || !previous.chunks().equals(chunks)
-        ) {
+        if (changed) {
             for (long chunk : chunks) {
                 chunkPosMapping.computeIfAbsent(new ChunkPos(chunk), ignored -> new HashSet<>()).add(pattern);
             }
@@ -81,16 +79,10 @@ public abstract class MultiblockWorldSavedDataMixin implements IMultiblockUpdate
         var previous = sftcore$chunks.remove(pattern);
         if (previous != null) {
             sftcore$removeIndex(pattern, previous);
-            if (!mapping.containsKey(previous.controller())) {
-                sftcore$checkedControllers.removeLong(previous.controller());
-            }
             return;
         }
         // Public upstream maps can also be populated without addMapping; keep that uncommon path correct.
         sftcore$removeController(pattern, pattern.getControllerPos());
-        if (!mapping.containsKey(pattern.getControllerPos())) {
-            sftcore$checkedControllers.removeLong(pattern.getControllerPos());
-        }
         chunkPosMapping.values().removeIf(patterns -> {
             patterns.remove(pattern);
             return patterns.isEmpty();
@@ -110,10 +102,13 @@ public abstract class MultiblockWorldSavedDataMixin implements IMultiblockUpdate
     }
 
     @Unique
-    private void sftcore$removeController(PatternState pattern, BlockPos controller) {
+    private void sftcore$removeController(PatternState pattern, @Nullable BlockPos controller) {
         var patterns = mapping.get(controller);
         if (patterns != null && patterns.remove(pattern) && patterns.isEmpty()) {
             mapping.remove(controller);
+        }
+        if (controller != null && !mapping.containsKey(controller)) {
+            sftcore$checkedControllers.removeLong(controller);
         }
     }
 
@@ -130,5 +125,5 @@ public abstract class MultiblockWorldSavedDataMixin implements IMultiblockUpdate
     }
 
     @Unique
-    private record ChunkIndex(BlockPos controller, LongSet chunks) {}
+    private record ChunkIndex(@Nullable BlockPos controller, LongSet chunks) {}
 }

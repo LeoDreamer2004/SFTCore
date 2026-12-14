@@ -37,7 +37,7 @@ public abstract class WorldSectionElementMixin extends AnimatedSceneElementBase 
     private @Nullable SuperByteBuffer sftcore$bloom;
 
     @Shadow
-    public abstract void transformMS(PoseStack pose, float pt);
+    public abstract void transformMS(PoseStack ms, float pt);
 
     @WrapMethod(method = "buildStructureBuffer")
     private SuperByteBuffer sftcore$captureBloom(

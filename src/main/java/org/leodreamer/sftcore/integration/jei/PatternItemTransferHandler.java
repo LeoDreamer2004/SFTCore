@@ -8,6 +8,7 @@ import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternUIProvider;
 
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -23,6 +24,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class PatternItemTransferHandler implements IUniversalRecipeTransferHandler<ModularContainerMenu> {
 
     private final IRecipeTransferHandlerHelper helper;

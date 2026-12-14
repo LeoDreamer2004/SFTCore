@@ -1,8 +1,8 @@
 package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.client.renderer.ContainedItemRenderer;
+import org.leodreamer.sftcore.common.data.SFTDataComponents;
 import org.leodreamer.sftcore.common.data.SFTItems;
-import org.leodreamer.sftcore.util.TagUtils;
 
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -63,7 +64,7 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
      * Uses the same read-only identity as items supplied by virtual provider cells.
      */
     public static ItemStack markVirtualItem(ItemStack stack) {
-        TagUtils.updateTag(stack, tag -> tag.putBoolean("marked", true));
+        stack.set(SFTDataComponents.VIRTUAL_ITEM, Unit.INSTANCE);
         return stack;
     }
 
@@ -100,7 +101,7 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
 
         @Override
         public void setStackInSlot(int slot, ItemStack value) {
-            if (!TagUtils.getTag(stack).getBoolean("marked") && (value.isEmpty() || isItemValid(slot, value))) {
+            if (!stack.has(SFTDataComponents.VIRTUAL_ITEM) && (value.isEmpty() || isItemValid(slot, value))) {
                 setVirtualItem(stack, value);
             }
         }
@@ -119,7 +120,7 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
         public ItemStack insertItem(int slot, ItemStack inserted, boolean simulate) {
             if (
                 inserted.isEmpty() || !isItemValid(slot, inserted) || !getVirtualItem(stack).isEmpty() ||
-                    TagUtils.getTag(stack).getBoolean("marked")
+                    stack.has(SFTDataComponents.VIRTUAL_ITEM)
             ) {
                 return inserted;
             }
@@ -131,7 +132,7 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
 
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (amount <= 0 || TagUtils.getTag(stack).getBoolean("marked")) {
+            if (amount <= 0 || stack.has(SFTDataComponents.VIRTUAL_ITEM)) {
                 return ItemStack.EMPTY;
             }
             var virtualItem = getStackInSlot(0);

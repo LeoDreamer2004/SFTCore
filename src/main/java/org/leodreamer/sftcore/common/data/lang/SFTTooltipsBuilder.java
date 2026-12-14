@@ -225,7 +225,7 @@ public class SFTTooltipsBuilder {
     static final String MEGA_REDUCE_WITH_COIL = "sftcore.multiblock.mega_reduce_with_coil";
 
     @RegisterLanguage(
-        "§7   Every §d%s K§7 increase in coil temperature multiplies recipe power by §a%s§7 and duration by §9%s§r"
+        "§7   Every §d%1$s K§7 increase in coil temperature multiplies recipe power by §a%2$s§7 and duration by §9%3$s§r"
     )
     static final String MEGA_REDUCE_WITH_COIL_1 = "sftcore.multiblock.mega_reduce_with_coil.1";
 
@@ -242,13 +242,13 @@ public class SFTTooltipsBuilder {
     @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %s")
     static final String AVAILABLE_RECIPE_MAP_1 = "gtceu.machine.available_recipe_map_1.tooltip";
 
-    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %s, %s")
+    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %1$s, %2$s")
     static final String AVAILABLE_RECIPE_MAP_2 = "gtceu.machine.available_recipe_map_2.tooltip";
 
-    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %s, %s, %s")
+    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %1$s, %2$s, %3$s")
     static final String AVAILABLE_RECIPE_MAP_3 = "gtceu.machine.available_recipe_map_3.tooltip";
 
-    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %s, %s, %s, %s")
+    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %1$s, %2$s, %3$s, %4$s")
     static final String AVAILABLE_RECIPE_MAP_4 = "gtceu.machine.available_recipe_map_4.tooltip";
 
     public SFTTooltipsBuilder availableTypes(GTRecipeTypeEntry... recipeTypes) {

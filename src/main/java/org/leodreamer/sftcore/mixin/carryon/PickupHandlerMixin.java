@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.mixin.carryon;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -16,6 +17,10 @@ import tschipp.carryon.common.carry.PickupHandler;
 
 import java.util.function.BiFunction;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(PickupHandler.class)
 public class PickupHandlerMixin {
 

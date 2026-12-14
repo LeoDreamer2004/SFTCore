@@ -1,8 +1,5 @@
 package org.leodreamer.sftcore.api.recipe.remove;
 
-import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.common.data.recipe.SFTRecipeRemovals;
-
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
@@ -27,21 +24,11 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public final class RecipeRemoval {
 
-    public static final RecipeRemoval INSTANCE = new RecipeRemoval();
-
     private final Set<Item> outputs = new HashSet<>();
     private final Set<Item> inputs = new HashSet<>();
     private final Map<String, Set<Item>> modOutputs = new HashMap<>();
 
-    private RecipeRemoval() {
-        SFTRecipeRemovals.init(this);
-    }
-
     public boolean test(ResourceLocation id, Recipe<?> recipe, HolderLookup.Provider registries) {
-        if (SFTCore.MOD_ID.equals(id.getNamespace())) {
-            return false;
-        }
-
         var scopedOutputs = modOutputs.get(id.getNamespace());
 
         // special test for GT
@@ -82,11 +69,8 @@ public final class RecipeRemoval {
                 continue;
             }
             for (var value : ingredient.getValues()) {
-                if (value instanceof Ingredient.ItemValue itemValue) {
-                    var item = itemValue.item().getItem();
-                    if (inputs.contains(item)) {
-                        return true;
-                    }
+                if (value instanceof Ingredient.ItemValue(var stack) && inputs.contains(stack.getItem())) {
+                    return true;
                 }
             }
         }

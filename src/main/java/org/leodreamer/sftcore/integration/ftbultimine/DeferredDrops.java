@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.integration.ftbultimine;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -9,10 +10,14 @@ import java.util.AbstractList;
 import java.util.List;
 import java.util.function.Supplier;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /**
  * The common single-stack drop can stay lazy until a BlockDropsEvent listener needs an entity.
  * Access, mutation or a second drop restores the normal mutable list.
  */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class DeferredDrops extends AbstractList<ItemEntity> {
 
     private final List<ItemEntity> drops;

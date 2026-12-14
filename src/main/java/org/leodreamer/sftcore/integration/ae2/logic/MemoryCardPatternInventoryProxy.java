@@ -13,7 +13,6 @@ import appeng.api.ids.AEComponents;
 import appeng.api.inventories.InternalInventory;
 import appeng.core.definitions.AEItems;
 import appeng.core.localization.PlayerMessages;
-import appeng.helpers.patternprovider.PatternProviderLogic;
 import appeng.util.inv.PlayerInternalInventory;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,12 +22,10 @@ import java.util.ArrayList;
  * A proxy for {@link InternalInventory} which can be operated by Memory Card.
  * Uses AE2's exported pattern component so settings can be pasted into ordinary pattern providers.
  */
-public record MemoryCardPatternInventoryProxy(InternalInventory inventory, Level level) {
+public record MemoryCardPatternInventoryProxy(InternalInventory inventory) {
 
     /**
-     * From {@link appeng.helpers.patternprovider.PatternProviderLogic#exportSettings},
-     * but without wildcard patterns.
-     * <p>
+     * Preserve slot positions when excluding wildcard patterns from the memory card.
      */
     public void exportSettings(DataComponentMap.Builder output) {
         if (inventory.isEmpty()) {
@@ -44,10 +41,9 @@ public record MemoryCardPatternInventoryProxy(InternalInventory inventory, Level
     }
 
     /**
-     * Totally same with {@link appeng.helpers.patternprovider.PatternProviderLogic#importSettings}.
-     * Wildcard patterns don't support importing
+     * Decode the exported patterns in the destination machine's level.
      */
-    public void importSettings(DataComponentMap input, @Nullable Player player) {
+    public void importSettings(DataComponentMap input, @Nullable Player player, Level level) {
         var desiredPatterns = input.get(AEComponents.EXPORTED_PATTERNS);
         if (player != null && desiredPatterns != null && !player.level().isClientSide) {
             clearPatterns(player);

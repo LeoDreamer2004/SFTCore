@@ -39,11 +39,11 @@ public abstract class DropsAccumulatorMixin {
     }
 
     @WrapMethod(method = "finish")
-    private void sftcore$finish(ServerLevel level, BlockPos pos, Operation<Void> original) {
+    private void sftcore$finish(ServerLevel level, BlockPos origPos, Operation<Void> original) {
         var batch = MiningBatch.end();
-        original.call(level, pos);
+        original.call(level, origPos);
         if (batch != null) {
-            batch.drop(level, pos);
+            batch.drop(level, origPos);
         }
     }
 }

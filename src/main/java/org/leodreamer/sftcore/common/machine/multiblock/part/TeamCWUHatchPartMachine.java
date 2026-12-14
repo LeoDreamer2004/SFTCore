@@ -42,8 +42,8 @@ public final class TeamCWUHatchPartMachine extends MultiblockPartMachine impleme
     @Nullable
     public WirelessCWUContainer getNetwork() {
         var owner = getOwnerUUID();
-        return owner != null && getLevel() instanceof ServerLevel level ?
-            WirelessNetworks.get(level.getServer()).computation(owner) : null;
+        return owner != null && getLevel() instanceof ServerLevel serverLevel ?
+            WirelessNetworks.get(serverLevel.getServer()).computation(owner) : null;
     }
 
     @Override

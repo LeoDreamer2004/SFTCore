@@ -44,21 +44,21 @@ public abstract class TextWindowElementMixin {
         )
     )
     private List<FormattedText> sftcore$wrapChinese(
-        StringSplitter splitter, String text, int width, Style style, Operation<List<FormattedText>> original,
+        StringSplitter splitter, String content, int maxWidth, Style style, Operation<List<FormattedText>> original,
         @Local(argsOnly = true) PonderScene scene, @Share("lineCount") LocalIntRef lineCount
     ) {
         if (
             !SFTCore.MOD_ID.equals(scene.getNamespace()) ||
                 !"zh_cn".equals(Minecraft.getInstance().getLanguageManager().getSelected()) ||
-                width <= 0 || text.indexOf('\n') >= 0 || text.indexOf('\u00a7') >= 0
+                maxWidth <= 0 || content.indexOf('\n') >= 0 || content.indexOf('§') >= 0
         ) {
-            return original.call(splitter, text, width, style);
+            return original.call(splitter, content, maxWidth, style);
         }
 
         // Ponder bakes the text once per element, but the available width changes with the camera.
-        if (width != sftcore$width) {
-            sftcore$lines = sftcore$splitLines(splitter, text, width, style);
-            sftcore$width = width;
+        if (maxWidth != sftcore$width) {
+            sftcore$lines = sftcore$splitLines(splitter, content, maxWidth, style);
+            sftcore$width = maxWidth;
         }
         lineCount.set(sftcore$lines.size());
         return sftcore$lines;
@@ -95,8 +95,8 @@ public abstract class TextWindowElementMixin {
         )
     )
     private int sftcore$boxHeight(
-        Font font, String text, int width, Operation<Integer> original, @Share("lineCount") LocalIntRef lineCount
+        Font font, String text, int maxWidth, Operation<Integer> original, @Share("lineCount") LocalIntRef lineCount
     ) {
-        return lineCount.get() > 0 ? lineCount.get() * font.lineHeight : original.call(font, text, width);
+        return lineCount.get() > 0 ? lineCount.get() * font.lineHeight : original.call(font, text, maxWidth);
     }
 }

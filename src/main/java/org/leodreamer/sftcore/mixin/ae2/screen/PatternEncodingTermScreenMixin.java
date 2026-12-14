@@ -1,7 +1,6 @@
 package org.leodreamer.sftcore.mixin.ae2.screen;
 
 import org.leodreamer.sftcore.integration.ae2.feature.IGTTransferPanel;
-import org.leodreamer.sftcore.integration.ae2.feature.ISendToGTMachine;
 import org.leodreamer.sftcore.integration.ae2.gui.GTTransferPanel;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,6 +15,7 @@ import appeng.client.gui.me.common.MEStorageScreen;
 import appeng.client.gui.me.common.StackSizeRenderer;
 import appeng.client.gui.me.items.PatternEncodingTermScreen;
 import appeng.client.gui.style.ScreenStyle;
+import appeng.client.gui.widgets.Scrollbar;
 import appeng.core.definitions.AEItems;
 import appeng.menu.SlotSemantics;
 import appeng.menu.me.items.PatternEncodingTermMenu;
@@ -50,8 +50,7 @@ public class PatternEncodingTermScreenMixin<C extends PatternEncodingTermMenu>
         ScreenStyle style,
         CallbackInfo ci
     ) {
-        var scrollbar = widgets.addScrollBar("gtPanelScrollbar");
-        sftcore$gtPanel = new GTTransferPanel((ISendToGTMachine) menu, scrollbar);
+        sftcore$gtPanel = new GTTransferPanel(menu, widgets.addScrollBar("gtPanelScrollbar", Scrollbar.SMALL));
         widgets.add("gtPanel", sftcore$gtPanel);
     }
 

@@ -3,8 +3,8 @@ package org.leodreamer.sftcore.integration.worldedit;
 import com.google.common.collect.ForwardingTable;
 import com.google.common.collect.ImmutableTable;
 import com.google.common.collect.Table;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Map;
@@ -118,8 +118,7 @@ public final class PropertyStateIndex<P, S> {
         }
 
         @Override
-        @NonNull
-        protected Table<P, Object, S> delegate() {
+        protected @NotNull Table<P, Object, S> delegate() {
             var result = materialized;
             if (result == null) {
                 // WorldEdit only uses get(); preserve immutable table views for other callers.

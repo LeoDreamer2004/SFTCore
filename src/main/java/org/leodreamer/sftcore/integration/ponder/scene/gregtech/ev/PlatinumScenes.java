@@ -35,7 +35,7 @@ import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.AE_AUT
 @WithPonderTags(AE_AUTOMATION)
 public class PlatinumScenes {
 
-    @RegisterLanguage("%s (%s)")
+    @RegisterLanguage("%1$s (%2$s)")
     public static final String FACTORY_MODE = "sftcore.ponder.platinum_line.factory_mode";
 
     @RegisterLanguage("Byproduct Recovery: %s")
@@ -103,7 +103,7 @@ public class PlatinumScenes {
         stations.forEach(station -> station.start(scene));
         scene
             .addInstruction(ponder -> ponder.forEach(PlatinumOverlay.class, overlay -> overlay.show(ponder, stations)));
-        for (var station : stations) {
+        for (int i = 0; i < stations.size(); i++) {
             scene.addKeyframe();
             scene.idle(PlatinumOverlay.STEP_TICKS);
         }

@@ -1,10 +1,10 @@
 package org.leodreamer.sftcore.common.item.mekterminal.config.impl;
 
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.config.BoundedIntEntry;
 import org.leodreamer.sftcore.common.item.mekterminal.config.BuilderBaseConfig;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.nbt.CompoundTag;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -12,57 +12,35 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public final class IndustrialTurbineConfig extends BuilderBaseConfig {
 
-    private static final String TAG_WIDTH = "width";
-    private static final String TAG_HEIGHT = "height";
-    private static final String TAG_ROTORS = "rotors";
+    private static final String WIDTH = "width";
 
     public final BoundedIntEntry height;
     public final BoundedIntEntry rotors;
 
-    public IndustrialTurbineConfig(CompoundTag terminalTag) {
-        super(terminalTag, "industrial_turbine");
-        this.rotors = entry(
-            TAG_ROTORS, 1, 14, 4
-        );
-        this.height = entry(
-            TAG_HEIGHT,
-            this::getMinimumHeight, () -> 18, 8
-        );
-        if (!tag.contains(TAG_WIDTH)) {
-            tag.putInt(TAG_WIDTH, 5);
-        }
-        setWidth(getWidth());
+    private IndustrialTurbineConfig(MekTerminalData data) {
+        super(data, "industrial_turbine");
+        this.rotors = entry("rotors", 1, 14, 4);
+        this.height = entry("height", this::getMinimumHeight, () -> 18, 8);
     }
 
-    public static IndustrialTurbineConfig resolve(CompoundTag terminalTag) {
-        return new IndustrialTurbineConfig(terminalTag);
+    public static IndustrialTurbineConfig resolve(MekTerminalData data) {
+        return data.resolve(IndustrialTurbineConfig.class, IndustrialTurbineConfig::new);
     }
 
     // Width (custom: odd, dynamic min from rotors, direction-aware rounding)
 
     public int getWidth() {
-        return roundUpOdd(
-            clamp(
-                tag.getInt(TAG_WIDTH),
-                getMinimumWidth(),
-                17
-            )
-        );
+        return roundUpOdd(Math.clamp(values.getOrDefault(WIDTH, 5), getMinimumWidth(), 17));
     }
 
     public void setWidth(int requestedWidth) {
         int current = getWidth();
-        int minimum = getMinimumWidth();
-
-        int normalized = clamp(requestedWidth, minimum, 17);
+        int normalized = Math.clamp(requestedWidth, getMinimumWidth(), 17);
+        // Both limits are odd, so rounding an even width in either direction stays in range.
         if ((normalized & 1) == 0) {
             normalized += requestedWidth < current ? -1 : 1;
         }
-        normalized = clamp(normalized, minimum, 17);
-        if ((normalized & 1) == 0) {
-            normalized = roundUpOdd(normalized);
-        }
-        tag.putInt(TAG_WIDTH, normalized);
+        values.put(WIDTH, normalized);
         changed();
     }
 
@@ -84,9 +62,5 @@ public final class IndustrialTurbineConfig extends BuilderBaseConfig {
 
     private int roundUpOdd(int value) {
         return (value & 1) == 0 ? value + 1 : value;
-    }
-
-    private int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
     }
 }

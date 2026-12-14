@@ -3,7 +3,9 @@ package org.leodreamer.sftcore.common.event;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorText;
 import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
+import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
 import org.leodreamer.sftcore.client.gui.WirelessHudOverlay;
+import org.leodreamer.sftcore.common.config.WirelessConfig;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.util.SearchUtils;
 
@@ -62,6 +64,7 @@ public final class WirelessNetworkEvents {
     }
 
     public static void register() {
+        WirelessEnergyContainer.configureRateLimit(() -> WirelessConfig.INSTANCE.isWirelessRateEnable);
         if (GTCEu.Mods.isFTBTeamsLoaded()) {
             TeamEvent.PLAYER_CHANGED.register(event -> {
                 var owner = event.getPlayerId();

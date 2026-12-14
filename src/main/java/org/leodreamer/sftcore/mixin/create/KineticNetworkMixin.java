@@ -4,6 +4,7 @@ import org.leodreamer.sftcore.api.kinetics.IKineticConsumer;
 import org.leodreamer.sftcore.api.kinetics.IKineticNetwork;
 import org.leodreamer.sftcore.api.kinetics.KineticPartHelper;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
@@ -21,6 +22,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(value = KineticNetwork.class, remap = false)
 public abstract class KineticNetworkMixin implements IKineticNetwork {
 

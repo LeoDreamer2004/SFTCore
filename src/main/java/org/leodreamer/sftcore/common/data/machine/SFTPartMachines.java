@@ -23,15 +23,17 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.DualHatchPartMachine
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties.IS_FORMED;
@@ -41,6 +43,8 @@ import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.machine.MachineUtilities.*;
 import static org.leodreamer.sftcore.common.machine.multiblock.part.ChemicalHatchPartMachine.*;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class SFTPartMachines {
 
     public static final MachineEntry<MachineDefinition> WILDCARD_ME_PATTERN_BUFFER_HATCH = REGISTRATE
@@ -552,6 +556,8 @@ public final class SFTPartMachines {
         .register();
 }
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 final class MachineUtilities {
 
     private MachineUtilities() {}
@@ -763,7 +769,7 @@ final class MachineUtilities {
         );
     }
 
-    private static @NotNull String getRender(int amperage) {
+    private static String getRender(int amperage) {
         return switch (amperage) {
             case 2 -> "wireless_energy_hatch";
             case 4 -> "wireless_energy_hatch_4a";

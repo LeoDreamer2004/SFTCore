@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.mixin.vanilla;
 
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.RegistryOps;
@@ -16,6 +17,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Map;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(RegistryDataLoader.class)
 public abstract class RegistryDataLoaderMixin {
 

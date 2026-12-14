@@ -1,11 +1,11 @@
 package org.leodreamer.sftcore.mixin.gregtech.machine;
 
 import org.leodreamer.sftcore.api.feature.IMEPatternBufferCache;
-import org.leodreamer.sftcore.api.recipe.cache.RecipeSearchCache;
-import org.leodreamer.sftcore.integration.ae2.feature.HackyContainerGroupProxy;
+import org.leodreamer.sftcore.api.recipe.cache.PatternRecipeCache;
 import org.leodreamer.sftcore.integration.ae2.feature.IMemoryCardInteraction;
 import org.leodreamer.sftcore.integration.ae2.feature.IPromptProvider;
 import org.leodreamer.sftcore.integration.ae2.item.MemoryCardUtils;
+import org.leodreamer.sftcore.integration.ae2.logic.GTMachineTarget;
 import org.leodreamer.sftcore.integration.ae2.logic.MemoryCardPatternInventoryProxy;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
@@ -15,14 +15,11 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroupDistinct
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
-import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEBusPartMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -35,16 +32,14 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -74,22 +69,11 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
     public abstract com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank getShareTank();
 
     @Unique
-    private final GTRecipe[] sftcore$cachedRecipes = new GTRecipe[27];
-
-    @Unique
     @SaveField
-    private final String[] sftcore$cachedRecipeIds = sftcore$emptyCachedRecipeIds(); // SaveField does not support null
-
-    @Unique
-    @SyncToClient
-    // 32-bit 0-1 mask
-    private int sftcore$cachedRecipeMask = 0;
+    private final PatternRecipeCache sftcore$recipeCache = new PatternRecipeCache();
 
     @Unique
     private final RecipeHandlerList[] sftcore$cacheSlotHandlers = new RecipeHandlerList[27];
-
-    @Unique
-    private long sftcore$recipeGeneration = -1;
 
     public MEPatternBufferPartMachineMixin(BlockEntityCreationInfo info, IO io) {
         super(info, io, new NotifiableItemStackHandler(0, IO.NONE));
@@ -109,32 +93,13 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
         customName = prompt;
     }
 
-    @Redirect(
-        method = "getTerminalGroup",
-        at = @At(
-            value = "INVOKE",
-            target = "Ljava/lang/String;isEmpty()Z"
-        )
-    )
-    private boolean sftcore$passCustomName(String instance) {
-        return true;
-    }
-
-    @Inject(
-        method = "getTerminalGroup",
-        at = @At("RETURN"),
-        cancellable = true
-    )
-    private void sftcore$recordThePosition(CallbackInfoReturnable<PatternContainerGroup> cir) {
-        if (!isFormed()) {
-            return;
-        }
-        var pos = getControllers().first().getBlockPos();
-        var group = cir.getReturnValue();
-        group = HackyContainerGroupProxy.of(group).setBlockPos(pos)
-            .recordPartFrom(Component.translatable(getDefinition().getDescriptionId()))
-            .get();
-        cir.setReturnValue(group);
+    /**
+     * @author LeoDreamer
+     * @reason Share terminal presentation with wildcard buffers and reserve the custom name for the prompt.
+     */
+    @Overwrite
+    public PatternContainerGroup getTerminalGroup() {
+        return GTMachineTarget.of(this).terminalGroup();
     }
 
     /* --- memory card integration --- */
@@ -148,15 +113,10 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
     @Unique
     @Override
     public void sftcore$exportSettings(DataComponentMap.Builder output, @Nullable Player player) {
-        new MemoryCardPatternInventoryProxy(internalPatternInventory, getLevel()).exportSettings(output);
-
-        if (player == null) {
-
-            return;
-
-        }
-        if (MemoryCardUtils.isCutting(player) != MemoryCardUtils.CuttingResult.NOT) {
-            new MemoryCardPatternInventoryProxy(internalPatternInventory, getLevel()).clearPatterns(player);
+        var proxy = new MemoryCardPatternInventoryProxy(internalPatternInventory);
+        proxy.exportSettings(output);
+        if (player != null && MemoryCardUtils.isCutting(player) != MemoryCardUtils.CuttingResult.NOT) {
+            proxy.clearPatterns(player);
             MemoryCardUtils.sendCutInfo(player);
         }
     }
@@ -164,51 +124,25 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
     @Unique
     @Override
     public void sftcore$importSettings(DataComponentMap input, @Nullable Player player) {
-        new MemoryCardPatternInventoryProxy(internalPatternInventory, getLevel()).importSettings(input, player);
+        new MemoryCardPatternInventoryProxy(internalPatternInventory).importSettings(input, player, getLevel());
     }
 
     /* --- cache optimization --- */
 
     @Inject(method = "onLoad", at = @At("TAIL"))
     private void sftcore$loadCachedRecipes(CallbackInfo ci) {
-        sftcore$refreshCachedRecipes();
-    }
-
-    @Unique
-    private void sftcore$refreshCachedRecipes() {
-        if (isRemote()) {
-            return;
+        if (!isRemote()) {
+            sftcore$recipeCache.restore(getLevel().getRecipeManager(), internalInventory.length);
         }
-
-        sftcore$recipeGeneration = RecipeSearchCache.generation();
-        sftcore$cachedRecipeMask = 0;
-
-        for (int slot = 0; slot < sftcore$cachedRecipeIds.length; slot++) {
-            var recipeId = sftcore$cachedRecipeIds[slot];
-            if (recipeId == null || recipeId.isEmpty()) {
-                sftcore$cachedRecipes[slot] = null;
-                sftcore$cachedRecipeIds[slot] = "";
-                continue;
-            }
-
-            var id = ResourceLocation.tryParse(recipeId);
-            var recipe = id == null ? null : getLevel().getRecipeManager().byKey(id).orElse(null);
-            if (recipe != null && recipe.value() instanceof GTRecipe gtRecipe) {
-                sftcore$cachedRecipes[slot] = gtRecipe;
-                sftcore$cachedRecipeMask |= 1 << slot;
-            } else {
-                sftcore$cachedRecipes[slot] = null;
-                sftcore$cachedRecipeIds[slot] = "";
-            }
-        }
-
-        sftcore$syncCachedRecipeMask();
     }
 
     @Inject(method = "onPatternChange", at = @At("HEAD"))
     private void sftcore$clearCacheOnPatternChange(int index, CallbackInfo ci) {
         // Worker slots share the entire pattern pool; their indices are not pattern-slot indices.
-        sftcore$clearAllCachedRecipes();
+        if (!isRemote()) {
+            sftcore$recipeCache.clear(internalInventory.length);
+            setChanged();
+        }
     }
 
     @Override
@@ -217,64 +151,25 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
     }
 
     @Override
-    public boolean sftcore$hasInternalContent(int slot) {
+    public boolean sftcore$isSlotEmpty(int slot) {
         if (slot < 0 || slot >= internalInventory.length) {
-            return false;
+            return true;
         }
 
         var internalSlot = internalInventory[slot];
-        return !internalSlot.isItemEmpty() || !internalSlot.isFluidEmpty();
+        return internalSlot.isItemEmpty() && internalSlot.isFluidEmpty();
     }
 
     @Override
     public @Nullable GTRecipe sftcore$getCachedRecipe(int slot) {
-        if (slot < 0 || slot >= sftcore$cachedRecipes.length) {
-            return null;
-        }
-
-        if (sftcore$recipeGeneration != RecipeSearchCache.generation()) {
-            sftcore$refreshCachedRecipes();
-        }
-        return sftcore$cachedRecipes[slot];
+        return sftcore$recipeCache.get(slot, getLevel().getRecipeManager());
     }
 
     @Override
     public void sftcore$setCachedRecipe(int slot, GTRecipe recipe) {
-        if (slot < 0 || slot >= sftcore$cachedRecipes.length) {
-            return;
+        if (sftcore$recipeCache.put(slot, recipe)) {
+            setChanged();
         }
-
-        if (sftcore$cachedRecipes[slot] == recipe) {
-            return;
-        }
-        sftcore$cachedRecipes[slot] = recipe;
-        sftcore$cachedRecipeIds[slot] = recipe.getId().toString();
-
-        int oldMask = sftcore$cachedRecipeMask;
-        sftcore$cachedRecipeMask |= 1 << slot;
-
-        if (oldMask != sftcore$cachedRecipeMask) {
-            sftcore$syncCachedRecipeMask();
-        }
-        setChanged();
-    }
-
-    @Override
-    public void sftcore$clearCachedRecipe(int slot) {
-        if (slot < 0 || slot >= sftcore$cachedRecipes.length) {
-            return;
-        }
-
-        sftcore$cachedRecipes[slot] = null;
-        sftcore$cachedRecipeIds[slot] = "";
-
-        int oldMask = sftcore$cachedRecipeMask;
-        sftcore$cachedRecipeMask &= ~(1 << slot);
-
-        if (oldMask != sftcore$cachedRecipeMask) {
-            sftcore$syncCachedRecipeMask();
-        }
-        setChanged();
     }
 
     @Override
@@ -290,31 +185,6 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
         }
 
         return handler;
-    }
-
-    @Unique
-    private void sftcore$syncCachedRecipeMask() {
-        getSyncDataHolder().markClientSyncFieldDirty("sftcore$cachedRecipeMask");
-    }
-
-    @Unique
-    private void sftcore$clearAllCachedRecipes() {
-        Arrays.fill(sftcore$cachedRecipes, null);
-        Arrays.fill(sftcore$cachedRecipeIds, "");
-
-        int oldMask = sftcore$cachedRecipeMask;
-        sftcore$cachedRecipeMask = 0;
-        if (oldMask != 0) {
-            sftcore$syncCachedRecipeMask();
-        }
-        setChanged();
-    }
-
-    @Unique
-    private static String[] sftcore$emptyCachedRecipeIds() {
-        var ids = new String[27];
-        Arrays.fill(ids, "");
-        return ids;
     }
 
     @Unique

@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPart
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +19,10 @@ import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class ConfigurableMaintenanceHatchProvider
     implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
@@ -45,7 +50,7 @@ public class ConfigurableMaintenanceHatchProvider
         if (tag.contains(DURATION_MULTIPLIER)) {
             float multiplier = tag.getFloat(DURATION_MULTIPLIER);
             if (multiplier != 1.0F) {
-                Component multiplierText = Component.literal(FormattingUtil.formatNumbers(multiplier))
+                var multiplierText = Component.literal(FormattingUtil.formatNumbers(multiplier))
                     .withStyle(ChatFormatting.GOLD);
                 tooltip.add(Component.translatable(TOOLTIP_MULTIPLIER, multiplierText));
             }

@@ -156,7 +156,7 @@ public class ResearchScenes {
         );
         PonderMultiblock.form(scene, ARRAY);
         scene.overlay().showControls(util.vector().topOf(COOLANT), Pointing.DOWN, 85)
-            .withItem(GTMaterials.PCBCoolant.getFluid().getBucket().getDefaultInstance());
+            .withItem(GTMaterials.PCBCoolant.value().getBucket().getDefaultInstance());
         mark(
             COOLANT, PonderPalette.INPUT,
             "Keep the fluid hatch supplied. All four coolers together can drain 32 mB/t. An empty tank means no active cooling."

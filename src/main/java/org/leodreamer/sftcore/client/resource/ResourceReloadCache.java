@@ -1,11 +1,11 @@
 package org.leodreamer.sftcore.client.resource;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.IoSupplier;
 
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.ByteArrayInputStream;
@@ -18,22 +18,28 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Supplier;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /** Caches static packs only, for the lifetime of a single client resource reload. */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class ResourceReloadCache {
 
     private static final int MAX_LOOKUPS_PER_PACK = 16_384;
     private static final int MAX_FILE_BYTES = 1024 * 1024;
     private static final long MAX_TOTAL_BYTES = 64L * 1024 * 1024;
-    private static volatile Session current;
+    private static volatile @Nullable Session current;
 
     private ResourceReloadCache() {}
 
     public static synchronized Session begin() {
-        if (current != null) {
-            current.finish();
+        var previous = current;
+        if (previous != null) {
+            previous.finish();
         }
-        current = new Session();
-        return current;
+        var session = new Session();
+        current = session;
+        return session;
     }
 
     public static synchronized void end(Session session) {
@@ -46,6 +52,7 @@ public final class ResourceReloadCache {
     public static final class Session {
 
         private final ConcurrentLinkedQueue<State> packs = new ConcurrentLinkedQueue<>();
+        private final Entry missing = new Entry(this, InputStream::nullInputStream);
         private volatile boolean active = true;
         private volatile long bytes;
 
@@ -83,7 +90,7 @@ public final class ResourceReloadCache {
     /** One instance per static pack; dynamic packs deliberately never use this adapter. */
     public static final class Pack {
 
-        private volatile State state;
+        private volatile @Nullable State state;
 
         private @Nullable State state(PackType type) {
             var session = current;
@@ -103,7 +110,7 @@ public final class ResourceReloadCache {
         }
 
         public @Nullable IoSupplier<InputStream> resource(
-            PackType type, ResourceLocation id, Supplier<IoSupplier<InputStream>> loader
+            PackType type, ResourceLocation id, Supplier<@Nullable IoSupplier<InputStream>> loader
         ) {
             var cache = state(type);
             if (cache == null) {
@@ -114,12 +121,15 @@ public final class ResourceReloadCache {
                 if (cache.entries.size() >= MAX_LOOKUPS_PER_PACK) {
                     return loader.get();
                 }
-                entry = cache.entries.computeIfAbsent(id, key -> new Entry(cache.session, loader.get()));
+                entry = cache.entries.computeIfAbsent(id, key -> {
+                    var source = loader.get();
+                    return source == null ? cache.session.missing : new Entry(cache.session, source);
+                });
             }
             if (!cache.session.active) {
                 cache.entries.remove(id, entry);
             }
-            return entry.source == null ? null : entry;
+            return entry == cache.session.missing ? null : entry;
         }
 
         public PackResources.ResourceOutput output(PackType type, PackResources.ResourceOutput output) {
@@ -134,7 +144,8 @@ public final class ResourceReloadCache {
                 }
                 // An actual listing wins over an earlier missing-resource lookup.
                 var entry = cache.entries.compute(
-                    id, (key, old) -> old == null || old.source == null ? new Entry(cache.session, source) : old
+                    id,
+                    (key, old) -> old == null || old == cache.session.missing ? new Entry(cache.session, source) : old
                 );
                 if (!cache.session.active) {
                     cache.entries.remove(id, entry);
@@ -166,7 +177,7 @@ public final class ResourceReloadCache {
 
         private final Session session;
         private final ConcurrentHashMap<ResourceLocation, Entry> entries = new ConcurrentHashMap<>();
-        private volatile Set<String> namespaces;
+        private volatile @Nullable Set<String> namespaces;
 
         private State(Session session) {
             this.session = session;
@@ -177,7 +188,7 @@ public final class ResourceReloadCache {
 
         private final Session session;
         private final IoSupplier<InputStream> source;
-        private volatile byte[] data;
+        private volatile byte @Nullable [] data;
         private volatile boolean opened;
         private volatile boolean oversized;
 
@@ -187,7 +198,7 @@ public final class ResourceReloadCache {
         }
 
         @Override
-        public @NotNull InputStream get() throws IOException {
+        public InputStream get() throws IOException {
             if (!session.active || oversized) {
                 return source.get();
             }
@@ -204,8 +215,9 @@ public final class ResourceReloadCache {
                 if (!session.active || oversized || session.bytes >= MAX_TOTAL_BYTES) {
                     return source.get();
                 }
-                if (data != null) {
-                    return new ByteArrayInputStream(data);
+                cached = data;
+                if (cached != null) {
+                    return new ByteArrayInputStream(cached);
                 }
                 var stream = source.get();
                 byte[] bytes;

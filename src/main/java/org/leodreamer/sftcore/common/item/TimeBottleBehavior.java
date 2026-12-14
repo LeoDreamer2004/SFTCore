@@ -41,7 +41,7 @@ public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
     @RegisterLanguage("Your wireless energy DOES NOT support the machine acceleration.")
     private static final String ENERGY_LACK = "item.sftcore.time_bottle.energy_lack";
 
-    @RegisterLanguage("Using %s EU, accelerate the machine with %d ticks")
+    @RegisterLanguage("Using %1$s EU, accelerate the machine with %2$d ticks")
     private static final String ACCELERATE = "item.sftcore.time_bottle.accelerate";
 
     @Override

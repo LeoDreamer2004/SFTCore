@@ -5,33 +5,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-
-import lombok.Getter;
-import lombok.Setter;
-import lombok.experimental.Accessors;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Arrays;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-@Accessors(fluent = true, chain = true)
-public class PlacementCandidate {
+public record PlacementCandidate(BlockState state, Item item, boolean consumeItem) {
 
-    @Getter
-    @Setter
-    private @Nullable BlockState state;
-    @Getter
-    @Setter
-    private @Nullable Item item;
-    @Getter
-    @Setter
-    private boolean consumeItem = true;
-
-    private static final PlacementCandidate AIR = new PlacementCandidate();
+    private static final PlacementCandidate AIR = simple(Blocks.AIR);
 
     public static PlacementCandidate air() {
         return AIR;
@@ -42,34 +25,26 @@ public class PlacementCandidate {
     }
 
     public static PlacementCandidate simple(Block block) {
-        return new PlacementCandidate().state(block.defaultBlockState()).item(block.asItem());
+        return simple(block.defaultBlockState());
+    }
+
+    public static PlacementCandidate simple(BlockState state) {
+        return new PlacementCandidate(state, state.getBlock().asItem(), true);
     }
 
     @SafeVarargs
     public static PlacementCandidate anyOf(InventorySnapshot snapshot, Holder<? extends Block>... candidates) {
-        return anyOf(
-            snapshot, Arrays.stream(candidates).map(PlacementCandidate::simple).toArray(PlacementCandidate[]::new)
-        );
-    }
-
-    public static PlacementCandidate anyOf(InventorySnapshot snapshot, Block... candidates) {
-        return anyOf(
-            snapshot, Arrays.stream(candidates).map(PlacementCandidate::simple).toArray(PlacementCandidate[]::new)
-        );
-    }
-
-    public static PlacementCandidate anyOf(InventorySnapshot snapshot, PlacementCandidate... candidates) {
         for (var candidate : candidates) {
-            if (!candidate.isAir() && snapshot.count(candidate.item()) > 0) {
-                snapshot.takeVirtual(candidate.item());
-                return candidate;
+            var block = candidate.value();
+            if (block != Blocks.AIR && snapshot.tryTake(block.asItem())) {
+                return simple(block);
             }
         }
         return air();
     }
 
     public boolean isAir() {
-        return state == null;
+        return state.isAir();
     }
 
     public Placement toPlacement(BlockPos pos) {

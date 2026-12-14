@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
@@ -18,16 +19,24 @@ import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
+import com.google.common.base.Suppliers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.IdentityHashMap;
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.Supplier;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * A Union for {@link TagPrefix} and {@link FluidStorageKey} to represent either an item tag or a fluid tag.
  */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public record GenericGTTag(GenericType type, String value) {
 
     public static final Codec<GenericGTTag> CODEC = RecordCodecBuilder.create(
@@ -38,6 +47,29 @@ public record GenericGTTag(GenericType type, String value) {
     );
 
     public static final GenericGTTag EMPTY = new GenericGTTag(GenericType.ITEM, "");
+
+    // Resolve phases from the registered fluids themselves, independently of datapack tag loading.
+    private static final Supplier<Map<Fluid, FluidStorageKey>> FLUID_KEYS = Suppliers.memoize(
+        GenericGTTag::indexFluidKeys
+    );
+
+    private static Map<Fluid, FluidStorageKey> indexFluidKeys() {
+        var keys = new IdentityHashMap<Fluid, FluidStorageKey>();
+        for (var material : GTRegistries.MATERIALS) {
+            var property = material.getProperty(PropertyKey.FLUID);
+            if (property == null) {
+                continue;
+            }
+            for (var key : FluidStorageKey.allKeys()) {
+                // A lookup can resolve to a different phase's entry. Index only its registered key.
+                var entry = property.getEntry(key);
+                if (entry != null && entry.getKey() == key) {
+                    keys.putIfAbsent(entry.getFluid().get(), key);
+                }
+            }
+        }
+        return keys;
+    }
 
     public enum GenericType {
 
@@ -96,15 +128,13 @@ public record GenericGTTag(GenericType type, String value) {
             }
 
             case FLUID -> {
-                var key = fluidTag();
-
-                if (key == null) {
+                var property = material.getProperty(PropertyKey.FLUID);
+                if (property == null) {
                     yield null;
                 }
-
-                var fluid = getFluidByKey(material, key);
-                var stack = fluid == null ? FluidStack.EMPTY : new FluidStack(fluid, amount);
-                yield GenericStack.fromFluidStack(stack);
+                var key = fluidTag();
+                var fluid = key == null ? null : property.get(key);
+                yield fluid == null ? null : GenericStack.fromFluidStack(new FluidStack(fluid, amount));
             }
         };
     }
@@ -113,8 +143,8 @@ public record GenericGTTag(GenericType type, String value) {
         // Empty tags expand to barrier display stacks in NeoForge, so resolve their definitions first.
         if (!ingredient.isCustom()) {
             for (var value : ingredient.getValues()) {
-                if (value instanceof Ingredient.TagValue tag) {
-                    var entry = ChemicalHelper.getMaterialEntry(tag.tag());
+                if (value instanceof Ingredient.TagValue(var tag)) {
+                    var entry = ChemicalHelper.getMaterialEntry(tag);
                     if (entry != null) {
                         return item(entry.tagPrefix());
                     }
@@ -139,27 +169,8 @@ public record GenericGTTag(GenericType type, String value) {
             return item(ChemicalHelper.getPrefix(item.getItem()));
         }
         if (ingredient instanceof AEFluidKey fluidKey) {
-            var fluid = fluidKey.getFluid();
-            var material = ChemicalHelper.getMaterial(fluid);
-            if (material != null) {
-                for (var key : FluidStorageKey.allKeys()) {
-                    // test all fluid storage keys for a match
-                    if (fluid == getFluidByKey(material, key)) {
-                        return fluid(key);
-                    }
-                }
-            }
-            return EMPTY;
+            return fluid(FLUID_KEYS.get().get(fluidKey.getFluid()));
         }
         return EMPTY;
-    }
-
-    @Nullable
-    private static Fluid getFluidByKey(Material material, FluidStorageKey key) {
-        try {
-            return material.getProperty(PropertyKey.FLUID).getStorage().get(key);
-        } catch (Exception ignored) {
-            return null;
-        }
     }
 }

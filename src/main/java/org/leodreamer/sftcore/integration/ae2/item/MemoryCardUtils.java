@@ -38,7 +38,7 @@ public class MemoryCardUtils {
         }
 
         var stack = player.getItemInHand(InteractionHand.MAIN_HAND);
-        if (stack.getItem() instanceof IMemoryCard card) {
+        if (stack.getItem() instanceof IMemoryCard) {
             // only can copy when in offhand
             if (!stack.has(AEComponents.EXPORTED_SETTINGS_SOURCE)) {
                 return CuttingResult.YES;

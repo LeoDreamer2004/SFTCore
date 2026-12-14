@@ -1,9 +1,9 @@
 package org.leodreamer.sftcore.common.item.mekterminal.builder;
 
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.*;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.nbt.CompoundTag;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -22,7 +22,7 @@ public interface ICubeShapedBuilder extends IMekMultiblockBuilder {
     }
 
     PlacementCandidate candidateForPart(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         Part part,
         RelativeBuildPos pos,
         InventorySnapshot inventory
@@ -54,8 +54,8 @@ public interface ICubeShapedBuilder extends IMekMultiblockBuilder {
 
     @Override
     default PlacementCandidate candidateFor(
-        CompoundTag terminalTag, BuildDimensions dimensions, RelativeBuildPos pos, InventorySnapshot inventory
+        MekTerminalData data, BuildDimensions dimensions, RelativeBuildPos pos, InventorySnapshot inventory
     ) {
-        return candidateForPart(terminalTag, partAt(dimensions, pos), pos, inventory);
+        return candidateForPart(data, partAt(dimensions, pos), pos, inventory);
     }
 }

@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.client.model.ctm.CTMBakedModel;
 import com.gregtechceu.gtceu.client.util.AssetEventListener;
 import com.gregtechceu.gtceu.client.util.TextureMetadataHelper;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -19,6 +20,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class CtmModelReplacer implements AssetEventListener.BakedModelReplacement {
 
     private static final ThreadLocal<DependencyPredicateCache<ResourceLocation, UnbakedModel>> CURRENT = new ThreadLocal<>();

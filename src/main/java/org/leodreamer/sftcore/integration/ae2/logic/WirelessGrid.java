@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
@@ -56,7 +55,7 @@ public record WirelessGrid(
     }
 
     public static CompoundTag encode(WirelessGrid grid) {
-        Tag tag = CODEC.encodeStart(NbtOps.INSTANCE, grid)
+        var tag = CODEC.encodeStart(NbtOps.INSTANCE, grid)
             .getOrThrow();
 
         if (tag instanceof CompoundTag compoundTag) {

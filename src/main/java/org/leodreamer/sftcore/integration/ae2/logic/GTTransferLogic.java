@@ -1,59 +1,118 @@
 package org.leodreamer.sftcore.integration.ae2.logic;
 
-import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.integration.ae2.feature.HackyContainerGroupProxy;
+import org.leodreamer.sftcore.common.machine.multiblock.part.HugeBusPartMachine;
+import org.leodreamer.sftcore.integration.ae2.feature.IPromptProvider;
 import org.leodreamer.sftcore.integration.ae2.feature.ISendToGTMachine;
-import org.leodreamer.sftcore.util.GTMachineUtils;
+import org.leodreamer.sftcore.mixin.ae2.crafting.PatternProviderLogicInvoker;
 
-import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
+import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
+import com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine;
 
-import net.minecraft.world.level.block.Block;
+import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.network.chat.Component;
 
-import appeng.api.networking.IGridNode;
+import appeng.api.networking.IGrid;
 import appeng.helpers.patternprovider.PatternContainer;
+import appeng.helpers.patternprovider.PatternProviderLogicHost;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
-public class GTTransferLogic {
+import javax.annotation.ParametersAreNonnullByDefault;
 
-    public static Optional<AvailableGTRow> tryBuild(
-        PatternContainer container, IGridNode containerNode, ISendToGTMachine.RecipeInfo recipeInfo
-    ) {
-        var group = container.getTerminalGroup();
-        var item = group.icon();
-        if (item == null) {
-            return Optional.empty();
-        }
-        var block = Block.byItem(item.getItem());
-        if (block instanceof MetaMachineBlock machineBlock) {
-            var type = recipeInfo.type();
-            if (GTMachineUtils.supportRecipe(machineBlock.getDefinition(), type)) {
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
+public final class GTTransferLogic {
 
-                // more precisely...
-                var hacky = HackyContainerGroupProxy.of(group);
-                var pos = hacky.getBlockBos();
-                if (pos != null) {
-                    var machine = MetaMachine.getMachine(containerNode.getLevel(), pos);
-                    if (
-                        machine != null &&
-                            GTMachineUtils.guessRecipe(machine, type) == GTMachineUtils.GuessResult.MISMATCH
-                    ) {
-                        return Optional.empty();
-                    }
+    private GTTransferLogic() {}
+
+    /** Keep the destination with its row. Different providers can have identical display data. */
+    public record Target(PatternContainer container, AvailableGTRow row) {}
+
+    public static List<Target> findTargets(IGrid grid, ISendToGTMachine.RecipeInfo recipe) {
+        var targets = new ArrayList<Target>();
+        for (var type : grid.getMachineClasses()) {
+            if (
+                !PatternProviderLogicHost.class.isAssignableFrom(type) &&
+                    !MEPatternBufferPartMachine.class.isAssignableFrom(type)
+            ) {
+                continue;
+            }
+            for (var node : grid.getMachineNodes(type)) {
+                if (!node.isActive() || !(node.getOwner() instanceof PatternContainer container)) {
+                    continue;
                 }
-
-                // this machine is ok
-                var result = AvailableGTRow.of(group);
-                int circuit = hacky.getCircuit();
-                if (circuit != 0 && circuit == recipeInfo.circuit()) {
-                    // the circuit matches! Probably this machine!
-                    SFTCore.LOGGER.info("Found a matching machine with the same circuit {}!", circuit);
-                    result = result.withWeight(100);
+                var target = resolve(container, recipe.type());
+                if (target == null) {
+                    continue;
                 }
-                return Optional.of(result);
+                var group = target.terminalGroup();
+                var icon = group.icon();
+                if (icon == null) {
+                    continue;
+                }
+                String prompt = container instanceof IPromptProvider provider ? provider.sftcore$getPrompt() : "";
+                var tooltips = group.tooltip();
+                if (prompt.isBlank()) {
+                    prompt = target.machine().getBlockPos().toShortString();
+                } else {
+                    tooltips = new ArrayList<>(tooltips);
+                    tooltips.addFirst(Component.literal(prompt));
+                }
+                boolean match = target.circuit() > 0 && target.circuit() == recipe.circuit();
+                var row = new AvailableGTRow(icon, tooltips, prompt, target.circuit(), match);
+                targets.add(new Target(container, row));
             }
         }
-        return Optional.empty();
+        targets.sort(Comparator.comparing((Target target) -> target.row().circuitMatch()).reversed());
+        return targets;
+    }
+
+    private static @Nullable GTMachineTarget resolve(PatternContainer container, GTRecipeType recipeType) {
+        if (container instanceof MEPatternBufferPartMachine buffer) {
+            var target = GTMachineTarget.of(buffer);
+            return target.supports(recipeType) ? target : null;
+        }
+        if (!(container instanceof PatternProviderLogicHost provider)) {
+            return null;
+        }
+        var host = provider.getBlockEntity();
+        var level = host.getLevel();
+        if (level == null) {
+            return null;
+        }
+        var logic = (PatternProviderLogicInvoker) provider.getLogic();
+        GTMachineTarget match = null;
+        for (var side : logic.sftcore$getActiveSides()) {
+            var machine = MetaMachine.getMachine(level, host.getBlockPos().relative(side));
+            if (machine == null || !acceptsDelivery(machine)) {
+                continue;
+            }
+            var target = GTMachineTarget.of(machine);
+            if (!target.supports(recipeType)) {
+                continue;
+            }
+            // A provider cannot pin a pattern to one of several matching machines.
+            if (match != null && !match.equals(target)) {
+                return null;
+            }
+            match = target;
+        }
+        return match;
+    }
+
+    private static boolean acceptsDelivery(MetaMachine machine) {
+        return switch (machine) {
+            case PatternContainer ignored -> false;
+            case ItemBusPartMachine bus -> bus.getInventory().canCapInput();
+            case HugeBusPartMachine bus -> bus.getInventory().canCapInput();
+            case FluidHatchPartMachine hatch -> hatch.tank.canCapInput();
+            default -> true;
+        };
     }
 }

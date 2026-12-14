@@ -1,44 +1,68 @@
 package org.leodreamer.sftcore.common.data;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorSettings;
 import org.leodreamer.sftcore.common.cover.WirelessTransferTarget;
+import org.leodreamer.sftcore.common.item.advterminal.AdvTerminalSettings;
 import org.leodreamer.sftcore.common.item.cepattern.CEPatternData;
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternData;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Unit;
 
 import appeng.api.stacks.GenericStack;
+import com.mojang.serialization.Codec;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class SFTDataComponents {
 
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister
         .createDataComponents(Registries.DATA_COMPONENT_TYPE, SFTCore.MOD_ID);
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CEPatternData>> CE_PATTERN = COMPONENTS
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> VIRTUAL_ITEM = flag(
+        "virtual_item"
+    );
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> CREATIVE_FLUID_ACCURATE = flag(
+        "creative_fluid_accurate"
+    );
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CREATIVE_FLUID_CAPACITY = COMPONENTS
         .registerComponentType(
-            "ce_pattern", builder -> builder.persistent(CEPatternData.CODEC)
-                .networkSynchronized(ByteBufCodecs.fromCodec(CEPatternData.CODEC))
+            "creative_fluid_capacity", builder -> builder.persistent(ExtraCodecs.POSITIVE_INT)
+                .networkSynchronized(ByteBufCodecs.VAR_INT)
         );
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<AdvTerminalSettings>> ADV_TERMINAL = register(
+        "adv_terminal", AdvTerminalSettings.CODEC
+    );
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<WirelessMonitorSettings>> WIRELESS_MONITOR = register(
+        "wireless_monitor", WirelessMonitorSettings.CODEC
+    );
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CEPatternData>> CE_PATTERN = register(
+        "ce_pattern", CEPatternData.CODEC
+    );
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<WildcardPatternData>> WILDCARD_PATTERN = COMPONENTS
         .registerComponentType(
             "wildcard_pattern", builder -> builder.persistent(WildcardPatternData.CODEC)
                 .networkSynchronized(WildcardPatternData.STREAM_CODEC)
         );
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> MEK_TERMINAL_CONFIG = COMPONENTS
-        .registerComponentType(
-            "mek_terminal_config", builder -> builder.persistent(CustomData.CODEC)
-                .networkSynchronized(ByteBufCodecs.COMPOUND_TAG.map(CustomData::of, CustomData::copyTag))
-        );
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MekTerminalData.Settings>> MEK_TERMINAL_CONFIG = register(
+        "mek_terminal_config", MekTerminalData.Settings.CODEC
+    );
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> MEK_SELECTED_BUILDER = COMPONENTS
         .registerComponentType(
             "mek_selected_builder", builder -> builder.persistent(ResourceLocation.CODEC)
@@ -63,6 +87,20 @@ public final class SFTDataComponents {
         );
 
     private SFTDataComponents() {}
+
+    private static DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> flag(String name) {
+        return COMPONENTS.registerComponentType(
+            name, builder -> builder.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE))
+        );
+    }
+
+    private static <T> DeferredHolder<DataComponentType<?>, DataComponentType<T>> register(
+        String name, Codec<T> codec
+    ) {
+        return COMPONENTS.registerComponentType(
+            name, builder -> builder.persistent(codec).networkSynchronized(ByteBufCodecs.fromCodec(codec))
+        );
+    }
 
     public static void register(IEventBus bus) {
         COMPONENTS.register(bus);

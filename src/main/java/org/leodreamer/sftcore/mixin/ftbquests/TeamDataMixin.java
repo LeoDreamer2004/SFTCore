@@ -21,9 +21,9 @@ public abstract class TeamDataMixin {
 
     // Forced completions and resets bypass ObjectCompletedEvent.QUEST.
     @Inject(method = "setCompleted", at = @At("RETURN"))
-    private void sftcore$onCompletionChanged(long id, @Nullable Date time, CallbackInfoReturnable<Boolean> cir) {
+    private void sftcore$onCompletionChanged(long questId, @Nullable Date time, CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ() && getFile().isServerSide()) {
-            PlayerStages.onQuestProgressChanged(id);
+            PlayerStages.onQuestProgressChanged(questId);
         }
     }
 }

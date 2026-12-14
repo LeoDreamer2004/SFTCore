@@ -25,8 +25,8 @@ public abstract class TrackingResolverMixin {
         method = "apply(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/resources/model/UnbakedModel;",
         at = @At("RETURN")
     )
-    private void sftcore$rememberResolvedModel(ResourceLocation id, CallbackInfoReturnable<UnbakedModel> cir) {
+    private void sftcore$rememberResolvedModel(ResourceLocation identifier, CallbackInfoReturnable<UnbakedModel> cir) {
         // Populate Fusion's existing per-resolution cache only after successful resolution.
-        resolved.putIfAbsent(id, cir.getReturnValue());
+        resolved.putIfAbsent(identifier, cir.getReturnValue());
     }
 }

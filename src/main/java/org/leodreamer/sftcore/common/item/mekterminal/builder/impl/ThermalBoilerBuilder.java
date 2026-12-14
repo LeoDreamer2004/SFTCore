@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.common.item.mekterminal.builder.impl;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildDimensions;
 import org.leodreamer.sftcore.common.item.mekterminal.api.InventorySnapshot;
 import org.leodreamer.sftcore.common.item.mekterminal.api.PlacementCandidate;
@@ -10,7 +11,6 @@ import org.leodreamer.sftcore.common.item.mekterminal.builder.ISimpleRelativePos
 import org.leodreamer.sftcore.common.item.mekterminal.config.impl.ThermalBoilerConfig;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
@@ -34,8 +34,8 @@ public final class ThermalBoilerBuilder
     }
 
     @Override
-    public BuildDimensions dimensions(CompoundTag terminalTag) {
-        var config = ThermalBoilerConfig.resolve(terminalTag);
+    public BuildDimensions dimensions(MekTerminalData data) {
+        var config = ThermalBoilerConfig.resolve(data);
 
         return new BuildDimensions(
             config.width.get(),
@@ -46,12 +46,12 @@ public final class ThermalBoilerBuilder
 
     @Override
     public PlacementCandidate candidateForPart(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         Part part,
         RelativeBuildPos pos,
         InventorySnapshot inventory
     ) {
-        var config = ThermalBoilerConfig.resolve(terminalTag);
+        var config = ThermalBoilerConfig.resolve(data);
         int disperserY = config.getDisperserY();
 
         if (pos.y() == disperserY) {

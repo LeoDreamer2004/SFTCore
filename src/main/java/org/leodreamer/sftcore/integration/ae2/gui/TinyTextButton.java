@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.integration.ae2.gui;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -12,6 +13,10 @@ import lombok.Setter;
 
 import java.util.List;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class TinyTextButton extends Button implements ITooltip {
 
     @Setter

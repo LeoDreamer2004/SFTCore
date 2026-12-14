@@ -6,7 +6,6 @@ import org.leodreamer.sftcore.api.recipe.capability.StressRecipeCapability;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
-import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
@@ -33,10 +32,6 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
 
     public SFTRecipeBuilder(ResourceLocation id, GTRecipeType recipeType) {
         super(id, recipeType);
-    }
-
-    public SFTRecipeBuilder(GTRecipe toCopy, GTRecipeType recipeType) {
-        super(toCopy, recipeType);
     }
 
     public static SFTRecipeBuilder of(String id, GTRecipeType recipeType) {
@@ -186,12 +181,6 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
         return this;
     }
 
-    public SFTRecipeBuilder outputStress(float stress) {
-        output(StressRecipeCapability.CAP, stress);
-        this.data.putFloat("output_stress", stress);
-        return this;
-    }
-
     public SFTRecipeBuilder inputRPM(float rpm, boolean reverse) {
         addCondition(new RPMCondition(rpm).setReverse(reverse));
         this.data.putFloat(INPUT_RPM, rpm);
@@ -200,22 +189,6 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
 
     public SFTRecipeBuilder inputRPM(float rpm) {
         return inputRPM(rpm, false);
-    }
-
-    public SFTRecipeBuilder inputRpm(float rpm, boolean reverse) {
-        return inputRPM(rpm, reverse);
-    }
-
-    public SFTRecipeBuilder inputRpm(float rpm) {
-        return inputRPM(rpm);
-    }
-
-    public SFTRecipeBuilder rpm(float rpm, boolean reverse) {
-        return inputRPM(rpm, reverse);
-    }
-
-    public SFTRecipeBuilder rpm(float rpm) {
-        return rpm(rpm, false);
     }
 
     public SFTRecipeBuilder inputChemical(Holder<Chemical> chemical, long amount) {

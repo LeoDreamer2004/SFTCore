@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.mixin.jei;
 
 import net.minecraft.world.item.ItemStack;
 
-import com.llamalad7.mixinextras.injector.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import mezz.jei.api.recipe.RecipeType;
@@ -56,12 +56,13 @@ public abstract class PackagedAutoPluginMixin {
         )
     )
     private void sftcore$registerUsefulCatalysts(
-        IRecipeCatalystRegistration registration, ItemStack stack, RecipeType<?>[] types, Operation<Void> original
+        IRecipeCatalystRegistration registration, ItemStack ingredient, RecipeType<?>[] recipeTypes,
+        Operation<Void> original
     ) {
-        var retained = Arrays.stream(types).filter(type -> type.getRecipeClass() != IFluidStackWrapper.class)
+        var retained = Arrays.stream(recipeTypes).filter(type -> type.getRecipeClass() != IFluidStackWrapper.class)
             .toArray(RecipeType[]::new);
         if (retained.length != 0) {
-            original.call(registration, stack, retained);
+            original.call(registration, ingredient, retained);
         }
     }
 }

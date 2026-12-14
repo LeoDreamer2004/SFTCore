@@ -57,10 +57,6 @@ public class MekTerminalBehavior implements IInteractionItem, IItemUIHolder {
         }
 
         var builder = MekBuilderRegistry.selected(stack).builder();
-        if (builder == null) {
-            return InteractionResult.PASS;
-        }
-
         var buildContext = new BuildContext(serverLevel, player, context.getClickedPos(), stack);
 
         var expectedBlock = builder.clickAt();

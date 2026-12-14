@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
-import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.data.recipe.CraftingComponent;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
@@ -63,10 +62,6 @@ public class SFTVanillaRecipeHelper {
             return arg(sign, (Object) tag);
         }
 
-        public ShapedRecipeBuilder arg(char sign, MachineDefinition machine) {
-            return arg(sign, machine.asStack());
-        }
-
         public ShapedRecipeBuilder arg(char sign, ItemStack stack) {
             return arg(sign, (Object) stack);
         }
@@ -109,10 +104,6 @@ public class SFTVanillaRecipeHelper {
 
         public void save(RecipeOutput provider) {
             if (missingIngredient) {
-                return;
-            }
-            if (id == null) {
-                SFTCore.LOGGER.warn("Recipe ID is not set for {}", output);
                 return;
             }
             if (output == null || output.isEmpty()) {

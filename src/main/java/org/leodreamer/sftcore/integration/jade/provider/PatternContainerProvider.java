@@ -7,6 +7,7 @@ import org.leodreamer.sftcore.util.RLUtils;
 
 import com.gregtechceu.gtceu.integration.jade.GTElementHelper;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -27,6 +28,10 @@ import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.fluid.JadeFluidObject;
 import snownee.jade.api.ui.IElementHelper;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class PatternContainerProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
 
@@ -53,7 +58,7 @@ public class PatternContainerProvider implements IBlockComponentProvider, IServe
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-        CompoundTag tag = accessor.getServerData();
+        var tag = accessor.getServerData();
         if (!tag.contains(ITEM_PATTERNS)) {
             return;
         }

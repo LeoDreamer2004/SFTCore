@@ -4,6 +4,7 @@ import org.leodreamer.sftcore.integration.ae2.feature.IPatternClear;
 import org.leodreamer.sftcore.integration.ae2.feature.IPromptProvider;
 import org.leodreamer.sftcore.integration.ae2.item.MemoryCardUtils;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
@@ -16,7 +17,6 @@ import appeng.blockentity.crafting.PatternProviderBlockEntity;
 import appeng.blockentity.grid.AENetworkedBlockEntity;
 import appeng.helpers.patternprovider.PatternProviderLogic;
 import appeng.util.SettingsFrom;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,6 +26,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(PatternProviderBlockEntity.class)
 public abstract class PatternProviderBlockEntityMixin extends AENetworkedBlockEntity
     implements IPromptProvider {
@@ -50,13 +54,13 @@ public abstract class PatternProviderBlockEntityMixin extends AENetworkedBlockEn
 
     @Unique
     @Override
-    public @NotNull String sftcore$getPrompt() {
+    public String sftcore$getPrompt() {
         return this.sftcore$prompt;
     }
 
     @Unique
     @Override
-    public void sftcore$setPrompt(@NotNull String prompt) {
+    public void sftcore$setPrompt(String prompt) {
         this.sftcore$prompt = prompt;
         this.setChanged();
     }
@@ -75,7 +79,7 @@ public abstract class PatternProviderBlockEntityMixin extends AENetworkedBlockEn
 
     @Inject(method = "exportSettings", at = @At("HEAD"), remap = false, cancellable = true)
     public void cancelCutIfCutting(
-        SettingsFrom mode, DataComponentMap.Builder output, @Nullable Player player, CallbackInfo ci
+        SettingsFrom mode, DataComponentMap.Builder builder, @Nullable Player player, CallbackInfo ci
     ) {
         if (player == null || mode != SettingsFrom.MEMORY_CARD) {
             return;
@@ -88,7 +92,7 @@ public abstract class PatternProviderBlockEntityMixin extends AENetworkedBlockEn
 
     @Inject(method = "exportSettings", at = @At("TAIL"), remap = false)
     public void allowCutPattern(
-        SettingsFrom mode, DataComponentMap.Builder output, @Nullable Player player, CallbackInfo ci
+        SettingsFrom mode, DataComponentMap.Builder builder, @Nullable Player player, CallbackInfo ci
     ) {
         if (player == null || mode != SettingsFrom.MEMORY_CARD) {
             return;

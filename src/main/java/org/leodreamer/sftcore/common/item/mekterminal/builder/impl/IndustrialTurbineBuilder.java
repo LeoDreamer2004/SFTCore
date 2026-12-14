@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.common.item.mekterminal.builder.impl;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildDimensions;
 import org.leodreamer.sftcore.common.item.mekterminal.api.InventorySnapshot;
 import org.leodreamer.sftcore.common.item.mekterminal.api.PlacementCandidate;
@@ -10,7 +11,6 @@ import org.leodreamer.sftcore.common.item.mekterminal.builder.ISimpleRelativePos
 import org.leodreamer.sftcore.common.item.mekterminal.config.impl.IndustrialTurbineConfig;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
@@ -36,9 +36,9 @@ public final class IndustrialTurbineBuilder
 
     @Override
     public BuildDimensions dimensions(
-        CompoundTag terminalTag
+        MekTerminalData data
     ) {
-        var config = IndustrialTurbineConfig.resolve(terminalTag);
+        var config = IndustrialTurbineConfig.resolve(data);
         int width = config.getWidth();
 
         return new BuildDimensions(width, config.height.get(), width);
@@ -52,13 +52,13 @@ public final class IndustrialTurbineBuilder
 
     @Override
     public PlacementCandidate candidateForPart(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         Part part,
         RelativeBuildPos pos,
         InventorySnapshot inventory
     ) {
-        var config = IndustrialTurbineConfig.resolve(terminalTag);
-        var dimensions = dimensions(terminalTag);
+        var config = IndustrialTurbineConfig.resolve(data);
+        var dimensions = dimensions(data);
         int center = dimensions.width() / 2;
 
         int complexY = config.getComplexY();

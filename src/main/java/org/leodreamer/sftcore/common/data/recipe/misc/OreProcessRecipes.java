@@ -10,7 +10,10 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.data.recipes.RecipeOutput;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.HIGH_SIFTER_OUTPUT;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -23,6 +26,8 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.ORE_PROCE
  * "https://github.com/GregTech-Odyssey/GTOCore/blob/main/src/main/java/com/gtocore/data/recipe/generated/GTOOreRecipeHandler.java">GregTech
  * Odyssey</a>
  */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class OreProcessRecipes {
 
     public static void init(RecipeOutput provider) {
@@ -150,21 +155,23 @@ public class OreProcessRecipes {
             }
         }
 
-        if (property.getWashedIn().first() == null) {
+        var washedIn = property.getWashedIn();
+        var washingMaterial = washedIn.first();
+        if (washingMaterial == null) {
             return;
         }
 
         /// Bathing recipes
 
         var washingByproduct = property.getOreByProduct(3, material);
-        var washedInTuple = property.getWashedIn();
+        int washingAmount = washedIn.rightInt() * crushedAmount;
         // 5 macerate-bathing-thermal_centrifuge-macerate
         if (!crushedCentrifugedStack.isEmpty()) {
             var op5 = ORE_PROCESSING
                 .recipeBuilder(SFTCore.id("processor_5_" + material.getName()))
                 .circuitMeta(5)
                 .inputItems(tag)
-                .inputFluids(washedInTuple.first().getFluid(washedInTuple.rightInt() * crushedAmount))
+                .inputFluids(washingMaterial.getFluid(washingAmount))
                 .outputItems(dust, material, crushedAmount)
                 .chancedOutput(byproductStack, 1400)
                 .chancedOutput(dust, washingByproduct, property.getByProductMultiplier() * crushedAmount, 7000)
@@ -182,7 +189,7 @@ public class OreProcessRecipes {
             .recipeBuilder(SFTCore.id("processor_6_" + material.getName()))
             .circuitMeta(6)
             .inputItems(tag)
-            .inputFluids(washedInTuple.first().getFluid(washedInTuple.rightInt() * crushedAmount))
+            .inputFluids(washingMaterial.getFluid(washingAmount))
             .outputItems(dust, material, crushedAmount)
             .chancedOutput(byproductStack, 1400)
             .chancedOutput(dust, washingByproduct, property.getByProductMultiplier() * crushedAmount, 7000)
@@ -204,7 +211,7 @@ public class OreProcessRecipes {
                     .recipeBuilder(SFTCore.id("processor_7_" + material.getName()))
                     .circuitMeta(7)
                     .inputItems(tag)
-                    .inputFluids(washedInTuple.first().getFluid(washedInTuple.rightInt() * crushedAmount))
+                    .inputFluids(washingMaterial.getFluid(washingAmount))
                     .outputItems(dust, material, crushedAmount)
                     .chancedOutput(byproductStack, 1400)
                     .chancedOutput(
@@ -224,7 +231,7 @@ public class OreProcessRecipes {
                     .recipeBuilder(SFTCore.id("processor_7_" + material.getName()))
                     .circuitMeta(7)
                     .inputItems(tag)
-                    .inputFluids(washedInTuple.first().getFluid(washedInTuple.rightInt() * crushedAmount))
+                    .inputFluids(washingMaterial.getFluid(washingAmount))
                     .outputItems(dust, material, crushedAmount)
                     .chancedOutput(byproductStack, 1400)
                     .chancedOutput(

@@ -79,7 +79,7 @@ public abstract class PatternProviderLogicMixin implements IPatternClear {
      */
     @Overwrite
     public void exportSettings(DataComponentMap.Builder output) {
-        new MemoryCardPatternInventoryProxy(patternInventory, host.getBlockEntity().getLevel()).exportSettings(output);
+        new MemoryCardPatternInventoryProxy(patternInventory).exportSettings(output);
     }
 
     @Unique

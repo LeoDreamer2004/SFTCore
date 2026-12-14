@@ -4,6 +4,7 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
@@ -17,10 +18,11 @@ import mekanism.common.tags.MekanismTags;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import mekanism.generators.common.registries.GeneratorsChemicals;
 import net.neoforged.neoforge.common.Tags;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -29,6 +31,8 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.CHEMICAL_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.MEKANISM_NUCLEAR_REACTION_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.MEKANISM_PROCESSING_RECIPES;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class MekanismRecipes {
 
     public static void init(RecipeOutput provider) {
@@ -319,8 +323,8 @@ public final class MekanismRecipes {
             .save(provider);
     }
 
-    private static @NotNull BiConsumer<Object, Integer> bioFuel(RecipeOutput provider) {
-        AtomicInteger id = new AtomicInteger(0);
+    private static BiConsumer<Object, Integer> bioFuel(RecipeOutput provider) {
+        var id = new AtomicInteger(0);
 
         return (ingredient, amount) -> {
             id.getAndIncrement();

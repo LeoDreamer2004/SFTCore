@@ -193,12 +193,15 @@ final class PlatinumOverlay extends PonderElementBase implements PonderOverlayEl
     ) {
 
         void draw(PonderUI screen, GuiGraphics graphics, int number, int titleWidth, float maxHeight) {
-            var pose = graphics.pose();
-            pose.pushPose();
+            float available = (screen.width - titleWidth - 76f) / WIDTH;
+            if (available <= 0) {
+                return;
+            }
             int rows = Math.max(inputs.size(), outputs.size());
             int height = 24 + rows * 18;
-            float available = Math.min(1.08f, (screen.width - titleWidth - 76f) / WIDTH);
-            float scale = Math.min(available, Math.max(.75f, maxHeight / height));
+            float scale = Math.min(available, Math.clamp(maxHeight / height, .75f, 1.08f));
+            var pose = graphics.pose();
+            pose.pushPose();
             pose.translate(screen.width - WIDTH * scale - 8, 8, 0);
             pose.scale(scale, scale, 1);
             graphics.fill(0, 0, WIDTH, height, BACKGROUND);

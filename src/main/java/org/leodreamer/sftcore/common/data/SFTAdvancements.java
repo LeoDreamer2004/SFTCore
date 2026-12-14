@@ -16,17 +16,20 @@ import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 import com.tterrag.registrate.providers.RegistrateAdvancementProvider;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Stream;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class SFTAdvancements {
 
     public static final List<AdvancementHolder> ADVANCEMENTS = new ArrayList<>();
@@ -219,12 +222,7 @@ public final class SFTAdvancements {
             "Accel World",
             "Craft a world accelerator"
         )
-        .obtain(
-            Arrays.stream(GTMachines.WORLD_ACCELERATOR)
-                .filter(Objects::nonNull)
-                .map(MachineEntry::asItem)
-                .toList()
-        )
+        .obtain(registeredItems(GTMachines.WORLD_ACCELERATOR))
         .buildAndRegister();
 
     // MV
@@ -248,16 +246,12 @@ public final class SFTAdvancements {
             "Craft a transformer to step down/up your voltage"
         )
         .obtain(
-            Stream.of(
+            registeredItems(
                 GTMachines.TRANSFORMER,
                 GTMachines.HI_AMP_TRANSFORMER_2A,
                 GTMachines.HI_AMP_TRANSFORMER_4A,
                 GTMachines.POWER_TRANSFORMER
             )
-                .flatMap(Arrays::stream)
-                .filter(Objects::nonNull)
-                .map(MachineEntry::asItem)
-                .toList()
         )
         .buildAndRegister();
 
@@ -300,12 +294,7 @@ public final class SFTAdvancements {
             "Compact Power, Profound Impact",
             "Craft a super tank"
         )
-        .obtain(
-            Arrays.stream(GTMachines.SUPER_TANK)
-                .filter(Objects::nonNull)
-                .map(MachineEntry::asItem)
-                .toList()
-        )
+        .obtain(registeredItems(GTMachines.SUPER_TANK))
         .buildAndRegister();
 
     public static final AdvancementHolder SILICON_BOULE = SFTAdvancementBuilder.create("silicon_boule")
@@ -323,7 +312,7 @@ public final class SFTAdvancements {
     public static final AdvancementHolder BATHING_TO_COOL = SFTAdvancementBuilder.create("bathing_to_cool")
         .parent(ALUMINIUM)
         .display(
-            GTMaterials.DistilledWater.getFluid().getBucket(),
+            GTMaterials.DistilledWater.value().getBucket(),
             "Take a bath",
             "Cool down a hot ingot with bathing"
         )
@@ -390,7 +379,7 @@ public final class SFTAdvancements {
         .parent(STAINLESS_STEEL)
         .any()
         .display(
-            GTMaterials.Oil.getFluid().getBucket(),
+            GTMaterials.Oil.value().getBucket(),
             "Black Gold",
             "Mine endless oil with a drilling dig"
         )
@@ -890,6 +879,19 @@ public final class SFTAdvancements {
         )
         .obtain(GTItems.NAN_CERTIFICATE)
         .buildAndRegister();
+
+    // GT allocates a full tier array even for machines registered at only a few tiers.
+    private static List<Item> registeredItems(MachineEntry<?>[]... groups) {
+        var items = new ArrayList<Item>();
+        for (var tiers : groups) {
+            for (var machine : tiers) {
+                if (machine != null) {
+                    items.add(machine.asItem());
+                }
+            }
+        }
+        return items;
+    }
 
     public static void init(RegistrateAdvancementProvider provider) {
         ADVANCEMENTS.forEach(provider);

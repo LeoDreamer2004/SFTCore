@@ -11,6 +11,7 @@ import net.minecraft.server.packs.resources.IoSupplier;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -26,7 +27,7 @@ public class StaticPackResourcesMixin {
     @WrapMethod(
         method = "getResource(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/server/packs/resources/IoSupplier;"
     )
-    private IoSupplier<InputStream> sftcore$cacheResource(
+    private @Nullable IoSupplier<InputStream> sftcore$cacheResource(
         PackType type, ResourceLocation id, Operation<IoSupplier<InputStream>> original
     ) {
         return sftcore$cache.resource(type, id, () -> original.call(type, id));

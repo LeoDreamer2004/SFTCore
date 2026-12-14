@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.integration.ponder.scene.gregtech.iv;
 
+import org.leodreamer.sftcore.integration.ponder.api.ae2.PonderProcessingPattern;
 import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderGTRecipePanel;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -14,8 +15,6 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
-import appeng.api.crafting.PatternDetailsHelper;
-import appeng.api.stacks.GenericStack;
 import brachy.modularui.drawable.progress.ProgressDrawable;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.value.DoubleValue;
@@ -26,7 +25,6 @@ import net.createmod.ponder.api.level.PonderLevel;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntSupplier;
 
@@ -105,10 +103,7 @@ record AssemblyLineRecipe(List<ItemStack> items, List<FluidStack> fluids, ItemSt
     }
 
     ItemStack encode() {
-        var inputs = new ArrayList<GenericStack>();
-        items.forEach(item -> inputs.add(GenericStack.fromItemStack(item)));
-        fluids.forEach(fluid -> inputs.add(GenericStack.fromFluidStack(fluid)));
-        return PatternDetailsHelper.encodeProcessingPattern(inputs, List.of(GenericStack.fromItemStack(result)));
+        return PonderProcessingPattern.encode(items, fluids, result);
     }
 
     void load(PonderLevel level, boolean swapFirstPair) {

@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.stage;
 
 import org.leodreamer.sftcore.SFTCore;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,11 +18,14 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @EventBusSubscriber(modid = SFTCore.MOD_ID)
 public final class PlayerStages {
 
@@ -106,7 +110,6 @@ public final class PlayerStages {
         );
 
         @Override
-        @NotNull
         public Type<Snapshot> type() {
             return TYPE;
         }

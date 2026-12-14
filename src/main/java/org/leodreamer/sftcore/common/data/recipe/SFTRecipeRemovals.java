@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.common.data.recipe;
 
+import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.recipe.remove.RecipeRemoval;
 
 import com.gregtechceu.gtceu.api.GTValues;
@@ -8,6 +9,10 @@ import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 
 import appeng.core.definitions.AEItems;
@@ -17,13 +22,26 @@ import mekanism.common.registries.MekanismBlocks;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import net.pedroksl.advanced_ae.common.definitions.AAEBlocks;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 import static org.leodreamer.sftcore.integration.IntegrateMods.*;
 import static org.leodreamer.sftcore.util.RLUtils.getItemById;
 
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class SFTRecipeRemovals {
 
-    public static void init(RecipeRemoval registry) {
-        var ITEMS = new ItemLike[] {
+    private static final RecipeRemoval RULES = createRules();
+
+    private SFTRecipeRemovals() {}
+
+    public static boolean shouldRemove(ResourceLocation id, Recipe<?> recipe, HolderLookup.Provider registries) {
+        return !SFTCore.MOD_ID.equals(id.getNamespace()) && RULES.test(id, recipe, registries);
+    }
+
+    private static RecipeRemoval createRules() {
+        var registry = new RecipeRemoval();
+        var outputs = new ItemLike[] {
             GTMachines.HULL[GTValues.LV].asItem(),
             GTMachines.CLEANING_MAINTENANCE_HATCH.asItem(),
             GTAEMachines.ME_PATTERN_BUFFER.asItem(),
@@ -40,13 +58,13 @@ public final class SFTRecipeRemovals {
             GeneratorsBlocks.TURBINE_CASING,
             getItemById(TORCHERINO, "torcherino")
         };
-        for (var item : ITEMS) {
+        for (var item : outputs) {
             registry.output(item);
         }
 
         registry.input(GTItems.NAN_CERTIFICATE);
 
-        var AAE_ITEMS = new ItemLike[] {
+        var advancedAEOutputs = new ItemLike[] {
             AEItems.FLUIX_CRYSTAL,
             MEGAItems.SKY_STEEL_INGOT,
             AEItems.CERTUS_QUARTZ_CRYSTAL,
@@ -58,8 +76,9 @@ public final class SFTRecipeRemovals {
             AAEBlocks.REACTION_CHAMBER
         };
 
-        for (var item : AAE_ITEMS) {
+        for (var item : advancedAEOutputs) {
             registry.output(AAE, item);
         }
+        return registry;
     }
 }

@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.mekterminal.builder.impl;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildContext;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildDimensions;
 import org.leodreamer.sftcore.common.item.mekterminal.api.PlacementCandidate;
@@ -10,7 +11,6 @@ import org.leodreamer.sftcore.common.item.mekterminal.builder.IControllerRelativ
 import org.leodreamer.sftcore.common.item.mekterminal.builder.IPatternShapedBuilder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
@@ -106,14 +106,14 @@ public class FusionReactorBuilder
     @Override
     public RelativeBuildPos controllerInDimension(
         BuildContext ctx,
-        CompoundTag terminalTag,
+        MekTerminalData data,
         BuildDimensions dimensions
     ) {
         return CONTROLLER;
     }
 
     @Override
-    public Pattern pattern(CompoundTag terminalTag) {
+    public Pattern pattern(MekTerminalData data) {
         return PATTERN;
     }
 }

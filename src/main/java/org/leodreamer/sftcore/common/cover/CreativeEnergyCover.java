@@ -31,25 +31,16 @@ public class CreativeEnergyCover extends CoverBehavior {
         return SFTTooltipsBuilder.of().creativeOnly();
     }
 
+    private static final int BUFFER_TICKS = 64;
+
+    @Nullable
     private TickableSubscription subscription;
 
     @SaveField
-    private long energyPerTick;
-
-    @SaveField
-    private int tier;
-
-    @SaveField
-    private int amperage;
-
-    @SaveField
-    private long machineMaxEnergy;
+    private long energyPerTick = GTValues.VEX[GTValues.LV];
 
     public CreativeEnergyCover(CoverDefinition definition, ICoverable coverHolder, Direction attachedSide) {
         super(definition, coverHolder, attachedSide);
-        this.tier = GTValues.LV;
-        this.amperage = 1;
-        this.energyPerTick = GTValues.VEX[tier] * amperage;
     }
 
     @Override
@@ -58,20 +49,10 @@ public class CreativeEnergyCover extends CoverBehavior {
             return false;
         }
         var machine = getMachine();
-        if (
-            machine instanceof TieredEnergyMachine tieredEnergyMachine &&
-                tieredEnergyMachine.energyContainer.getHandlerIO() == IO.IN
-        ) {
-            var covers = tieredEnergyMachine.getCoverContainer().getCovers();
-            for (var cover : covers) {
-                if (cover instanceof CreativeEnergyCover) {
-                    return false;
-                }
-            }
-            return true;
-        } else {
+        if (!(machine instanceof TieredEnergyMachine tiered) || tiered.energyContainer.getHandlerIO() != IO.IN) {
             return false;
         }
+        return tiered.getCoverContainer().getCovers().stream().noneMatch(CreativeEnergyCover.class::isInstance);
     }
 
     @Override
@@ -94,9 +75,7 @@ public class CreativeEnergyCover extends CoverBehavior {
         super.onAttached(itemStack, player);
         var machine = getMachine();
         if (machine instanceof TieredEnergyMachine tieredEnergyMachine) {
-            this.tier = tieredEnergyMachine.getTier();
-            this.energyPerTick = GTValues.VEX[this.tier] * amperage;
-            this.machineMaxEnergy = GTValues.VEX[tieredEnergyMachine.getTier()] << 6;
+            energyPerTick = GTValues.VEX[tieredEnergyMachine.getTier()];
         }
         updateCoverSub();
     }
@@ -107,12 +86,12 @@ public class CreativeEnergyCover extends CoverBehavior {
 
     private void updateEnergy() {
         var energyContainer = getEnergyContainer(coverHolder.getLevel(), coverHolder.getBlockPos(), attachedSide);
-        if (energyContainer != null) {
-            var changeStored = Math.min(this.machineMaxEnergy - energyContainer.getEnergyStored(), this.energyPerTick);
-            if (changeStored <= 0) {
-                return;
-            }
-            energyContainer.addEnergy(changeStored);
+        if (energyContainer == null) {
+            return;
+        }
+        long remaining = energyPerTick * BUFFER_TICKS - energyContainer.getEnergyStored();
+        if (remaining > 0) {
+            energyContainer.addEnergy(Math.min(remaining, energyPerTick));
         }
     }
 

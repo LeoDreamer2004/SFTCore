@@ -24,7 +24,7 @@ public abstract class JEIVanillaPluginMixin {
         )
     )
     private List<IJeiAnvilRecipe> sftcore$skipAnvilRecipes(
-        IVanillaRecipeFactory recipeFactory, IIngredientManager ingredientManager
+        IVanillaRecipeFactory vanillaRecipeFactory, IIngredientManager ingredientManager
     ) {
         return List.of();
     }
@@ -37,7 +37,7 @@ public abstract class JEIVanillaPluginMixin {
         )
     )
     private List<IJeiGrindstoneRecipe> sftcore$skipGrindstoneRecipes(
-        IIngredientManager ingredientManager, IPlatformRecipeHelper recipeHelper
+        IIngredientManager ingredientManager, IPlatformRecipeHelper platformHelper
     ) {
         return List.of();
     }

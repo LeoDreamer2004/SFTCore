@@ -1,7 +1,6 @@
 package org.leodreamer.sftcore.api.wireless.energy;
 
 import org.leodreamer.sftcore.api.wireless.WirelessStats;
-import org.leodreamer.sftcore.common.config.WirelessConfig;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
@@ -17,6 +16,7 @@ import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.math.BigInteger;
+import java.util.function.BooleanSupplier;
 import java.util.function.LongUnaryOperator;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -24,6 +24,16 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public final class WirelessEnergyContainer {
+
+    private static BooleanSupplier rateLimitEnabled = () -> true;
+
+    public static void configureRateLimit(BooleanSupplier enabled) {
+        rateLimitEnabled = enabled;
+    }
+
+    public static boolean isRateLimitEnabled() {
+        return rateLimitEnabled.getAsBoolean();
+    }
 
     private final Runnable markDirty;
 
@@ -98,8 +108,7 @@ public final class WirelessEnergyContainer {
         if (amount <= 0) {
             return 0;
         }
-        return WirelessConfig.INSTANCE.isWirelessRateEnable ?
-            rate.min(BigInteger.valueOf(amount)).longValueExact() : amount;
+        return isRateLimitEnabled() ? rate.min(BigInteger.valueOf(amount)).longValueExact() : amount;
     }
 
     public void bind(GlobalPos pos, BigInteger rate) {

@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.integration.ae2.gui.ScrollPreservingGrid;
 import com.gregtechceu.gtceu.integration.ae2.machine.feature.IGridConnectedMachine;
 import com.gregtechceu.gtceu.integration.ae2.utils.KeyStorage;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
@@ -22,6 +23,10 @@ import brachy.modularui.widgets.layout.Flow;
 import java.util.List;
 import java.util.function.BiFunction;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class MEOutputUI {
 
     private MEOutputUI() {}
@@ -59,8 +64,8 @@ public final class MEOutputUI {
                     new ScrollPreservingGrid(savedScroll)
                         .size(167, 67)
                         .scrollable(new VerticalScrollData())
-                        .gridOfSizeWidth(list.size(), 1, (x, y, index) -> {
-                            return Flow.row().coverChildrenHeight()
+                        .gridOfSizeWidth(
+                            list.size(), 1, (x, y, index) -> Flow.row().coverChildrenHeight()
                                 .child(icon.apply(list, index))
                                 .child(
                                     Text.dynamic(() -> {
@@ -70,8 +75,8 @@ public final class MEOutputUI {
                                             .append(CommonComponents.SPACE)
                                             .append(entry.what().getDisplayName());
                                     }).asWidget().width(140).marginLeft(3)
-                                );
-                        })
+                                )
+                        )
                 );
                 return col;
             });

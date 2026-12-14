@@ -8,7 +8,6 @@ import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.server.level.ServerLevel;
 
-import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,7 +17,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public class WirelessGridHolder extends MachineTrait {
 
-    @Getter
     @Setter
     @Nullable
     private WirelessGrid grid;

@@ -44,13 +44,14 @@ public class CompressionServiceMixin {
         at = @At(value = "INVOKE", target = "Ljava/util/List;iterator()Ljava/util/Iterator;")
     )
     private static Iterator<CraftingRecipe> sftcore$findReverseCandidates(
-        List<CraftingRecipe> candidates, Operation<Iterator<CraftingRecipe>> original,
-        CraftingRecipe recipe, List<CraftingRecipe> recipes, List<CompressionOverride> overrides, RegistryAccess access
+        List<CraftingRecipe> source, Operation<Iterator<CraftingRecipe>> original,
+        CraftingRecipe recipe, List<CraftingRecipe> candidates, List<CompressionOverride> overrides,
+        RegistryAccess access
     ) {
         if (sftcore$reverseRecipes == null) {
-            return original.call(candidates);
+            return original.call(source);
         }
-        var index = sftcore$reverseRecipes.computeIfAbsent(candidates, CompressionServiceMixin::sftcore$indexInputs);
+        var index = sftcore$reverseRecipes.computeIfAbsent(source, CompressionServiceMixin::sftcore$indexInputs);
         var output = recipe.getResultItem(access).getItem();
         return index.getOrDefault(output, List.of()).iterator();
     }

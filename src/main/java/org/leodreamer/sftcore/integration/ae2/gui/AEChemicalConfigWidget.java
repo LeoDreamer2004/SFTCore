@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.integration.ae2.gui.AEConfigSyncHandler;
 import com.gregtechceu.gtceu.integration.ae2.gui.AEGuiHelper;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -29,12 +30,15 @@ import com.mojang.blaze3d.platform.InputConstants;
 import mekanism.api.chemical.ChemicalStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * Copy version for chemical from {@link com.gregtechceu.gtceu.integration.ae2.gui.AEConfigWidget}
  */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class AEChemicalConfigWidget extends Widget<AEChemicalConfigWidget>
     implements Interactable, GhostIngredientSlot<ChemicalStack> {
 
@@ -86,7 +90,7 @@ public class AEChemicalConfigWidget extends Widget<AEChemicalConfigWidget>
         amountField = new TextFieldWidget() {
 
             @Override
-            public @NotNull Interactable.Result onKeyPressed(int keyCode, int scanCode, int modifiers) {
+            public Interactable.Result onKeyPressed(int keyCode, int scanCode, int modifiers) {
                 if (
                     isFocused() && (keyCode == InputConstants.KEY_RETURN ||
                         keyCode == InputConstants.KEY_NUMPADENTER)
@@ -258,7 +262,7 @@ public class AEChemicalConfigWidget extends Widget<AEChemicalConfigWidget>
     }
 
     @Override
-    public @NotNull Result onMousePressed(int button) {
+    public Result onMousePressed(int button) {
         double localX = getContext().getMouseX();
         double localY = getContext().getMouseY();
 

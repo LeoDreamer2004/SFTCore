@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.mixin.jei;
 
-import com.llamalad7.mixinextras.injector.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import mekanism.client.recipe_viewer.jei.MekanismJEI;
@@ -27,9 +27,9 @@ public abstract class MekanismPluginMixin {
         )
     )
     private boolean sftcore$skipSmeltingRecipes(
-        IRecipeRegistration registration, IRecipeViewerRecipeType<?> type, IMekanismRecipeTypeProvider<?, ?, ?> provider
+        IRecipeRegistration registry, IRecipeViewerRecipeType<?> recipeType, IMekanismRecipeTypeProvider<?, ?, ?> type
     ) {
-        return type != RecipeViewerRecipeType.SMELTING;
+        return recipeType != RecipeViewerRecipeType.SMELTING;
     }
 
     @WrapOperation(
@@ -46,7 +46,7 @@ public abstract class MekanismPluginMixin {
             .filter(category -> !category.getRecipeType().getUid().equals(RecipeViewerRecipeType.SMELTING.id()))
             .toArray(IRecipeCategory[]::new);
         if (retained.length != 0) {
-            original.call(registration, (Object) retained);
+            original.call(registration, retained);
         }
     }
 

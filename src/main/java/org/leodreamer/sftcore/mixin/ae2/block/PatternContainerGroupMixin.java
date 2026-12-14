@@ -1,76 +1,35 @@
 package org.leodreamer.sftcore.mixin.ae2.block;
 
-import org.leodreamer.sftcore.integration.ae2.feature.HackyContainerGroupProxy;
-import org.leodreamer.sftcore.util.GTMachineUtils;
+import org.leodreamer.sftcore.integration.ae2.logic.GTMachineTarget;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
 import appeng.api.implementations.blockentities.PatternContainerGroup;
-import appeng.api.stacks.AEItemKey;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.List;
+import javax.annotation.ParametersAreNonnullByDefault;
 
-@Mixin(PatternContainerGroup.class)
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
+@Mixin(value = PatternContainerGroup.class, remap = false)
 public abstract class PatternContainerGroupMixin {
 
-    @Shadow(remap = false)
-    public abstract List<Component> tooltip();
-
-    @Inject(method = "fromMachine", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "fromMachine", at = @At("HEAD"), cancellable = true)
     private static void createGroupForGTMachine(
-        Level level,
-        BlockPos pos,
-        Direction side,
-        CallbackInfoReturnable<PatternContainerGroup> cir
+        Level level, BlockPos pos, Direction side, CallbackInfoReturnable<PatternContainerGroup> cir
     ) {
         var machine = MetaMachine.getMachine(level, pos);
-        if (machine == null) {
-            return;
+        if (machine != null && machine.getTrait(ProgrammableCircuitSlotTrait.class) != null) {
+            cir.setReturnValue(GTMachineTarget.of(machine).terminalGroup());
         }
-        int circuit = -1;
-        var circuitSlot = machine.getTrait(ProgrammableCircuitSlotTrait.class);
-        if (circuitSlot != null) {
-            circuit = circuitSlot.isEnabled() ? circuitSlot.getCurrentCircuit() : 0;
-        }
-        if (circuit < 0) {
-            return;
-        }
-        String desc = machine.getDefinition().getDescriptionId();
-
-        if (GTMachineUtils.isIngredientIOPort(machine)) {
-            var iController = GTMachineUtils.tryGetController(machine);
-            if (iController != null) {
-                var controller = iController.getDefinition();
-                var cpos = iController.getBlockPos();
-                var group = new PatternContainerGroup(
-                    AEItemKey.of(controller.asStack()),
-                    Component.translatable(controller.getDescriptionId()), List.of()
-                );
-                group = HackyContainerGroupProxy.of(group)
-                    .setBlockPos(cpos)
-                    .setCircuit(circuit)
-                    .recordPartFrom(Component.translatable(desc))
-                    .get();
-                cir.setReturnValue(group);
-                return;
-            }
-        }
-
-        var group = new PatternContainerGroup(
-            AEItemKey.of(machine.getDefinition().asStack()), Component.translatable(desc), List.of()
-        );
-        group = HackyContainerGroupProxy.of(group).setBlockPos(pos).setCircuit(circuit).get();
-        cir.setReturnValue(group);
     }
 }

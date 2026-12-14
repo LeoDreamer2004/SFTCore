@@ -46,7 +46,7 @@ public abstract class RecipeRunnerMixin {
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void sftcore$attachCache(
-        GTRecipe recipe, IO io, boolean tick, IRecipeCapabilityHolder holder,
+        GTRecipe recipe, IO io, boolean isTick, IRecipeCapabilityHolder holder,
         Map<RecipeCapability<?>, Object2IntMap<?>> chanceCaches, boolean simulated, CallbackInfo ci
     ) {
         if (holder instanceof IRecipeHandlerCache cached) {
@@ -67,7 +67,7 @@ public abstract class RecipeRunnerMixin {
         )
     )
     private boolean sftcore$skipCachedGroupBuilding(
-        RecipeHandlerGroup group, RecipeHandlerList handler, Map<RecipeHandlerGroup, List<RecipeHandlerList>> groups
+        RecipeHandlerGroup key, RecipeHandlerList handler, Map<RecipeHandlerGroup, List<RecipeHandlerList>> map
     ) {
         return sftcore$handlerCache == null;
     }

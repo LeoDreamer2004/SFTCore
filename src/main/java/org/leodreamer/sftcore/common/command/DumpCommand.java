@@ -6,6 +6,7 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.util.RLUtils;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -34,7 +35,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import lombok.Getter;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.fluids.FluidStack;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -43,6 +43,10 @@ import java.nio.file.Files;
 import java.util.*;
 import java.util.stream.Stream;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class DumpCommand {
 
@@ -222,7 +226,7 @@ public class DumpCommand {
         BoundingBox box
     ) throws CommandSyntaxException {
         var aliases = new LinkedHashMap<ResourceLocation, Character>();
-        char[][][] blocks = new char[box.getXSpan()][box.getYSpan()][box.getZSpan()];
+        var blocks = new char[box.getXSpan()][box.getYSpan()][box.getZSpan()];
 
         // create an empty block array
         for (int x = 0; x < box.getXSpan(); x++) {
@@ -394,19 +398,19 @@ public class DumpCommand {
 
         private static final Map<UUID, SelectedArea> AREA_MAP = new HashMap<>();
 
-        public static void setSelectedPos1(@NotNull Player player, BlockPos pos) {
+        public static void setSelectedPos1(Player player, BlockPos pos) {
             var area = getOrCreate(player);
             area.updateDimension(player);
             area.pos1 = pos.immutable();
         }
 
-        public static void setSelectedPos2(@NotNull Player player, BlockPos pos) {
+        public static void setSelectedPos2(Player player, BlockPos pos) {
             var area = getOrCreate(player);
             area.updateDimension(player);
             area.pos2 = pos.immutable();
         }
 
-        public static Optional<SelectedArea> getCompleteSelectedArea(@NotNull Player player) {
+        public static Optional<SelectedArea> getCompleteSelectedArea(Player player) {
             var area = AREA_MAP.get(player.getUUID());
             if (area == null || !area.isComplete() || !area.isInDimension(player.level())) {
                 return Optional.empty();

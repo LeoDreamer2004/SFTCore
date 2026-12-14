@@ -1,7 +1,8 @@
 package org.leodreamer.sftcore.mixin.gregtech.machine;
 
-import org.leodreamer.sftcore.api.feature.IWirelessAEMachine;
 import org.leodreamer.sftcore.common.machine.trait.WirelessGridHolder;
+import org.leodreamer.sftcore.integration.ae2.feature.IWirelessAEMachine;
+import org.leodreamer.sftcore.integration.ae2.logic.WirelessGrid;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -10,6 +11,7 @@ import com.gregtechceu.gtceu.integration.ae2.machine.MEHatchPartMachine;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -36,7 +38,7 @@ public abstract class MEHatchPartMachineMixin extends FluidHatchPartMachine impl
     }
 
     @Override
-    public WirelessGridHolder sftcore$getWirelessHolder() {
-        return sftcore$wirelessHolder;
+    public void sftcore$setWirelessGrid(@Nullable WirelessGrid grid) {
+        sftcore$wirelessHolder.setGrid(grid);
     }
 }

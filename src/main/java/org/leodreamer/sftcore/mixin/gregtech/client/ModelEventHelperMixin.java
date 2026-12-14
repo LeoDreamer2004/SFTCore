@@ -58,7 +58,9 @@ public abstract class ModelEventHelperMixin {
     }
 
     @Inject(method = "markTextureUsedForModel", at = @At("TAIL"))
-    private static void sftcore$invalidateDependencies(ResourceLocation id, Material material, CallbackInfo ci) {
+    private static void sftcore$invalidateDependencies(
+        ResourceLocation modelLocation, Material material, CallbackInfo ci
+    ) {
         CtmModelReplacer.invalidate();
     }
 }

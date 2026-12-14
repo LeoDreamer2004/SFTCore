@@ -55,7 +55,8 @@ public final class KineticPartHelper {
             return 0.0F;
         }
 
-        if (!hasShaftConnection(from.getLevel(), from.getBlockPos(), direction)) {
+        var level = from.getLevel();
+        if (level == null || !hasShaftConnection(level, from.getBlockPos(), direction)) {
             return 0.0F;
         }
 
@@ -182,7 +183,7 @@ public final class KineticPartHelper {
             return false;
         }
 
-        Long networkId = ((IKineticNetwork) network).sftcore$getId();
+        var networkId = ((IKineticNetwork) network).sftcore$getId();
         var sourceKinetic = getKineticBlockEntity(level, sourcePos);
         return sourceKinetic != null &&
             sourceKinetic.hasNetwork() &&

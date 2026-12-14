@@ -9,6 +9,7 @@ import org.leodreamer.sftcore.util.RLUtils;
 import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 
@@ -22,6 +23,10 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.Map;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 @EventBusSubscriber(modid = SFTCore.MOD_ID)
 public class MixinTooltips {
@@ -51,6 +56,9 @@ public class MixinTooltips {
 
     @RegisterLanguage("Divide the pattern by %d")
     public static final String DIVIDE_PATTERN = "sftcore.mixin.ae2.pattern_encoding.divide_pattern";
+
+    @RegisterLanguage("C")
+    public static final String VIRTUAL_CATALYSTS_BUTTON = "sftcore.mixin.ae2.pattern_encoding.virtual_catalysts_button";
 
     @RegisterLanguage("Virtual catalysts enabled")
     public static final String VIRTUAL_CATALYSTS_ON = "sftcore.mixin.ae2.pattern_encoding.virtual_catalysts_enabled";
@@ -85,7 +93,7 @@ public class MixinTooltips {
     @RegisterLanguage("Also available in the void")
     public static final String AVAILABLE_IN_VOID = "sftcore.mixin.gtceu.condition.demension.available_in_void";
 
-    @RegisterLanguage("Select Target: %d, %d, %d")
+    @RegisterLanguage("Select Target: %1$d, %2$d, %3$d")
     public static final String WIRELESS_SELECTED = "sftcore.mixin.extended_ae.wireless_connector.selected";
 
     @RegisterLanguage("The machine is connected successfully.")

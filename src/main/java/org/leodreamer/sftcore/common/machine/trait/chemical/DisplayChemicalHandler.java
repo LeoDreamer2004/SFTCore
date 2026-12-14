@@ -48,7 +48,7 @@ public class DisplayChemicalHandler implements IChemicalHandler {
 
     @Override
     public long getChemicalTankCapacity(int tank) {
-        ChemicalStack stack = getChemicalInTank(tank);
+        var stack = getChemicalInTank(tank);
         return stack.isEmpty() ? 1 : Math.max(1, stack.getAmount());
     }
 

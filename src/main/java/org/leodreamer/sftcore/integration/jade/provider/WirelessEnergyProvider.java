@@ -10,6 +10,7 @@ import org.leodreamer.sftcore.util.TeamUtils;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -24,6 +25,10 @@ import snownee.jade.api.config.IPluginConfig;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class WirelessEnergyProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
 
@@ -40,7 +45,7 @@ public class WirelessEnergyProvider implements IBlockComponentProvider, IServerD
 
     private static final String ENERGY = "wireless_energy_stored";
 
-    @RegisterLanguage("Total Energy: %s EU (%s A %s§r)")
+    @RegisterLanguage("Total Energy: %1$s EU (%2$s A %3$s§r)")
     private static final String TOOLTIP_ENERGY = "config.jade.plugin_sftcore.wireless_energy_hatch_provider.tooltip.1";
 
     @RegisterLanguage("The Wireless Energy Receiver unbind!")

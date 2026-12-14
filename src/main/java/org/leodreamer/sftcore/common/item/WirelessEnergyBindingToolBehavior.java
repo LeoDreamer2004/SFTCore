@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
 import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
-import org.leodreamer.sftcore.common.config.WirelessConfig;
 
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -27,7 +26,7 @@ public class WirelessEnergyBindingToolBehavior implements IInteractionItem {
         var level = context.getLevel();
         if (
             !(level instanceof ServerLevel serverLevel) || player == null ||
-                !WirelessConfig.INSTANCE.isWirelessRateEnable
+                !WirelessEnergyContainer.isRateLimitEnabled()
         ) {
             return InteractionResult.PASS;
         }

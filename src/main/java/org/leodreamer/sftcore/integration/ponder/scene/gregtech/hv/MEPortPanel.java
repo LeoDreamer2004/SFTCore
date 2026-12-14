@@ -66,7 +66,7 @@ final class MEPortPanel {
                     graphics.renderItem(dust, x + 1, y + 1);
                 }
                 if (showAmount) {
-                    AEGuiHelper.drawAmountOverlay(graphics, count * (fluid ? 1000 : 6), x + 1, y + 1);
+                    AEGuiHelper.drawAmountOverlay(graphics, count * (fluid ? 1000L : 6L), x + 1, y + 1);
                 }
             });
     }

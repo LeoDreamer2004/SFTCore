@@ -157,8 +157,12 @@ public final class PonderPowerLine {
         double speed = length * (factor - 1) / (Math.pow(factor, PULSE_TICKS) - 1);
         var motion = Vec3.atLowerCornerOf(direction.getNormal()).scale(speed);
         return (world, x, y, z) -> {
+            var level = Minecraft.getInstance().level;
+            if (level == null) {
+                return;
+            }
             var spark = CatnipClientServices.CLIENT_HOOKS.createParticleFromData(
-                ParticleTypes.ELECTRIC_SPARK, Minecraft.getInstance().level, x, y, z, 0, 0, 0
+                ParticleTypes.ELECTRIC_SPARK, level, x, y, z, 0, 0, 0
             );
             if (spark != null) {
                 spark.setParticleSpeed(motion.x, motion.y, motion.z);

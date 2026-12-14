@@ -5,19 +5,23 @@ import org.leodreamer.sftcore.integration.ae2.feature.IPromptProviderMenu;
 import org.leodreamer.sftcore.integration.ae2.sync.PromptSyncPacket;
 import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 
 import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import appeng.menu.AEBaseMenu;
 import appeng.menu.implementations.PatternProviderMenu;
-import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(PatternProviderMenu.class)
 public class PatternProviderMenuMixin extends AEBaseMenu implements IPromptProviderMenu {
 
@@ -60,7 +64,7 @@ public class PatternProviderMenuMixin extends AEBaseMenu implements IPromptProvi
 
     @Unique
     @Override
-    public @NotNull String sftcore$getPrompt() {
+    public String sftcore$getPrompt() {
         var prompt = sftcore$provider.sftcore$getPrompt();
         if (isClientSide()) {
             sendClientAction(SYNC_PROMPT);
@@ -72,7 +76,7 @@ public class PatternProviderMenuMixin extends AEBaseMenu implements IPromptProvi
 
     @Unique
     @Override
-    public void sftcore$setPrompt(@NotNull String prompt) {
+    public void sftcore$setPrompt(String prompt) {
         if (isClientSide()) {
             sendClientAction(SET_PROMPT, prompt);
         } else {

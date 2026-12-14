@@ -168,7 +168,7 @@ public class NotifiableChemicalTank extends NotifiableRecipeHandlerTrait<Chemica
     public boolean isEmpty() {
         if (isEmpty == null) {
             isEmpty = true;
-            for (SimpleChemicalTank tank : storages) {
+            for (var tank : storages) {
                 if (!tank.getStack().isEmpty()) {
                     isEmpty = false;
                     break;

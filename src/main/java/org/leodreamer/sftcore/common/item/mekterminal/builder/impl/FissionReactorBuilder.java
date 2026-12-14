@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item.mekterminal.builder.impl;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.*;
 import org.leodreamer.sftcore.common.item.mekterminal.builder.ICubeShapedBuilder;
 import org.leodreamer.sftcore.common.item.mekterminal.builder.ISimpleRelativePosition;
@@ -9,7 +10,6 @@ import org.leodreamer.sftcore.common.item.mekterminal.config.impl.FissionReactor
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,8 +37,8 @@ public class FissionReactorBuilder implements ISimpleRelativePosition, ICubeShap
     }
 
     @Override
-    public BuildDimensions dimensions(CompoundTag terminalTag) {
-        var config = FissionReactorConfig.resolve(terminalTag);
+    public BuildDimensions dimensions(MekTerminalData data) {
+        var config = FissionReactorConfig.resolve(data);
         return new BuildDimensions(
             config.width.get(),
             config.height.get(),
@@ -47,7 +47,7 @@ public class FissionReactorBuilder implements ISimpleRelativePosition, ICubeShap
     }
 
     @Override
-    public Iterable<RelativeBuildPos> positions(CompoundTag terminalTag, BuildDimensions dimensions) {
+    public Iterable<RelativeBuildPos> positions(MekTerminalData data, BuildDimensions dimensions) {
         // tricky override to skip inner
         var positions = new ArrayList<RelativeBuildPos>(dimensions.surface());
 
@@ -76,7 +76,7 @@ public class FissionReactorBuilder implements ISimpleRelativePosition, ICubeShap
 
     @Override
     public PlacementCandidate candidateForPart(
-        CompoundTag terminalTag,
+        MekTerminalData data,
         Part part,
         RelativeBuildPos pos,
         InventorySnapshot inventory
@@ -94,12 +94,12 @@ public class FissionReactorBuilder implements ISimpleRelativePosition, ICubeShap
     }
 
     @Override
-    public BuildPlan createPlan(BuildContext ctx, CompoundTag terminalTag) {
-        var plan = ISimpleRelativePosition.super.createPlan(ctx, terminalTag);
+    public BuildPlan createPlan(BuildContext ctx, MekTerminalData data) {
+        var plan = ISimpleRelativePosition.super.createPlan(ctx, data);
 
         // The inner positions are skipped, so use our own methods here to add fuel and rods
-        var dimensions = dimensions(terminalTag);
-        var origin = origin(ctx, terminalTag, dimensions);
+        var dimensions = dimensions(data);
+        var origin = origin(ctx, data, dimensions);
         var inventory = InventorySnapshot.of(ctx.player());
 
         addFuelColumns(ctx, plan, origin, dimensions, inventory);
@@ -195,9 +195,9 @@ public class FissionReactorBuilder implements ISimpleRelativePosition, ICubeShap
     }
 
     @Override
-    public Map<BlockPos, BlockState> previewStates(CompoundTag terminalTag) {
-        var dimensions = dimensions(terminalTag);
-        var result = ISimpleRelativePosition.super.previewStates(terminalTag);
+    public Map<BlockPos, BlockState> previewStates(MekTerminalData data) {
+        var dimensions = dimensions(data);
+        var result = ISimpleRelativePosition.super.previewStates(data);
 
         int maxFuelHeight = dimensions.height() - 3;
 

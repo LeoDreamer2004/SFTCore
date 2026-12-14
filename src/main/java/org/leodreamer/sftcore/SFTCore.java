@@ -12,6 +12,7 @@ import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 
 import appeng.api.crafting.PatternDetailsHelper;
@@ -27,6 +28,10 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mod(SFTCore.MOD_ID)
 public class SFTCore {
 

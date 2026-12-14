@@ -14,13 +14,14 @@ import dev.ftb.mods.ftbquests.api.FTBQuestsAPI;
 import lombok.Getter;
 
 import java.util.List;
+import java.util.Objects;
 
 public enum PlayerStage {
 
     // NOTE: HARD ENCODED QUEST IDS HERE!
-    PRIMITIVE(0, Component.translatable(Labels.PRIMITIVE), ChatFormatting.GRAY.getColor()),
-    MECHANICAL(0x64641E26FB2F5FBEL, Component.translatable(Labels.MECHANICAL), ChatFormatting.GOLD.getColor()),
-    STEEL(0x1616D90F0C49097DL, Component.translatable(Labels.STEEL), ChatFormatting.GRAY.getColor()),
+    PRIMITIVE(0, Component.translatable(Labels.PRIMITIVE), ChatFormatting.GRAY),
+    MECHANICAL(0x64641E26FB2F5FBEL, Component.translatable(Labels.MECHANICAL), ChatFormatting.GOLD),
+    STEEL(0x1616D90F0C49097DL, Component.translatable(Labels.STEEL), ChatFormatting.GRAY),
     STEAM(0x4CBFE8C23524AC28L, Component.translatable(Labels.STEAM), GTValues.VC_LP_STEAM),
     LV(0x2D9AC6CAD38E496DL, GTValues.LV),
     MV(0x2D5F4D4F39DF2C43L, GTValues.MV),
@@ -43,6 +44,10 @@ public enum PlayerStage {
 
     PlayerStage(long questId, int tier) {
         this(questId, Component.literal(GTValues.VN[tier]), GTValues.VCM[tier]);
+    }
+
+    PlayerStage(long questId, Component label, ChatFormatting color) {
+        this(questId, label, Objects.requireNonNull(color.getColor(), "Expected a stage color"));
     }
 
     PlayerStage(long questId, Component label, int color) {

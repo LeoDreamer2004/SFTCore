@@ -1,10 +1,12 @@
-package org.leodreamer.sftcore.api.feature;
+package org.leodreamer.sftcore.integration.ae2.feature;
 
-import org.leodreamer.sftcore.common.machine.trait.WirelessGridHolder;
+import org.leodreamer.sftcore.integration.ae2.logic.WirelessGrid;
 
 import com.gregtechceu.gtceu.integration.ae2.machine.feature.IGridConnectedMachine;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+
+import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -12,5 +14,5 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public interface IWirelessAEMachine extends IGridConnectedMachine {
 
-    WirelessGridHolder sftcore$getWirelessHolder();
+    void sftcore$setWirelessGrid(@Nullable WirelessGrid grid);
 }

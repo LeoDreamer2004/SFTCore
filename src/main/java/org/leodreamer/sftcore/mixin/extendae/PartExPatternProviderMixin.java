@@ -2,17 +2,21 @@ package org.leodreamer.sftcore.mixin.extendae;
 
 import org.leodreamer.sftcore.integration.ae2.feature.IPromptProvider;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 
 import com.glodblock.github.extendedae.common.parts.PartExPatternProvider;
-import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(PartExPatternProvider.class)
 public class PartExPatternProviderMixin implements IPromptProvider {
 
@@ -24,13 +28,13 @@ public class PartExPatternProviderMixin implements IPromptProvider {
 
     @Unique
     @Override
-    public @NotNull String sftcore$getPrompt() {
+    public String sftcore$getPrompt() {
         return this.sftcore$prompt;
     }
 
     @Unique
     @Override
-    public void sftcore$setPrompt(@NotNull String prompt) {
+    public void sftcore$setPrompt(String prompt) {
         this.sftcore$prompt = prompt;
     }
 

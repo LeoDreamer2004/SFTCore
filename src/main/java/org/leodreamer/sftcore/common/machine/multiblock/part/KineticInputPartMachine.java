@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
 import org.leodreamer.sftcore.api.kinetics.IKineticConsumer;
+import org.leodreamer.sftcore.api.kinetics.IKineticInput;
 import org.leodreamer.sftcore.api.kinetics.KineticPartHelper;
 import org.leodreamer.sftcore.common.machine.trait.NotifiableStressTrait;
 
@@ -15,8 +16,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 
@@ -36,7 +35,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
  */
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class KineticInputPartMachine extends TieredIOPartMachine implements IKineticConsumer, IHaveGoggleInformation {
+public class KineticInputPartMachine extends TieredIOPartMachine
+    implements IKineticConsumer, IKineticInput, IHaveGoggleInformation {
 
     private final NotifiableStressTrait stressTrait;
 
@@ -72,14 +72,9 @@ public class KineticInputPartMachine extends TieredIOPartMachine implements IKin
         this.stressTrait = attachTrait(new NotifiableStressTrait(this, io, io));
     }
 
+    @Override
     public IO getIO() {
         return io;
-    }
-
-    @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        stripLegacyPersistentTraits(tag);
-        super.loadAdditional(tag, registries);
     }
 
     @Override
@@ -154,6 +149,7 @@ public class KineticInputPartMachine extends TieredIOPartMachine implements IKin
         }
     }
 
+    @Override
     public float getAvailableStress() {
         if (!canConsumeStress() || overstressed) {
             return 0.0F;
@@ -260,10 +256,6 @@ public class KineticInputPartMachine extends TieredIOPartMachine implements IKin
 
         var network = neighbour.getOrCreateNetwork();
         return network == null ? null : new DriveConnection(network, speed, neighbour.getBlockPos());
-    }
-
-    private static void stripLegacyPersistentTraits(CompoundTag tag) {
-        tag.remove("traitHolder");
     }
 
     private record DriveConnection(KineticNetwork network, float speed, BlockPos sourcePos) {}

@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.integration.ponder.scene.gregtech.iv;
 
+import org.leodreamer.sftcore.integration.ponder.api.ae2.PonderProcessingPattern;
 import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderGTRecipePanel;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -10,9 +11,7 @@ import com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
-import appeng.api.crafting.PatternDetailsHelper;
 import appeng.api.stacks.AEItemKey;
-import appeng.api.stacks.GenericStack;
 import appeng.api.stacks.KeyCounter;
 import appeng.crafting.pattern.AEProcessingPattern;
 import net.createmod.ponder.api.level.PonderLevel;
@@ -62,9 +61,7 @@ record MixerBatch(List<SizedIngredient> ingredients, List<ItemStack> powders, It
     }
 
     ItemStack encode() {
-        return PatternDetailsHelper.encodeProcessingPattern(
-            powders.stream().map(GenericStack::fromItemStack).toList(), List.of(GenericStack.fromItemStack(result))
-        );
+        return PonderProcessingPattern.encode(powders, List.of(), result);
     }
 
     // Replay the installed processing pattern in a scratch slot. Ponder has no server-side crafting CPU.

@@ -1,9 +1,10 @@
 package org.leodreamer.sftcore.mixin.extendae;
 
-import org.leodreamer.sftcore.api.feature.IWirelessAEMachine;
 import org.leodreamer.sftcore.common.data.lang.MixinTooltips;
 import org.leodreamer.sftcore.common.machine.GTWirelessControllerMachine;
+import org.leodreamer.sftcore.integration.ae2.feature.IWirelessAEMachine;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -14,9 +15,12 @@ import com.glodblock.github.extendedae.common.EAESingletons;
 import com.glodblock.github.extendedae.common.items.ItemWirelessConnectTool;
 import com.glodblock.github.extendedae.common.tileentities.TileWirelessConnector;
 import it.unimi.dsi.fastutil.Pair;
-import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(ItemWirelessConnectTool.class)
 public class ItemWirelessConnectorToolMixin extends Item {
 
@@ -25,7 +29,7 @@ public class ItemWirelessConnectorToolMixin extends Item {
     }
 
     @Override
-    public @NotNull InteractionResult useOn(@NotNull UseOnContext context) {
+    public InteractionResult useOn(UseOnContext context) {
         var player = context.getPlayer();
         if (player == null) {
             return super.useOn(context);
