@@ -125,12 +125,7 @@ public class SFTAdvancementBuilder {
     }
 
     public SFTAdvancementBuilder obtain(ItemLike... what) {
-        for (var item : what) {
-            var rl = RLUtils.getItemRL(item);
-            criterion("has_" + rlToStr(rl), InventoryChangeTrigger.TriggerInstance.hasItems(item));
-        }
-
-        return this;
+        return obtain(Arrays.asList(what));
     }
 
     public SFTAdvancementBuilder obtain(Iterable<? extends ItemLike> what) {
@@ -148,10 +143,7 @@ public class SFTAdvancementBuilder {
 
     public SFTAdvancementBuilder form(MachineEntry<? extends MachineDefinition> controller) {
         var id = controller.getId();
-        return criterion(
-            "formed_" + rlToStr(controller.getId()),
-            FormedGTMultiblockTrigger.Instance.machine(id)
-        );
+        return criterion("formed_" + rlToStr(id), FormedGTMultiblockTrigger.Instance.machine(id));
     }
 
     public SFTAdvancementBuilder recipeExecute(GTRecipeTypeEntry recipeType, String... recipeIds) {

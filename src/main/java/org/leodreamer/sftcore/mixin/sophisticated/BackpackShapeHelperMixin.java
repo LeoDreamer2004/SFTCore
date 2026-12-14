@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.mixin.sophisticatedbackpacks;
+package org.leodreamer.sftcore.mixin.sophisticated;
 
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;

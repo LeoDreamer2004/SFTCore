@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.machine.trait.CatalystFluidStackHandler;
-import org.leodreamer.sftcore.util.NumberUtils;
+import org.leodreamer.sftcore.util.NumberFormatting;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -223,7 +223,7 @@ public class HugeDualHatchPartMachine extends HugeBusPartMachine {
                     fs.getHoverName().copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GOLD)).append(
                         Component.literal(
                             fs.getAmount() < 1000 ? fs.getAmount() + "mB" :
-                                NumberUtils.formatLong(fs.getAmount() / 1000L) + "B"
+                                NumberFormatting.formatNumber(fs.getAmount() / 1000L) + "B"
                         ).setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA))
                     )
                 );

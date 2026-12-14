@@ -44,7 +44,12 @@ dependencies {
     compileOnly 'maven.modrinth:worldedit:WTAFvuRx'
     runtimeOnly 'maven.modrinth:worldedit:WTAFvuRx'
     implementation 'dev.ftb.mods:ftb-teams-neoforge:2101.1.9'
-    implementation 'dev.ftb.mods:ftb-library-neoforge:2101.1.30'
+    implementation 'dev.ftb.mods:ftb-quests-neoforge:2101.1.41'
+    implementation 'dev.ftb.mods:ftb-ultimine-neoforge:2101.1.16'
+    implementation 'dev.ftb.mods:ftb-library-neoforge:2101.1.41'
+    runtimeOnly 'dev.ftb.mods:ftb-filter-system-neoforge:21.1.5'
+    // XMod Compat publishes its optional integrations as runtime dependencies.
+    runtimeOnly('dev.ftb.mods:ftb-xmod-compat-neoforge:21.1.15') { transitive = false }
     implementation 'top.theillusivec4.curios:curios-neoforge:9.4.2+1.21.1'
 
     compileOnly 'org.projectlombok:lombok:1.18.48'

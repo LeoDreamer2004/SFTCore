@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.command;
 import org.leodreamer.sftcore.SFTConfig;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.util.RLUtils;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -17,9 +18,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.material.Fluid;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -31,6 +35,7 @@ import lombok.Getter;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -216,7 +221,7 @@ public class DumpCommand {
         CommandSourceStack stack,
         BoundingBox box
     ) throws CommandSyntaxException {
-        var aliases = new LinkedHashMap<String, Character>();
+        var aliases = new LinkedHashMap<ResourceLocation, Character>();
         char[][][] blocks = new char[box.getXSpan()][box.getYSpan()][box.getZSpan()];
 
         // create an empty block array
@@ -240,14 +245,12 @@ public class DumpCommand {
                 continue;
             }
 
-            var id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-
-            var blockName = id.toString();
-            var alias = aliases.get(blockName);
+            var id = RLUtils.getBlockRL(state.getBlock());
+            var alias = aliases.get(id);
 
             if (alias == null) {
                 alias = nextAlias(aliases.size());
-                aliases.put(blockName, alias);
+                aliases.put(id, alias);
             }
 
             // record the block with the alias
@@ -262,9 +265,9 @@ public class DumpCommand {
 
         // record the alias map
         aliases.forEach(
-            (blockName, alias) -> builder.append(alias)
+            (id, alias) -> builder.append(alias)
                 .append(":\"")
-                .append(blockName)
+                .append(id)
                 .append("\",\n")
         );
 
@@ -373,20 +376,12 @@ public class DumpCommand {
             return result;
         }
 
-        private String getTranslation(ResourceLocation location) {
-            return switch (this) {
-                case BLOCK -> {
-                    var block = BuiltInRegistries.BLOCK.get(location);
-                    yield translate(block.getDescriptionId());
-                }
-                case ITEM -> {
-                    var item = BuiltInRegistries.ITEM.get(location);
-                    yield translate(item.getDescriptionId());
-                }
-                case FLUID -> {
-                    var fluid = BuiltInRegistries.FLUID.get(location);
-                    yield fluid.getFluidType().getDescription(new FluidStack(fluid, 1)).getString();
-                }
+        private @Nullable String getTranslation(ResourceLocation location) {
+            return switch (RLUtils.getByRL(registry, location)) {
+                case Block block -> translate(block.getDescriptionId());
+                case Item item -> translate(item.getDescriptionId());
+                case Fluid fluid -> fluid.getFluidType().getDescription(new FluidStack(fluid, 1)).getString();
+                case null, default -> null;
             };
         }
 

@@ -6,7 +6,6 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.trait.feature.IWirelessEnergyContainerHolder;
 import org.leodreamer.sftcore.util.BigNumberUtils;
 import org.leodreamer.sftcore.util.NumberFormatting;
-import org.leodreamer.sftcore.util.NumberUtils;
 import org.leodreamer.sftcore.util.TeamUtils;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -129,9 +128,9 @@ public class WirelessEnergyProvider implements IBlockComponentProvider, IServerD
             );
         }
         var energy = BigNumberUtils.getBigDecimalValue(tag.getString(ENERGY));
-        var amount = Component.literal(NumberUtils.formatBigDecimalNumberOrSic(energy)).withStyle(ChatFormatting.GOLD);
+        var amount = Component.literal(NumberFormatting.formatNumberReadable(energy)).withStyle(ChatFormatting.GOLD);
         var amperage = Component
-            .literal(NumberUtils.formatBigDecimalNumberOrSic(NumberFormatting.voltageAmperage(energy)));
+            .literal(NumberFormatting.formatNumberReadable(NumberFormatting.voltageAmperage(energy)));
         tooltip.add(Component.translatable(TOOLTIP_ENERGY, amount, amperage, NumberFormatting.voltageName(energy)));
     }
 }

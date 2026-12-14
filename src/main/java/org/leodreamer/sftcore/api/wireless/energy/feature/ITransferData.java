@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.gui.monitor.Format;
 import org.leodreamer.sftcore.api.wireless.energy.IWirelessLoss;
 import org.leodreamer.sftcore.util.NumberFormatting;
-import org.leodreamer.sftcore.util.NumberUtils;
 import org.leodreamer.sftcore.util.TeamUtils;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -56,17 +55,15 @@ public interface ITransferData {
                 )
             )
             .append(
-                (eut.compareTo(BigDecimal.ZERO) > 0 ? " +" : " ") + NumberUtils.formatBigDecimalNumberOrSic(eut, format)
+                (eut.compareTo(BigDecimal.ZERO) > 0 ? " +" : " ") + format.format(eut)
             ).append(" EU/t (")
-            .append(NumberUtils.formatBigDecimalNumberOrSic(NumberFormatting.voltageAmperage(eut), format) + " A ")
+            .append(format.format(NumberFormatting.voltageAmperage(eut)) + " A ")
             .append(NumberFormatting.voltageName(eut)).append(")");
         if (machine instanceof IWirelessLoss lossmachine) {
             laste = laste.copy().append("\n").append(Component.translatable(passive))
-                .append(NumberUtils.formatLong(lossmachine.LossNumber(), format)).append(" EU (")
+                .append(format.format(lossmachine.LossNumber())).append(" EU (")
                 .append(
-                    NumberUtils.formatBigDecimalNumberOrSic(
-                        NumberFormatting.voltageAmperage(lossmachine.LossNumber()), format
-                    ) + " A "
+                    format.format(NumberFormatting.voltageAmperage(lossmachine.LossNumber())) + " A "
                 ).append(NumberFormatting.voltageName(lossmachine.LossNumber())).append(")");
         }
         return laste;

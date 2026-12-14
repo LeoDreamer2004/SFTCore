@@ -7,7 +7,6 @@ import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
 import org.leodreamer.sftcore.api.wireless.energy.feature.IWirelessMonitor;
 import org.leodreamer.sftcore.client.gui.WirelessHudLayout;
 import org.leodreamer.sftcore.util.NumberFormatting;
-import org.leodreamer.sftcore.util.NumberUtils;
 import org.leodreamer.sftcore.util.TagUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -39,7 +38,6 @@ import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -131,49 +129,49 @@ public class WirelessEnergyTerminalBehavior implements IItemUIHolder, IItemHUDPr
         var all = BigDecimal.ZERO;
         var in = BigDecimal.ZERO;
         var out = BigDecimal.ZERO;
-        var storage = BigInteger.ZERO;
+        var storage = BigDecimal.ZERO;
         if (uuid != null) {
             var container = WirelessEnergyContainer.getOrCreateContainer(uuid);
             if (container != null) {
                 all = container.getEnergyStat().getAvg(Status.ALL);
                 in = container.getEnergyStat().getAvg(Status.IN);
                 out = container.getEnergyStat().getAvg(Status.OUT);
-                storage = container.getStorage();
+                storage = new BigDecimal(container.getStorage());
             }
         }
         this.hud
             .newString(
                 Component.translatable(
                     HUD_1,
-                    Component.literal(NumberUtils.formatBigDecimalNumberOrSic(all))
+                    Component.literal(NumberFormatting.formatNumberReadable(all))
                         .withStyle(ChatFormatting.DARK_PURPLE),
-                    Component.literal(NumberUtils.formatBigDecimalNumberOrSic(NumberFormatting.voltageAmperage(all))),
+                    Component.literal(NumberFormatting.formatNumberReadable(NumberFormatting.voltageAmperage(all))),
                     NumberFormatting.voltageName(all)
                 )
             );
         this.hud.newString(
             Component.translatable(
                 HUD_2,
-                Component.literal(NumberUtils.formatBigDecimalNumberOrSic(in)).withStyle(ChatFormatting.DARK_BLUE),
-                Component.literal(NumberUtils.formatBigDecimalNumberOrSic(NumberFormatting.voltageAmperage(in))),
+                Component.literal(NumberFormatting.formatNumberReadable(in)).withStyle(ChatFormatting.DARK_BLUE),
+                Component.literal(NumberFormatting.formatNumberReadable(NumberFormatting.voltageAmperage(in))),
                 NumberFormatting.voltageName(in)
             )
         );
         this.hud.newString(
             Component.translatable(
                 HUD_3,
-                Component.literal(NumberUtils.formatBigDecimalNumberOrSic(out)).withStyle(ChatFormatting.DARK_RED),
-                Component.literal(NumberUtils.formatBigDecimalNumberOrSic(NumberFormatting.voltageAmperage(out))),
+                Component.literal(NumberFormatting.formatNumberReadable(out)).withStyle(ChatFormatting.DARK_RED),
+                Component.literal(NumberFormatting.formatNumberReadable(NumberFormatting.voltageAmperage(out))),
                 NumberFormatting.voltageName(out)
             )
         );
         this.hud.newString(
             Component.translatable(
                 HUD_4,
-                Component.literal(NumberUtils.formatBigIntegerNumberOrSic(storage)).withStyle(ChatFormatting.DARK_AQUA),
+                Component.literal(NumberFormatting.formatNumberReadable(storage)).withStyle(ChatFormatting.DARK_AQUA),
                 Component.literal(
-                    NumberUtils.formatBigDecimalNumberOrSic(NumberFormatting.voltageAmperage(new BigDecimal(storage)))
-                ), NumberFormatting.voltageName(new BigDecimal(storage))
+                    NumberFormatting.formatNumberReadable(NumberFormatting.voltageAmperage(storage))
+                ), NumberFormatting.voltageName(storage)
             )
         );
         this.hud.draw(guiGraphics);

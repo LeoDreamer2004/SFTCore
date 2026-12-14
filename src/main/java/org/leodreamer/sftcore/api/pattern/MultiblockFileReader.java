@@ -17,9 +17,9 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public final class MultiBlockFileReader {
+public final class MultiblockFileReader {
 
-    private MultiBlockFileReader() {}
+    private MultiblockFileReader() {}
 
     private static final Pattern REGEX = Pattern.compile("\"([^\"]*)\"");
 
@@ -52,7 +52,7 @@ public final class MultiBlockFileReader {
         String name
     ) {
         var pattern = MultiblockPatternBuilder.start(aisleDir, stringDir, charDir);
-        var stream = MultiBlockFileReader.class.getClassLoader()
+        var stream = MultiblockFileReader.class.getClassLoader()
             .getResourceAsStream("data/" + SFTCore.MOD_ID + "/pattern/" + name + ".mbp");
         if (stream == null) {
             throw new RuntimeException("pattern not found: " + name);

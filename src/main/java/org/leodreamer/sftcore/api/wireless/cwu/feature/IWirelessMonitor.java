@@ -9,7 +9,6 @@ import org.leodreamer.sftcore.common.item.WirelessEnergyTerminalBehavior;
 import org.leodreamer.sftcore.common.machine.WirelessCWUMonitor;
 import org.leodreamer.sftcore.common.machine.WirelessEnergyMonitor;
 import org.leodreamer.sftcore.util.NumberFormatting;
-import org.leodreamer.sftcore.util.NumberUtils;
 import org.leodreamer.sftcore.util.TeamUtils;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -21,6 +20,7 @@ import net.minecraft.world.level.Level;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -35,7 +35,7 @@ public interface IWirelessMonitor extends IWirelessCWUContainerHolder {
         if (container == null) {
             return List.of();
         }
-        var CWUToTal = container.getStorage();
+        var total = new BigDecimal(container.getStorage());
         textListCache.add(
             Component.translatable(
                 "sftcore.machine.wireless_monitor.tooltip.0", TeamUtils.getName(getMonitorLevel(), getUUID())
@@ -44,7 +44,7 @@ public interface IWirelessMonitor extends IWirelessCWUContainerHolder {
         textListCache.add(
             NumberFormatting.formatWithConstantWidth(
                 WirelessCWUMonitor.TOOLTIP_1,
-                Component.literal(NumberUtils.formatBigIntegerNumberOrSic(CWUToTal, format))
+                Component.literal(format.format(total))
                     .withStyle(ChatFormatting.GOLD)
             )
         );
@@ -54,7 +54,7 @@ public interface IWirelessMonitor extends IWirelessCWUContainerHolder {
         textListCache.add(
             NumberFormatting.formatWithConstantWidth(
                 WirelessCWUMonitor.TOOLTIP_LAST_MINUTE,
-                Component.literal(NumberUtils.formatBigDecimalNumberOrSic(avgMinute, format))
+                Component.literal(format.format(avgMinute))
                     .withStyle(ChatFormatting.DARK_AQUA)
             )
         );
@@ -62,7 +62,7 @@ public interface IWirelessMonitor extends IWirelessCWUContainerHolder {
         textListCache.add(
             NumberFormatting.formatWithConstantWidth(
                 WirelessCWUMonitor.TOOLTIP_LAST_HOUR,
-                Component.literal(NumberUtils.formatBigDecimalNumberOrSic(avgHour, format))
+                Component.literal(format.format(avgHour))
                     .withStyle(ChatFormatting.YELLOW)
             )
         );
@@ -70,7 +70,7 @@ public interface IWirelessMonitor extends IWirelessCWUContainerHolder {
         textListCache.add(
             NumberFormatting.formatWithConstantWidth(
                 WirelessCWUMonitor.TOOLTIP_LAST_DAY,
-                Component.literal(NumberUtils.formatBigDecimalNumberOrSic(avgDay, format))
+                Component.literal(format.format(avgDay))
                     .withStyle(ChatFormatting.DARK_GREEN)
             )
         );
@@ -79,7 +79,7 @@ public interface IWirelessMonitor extends IWirelessCWUContainerHolder {
         textListCache.add(
             NumberFormatting.formatWithConstantWidth(
                 WirelessCWUMonitor.TOOLTIP_NOW,
-                Component.literal(NumberUtils.formatBigDecimalNumberOrSic(avgEnergy, format))
+                Component.literal(format.format(avgEnergy))
                     .withStyle(ChatFormatting.DARK_PURPLE)
             )
         );

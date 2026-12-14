@@ -2,17 +2,35 @@ package org.leodreamer.sftcore.util;
 
 import org.leodreamer.sftcore.SFTCore;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 
 import org.jetbrains.annotations.Nullable;
 
-public class RLUtils {
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
+public final class RLUtils {
 
     public static final ResourceLocation EMPTY = SFTCore.id("empty");
+
+    private RLUtils() {}
+
+    /** Return null for an unknown ID even if the registry supplies a default value. */
+    public static <T> @Nullable T getByRL(Registry<T> registry, ResourceLocation rl) {
+        return registry.containsKey(rl) ? registry.get(rl) : null;
+    }
+
+    public static ResourceLocation getBlockRL(Block block) {
+        return BuiltInRegistries.BLOCK.getKey(block);
+    }
 
     public static ResourceLocation getItemRL(ItemLike item) {
         return BuiltInRegistries.ITEM.getKey(item.asItem());
@@ -27,10 +45,7 @@ public class RLUtils {
     }
 
     public static @Nullable Item getItemByRL(ResourceLocation rl) {
-        if (!BuiltInRegistries.ITEM.containsKey(rl)) {
-            return null;
-        }
-        return BuiltInRegistries.ITEM.get(rl);
+        return getByRL(BuiltInRegistries.ITEM, rl);
     }
 
     public static @Nullable Fluid getFluidByName(String name) {
@@ -42,9 +57,6 @@ public class RLUtils {
     }
 
     public static @Nullable Fluid getFluidByRL(ResourceLocation rl) {
-        if (!BuiltInRegistries.FLUID.containsKey(rl)) {
-            return null;
-        }
-        return BuiltInRegistries.FLUID.get(rl);
+        return getByRL(BuiltInRegistries.FLUID, rl);
     }
 }

@@ -4,6 +4,7 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
+import org.leodreamer.sftcore.util.RLUtils;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
@@ -15,9 +16,7 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.ItemLike;
 
 import appeng.api.util.AEColor;
 import appeng.core.definitions.*;
@@ -48,8 +47,7 @@ public enum SFTPonderTag {
     }
 
     public static void register(PonderTagRegistrationHelper<ResourceLocation> helper) {
-        PonderTagRegistrationHelper<ItemLike> iHelper = helper
-            .withKeyFunction(item -> BuiltInRegistries.ITEM.getKey(item.asItem()));
+        var iHelper = helper.withKeyFunction(RLUtils::getItemRL);
         PonderTagRegistrationHelper<ColoredItemDefinition<?>> cHelper = helper
             .withKeyFunction((a) -> a.id(AEColor.TRANSPARENT));
 

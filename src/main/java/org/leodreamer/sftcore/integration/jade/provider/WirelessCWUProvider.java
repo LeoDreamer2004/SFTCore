@@ -5,7 +5,7 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.trait.feature.IWirelessCWUContainerHolder;
 import org.leodreamer.sftcore.util.BigNumberUtils;
-import org.leodreamer.sftcore.util.NumberUtils;
+import org.leodreamer.sftcore.util.NumberFormatting;
 import org.leodreamer.sftcore.util.TeamUtils;
 
 import net.minecraft.ChatFormatting;
@@ -85,8 +85,8 @@ public class WirelessCWUProvider implements IBlockComponentProvider, IServerData
         } else {
             tooltip.add(Component.translatable(TOOLTIP_3, owner));
         }
-        var cwu = BigNumberUtils.getBigIntegerValue(tag.getString(CWU));
-        var amount = Component.literal(NumberUtils.formatBigIntegerNumberOrSic(cwu)).withStyle(ChatFormatting.GOLD);
+        var cwu = BigNumberUtils.getBigDecimalValue(tag.getString(CWU));
+        var amount = Component.literal(NumberFormatting.formatNumberReadable(cwu)).withStyle(ChatFormatting.GOLD);
         tooltip.add(Component.translatable(TOOLTIP_CWU, amount));
     }
 }

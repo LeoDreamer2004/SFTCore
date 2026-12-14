@@ -30,14 +30,14 @@ public class SFTPonderScenes {
 
     public static void register(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         ReflectUtils.getClassesWithAnnotation(PonderSceneScanned.class).stream()
-            .flatMap(clazz -> Arrays.stream(clazz.getDeclaredMethods()))
-            .filter(method -> method.isAnnotationPresent(PonderScene.class))
-            .sorted(Comparator.comparingInt(method -> method.getAnnotation(PonderScene.class).order()))
-            .forEach(method -> registerOn(helper, method));
+            .flatMap(clazz -> ReflectUtils.getStaticMethodsWithAnnotation(clazz, PonderScene.class).stream())
+            .sorted(Comparator.comparingInt(entry -> entry.getKey().order()))
+            .forEach(entry -> registerOn(helper, entry.getKey(), entry.getValue()));
     }
 
-    private static void registerOn(PonderSceneRegistrationHelper<ResourceLocation> helper, Method method) {
-        var scene = method.getAnnotation(PonderScene.class);
+    private static void registerOn(
+        PonderSceneRegistrationHelper<ResourceLocation> helper, PonderScene scene, Method method
+    ) {
         var methodTags = Stream.of(method.getDeclaringClass(), method)
             .map(element -> element.getAnnotation(WithPonderTags.class))
             .filter(Objects::nonNull)
@@ -50,10 +50,10 @@ public class SFTPonderScenes {
                 method.invoke(null, builder, util);
             } catch (IllegalAccessException | InvocationTargetException e) {
                 SFTCore.LOGGER.error(
-                    "Failed to invoke ponder scene method {}: {}", method.getName(), e
-                );
-                SFTCore.LOGGER.error(
-                    "Expected a static method BiConsumer<SFTSceneBuilder, SceneBuildingUtil>"
+                    """
+                        Failed to invoke ponder scene method {}: {},
+                        Expected a static method BiConsumer<SFTSceneBuilder, SceneBuildingUtil>
+                        """, method.getName(), e
                 );
             }
         };

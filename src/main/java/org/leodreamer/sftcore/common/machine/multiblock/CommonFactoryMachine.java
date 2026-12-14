@@ -133,9 +133,7 @@ public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine 
         if (stack.isEmpty()) {
             return null;
         }
-        var item = stack.getItem();
-        var rl = RLUtils.getItemRL(item);
-        var def = GTRegistries.MACHINES.get(rl);
+        var def = GTRegistries.MACHINES.get(RLUtils.getItemRL(stack.getItem()));
         if (def == null || def instanceof MultiblockMachineDefinition || def.getRecipeTypes().length == 0) {
             return null;
         }

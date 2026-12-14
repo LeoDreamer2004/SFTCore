@@ -1,7 +1,6 @@
 package org.leodreamer.sftcore.api.wireless.cwu.feature;
 
 import org.leodreamer.sftcore.api.gui.monitor.Format;
-import org.leodreamer.sftcore.util.NumberUtils;
 import org.leodreamer.sftcore.util.TeamUtils;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -46,6 +45,6 @@ public interface ITransferData {
                             )
                     )
                 )
-            ).append((cwu > 0 ? " +" : " ") + NumberUtils.formatInt(cwu, format));
+            ).append((cwu > 0 ? " +" : " ") + format.format(cwu));
     }
 }

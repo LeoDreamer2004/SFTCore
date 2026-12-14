@@ -1,42 +1,16 @@
 package org.leodreamer.sftcore.util;
 
 import net.neoforged.fml.ModList;
-import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Type;
 
 import java.lang.annotation.Annotation;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.*;
 
-public class ReflectUtils {
+public final class ReflectUtils {
 
-    public static <T> @Nullable T getFieldValue(Object obj, String fieldName, Class<T> fieldType) {
-        try {
-            var field = obj.getClass().getDeclaredField(fieldName);
-            field.setAccessible(true);
-            return fieldType.cast(field.get(obj));
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to get field value: " + fieldName, e);
-        }
-    }
-
-    public static void setFieldValue(Object obj, String fieldName, @Nullable Object value) {
-        try {
-            var field = obj.getClass().getDeclaredField(fieldName);
-            field.setAccessible(true);
-            field.set(obj, value);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to set field value: " + fieldName, e);
-        }
-    }
-
-    public static Class<?> getInnerClassByName(Class<?> outerClass, String innerClassName) {
-        for (Class<?> innerClass : outerClass.getDeclaredClasses()) {
-            if (innerClass.getSimpleName().equals(innerClassName)) {
-                return innerClass;
-            }
-        }
-        throw new RuntimeException("Inner class " + innerClassName + " not found in " + outerClass.getName());
-    }
+    private ReflectUtils() {}
 
     public static List<Class<?>> getClassesWithAnnotation(Class<? extends Annotation> annotation) {
         var classes = new ArrayList<Class<?>>();
@@ -54,6 +28,25 @@ public class ReflectUtils {
             }
         }
         return classes;
+    }
+
+    public static <A extends Annotation> List<Map.Entry<A, Method>> getStaticMethodsWithAnnotation(
+        Class<?> clazz, Class<A> annotationType
+    ) {
+        var result = new ArrayList<Map.Entry<A, Method>>();
+        for (var method : clazz.getDeclaredMethods()) {
+            var annotation = method.getAnnotation(annotationType);
+            if (annotation == null) {
+                continue;
+            }
+            if (!Modifier.isStatic(method.getModifiers())) {
+                throw new IllegalStateException(
+                    "@" + annotationType.getSimpleName() + " requires a static method: " + method
+                );
+            }
+            result.add(Map.entry(annotation, method));
+        }
+        return result;
     }
 
     public static <A extends Annotation,

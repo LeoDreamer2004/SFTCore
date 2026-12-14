@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.common.data.machine;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
 import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
-import org.leodreamer.sftcore.api.pattern.MultiBlockFileReader;
+import org.leodreamer.sftcore.api.pattern.MultiblockFileReader;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.data.machine.ui.SFTMachineDisplays;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
@@ -67,7 +67,7 @@ public final class SFTMultiMachines {
         .alwaysTryModifyRecipe(true)
         .appearanceBlock(AllBlocks.BRASS_CASING)
         .pattern(
-            definition -> MultiBlockFileReader.start(
+            definition -> MultiblockFileReader.start(
                 definition, RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.RIGHT
             )
                 .where('B', controller(definition))
@@ -92,7 +92,7 @@ public final class SFTMultiMachines {
         .recipeType(SFTRecipeTypes.FISHBIG_MAKER_RECIPES)
         .appearanceBlock(GeneratorsBlocks.FISSION_REACTOR_CASING)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('R', controller(definition))
                 .where(
                     'A',
@@ -150,7 +150,7 @@ public final class SFTMultiMachines {
         .alwaysTryModifyRecipe(true)
         .appearanceBlock(AllBlocks.BRASS_CASING)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('Q', controller(definition))
                 .where('A', blocks(AllBlocks.BRASS_CASING.get()))
                 .where('B', blocks(AllPaletteBlocks.FRAMED_GLASS.get()))
@@ -200,7 +200,7 @@ public final class SFTMultiMachines {
         .recipeType(SFTRecipeTypes.CERTUS_QUARTZ_CHARGE_RECIPES)
         .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('K', controller(definition))
                 .where('X', blocks(AEBlocks.QUARTZ_VIBRANT_GLASS.block()))
                 .where('S', blocks(AEBlocks.CHARGER.block()))
@@ -234,7 +234,7 @@ public final class SFTMultiMachines {
         .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT)
         .appearanceBlock(CASING_STEEL_SOLID)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('K', controller(definition))
                 .where('X', blocks(AEBlocks.QUARTZ_VIBRANT_GLASS.block()))
                 .where('S', blocks(AEBlocks.INSCRIBER.block()))
@@ -271,7 +271,7 @@ public final class SFTMultiMachines {
         )
         .appearanceBlock(GeneratorsBlocks.FUSION_REACTOR_FRAME)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('L', controller(definition))
                 .where(
                     'A',
@@ -309,7 +309,7 @@ public final class SFTMultiMachines {
         .recipeModifiers(PARALLEL_HATCH, OC_HALF_PERFECT, BATCH_MODE)
         .appearanceBlock(MekanismBlocks.SPS_CASING)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('L', controller(definition))
                 .where(
                     'A',
@@ -356,7 +356,7 @@ public final class SFTMultiMachines {
         )
         .appearanceBlock(MULTI_FUNCTIONAL_CASING)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('S', controller(definition))
                 .where('C', heatingCoils())
                 .where(
@@ -394,7 +394,7 @@ public final class SFTMultiMachines {
         .recipeModifiers(PARALLEL_HATCH, OC_HALF_PERFECT, BATCH_MODE)
         .appearanceBlock(CASING_STAINLESS_TURBINE)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('I', controller(definition))
                 .where(
                     'A',
@@ -424,7 +424,7 @@ public final class SFTMultiMachines {
         .recipeModifiers(OC_NON_PERFECT)
         .appearanceBlock(TREATED_WOOD_PLANK)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('B', controller(definition))
                 .where(
                     'A',
@@ -454,7 +454,7 @@ public final class SFTMultiMachines {
         .recipeModifiers(OC_NON_PERFECT, BATCH_MODE)
         .appearanceBlock(CASING_STEEL_SOLID)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('H', controller(definition))
                 .where(
                     'A',
@@ -492,7 +492,7 @@ public final class SFTMultiMachines {
         )
         .appearanceBlock(CASING_STAINLESS_CLEAN)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('I', controller(definition))
                 .where(
                     'A',
@@ -529,7 +529,7 @@ public final class SFTMultiMachines {
         .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
         .appearanceBlock(CASING_STEEL_SOLID)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('C', controller(definition))
                 .where(
                     'A',
@@ -560,7 +560,7 @@ public final class SFTMultiMachines {
             )
         )
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('H', controller(definition))
                 .where('A', blocks(CASING_STRESS_PROOF.get()))
                 .where('B', blocks(CASING_CORROSION_PROOF.get()))
@@ -597,7 +597,7 @@ public final class SFTMultiMachines {
             )
         )
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('G', controller(definition))
                 .where(
                     'A',
@@ -645,7 +645,7 @@ public final class SFTMultiMachines {
         )
         .appearanceBlock(CASING_STAINLESS_CLEAN)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('H', controller(definition))
                 .where(
                     'A',
@@ -690,7 +690,7 @@ public final class SFTMultiMachines {
         )
         .appearanceBlock(CASING_PTFE_INERT)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('N', controller(definition))
                 .where(
                     'A',
@@ -734,7 +734,7 @@ public final class SFTMultiMachines {
         )
         .appearanceBlock(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING)
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('O', controller(definition))
                 .where(
                     'A',
@@ -782,7 +782,7 @@ public final class SFTMultiMachines {
             )
         )
         .pattern(
-            definition -> MultiBlockFileReader.start(definition)
+            definition -> MultiblockFileReader.start(definition)
                 .where('P', controller(definition))
                 .where('A', blocks(CASING_LAMINATED_GLASS.get()))
                 .where(

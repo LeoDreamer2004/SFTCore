@@ -5,7 +5,7 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.misc.UnlimitedItemStackTransfer;
 import org.leodreamer.sftcore.api.transfer.UnlimitItemTransferHelper;
 import org.leodreamer.sftcore.common.machine.trait.CatalystItemStackHandler;
-import org.leodreamer.sftcore.util.NumberUtils;
+import org.leodreamer.sftcore.util.NumberFormatting;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
@@ -411,7 +411,7 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
             }
             textList.add(
                 is.getDisplayName().copy().setStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)).append(
-                    Component.literal(NumberUtils.formatLong(is.getCount()))
+                    Component.literal(NumberFormatting.formatNumber(is.getCount()))
                         .setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA))
                 )
             );

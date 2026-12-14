@@ -78,6 +78,7 @@ public final class SFTItems {
         .item("order", ComponentItem::new)
         .lang("%sOrder")
         .properties(p -> p.stacksTo(1))
+        .clientExtension(() -> OrderBehavior.Renderer::new)
         .model(
             (ctx, prov) -> prov.generated(ctx::getEntry, SFTCore.id("item/order"))
                 .customLoader(CustomItemRendererWrapperModel.Builder::begin)
@@ -218,6 +219,7 @@ public final class SFTItems {
     public static final ItemEntry<ComponentItem> VIRTUAL_ITEM_PROVIDER = REGISTRATE
         .item("virtual_item_provider", ComponentItem::new)
         .properties(p -> p.stacksTo(1))
+        .clientExtension(() -> VirtualItemProviderBehavior.Renderer::new)
         .model(
             (ctx, prov) -> prov.generated(ctx::getEntry, SFTCore.id("item/virtual_item_provider"))
                 .customLoader(CustomItemRendererWrapperModel.Builder::begin)

@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.common.item;
 
+import org.leodreamer.sftcore.client.renderer.ContainedItemRenderer;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.util.TagUtils;
 
@@ -11,6 +12,7 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -25,6 +27,7 @@ import brachy.modularui.widgets.SlotGroupWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.ModularSlot;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import java.util.List;
@@ -146,6 +149,23 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return !stack.is(SFTItems.VIRTUAL_ITEM_PROVIDER.get());
+        }
+    }
+
+    public static final class Renderer extends ContainedItemRenderer {
+
+        @Override
+        protected ItemStack getContainedItem(ItemStack stack) {
+            return getVirtualItem(stack);
+        }
+
+        @Override
+        protected boolean prepareOverlay(ItemDisplayContext context, PoseStack poseStack) {
+            if (context != ItemDisplayContext.GUI) {
+                return false;
+            }
+            poseStack.translate(0, 0, 1);
+            return true;
         }
     }
 }

@@ -46,7 +46,9 @@ public class GTMachineUtils {
 
     public static GuessResult guessRecipe(MetaMachine machine, GTRecipeType recipeType) {
         for (var type : machine.getDefinition().getRecipeTypes()) {
-            if (type != recipeType) continue;
+            if (type != recipeType) {
+                continue;
+            }
 
             // find the recipe
             if (machine instanceof IRecipeLogicMachine rlMachine) {

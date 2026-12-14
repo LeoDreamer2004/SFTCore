@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.mixin.gregtech.machine;
 
-import org.leodreamer.sftcore.util.NumberUtils;
+import org.leodreamer.sftcore.util.NumberFormatting;
 
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 
@@ -26,6 +26,6 @@ public class GTMultiblockTextUtilMixin {
         ), remap = false
     )
     private static String sftcore$formatEnergy(long number) {
-        return NumberUtils.formatLong(number);
+        return NumberFormatting.formatNumber(number);
     }
 }

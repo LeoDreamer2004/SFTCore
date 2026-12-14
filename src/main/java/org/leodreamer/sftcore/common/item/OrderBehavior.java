@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.client.renderer.ContainedItemRenderer;
 
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.ICustomDescriptionId;
@@ -14,6 +15,7 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item.TooltipContext;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -26,6 +28,7 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.slot.ModularSlot;
 import brachy.modularui.widgets.slot.PhantomItemSlot;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 import java.util.List;
 
@@ -122,5 +125,21 @@ public class OrderBehavior
         list.add(Component.translatable(TOOLTIP_0));
         list.add(Component.translatable(TOOLTIP_1));
         list.add(Component.translatable(TOOLTIP_2).withStyle(ChatFormatting.DARK_AQUA));
+    }
+
+    public static final class Renderer extends ContainedItemRenderer {
+
+        @Override
+        protected ItemStack getContainedItem(ItemStack stack) {
+            return getTarget(stack);
+        }
+
+        @Override
+        protected boolean prepareOverlay(ItemDisplayContext context, PoseStack poseStack) {
+            // The model origin is at the bottom left. Place the order badge in the lower-right corner.
+            poseStack.translate(0.5F, 0, context == ItemDisplayContext.GUI ? 1 : 0.01F);
+            poseStack.scale(0.5F, 0.5F, 0.5F);
+            return true;
+        }
     }
 }

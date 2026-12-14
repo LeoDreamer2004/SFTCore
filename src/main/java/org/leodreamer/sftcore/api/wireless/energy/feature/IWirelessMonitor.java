@@ -9,7 +9,6 @@ import org.leodreamer.sftcore.common.machine.WirelessEnergyMonitor;
 import org.leodreamer.sftcore.common.machine.multiblock.part.WirelessEnergyHatchPartMachine;
 import org.leodreamer.sftcore.util.BigNumberUtils;
 import org.leodreamer.sftcore.util.NumberFormatting;
-import org.leodreamer.sftcore.util.NumberUtils;
 import org.leodreamer.sftcore.util.TeamUtils;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -39,6 +38,7 @@ public interface IWirelessMonitor extends IWirelessEnergyContainerHolder {
             return List.of();
         }
         var energyTotal = container.getStorage();
+        var stored = new BigDecimal(energyTotal);
         textListCache.add(
             Component.translatable(
                 "sftcore.machine.wireless_monitor.tooltip.0", TeamUtils.getName(getMonitorLevel(), getUUID())
@@ -47,26 +47,23 @@ public interface IWirelessMonitor extends IWirelessEnergyContainerHolder {
         textListCache.add(
             NumberFormatting.formatWithConstantWidth(
                 WirelessEnergyMonitor.TOOLTIP_1,
-                Component.literal(NumberUtils.formatBigIntegerNumberOrSic(energyTotal, format))
+                Component.literal(format.format(stored))
                     .withStyle(ChatFormatting.GOLD),
                 Component.literal(
-                    NumberUtils.formatBigDecimalNumberOrSic(
-                        NumberFormatting.voltageAmperage(new BigDecimal(energyTotal)), format
-                    )
-                ), NumberFormatting.voltageName(new BigDecimal(energyTotal))
+                    format.format(NumberFormatting.voltageAmperage(stored))
+                ), NumberFormatting.voltageName(stored)
             )
         );
         if (WirelessConfig.INSTANCE.isWirelessRateEnable) {
-            var rate = container.getRate();
+            var rate = new BigDecimal(container.getRate());
             textListCache.add(
                 NumberFormatting.formatWithConstantWidth(
                     WirelessEnergyMonitor.TOOLTIP_2,
-                    Component.literal(NumberUtils.formatBigIntegerNumberOrSic(rate, format))
+                    Component.literal(format.format(rate))
                         .withStyle(ChatFormatting.GRAY),
                     Component.literal(
-                        NumberUtils
-                            .formatBigDecimalNumberOrSic(NumberFormatting.voltageAmperage(new BigDecimal(rate)), format)
-                    ), NumberFormatting.voltageName(new BigDecimal(rate))
+                        format.format(NumberFormatting.voltageAmperage(rate))
+                    ), NumberFormatting.voltageName(rate)
                 )
             );
         }
@@ -77,10 +74,10 @@ public interface IWirelessMonitor extends IWirelessEnergyContainerHolder {
         textListCache.add(
             NumberFormatting.formatWithConstantWidth(
                 WirelessEnergyMonitor.TOOLTIP_LAST_MINUTE,
-                Component.literal(NumberUtils.formatBigDecimalNumberOrSic(avgMinute, format))
+                Component.literal(format.format(avgMinute))
                     .withStyle(ChatFormatting.DARK_AQUA),
                 Component.literal(
-                    NumberUtils.formatBigDecimalNumberOrSic(NumberFormatting.voltageAmperage(avgMinute), format)
+                    format.format(NumberFormatting.voltageAmperage(avgMinute))
                 ), NumberFormatting.voltageName(avgMinute)
             )
         );
@@ -88,10 +85,10 @@ public interface IWirelessMonitor extends IWirelessEnergyContainerHolder {
         textListCache.add(
             NumberFormatting.formatWithConstantWidth(
                 WirelessEnergyMonitor.TOOLTIP_LAST_HOUR,
-                Component.literal(NumberUtils.formatBigDecimalNumberOrSic(avgHour, format))
+                Component.literal(format.format(avgHour))
                     .withStyle(ChatFormatting.YELLOW),
                 Component.literal(
-                    NumberUtils.formatBigDecimalNumberOrSic(NumberFormatting.voltageAmperage(avgHour), format)
+                    format.format(NumberFormatting.voltageAmperage(avgHour))
                 ), NumberFormatting.voltageName(avgHour)
             )
         );
@@ -99,10 +96,10 @@ public interface IWirelessMonitor extends IWirelessEnergyContainerHolder {
         textListCache.add(
             NumberFormatting.formatWithConstantWidth(
                 WirelessEnergyMonitor.TOOLTIP_LAST_DAY,
-                Component.literal(NumberUtils.formatBigDecimalNumberOrSic(avgDay, format))
+                Component.literal(format.format(avgDay))
                     .withStyle(ChatFormatting.DARK_GREEN),
                 Component
-                    .literal(NumberUtils.formatBigDecimalNumberOrSic(NumberFormatting.voltageAmperage(avgDay), format)),
+                    .literal(format.format(NumberFormatting.voltageAmperage(avgDay))),
                 NumberFormatting.voltageName(avgDay)
             )
         );
@@ -111,10 +108,10 @@ public interface IWirelessMonitor extends IWirelessEnergyContainerHolder {
         textListCache.add(
             NumberFormatting.formatWithConstantWidth(
                 WirelessEnergyMonitor.TOOLTIP_NOW,
-                Component.literal(NumberUtils.formatBigDecimalNumberOrSic(avgEnergy, format))
+                Component.literal(format.format(avgEnergy))
                     .withStyle(ChatFormatting.DARK_PURPLE),
                 Component.literal(
-                    NumberUtils.formatBigDecimalNumberOrSic(NumberFormatting.voltageAmperage(avgEnergy), format)
+                    format.format(NumberFormatting.voltageAmperage(avgEnergy))
                 ), NumberFormatting.voltageName(avgEnergy)
             )
         );
@@ -211,7 +208,7 @@ public interface IWirelessMonitor extends IWirelessEnergyContainerHolder {
         } else {
             return Component.translatable("gtceu.multiblock.power_substation.time_forever");
         }
-        return Component.translatable(key, NumberUtils.formatLong(fillTime));
+        return Component.translatable(key, NumberFormatting.formatNumber(fillTime));
     }
 
     private List<Map.Entry<MetaMachine, ITransferData>> getTransferList(Sorting sorting) {

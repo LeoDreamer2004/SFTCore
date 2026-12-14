@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.util;
 
 import com.gregtechceu.gtceu.GTCEu;
 
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -59,7 +60,7 @@ public final class SearchUtils {
     }
 
     private static Stream<ItemStack> itemsInTag(TagKey<Item> tag) {
-        return BuiltInRegistries.ITEM.getTag(tag).stream().flatMap(items -> items.stream()).map(ItemStack::new);
+        return BuiltInRegistries.ITEM.getTag(tag).stream().flatMap(HolderSet.ListBacked::stream).map(ItemStack::new);
     }
 
     public static ItemStack getItemCuriosEquipped(Player player, Item item) {
