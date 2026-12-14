@@ -4,8 +4,4 @@ public enum Statistics {
 
     TEAM,
     GLOBAL;
-
-    public static Statistics getDefaultValue() {
-        return TEAM;
-    }
 }

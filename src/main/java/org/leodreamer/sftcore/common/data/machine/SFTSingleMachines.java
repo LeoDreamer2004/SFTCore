@@ -3,8 +3,7 @@ package org.leodreamer.sftcore.common.data.machine;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.machine.GTWirelessControllerMachine;
 import org.leodreamer.sftcore.common.machine.OreReplicatorMachine;
-import org.leodreamer.sftcore.common.machine.WirelessCWUMonitor;
-import org.leodreamer.sftcore.common.machine.WirelessEnergyMonitor;
+import org.leodreamer.sftcore.common.machine.WirelessMonitorMachine;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
@@ -43,18 +42,19 @@ public final class SFTSingleMachines {
     public static void init() {}
 
     public static final MachineEntry<MachineDefinition> WIRELESS_CWU_MONITOR = REGISTRATE
-        .machine("wireless_cwu_monitor", WirelessCWUMonitor::new)
+        .machine("wireless_cwu_monitor", holder -> new WirelessMonitorMachine(holder, true))
         .transform(
-            SFTMachineBuilders.tooltips(tips -> tips.tip("Monitors available computation and wireless network usage"))
+            SFTMachineBuilders
+                .tooltips(tips -> tips.tip("Monitors available computation and usage on the team network"))
         )
-        .langValue("Wireless CWU Monitor")
+        .langValue("Team Wireless Computation Monitor")
         .rotationState(RotationState.NON_Y_AXIS)
         .workableTieredHullModel(SFTCore.id("block/machines/wireless_monitor"))
-        .tier(GTValues.IV)
+        .tier(GTValues.ZPM)
         .register();
 
     public static final MachineEntry<MachineDefinition> WIRELESS_ENERGY_MONITOR = REGISTRATE
-        .machine("wireless_energy_monitor", WirelessEnergyMonitor::new)
+        .machine("wireless_energy_monitor", holder -> new WirelessMonitorMachine(holder, false))
         .transform(SFTMachineBuilders.tooltips(tips -> tips.tip("You can monitor the total energy and usage")))
         .langValue("Wireless Energy Monitor")
         .rotationState(RotationState.NON_Y_AXIS)

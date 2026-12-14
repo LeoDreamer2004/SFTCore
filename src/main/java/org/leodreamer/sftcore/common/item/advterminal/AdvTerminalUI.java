@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.item.advterminal;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.common.item.advterminal.ADVTerminalSettings.Option;
+import org.leodreamer.sftcore.common.item.advterminal.AdvTerminalSettings.Option;
 import org.leodreamer.sftcore.util.TagUtils;
 
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
@@ -98,15 +98,15 @@ public final class AdvTerminalUI {
 
     private static IWidget createNumberRow(ItemStack stack, PanelSyncManager syncManager) {
         var value = new IntSyncValue(
-            () -> ADVTerminalSettings.repeats(TagUtils.getTag(stack)), v -> ADVTerminalSettings.setRepeats(stack, v)
+            () -> AdvTerminalSettings.repeats(TagUtils.getTag(stack)), v -> AdvTerminalSettings.setRepeats(stack, v)
         ).allowC2S();
-        syncManager.syncValue(ADVTerminalSettings.REPEATS, value);
+        syncManager.syncValue(AdvTerminalSettings.REPEATS, value);
         return Flow.row().widthRel(1).height(20)
             .child(Text.lang(REPEAT_LABEL).asWidget().expanded().tooltip(t -> t.addLine(Text.lang(REPEAT_TOOLTIP))))
             .child(
                 new TextFieldWidget().width(42).height(18)
                     .value(new StringValue.Dynamic(value::getStringValue, value::setStringValue))
-                    .setNumbers(0, ADVTerminalSettings.MAX_REPEATS)
+                    .setNumbers(0, AdvTerminalSettings.MAX_REPEATS)
                     .setTextAlignment(Alignment.Center).setTextColor(Color.WHITE.main)
             );
     }
@@ -143,8 +143,8 @@ public final class AdvTerminalUI {
         ItemStack stack, PanelSyncManager syncManager, TierBlockCategory category
     ) {
         var value = new IntSyncValue(
-            () -> ADVTerminalSettings.tier(TagUtils.getTag(stack), category),
-            v -> ADVTerminalSettings.setTier(stack, category, v)
+            () -> AdvTerminalSettings.tier(TagUtils.getTag(stack), category),
+            v -> AdvTerminalSettings.setTier(stack, category, v)
         ).allowC2S();
         syncManager.syncValue("tier_block_" + category.getId(), value);
         return Flow.row().widthRel(1).height(18).child(Text.lang(category.getLabel()).asWidget().expanded())

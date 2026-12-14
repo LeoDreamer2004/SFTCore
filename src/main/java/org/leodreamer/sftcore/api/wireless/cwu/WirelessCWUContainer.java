@@ -1,25 +1,21 @@
 package org.leodreamer.sftcore.api.wireless.cwu;
 
-import org.leodreamer.sftcore.api.misc.time.TimeStat;
-import org.leodreamer.sftcore.api.wireless.cwu.feature.ITransferData;
-import org.leodreamer.sftcore.api.wireless.cwu.record.BasicTransferData;
-import org.leodreamer.sftcore.common.saveddata.WirelessCWUSavedData;
-import org.leodreamer.sftcore.util.TeamUtils;
+import org.leodreamer.sftcore.api.wireless.WirelessStats;
 
 import com.gregtechceu.gtceu.api.capability.IOpticalComputationProvider;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableComputationContainer;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.server.MinecraftServer;
 
+import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.math.BigInteger;
 import java.util.Collection;
-import java.util.IdentityHashMap;
-import java.util.Map;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
-import java.util.WeakHashMap;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -27,56 +23,31 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public class WirelessCWUContainer implements IOpticalComputationProvider {
 
-    public static boolean observed;
-    public static final WeakHashMap<MetaMachine, ITransferData> TRANSFER_DATA = new WeakHashMap<>();
-    public static MinecraftServer server;
-
-    private final UUID uuid;
-    private final TimeStat cwuStat;
-    private final Map<IOpticalComputationProvider, MetaMachine> transmitters = new IdentityHashMap<>();
-
-    public WirelessCWUContainer(UUID uuid) {
-        this.uuid = uuid;
-        this.cwuStat = new TimeStat(currentTick());
-    }
-
-    public static WirelessCWUContainer getOrCreateContainer(UUID uuid) {
-        var team = TeamUtils.getTeamUUID(uuid);
-        var data = WirelessCWUSavedData.INSTANCE;
-        var container = data.containerMap.get(team);
-        if (container == null) {
-            container = new WirelessCWUContainer(team);
-            data.containerMap.put(team, container);
-            data.setDirty();
-        }
-        return container;
-    }
-
-    public UUID getUUID() {
-        return uuid;
-    }
-
-    public TimeStat getCWUStat() {
-        return cwuStat;
-    }
+    @Getter
+    private final WirelessStats stats = new WirelessStats();
+    private final Set<NotifiableComputationContainer> transmitters = new LinkedHashSet<>();
 
     /** Available computation is queried live, never stored across ticks or saves. */
-    public BigInteger getStorage() {
-        return BigInteger.valueOf(requestCWUt(Integer.MAX_VALUE, true));
+    public int getAvailableCWUt() {
+        return requestCWUt(Integer.MAX_VALUE, true);
     }
 
-    public void registerTransmitter(IOpticalComputationProvider provider, @Nullable MetaMachine machine) {
-        if (provider != this) {
-            transmitters.put(provider, machine);
-        }
+    public void registerTransmitter(NotifiableComputationContainer transmitter) {
+        transmitters.add(transmitter);
     }
 
-    public void unregisterTransmitter(IOpticalComputationProvider provider) {
-        transmitters.remove(provider);
+    public void unregisterTransmitter(NotifiableComputationContainer transmitter) {
+        transmitters.remove(transmitter);
     }
 
-    public void clearTransmitters() {
-        transmitters.clear();
+    public void moveTransmitters(UUID owner, WirelessCWUContainer target) {
+        transmitters.removeIf(transmitter -> {
+            if (!owner.equals(transmitter.getMachine().getOwnerUUID())) {
+                return false;
+            }
+            target.registerTransmitter(transmitter);
+            return true;
+        });
     }
 
     @Override
@@ -92,14 +63,13 @@ public class WirelessCWUContainer implements IOpticalComputationProvider {
         }
         seen.add(this);
         int remaining = cwut;
-        for (var entry : transmitters.entrySet()) {
-            var provider = entry.getKey();
+        for (var provider : transmitters) {
             if (seen.contains(provider)) {
                 continue;
             }
             int supplied = Math.clamp(provider.requestCWUt(remaining, simulate, seen), 0, remaining);
             if (!simulate && supplied > 0) {
-                recordTransfer(supplied, entry.getValue());
+                stats.record(BigInteger.valueOf(supplied), provider.getMachine());
             }
             remaining -= supplied;
             if (remaining == 0) {
@@ -108,7 +78,7 @@ public class WirelessCWUContainer implements IOpticalComputationProvider {
         }
         int supplied = cwut - remaining;
         if (!simulate && supplied > 0) {
-            recordTransfer(-supplied, consumer);
+            stats.record(BigInteger.valueOf(-supplied), consumer);
         }
         return supplied;
     }
@@ -117,7 +87,7 @@ public class WirelessCWUContainer implements IOpticalComputationProvider {
     public int getMaxCWUt(Collection<IOpticalComputationProvider> seen) {
         seen.add(this);
         int total = 0;
-        for (var provider : transmitters.keySet()) {
+        for (var provider : transmitters) {
             if (!seen.contains(provider)) {
                 total += Math.clamp(provider.getMaxCWUt(seen), 0, Integer.MAX_VALUE - total);
             }
@@ -128,30 +98,11 @@ public class WirelessCWUContainer implements IOpticalComputationProvider {
     @Override
     public boolean canBridge(Collection<IOpticalComputationProvider> seen) {
         seen.add(this);
-        for (var provider : transmitters.keySet()) {
+        for (var provider : transmitters) {
             if (!seen.contains(provider) && !provider.canBridge(seen)) {
                 return false;
             }
         }
         return true;
-    }
-
-    private void recordTransfer(int amount, @Nullable MetaMachine machine) {
-        cwuStat.update(BigInteger.valueOf(amount), currentTick());
-        if (observed && machine != null) {
-            var previous = TRANSFER_DATA.get(machine);
-            long total = amount;
-            if (previous != null && uuid.equals(previous.ownerId())) {
-                total += previous.throughput();
-            }
-            TRANSFER_DATA.put(
-                machine,
-                new BasicTransferData(uuid, (int) Math.clamp(total, -Integer.MAX_VALUE, Integer.MAX_VALUE), machine)
-            );
-        }
-    }
-
-    private static int currentTick() {
-        return server == null ? 0 : server.getTickCount();
     }
 }

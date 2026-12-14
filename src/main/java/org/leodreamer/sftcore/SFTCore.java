@@ -4,7 +4,7 @@ import org.leodreamer.sftcore.common.advancement.SFTCriteriaTriggers;
 import org.leodreamer.sftcore.common.data.*;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeCapabilities;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
-import org.leodreamer.sftcore.common.input.SyncedKeyMappings;
+import org.leodreamer.sftcore.common.event.WirelessNetworkEvents;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
 import org.leodreamer.sftcore.common.stage.PlayerStages;
 import org.leodreamer.sftcore.integration.ae2.sync.SFTPacketHandler;
@@ -49,12 +49,13 @@ public class SFTCore {
         SFTItems.init();
         SFTBlocks.init();
         SFTMachines.init();
-        SyncedKeyMappings.init();
         SFTDataGen.init();
 
         bus.addListener(this::commonSetup);
         bus.addListener(SFTPacketHandler::register);
         bus.addListener(PlayerStages::register);
+        bus.addListener(WirelessNetworkEvents::registerPayloads);
+        WirelessNetworkEvents.register();
         bus.addListener(EventPriority.LOWEST, SFTDataGen::gatherData);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {

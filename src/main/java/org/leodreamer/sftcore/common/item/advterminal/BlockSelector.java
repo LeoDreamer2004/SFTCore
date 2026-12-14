@@ -29,11 +29,11 @@ final class BlockSelector {
         }
     }
 
-    private final ADVTerminalSettings settings;
+    private final AdvTerminalSettings settings;
     private final Map<MultiPredicate, Choices> cache = new IdentityHashMap<>();
     private final Object2IntOpenHashMap<SettingsHolder<?>> totals = new Object2IntOpenHashMap<>();
 
-    BlockSelector(ADVTerminalSettings settings) {
+    BlockSelector(AdvTerminalSettings settings) {
         this.settings = settings;
     }
 

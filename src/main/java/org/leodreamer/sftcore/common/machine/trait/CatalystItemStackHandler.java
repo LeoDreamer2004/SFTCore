@@ -4,9 +4,11 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jetbrains.annotations.Nullable;
@@ -27,21 +29,28 @@ public class CatalystItemStackHandler extends NotifiableItemStackHandler {
     public List<SizedIngredient> handleRecipeInner(
         IO io, @Nullable GTRecipe recipe, List<SizedIngredient> left, boolean simulate
     ) {
-        if (recipe == null) {
-            return super.handleRecipeInner(io, null, left, simulate);
-        }
-        for (var content : recipe.getInputContents(ItemRecipeCapability.CAP)) {
-            if (content.chance() <= 0) {
-                continue;
-            }
-            var ingredient = ((SizedIngredient) content.content()).ingredient();
+        if (recipe != null) {
             for (int slot = 0; slot < storage.getSlots(); slot++) {
-                var stack = storage.getStackInSlot(slot);
-                if (!stack.isEmpty() && ingredient.test(stack)) {
+                if (isConsumed(recipe, storage.getStackInSlot(slot))) {
                     return left;
                 }
             }
         }
         return super.handleRecipeInner(io, recipe, left, simulate);
+    }
+
+    public static boolean isConsumed(GTRecipe recipe, ItemStack stack) {
+        return !stack.isEmpty() &&
+            (isConsumed(recipe.getInputContents(ItemRecipeCapability.CAP), stack) ||
+                isConsumed(recipe.getTickInputContents(ItemRecipeCapability.CAP), stack));
+    }
+
+    private static boolean isConsumed(List<Content> inputs, ItemStack stack) {
+        for (var content : inputs) {
+            if (content.chance() > 0 && ((SizedIngredient) content.content()).ingredient().test(stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -1,10 +1,7 @@
 package org.leodreamer.sftcore.mixin.gregtech.machine;
 
-import org.leodreamer.sftcore.common.data.SFTItems;
-import org.leodreamer.sftcore.common.item.VirtualItemProviderBehavior;
 import org.leodreamer.sftcore.common.machine.trait.ProgrammableCircuitHandler;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
@@ -33,17 +30,10 @@ public abstract class SimpleTieredMachineMixin {
         BlockEntityCreationInfo info, int tier, RecipeLogic recipeLogic, Int2IntFunction tankScalingFunction,
         CallbackInfo ci
     ) {
-        if (GTCEu.Mods.isAE2Loaded()) {
-            var machine = (SimpleTieredMachine) (Object) this;
-            var circuitSlot = machine.getTrait(ProgrammableCircuitSlotTrait.class);
-            if (circuitSlot != null) {
-                ProgrammableCircuitHandler.configure(circuitSlot);
-                machine.attachTrait(ProgrammableCircuitHandler.createInput(circuitSlot));
-            }
-            machine.importItems.setFilter(
-                i -> !i.is(SFTItems.VIRTUAL_ITEM_PROVIDER.get()) ||
-                    VirtualItemProviderBehavior.getVirtualItem(i).isEmpty()
-            );
+        var machine = (SimpleTieredMachine) (Object) this;
+        var circuit = machine.getTrait(ProgrammableCircuitSlotTrait.class);
+        if (circuit != null) {
+            machine.attachTrait(new ProgrammableCircuitHandler(circuit, machine.importItems));
         }
     }
 }

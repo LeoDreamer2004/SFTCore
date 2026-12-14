@@ -18,4 +18,5 @@ description: SFTCore 项目的编码规范；在编写、修改、重构或审�
 7. 尽量避免手写 NBT, 可以的话可以考虑用 CODEC 等等官方提供的接口。所有涉及到游戏内翻译，一律使用 `@DataGenScanned` 和 `@RegisterLanguage` 这两个我做的接口。
 8. 遵照Alibaba规范，例如：if等必须用大括号包裹，`str.equals("hard")` 这种写法必须改为 `"hard".equals(str)`。
 9. 原则上，应使用 `javax.annotation.ParametersAreNonnullByDefault` 和 `net.minecraft.MethodsReturnNonnullByDefault` 的注解。
-10. 每次完成一个更改，应当向我汇报修改的代码细节和实现方式。
+10. 若用户有 IntelliJ IDEA 的 MCP, 请使用其检查代码警告，同时尽量避免不必要的警告，若有一些不太适合或没什么必要解决的警告，向用户汇报。
+11. 每次完成一个更改，应当向用户汇报修改的代码细节和实现方式。

@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.machine.trait.CatalystFluidStackHandler;
-import org.leodreamer.sftcore.util.NumberFormatting;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -11,6 +10,7 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.widgets.PopupPanel;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
@@ -29,7 +29,6 @@ import brachy.modularui.widgets.layout.Grid;
 import brachy.modularui.widgets.slot.FluidSlot;
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
-import org.jetbrains.annotations.UnknownNullability;
 
 import java.util.List;
 
@@ -61,18 +60,14 @@ public class HugeDualHatchPartMachine extends HugeBusPartMachine {
     @Getter
     protected final CatalystFluidStackHandler shareTank;
 
-    private boolean hasFluidTransfer;
-
-    private boolean hasItemTransfer;
-
-    public HugeDualHatchPartMachine(@UnknownNullability BlockEntityCreationInfo holder, int tier, IO io) {
-        super(holder, tier, io, 9);
+    public HugeDualHatchPartMachine(BlockEntityCreationInfo holder, int tier) {
+        super(holder, tier, IO.IN, 9);
         this.tank = attachTrait(createTank());
         this.shareTank = attachTrait(new CatalystFluidStackHandler(9, 16000, IO.IN, IO.NONE));
     }
 
     protected NotifiableFluidTank createTank() {
-        return new NotifiableFluidTank(getTankInventorySize(), Integer.MAX_VALUE, io) {
+        return new NotifiableFluidTank(getTankInventorySize(), Integer.MAX_VALUE, IO.IN) {
 
             @Override
             public boolean canCapOutput() {
@@ -107,66 +102,23 @@ public class HugeDualHatchPartMachine extends HugeBusPartMachine {
     @Override
     protected void refundAll() {
         super.refundAll();
-        if (hasFluidTransfer) {
-            tank.exportToNearby(getFrontFacing());
-        }
+        tank.exportToNearby(getFrontFacing());
     }
 
     @Override
-    protected void updateInventorySubscription() {
-        boolean canOutput = io == IO.OUT && (!tank.isEmpty() || !getInventory().isEmpty());
-        var level = getLevel();
-        if (level != null) {
-            hasItemTransfer = GTTransferUtils
-                .hasAdjacentItemHandler(level, getBlockPos(), getFrontFacing());
-            hasFluidTransfer = GTTransferUtils
-                .hasAdjacentFluidHandler(level, getBlockPos(), getFrontFacing());
-        } else {
-            hasItemTransfer = false;
-            hasFluidTransfer = false;
-        }
-        if (
-            !isWorkingEnabled() || !canOutput && io != IO.IN ||
-                !hasItemTransfer && !hasFluidTransfer
-        ) {
-            if (autoIOSubs != null) {
-                autoIOSubs.unsubscribe();
-                autoIOSubs = null;
-            }
-        } else {
-            autoIOSubs = subscribeServerTick(autoIOSubs, this::autoIO);
-        }
+    protected boolean hasTransferTarget() {
+        return super.hasTransferTarget() ||
+            GTTransferUtils.hasAdjacentFluidHandler(getLevel(), getBlockPos(), getFrontFacing());
     }
 
     @Override
-    protected void autoIO() {
-        if (getOffsetTimer() % 5 != 0 || !isWorkingEnabled()) {
-            return;
-        }
-
-        if (io == IO.OUT) {
-            if (hasItemTransfer) {
-                exportToNearby(getInventory(), getFrontFacing());
-            }
-            if (hasFluidTransfer) {
-                tank.exportToNearby(getFrontFacing());
-            }
-        } else if (io == IO.IN) {
-            if (hasItemTransfer) {
-                getInventory().importFromNearby(getFrontFacing());
-            }
-            if (hasFluidTransfer) {
-                tank.importFromNearby(getFrontFacing());
-            }
-        }
+    protected void importFromNearby() {
+        super.importFromNearby();
+        tank.importFromNearby(getFrontFacing());
     }
 
     @Override
     protected void addExtraInputConfigurators(Flow configurators, PanelSyncManager syncManager) {
-        addShareTankConfigurator(configurators, syncManager);
-    }
-
-    protected void addShareTankConfigurator(Flow configurators, PanelSyncManager syncManager) {
         var sharedFluidsPanelHandler = syncManager
             .syncedPanel("huge_dual_share_fluids", true, (syncManager1, panelHandler) -> {
                 int columns = getShareTankColumns();
@@ -222,8 +174,7 @@ public class HugeDualHatchPartMachine extends HugeBusPartMachine {
                 textList.add(
                     fs.getHoverName().copy().setStyle(Style.EMPTY.withColor(ChatFormatting.GOLD)).append(
                         Component.literal(
-                            fs.getAmount() < 1000 ? fs.getAmount() + "mB" :
-                                NumberFormatting.formatNumber(fs.getAmount() / 1000L) + "B"
+                            FormattingUtil.formatBuckets(fs.getAmount())
                         ).setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA))
                     )
                 );

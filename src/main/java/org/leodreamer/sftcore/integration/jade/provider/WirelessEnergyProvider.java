@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.trait.feature.IWirelessEnergyContainerHolder;
-import org.leodreamer.sftcore.util.BigNumberUtils;
 import org.leodreamer.sftcore.util.NumberFormatting;
 import org.leodreamer.sftcore.util.TeamUtils;
 
@@ -21,6 +20,9 @@ import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
+
+import java.math.BigDecimal;
+import java.math.BigInteger;
 
 @DataGenScanned
 public class WirelessEnergyProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
@@ -47,7 +49,7 @@ public class WirelessEnergyProvider implements IBlockComponentProvider, IServerD
     @RegisterLanguage("The Wireless Energy Receiver bind to: %s")
     private static final String COVER_BIND_2 = "sftcore.machine.wireless_energy_cover.tooltip.2";
 
-    @RegisterLanguage("The Wireless Energy Receiver bind to unknow user: %s")
+    @RegisterLanguage("The Wireless Energy Receiver bind to unknown user: %s")
     private static final String COVER_BIND_3 = "sftcore.machine.wireless_energy_cover.tooltip.3";
 
     @RegisterLanguage("No owner")
@@ -56,7 +58,7 @@ public class WirelessEnergyProvider implements IBlockComponentProvider, IServerD
     @RegisterLanguage("Bind to: %s")
     private static final String HATCH_2 = "sftcore.machine.wireless_energy_hatch.tooltip.2";
 
-    @RegisterLanguage("Bind to unknow user: %s")
+    @RegisterLanguage("Bind to unknown user: %s")
     private static final String HATCH_3 = "sftcore.machine.wireless_energy_hatch.tooltip.3";
 
     private WirelessEnergyProvider() {}
@@ -76,21 +78,22 @@ public class WirelessEnergyProvider implements IBlockComponentProvider, IServerD
             return;
         }
         tag.putBoolean(PRESENT, true);
-        tag.putBoolean(COVER, holder.cover());
-        var owner = holder.getUUID();
-        if (owner != null) {
+        tag.putBoolean(COVER, holder != machine);
+        var owner = holder.getOwnerUUID();
+        var container = holder.getWirelessEnergyContainer(accessor.getLevel());
+        if (owner != null && container != null) {
             tag.putUUID(OWNER, owner);
-            tag.putString(ENERGY, BigNumberUtils.getStringValue(holder.getWirelessEnergyContainer().getStorage()));
+            tag.putByteArray(ENERGY, container.getStorage().toByteArray());
         }
     }
 
     @Nullable
     private static IWirelessEnergyContainerHolder findContainer(MetaMachine machine) {
-        if (machine instanceof IWirelessEnergyContainerHolder holder && holder.display()) {
+        if (machine instanceof IWirelessEnergyContainerHolder holder) {
             return holder;
         }
         for (var cover : machine.getCoverContainer().getCovers()) {
-            if (cover instanceof IWirelessEnergyContainerHolder holder && holder.display()) {
+            if (cover instanceof IWirelessEnergyContainerHolder holder) {
                 return holder;
             }
         }
@@ -127,7 +130,7 @@ public class WirelessEnergyProvider implements IBlockComponentProvider, IServerD
                 )
             );
         }
-        var energy = BigNumberUtils.getBigDecimalValue(tag.getString(ENERGY));
+        var energy = new BigDecimal(new BigInteger(tag.getByteArray(ENERGY)));
         var amount = Component.literal(NumberFormatting.formatNumberReadable(energy)).withStyle(ChatFormatting.GOLD);
         var amperage = Component
             .literal(NumberFormatting.formatNumberReadable(NumberFormatting.voltageAmperage(energy)));

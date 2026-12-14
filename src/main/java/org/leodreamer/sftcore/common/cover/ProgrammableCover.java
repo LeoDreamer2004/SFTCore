@@ -34,13 +34,14 @@ public final class ProgrammableCover extends CoverBehavior {
     @Override
     public boolean canAttach() {
         var machine = MetaMachine.getMachine(coverHolder.getLevel(), coverHolder.getBlockPos());
-        if (super.canAttach() && machine instanceof SimpleTieredMachine) {
-            for (var cover : machine.getCoverContainer().getCovers()) {
-                if (cover instanceof ProgrammableCover) {
-                    return false;
-                }
+        return super.canAttach() && machine instanceof SimpleTieredMachine tiered && !isInstalled(tiered);
+    }
+
+    public static boolean isInstalled(SimpleTieredMachine machine) {
+        for (var cover : machine.getCoverContainer().getCovers()) {
+            if (cover instanceof ProgrammableCover) {
+                return true;
             }
-            return true;
         }
         return false;
     }

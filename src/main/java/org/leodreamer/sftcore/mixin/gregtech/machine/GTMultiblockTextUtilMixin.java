@@ -1,8 +1,7 @@
 package org.leodreamer.sftcore.mixin.gregtech.machine;
 
-import org.leodreamer.sftcore.util.NumberFormatting;
-
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 
@@ -26,6 +25,6 @@ public class GTMultiblockTextUtilMixin {
         ), remap = false
     )
     private static String sftcore$formatEnergy(long number) {
-        return NumberFormatting.formatNumber(number);
+        return FormattingUtil.formatNumberReadable(number);
     }
 }

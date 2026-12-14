@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.client.renderer.KineticPartMachineRenderer;
 import org.leodreamer.sftcore.common.block.ChemicalHatchBlock;
 import org.leodreamer.sftcore.common.block.KineticMachineBlock;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
-import org.leodreamer.sftcore.common.machine.WirelessEnergyInterface;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 import org.leodreamer.sftcore.common.machine.multiblock.part.*;
 
@@ -310,7 +309,7 @@ public final class SFTPartMachines {
     );
 
     public static final MachineEntry<MachineDefinition>[] HUGE_INPUT_DUAL_HATCH = GTMachineUtils.registerTieredMachines(
-        REGISTRATE, "huge_dual_hatch", (holder, tier) -> new HugeDualHatchPartMachine(holder, tier, IO.IN),
+        REGISTRATE, "huge_dual_hatch", HugeDualHatchPartMachine::new,
         (tier, builder) -> builder
             .langValue(GTValues.VNF[tier] + " Huge Input Dual Hatch")
             .rotationState(RotationState.ALL)
@@ -422,8 +421,10 @@ public final class SFTPartMachines {
 
     public static final int[] WIRELESS_ENERGY_HIGH_TIERS = GTValues.tiersBetween(GTValues.EV, GTValues.UHV);
 
+    public static final int[] WIRELESS_LASER_TIERS = GTValues.tiersBetween(GTValues.IV, GTValues.UV);
+
     public static final MachineEntry<MachineDefinition> WIRELESS_ENERGY_INTERFACE = REGISTRATE
-        .machine("wireless_energy_interface", WirelessEnergyInterface::new)
+        .machine("wireless_energy_interface", WirelessEnergyInterfacePartMachine::new)
         .langValue("Wireless Energy Interface")
         .rotationState(RotationState.ALL)
         .overlayTieredHullModel("energy_input_hatch")
@@ -440,79 +441,13 @@ public final class SFTPartMachines {
         )
         .register();
 
-    public static final MachineEntry<MachineDefinition> WIRELESS_COMPUTATION_HATCH_TRANSMITTER = REGISTRATE
-        .machine("wireless_computation_transmitter_hatch", (holder) -> new WirelessCWUHatchMachine(holder, true))
-        .langValue("Wireless Computation Data Reception Hatch")
-        .overlayTieredHullModel("computation_data_hatch")
-        .rotationState(RotationState.ALL)
-        .abilities(PartAbility.COMPUTATION_DATA_TRANSMISSION)
-        .tier(GTValues.UV)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                tips -> tips
-                    .tip("Sends computation to a bound wireless receiving hatch")
-                    .intro("Sneak-right-click one hatch with a data stick, then right-click its partner to bind")
-                    .disableSharing()
-            )
-        )
-        .register();
+    public static final MachineEntry<MachineDefinition> LINKED_CWU_TRANSMITTER = registerLinkedCWUHatch(true);
 
-    public static final MachineEntry<MachineDefinition> WIRELESS_COMPUTATION_HATCH_RECEIVER = REGISTRATE
-        .machine("wireless_computation_receiver_hatch", (holder) -> new WirelessCWUHatchMachine(holder, false))
-        .langValue("Wireless Computation Data Transmission Hatch")
-        .overlayTieredHullModel("computation_data_hatch")
-        .rotationState(RotationState.ALL)
-        .abilities(PartAbility.COMPUTATION_DATA_RECEPTION)
-        .tier(GTValues.UV)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                tips -> tips
-                    .tip("Receives computation from a bound wireless transmitting hatch")
-                    .intro("Sneak-right-click one hatch with a data stick, then right-click its partner to bind")
-                    .disableSharing()
-            )
-        )
-        .register();
+    public static final MachineEntry<MachineDefinition> LINKED_CWU_RECEIVER = registerLinkedCWUHatch(false);
 
-    public static final MachineEntry<MachineDefinition> WIRELESS_CWU_HATCH_PART_TRANSMITTER = REGISTRATE
-        .machine("wireless_cwu_transmitter_hatch", (holder) -> new WirelessCWUHatchPartMachine(holder, true))
-        .langValue("Wireless Computation Data Reception Hatch")
-        .overlayTieredHullModel("computation_data_hatch")
-        .rotationState(RotationState.ALL)
-        .abilities(PartAbility.COMPUTATION_DATA_TRANSMISSION)
-        .tier(GTValues.UV)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                tips -> tips
-                    .tip("Supplies computation to your wireless network on demand")
-                    .intro(
-                        "Right-click with a data stick to bind to your wireless network",
-                        "Left-click with a data stick to unbind"
-                    )
-                    .disableSharing()
-            )
-        )
-        .register();
+    public static final MachineEntry<MachineDefinition> TEAM_CWU_TRANSMITTER = registerTeamCWUHatch(true);
 
-    public static final MachineEntry<MachineDefinition> WIRELESS_CWU_HATCH_PART_RECEIVER = REGISTRATE
-        .machine("wireless_cwu_receiver_hatch", (holder) -> new WirelessCWUHatchPartMachine(holder, false))
-        .langValue("Wireless Computation Data Transmission Hatch")
-        .overlayTieredHullModel("computation_data_hatch")
-        .rotationState(RotationState.ALL)
-        .abilities(PartAbility.COMPUTATION_DATA_RECEPTION)
-        .tier(GTValues.UV)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                tips -> tips
-                    .tip("Receives computation from your wireless network")
-                    .intro(
-                        "Right-click with a data stick to bind to your wireless network",
-                        "Left-click with a data stick to unbind"
-                    )
-                    .disableSharing()
-            )
-        )
-        .register();
+    public static final MachineEntry<MachineDefinition> TEAM_CWU_RECEIVER = registerTeamCWUHatch(false);
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH = registerWirelessEnergyHatch(
         IO.IN, 2, PartAbility.INPUT_ENERGY, WIRELESS_ENERGY_TIERS
@@ -530,48 +465,16 @@ public final class SFTPartMachines {
         IO.IN, 64, PartAbility.INPUT_ENERGY, WIRELESS_ENERGY_HIGH_TIERS
     );
 
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_256A = registerWirelessLaserHatch(
+    public static final MachineEntry<MachineDefinition>[] WIRELESS_LASER_INPUT_HATCH_256A = registerWirelessLaserHatch(
         IO.IN, 256, PartAbility.INPUT_LASER
     );
 
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_1024A = registerWirelessLaserHatch(
+    public static final MachineEntry<MachineDefinition>[] WIRELESS_LASER_INPUT_HATCH_1024A = registerWirelessLaserHatch(
         IO.IN, 1024, PartAbility.INPUT_LASER
     );
 
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_4096A = registerWirelessLaserHatch(
+    public static final MachineEntry<MachineDefinition>[] WIRELESS_LASER_INPUT_HATCH_4096A = registerWirelessLaserHatch(
         IO.IN, 4096, PartAbility.INPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_16384A = registerWirelessLaserHatch(
-        IO.IN, 16384, PartAbility.INPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_65536A = registerWirelessLaserHatch(
-        IO.IN, 65536, PartAbility.INPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_262144A = registerWirelessLaserHatch(
-        IO.IN, 262144, PartAbility.INPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_1048576A = registerWirelessLaserHatch(
-        IO.IN, 1048576, PartAbility.INPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_4194304A = registerWirelessLaserHatch(
-        IO.IN, 4194304, PartAbility.INPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_16777216A = registerWirelessLaserHatch(
-        IO.IN, 16777216, PartAbility.INPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_33554432A = registerWirelessLaserHatch(
-        IO.IN, 33554432, PartAbility.INPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_67108863A = registerWirelessLaserHatch(
-        IO.IN, 67108863, PartAbility.INPUT_LASER
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH = registerWirelessEnergyHatch(
@@ -590,48 +493,16 @@ public final class SFTPartMachines {
         IO.OUT, 64, PartAbility.OUTPUT_ENERGY, WIRELESS_ENERGY_HIGH_TIERS
     );
 
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_256A = registerWirelessLaserHatch(
+    public static final MachineEntry<MachineDefinition>[] WIRELESS_LASER_OUTPUT_HATCH_256A = registerWirelessLaserHatch(
         IO.OUT, 256, PartAbility.OUTPUT_LASER
     );
 
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_1024A = registerWirelessLaserHatch(
+    public static final MachineEntry<MachineDefinition>[] WIRELESS_LASER_OUTPUT_HATCH_1024A = registerWirelessLaserHatch(
         IO.OUT, 1024, PartAbility.OUTPUT_LASER
     );
 
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_4096A = registerWirelessLaserHatch(
+    public static final MachineEntry<MachineDefinition>[] WIRELESS_LASER_OUTPUT_HATCH_4096A = registerWirelessLaserHatch(
         IO.OUT, 4096, PartAbility.OUTPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_16384A = registerWirelessLaserHatch(
-        IO.OUT, 16384, PartAbility.OUTPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_65536A = registerWirelessLaserHatch(
-        IO.OUT, 65536, PartAbility.OUTPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_262144A = registerWirelessLaserHatch(
-        IO.OUT, 262144, PartAbility.OUTPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_1048576A = registerWirelessLaserHatch(
-        IO.OUT, 1048576, PartAbility.OUTPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_4194304A = registerWirelessLaserHatch(
-        IO.OUT, 4194304, PartAbility.OUTPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_16777216A = registerWirelessLaserHatch(
-        IO.OUT, 16777216, PartAbility.OUTPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_33554432A = registerWirelessLaserHatch(
-        IO.OUT, 33554432, PartAbility.OUTPUT_LASER
-    );
-
-    public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_67108863A = registerWirelessLaserHatch(
-        IO.OUT, 67108863, PartAbility.OUTPUT_LASER
     );
 
     public static final MachineEntry<MachineDefinition> CREATIVE_FLUID_INPUT_HATCH = REGISTRATE
@@ -660,7 +531,7 @@ public final class SFTPartMachines {
 
     // energy input hatch
     public static final MachineEntry<MachineDefinition> CREATIVE_ENERGY_INPUT_HATCH = REGISTRATE
-        .machine("creative_energy_hatch", CreativeEnergyHatchPartMachine::new)
+        .machine("creative_energy_hatch", holder -> new CreativeEnergyHatchPartMachine(holder, false))
         .langValue("§rCreative Energy Hatch")
         .rotationState(RotationState.ALL)
         .transform(SFTMachineBuilders.tooltips(SFTTooltipsBuilder::creativeOnly))
@@ -671,7 +542,7 @@ public final class SFTPartMachines {
 
     // laser input hatch
     public static final MachineEntry<MachineDefinition> CREATIVE_LASER_INPUT_HATCH = REGISTRATE
-        .machine("creative_laser_hatch", CreativeLaserHatchPartMachine::new)
+        .machine("creative_laser_hatch", holder -> new CreativeEnergyHatchPartMachine(holder, true))
         .langValue("§rCreative Laser Target Hatch")
         .rotationState(RotationState.ALL)
         .transform(SFTMachineBuilders.tooltips(SFTTooltipsBuilder::creativeOnly))
@@ -788,6 +659,55 @@ final class MachineUtilities {
         );
     }
 
+    static MachineEntry<MachineDefinition> registerLinkedCWUHatch(boolean transmitter) {
+        String id = transmitter ? "wireless_computation_transmitter_hatch" : "wireless_computation_receiver_hatch";
+        return REGISTRATE.machine(id, holder -> new LinkedCWUHatchPartMachine(holder, transmitter))
+            .langValue(transmitter ? "Linked Wireless Computation Transmitter" : "Linked Wireless Computation Receiver")
+            .overlayTieredHullModel("computation_data_hatch")
+            .rotationState(RotationState.ALL)
+            .abilities(transmitter ? PartAbility.COMPUTATION_DATA_TRANSMISSION : PartAbility.COMPUTATION_DATA_RECEPTION)
+            .tier(GTValues.ZPM)
+            .transform(
+                SFTMachineBuilders.tooltips(
+                    tips -> tips
+                        .tip(
+                            transmitter ? "Sends computation to one paired receiver" :
+                                "Requests computation from one paired transmitter"
+                        )
+                        .intro(
+                            "Sneak-right-click one hatch with a data stick, then right-click its partner in the same dimension"
+                        )
+                        .disableSharing()
+                )
+            )
+            .register();
+    }
+
+    static MachineEntry<MachineDefinition> registerTeamCWUHatch(boolean transmitter) {
+        String id = transmitter ? "wireless_cwu_transmitter_hatch" : "wireless_cwu_receiver_hatch";
+        return REGISTRATE.machine(id, holder -> new TeamCWUHatchPartMachine(holder, transmitter))
+            .langValue(transmitter ? "Team Wireless Computation Transmitter" : "Team Wireless Computation Receiver")
+            .overlayTieredHullModel("computation_data_hatch")
+            .rotationState(RotationState.ALL)
+            .abilities(transmitter ? PartAbility.COMPUTATION_DATA_TRANSMISSION : PartAbility.COMPUTATION_DATA_RECEPTION)
+            .tier(GTValues.UV)
+            .transform(
+                SFTMachineBuilders.tooltips(
+                    tips -> tips
+                        .tip(
+                            transmitter ? "Supplies computation to your team's network on demand" :
+                                "Requests computation from your team's shared transmitters"
+                        )
+                        .intro(
+                            "Right-click with a data stick to bind to your wireless network",
+                            "Left-click with a data stick to unbind"
+                        )
+                        .disableSharing()
+                )
+            )
+            .register();
+    }
+
     static MachineEntry<MachineDefinition>[] registerWirelessEnergyHatch(
         IO io, int amperage, PartAbility ability, int[] tiers
     ) {
@@ -795,7 +715,7 @@ final class MachineUtilities {
     }
 
     static MachineEntry<MachineDefinition>[] registerWirelessLaserHatch(IO io, int amperage, PartAbility ability) {
-        return registerWirelessHatch(io, amperage, ability, SFTPartMachines.WIRELESS_ENERGY_HIGH_TIERS, true);
+        return registerWirelessHatch(io, amperage, ability, SFTPartMachines.WIRELESS_LASER_TIERS, true);
     }
 
     private static MachineEntry<MachineDefinition>[] registerWirelessHatch(

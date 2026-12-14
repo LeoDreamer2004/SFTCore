@@ -1,9 +1,12 @@
 package org.leodreamer.sftcore.api.machine.trait.feature;
 
-import org.leodreamer.sftcore.api.wireless.energy.IEnergyBindable;
+import org.leodreamer.sftcore.api.wireless.IBindable;
+import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
 import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -11,18 +14,12 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public interface IWirelessEnergyContainerHolder extends IEnergyBindable {
-
-    void setWirelessEnergyContainerCache(WirelessEnergyContainer container);
-
-    WirelessEnergyContainer getWirelessEnergyContainerCache();
+public interface IWirelessEnergyContainerHolder extends IBindable {
 
     @Nullable
-    default WirelessEnergyContainer getWirelessEnergyContainer() {
-        if (getUUID() != null && getWirelessEnergyContainerCache() == null) {
-            var container = WirelessEnergyContainer.getOrCreateContainer(getUUID());
-            setWirelessEnergyContainerCache(container);
-        }
-        return getWirelessEnergyContainerCache();
+    default WirelessEnergyContainer getWirelessEnergyContainer(@Nullable Level level) {
+        var owner = getOwnerUUID();
+        return owner != null && level instanceof ServerLevel serverLevel ?
+            WirelessNetworks.get(serverLevel.getServer()).energy(owner) : null;
     }
 }

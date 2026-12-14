@@ -7,6 +7,7 @@ import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
@@ -36,6 +37,7 @@ import com.simibubi.create.AllItems;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.registries.MekanismItems;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -67,6 +69,7 @@ public final class CommonGTRecipes {
         wirelessUtilityRecipes(provider);
         wirelessHatchRecipes(provider);
         wirelessLaserHatchRecipes(provider);
+        wirelessComputationRecipes(provider);
     }
 
     private static void integrateMaterialsRecipes(RecipeOutput provider) {
@@ -1035,147 +1038,99 @@ public final class CommonGTRecipes {
                 .EUt(GTValues.VA[tier])
                 .save(provider);
         }
+    }
 
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_computation_transmitter_hatch"))
-            .inputItems(GTResearchMachines.COMPUTATION_HATCH_TRANSMITTER.asStack())
-            .inputItems(CustomTags.ZPM_CIRCUITS)
+    private static void wirelessComputationRecipes(RecipeOutput provider) {
+        for (var direction : List.of(IO.OUT, IO.IN)) {
+            boolean transmitter = direction == IO.OUT;
+            var optical = transmitter ? GTResearchMachines.COMPUTATION_HATCH_TRANSMITTER :
+                GTResearchMachines.COMPUTATION_HATCH_RECEIVER;
+            var linked = transmitter ? SFTPartMachines.LINKED_CWU_TRANSMITTER : SFTPartMachines.LINKED_CWU_RECEIVER;
+            var team = transmitter ? SFTPartMachines.TEAM_CWU_TRANSMITTER : SFTPartMachines.TEAM_CWU_RECEIVER;
+
+            GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(linked.getId())
+                .inputItems(optical)
+                .inputItems(CustomTags.ZPM_CIRCUITS)
+                .inputItems(transmitter ? GTItems.EMITTER_ZPM : GTItems.SENSOR_ZPM)
+                .inputFluids(GTMaterials.Polybenzimidazole.getFluid(288))
+                .outputItems(linked)
+                .cleanroom(CleanroomType.CLEANROOM)
+                .duration(200)
+                .EUt(GTValues.VA[GTValues.ZPM])
+                .save(provider);
+
+            GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(team.getId())
+                .inputItems(linked)
+                .inputItems(CustomTags.UV_CIRCUITS, 2)
+                .inputItems(transmitter ? GTItems.EMITTER_UV : GTItems.SENSOR_UV)
+                .inputItems(GTItems.FIELD_GENERATOR_ZPM)
+                .inputFluids(GTMaterials.Polybenzimidazole.getFluid(576))
+                .outputItems(team)
+                .cleanroom(CleanroomType.CLEANROOM)
+                .duration(400)
+                .EUt(GTValues.VA[GTValues.UV])
+                .save(provider);
+        }
+
+        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTSingleMachines.WIRELESS_CWU_MONITOR.getId())
+            .inputItems(SFTSingleMachines.WIRELESS_ENERGY_MONITOR)
+            .inputItems(GTItems.COVER_SCREEN)
             .inputItems(GTItems.SENSOR_ZPM)
-            .inputFluids(GTMaterials.Polybenzimidazole.getFluid(288))
-            .outputItems(SFTPartMachines.WIRELESS_COMPUTATION_HATCH_TRANSMITTER)
-            .cleanroom(CleanroomType.CLEANROOM)
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.ZPM])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_computation_receiver_hatch"))
-            .inputItems(GTResearchMachines.COMPUTATION_HATCH_TRANSMITTER.asStack())
             .inputItems(CustomTags.ZPM_CIRCUITS)
-            .inputItems(GTItems.EMITTER_ZPM)
-            .inputFluids(GTMaterials.Polybenzimidazole.getFluid(288))
-            .outputItems(SFTPartMachines.WIRELESS_COMPUTATION_HATCH_RECEIVER)
-            .cleanroom(CleanroomType.CLEANROOM)
+            .inputFluids(GTMaterials.SolderingAlloy.getFluid(288))
+            .outputItems(SFTSingleMachines.WIRELESS_CWU_MONITOR)
             .duration(200)
             .EUt(GTValues.VA[GTValues.ZPM])
             .save(provider);
     }
 
     private static void wirelessLaserHatchRecipes(RecipeOutput provider) {
-        for (int tier = GTValues.IV; tier <= GTValues.UV; tier++) {
-            var wirelessHatch = SFTPartMachines.WIRELESS_ENERGY_INPUT_HATCH_256A[tier];
-            var hatch = LASER_INPUT_HATCH_256[tier];
+        for (int tier : SFTPartMachines.WIRELESS_LASER_TIERS) {
+            var cover = SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[tier];
+            for (var io : List.of(IO.IN, IO.OUT)) {
+                boolean input = io == IO.IN;
+                var hatch256 = input ? SFTPartMachines.WIRELESS_LASER_INPUT_HATCH_256A[tier] :
+                    SFTPartMachines.WIRELESS_LASER_OUTPUT_HATCH_256A[tier];
+                var hatch1024 = input ? SFTPartMachines.WIRELESS_LASER_INPUT_HATCH_1024A[tier] :
+                    SFTPartMachines.WIRELESS_LASER_OUTPUT_HATCH_1024A[tier];
+                var hatch4096 = input ? SFTPartMachines.WIRELESS_LASER_INPUT_HATCH_4096A[tier] :
+                    SFTPartMachines.WIRELESS_LASER_OUTPUT_HATCH_4096A[tier];
 
-            ASSEMBLER_RECIPES
-                .recipeBuilder(
-                    SFTCore.id(GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_256a_wireless_laser_target_hatch")
-                )
-                .inputItems(hatch)
-                .inputItems(GTCraftingComponents.SENSOR.get(tier), 2)
-                .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[tier])
-                .circuitMeta(1)
-                .outputItems(wirelessHatch)
-                .duration(300)
-                .EUt(GTValues.VA[tier])
-                .save(provider);
-        }
+                ASSEMBLER_RECIPES.recipeBuilder(hatch256.getId())
+                    .inputItems(input ? LASER_INPUT_HATCH_256[tier] : LASER_OUTPUT_HATCH_256[tier])
+                    .inputItems(GTCraftingComponents.SENSOR.get(tier), 2)
+                    .inputItems(cover)
+                    .circuitMeta(1)
+                    .outputItems(hatch256)
+                    .duration(300)
+                    .EUt(GTValues.VA[tier])
+                    .save(provider);
 
-        for (int tier = GTValues.IV; tier <= GTValues.UV; tier++) {
-            var wirelessHatch = SFTPartMachines.WIRELESS_ENERGY_OUTPUT_HATCH_256A[tier];
-            var hatch = LASER_OUTPUT_HATCH_256[tier];
+                ASSEMBLER_RECIPES.recipeBuilder(hatch1024.getId())
+                    .inputItems(input ? LASER_INPUT_HATCH_1024[tier] : LASER_OUTPUT_HATCH_1024[tier])
+                    .inputItems(GTCraftingComponents.SENSOR.get(tier), 4)
+                    .inputItems(GTCraftingComponents.EMITTER.get(tier), 2)
+                    .inputItems(GTCraftingComponents.CABLE.get(tier), 2)
+                    .inputItems(cover, 4)
+                    .circuitMeta(2)
+                    .outputItems(hatch1024)
+                    .duration(300)
+                    .EUt(GTValues.VA[tier])
+                    .save(provider);
 
-            ASSEMBLER_RECIPES
-                .recipeBuilder(
-                    SFTCore.id(GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_256a_wireless_laser_source_hatch")
-                )
-                .inputItems(hatch)
-                .inputItems(GTCraftingComponents.SENSOR.get(tier), 2)
-                .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[tier])
-                .circuitMeta(1)
-                .outputItems(wirelessHatch)
-                .duration(300)
-                .EUt(GTValues.VA[tier])
-                .save(provider);
-        }
-
-        for (int tier = GTValues.IV; tier <= GTValues.UV; tier++) {
-            var wirelessHatch = SFTPartMachines.WIRELESS_ENERGY_INPUT_HATCH_1024A[tier];
-            var hatch = LASER_INPUT_HATCH_1024[tier];
-
-            ASSEMBLER_RECIPES
-                .recipeBuilder(
-                    SFTCore.id(GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_1024a_wireless_laser_target_hatch")
-                )
-                .inputItems(hatch)
-                .inputItems(GTCraftingComponents.SENSOR.get(tier), 4)
-                .inputItems(GTCraftingComponents.EMITTER.get(tier), 2)
-                .inputItems(GTCraftingComponents.CABLE.get(tier), 2)
-                .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[tier], 4)
-                .circuitMeta(2)
-                .outputItems(wirelessHatch)
-                .duration(300)
-                .EUt(GTValues.VA[tier])
-                .save(provider);
-        }
-
-        for (int tier = GTValues.IV; tier <= GTValues.UV; tier++) {
-            var wirelessHatch = SFTPartMachines.WIRELESS_ENERGY_OUTPUT_HATCH_1024A[tier];
-            var hatch = LASER_OUTPUT_HATCH_1024[tier];
-
-            ASSEMBLER_RECIPES
-                .recipeBuilder(
-                    SFTCore.id(GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_1024a_wireless_laser_source_hatch")
-                )
-                .inputItems(hatch)
-                .inputItems(GTCraftingComponents.SENSOR.get(tier), 4)
-                .inputItems(GTCraftingComponents.EMITTER.get(tier), 2)
-                .inputItems(GTCraftingComponents.CABLE.get(tier), 2)
-                .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[tier], 4)
-                .circuitMeta(2)
-                .outputItems(wirelessHatch)
-                .duration(300)
-                .EUt(GTValues.VA[tier])
-                .save(provider);
-        }
-
-        for (int tier = GTValues.IV; tier <= GTValues.UV; tier++) {
-            var wirelessHatch = SFTPartMachines.WIRELESS_ENERGY_INPUT_HATCH_4096A[tier];
-            var hatch = LASER_INPUT_HATCH_4096[tier];
-
-            ASSEMBLER_RECIPES
-                .recipeBuilder(
-                    SFTCore.id(GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_4096a_wireless_laser_target_hatch")
-                )
-                .inputItems(hatch)
-                .inputItems(GTCraftingComponents.SENSOR.get(tier), 8)
-                .inputItems(GTCraftingComponents.EMITTER.get(tier), 4)
-                .inputItems(GTCraftingComponents.CABLE_DOUBLE.get(tier), 4)
-                .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[tier], 16)
-                .inputItems(GTMultiMachines.ACTIVE_TRANSFORMER)
-                .circuitMeta(3)
-                .outputItems(wirelessHatch)
-                .duration(300)
-                .EUt(GTValues.VA[tier])
-                .save(provider);
-        }
-
-        for (int tier = GTValues.IV; tier <= GTValues.UV; tier++) {
-            var wirelessHatch = SFTPartMachines.WIRELESS_ENERGY_OUTPUT_HATCH_4096A[tier];
-            var hatch = LASER_OUTPUT_HATCH_4096[tier];
-
-            ASSEMBLER_RECIPES
-                .recipeBuilder(
-                    SFTCore.id(GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_4096a_wireless_laser_source_hatch")
-                )
-                .inputItems(hatch)
-                .inputItems(GTCraftingComponents.SENSOR.get(tier), 8)
-                .inputItems(GTCraftingComponents.EMITTER.get(tier), 4)
-                .inputItems(GTCraftingComponents.CABLE_DOUBLE.get(tier), 4)
-                .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[tier], 16)
-                .inputItems(GTMultiMachines.ACTIVE_TRANSFORMER)
-                .circuitMeta(3)
-                .outputItems(wirelessHatch)
-                .duration(300)
-                .EUt(GTValues.VA[tier])
-                .save(provider);
+                ASSEMBLER_RECIPES.recipeBuilder(hatch4096.getId())
+                    .inputItems(input ? LASER_INPUT_HATCH_4096[tier] : LASER_OUTPUT_HATCH_4096[tier])
+                    .inputItems(GTCraftingComponents.SENSOR.get(tier), 8)
+                    .inputItems(GTCraftingComponents.EMITTER.get(tier), 4)
+                    .inputItems(GTCraftingComponents.CABLE_DOUBLE.get(tier), 4)
+                    .inputItems(cover, 16)
+                    .inputItems(GTMultiMachines.ACTIVE_TRANSFORMER)
+                    .circuitMeta(3)
+                    .outputItems(hatch4096)
+                    .duration(300)
+                    .EUt(GTValues.VA[tier])
+                    .save(provider);
+            }
         }
     }
 }

@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
+import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
@@ -45,58 +46,37 @@ public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
 
     @Override
     public InteractionResult onItemUseFirst(ItemStack itemStack, UseOnContext context) {
-        if (context.getLevel().isClientSide()) {
+        if (!(context.getPlayer() instanceof ServerPlayer player)) {
             return InteractionResult.PASS;
         }
-        var player = context.getPlayer();
-        if (player == null) {
-            return InteractionResult.PASS;
-        }
-        var container = WirelessEnergyContainer.getOrCreateContainer(context.getPlayer().getUUID());
-        return accelerate(container, context) ? InteractionResult.CONSUME : InteractionResult.PASS;
-    }
-
-    private static boolean accelerate(WirelessEnergyContainer container, UseOnContext context) {
         var machine = MetaMachine.getMachine(context.getLevel(), context.getClickedPos());
-        if (!(machine instanceof IRecipeLogicMachine rlm)) {
-            return false;
+        if (!(machine instanceof IRecipeLogicMachine rlm) || !(machine instanceof IOverclockMachine overclockMachine)) {
+            return InteractionResult.PASS;
         }
         var logic = rlm.getRecipeLogic();
-        if (!logic.isWorking()) {
-            return false;
-        }
-
-        if (!(machine instanceof IOverclockMachine overclockMachine)) {
-            return false;
-        }
-
         var recipe = logic.getLastOriginRecipe();
-        if (recipe == null || recipe.getOutputEUt().getTotalEU() > 0) {
-            return false;
+        if (!logic.isWorking() || recipe == null || recipe.getOutputEUt().getTotalEU() > 0) {
+            return InteractionResult.PASS;
         }
-
         int leftDuration = (int) ((logic.getDuration() - logic.getProgress()) * 0.95);
-        long eu = leftDuration * overclockMachine.getOverclockVoltage();
-        if (eu == 0) {
-            return false;
+        long voltage = overclockMachine.getOverclockVoltage();
+        if (leftDuration <= 0 || voltage <= 0) {
+            return InteractionResult.PASS;
         }
-
-        var player = context.getPlayer();
-        if (player == null) {
-            return false;
-        }
-
-        if (container.removeEnergy(eu, null) != eu) {
+        if (
+            voltage > Long.MAX_VALUE / leftDuration ||
+                !WirelessNetworks.get(player.server).energy(player.getUUID()).tryConsume(voltage * leftDuration)
+        ) {
             player.displayClientMessage(Component.translatable(ENERGY_LACK), true);
-            return false;
+            return InteractionResult.PASS;
         }
 
         logic.setProgress(logic.getProgress() + leftDuration);
         player.displayClientMessage(
-            Component.translatable(ACCELERATE, FormattingUtil.formatNumbers(eu), leftDuration),
+            Component.translatable(ACCELERATE, FormattingUtil.formatNumbers(voltage * leftDuration), leftDuration),
             true
         );
-        return true;
+        return InteractionResult.CONSUME;
     }
 
     @Override

@@ -3,10 +3,10 @@ package org.leodreamer.sftcore.integration.jade.provider;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.machine.trait.feature.IWirelessCWUContainerHolder;
-import org.leodreamer.sftcore.util.BigNumberUtils;
-import org.leodreamer.sftcore.util.NumberFormatting;
+import org.leodreamer.sftcore.common.machine.multiblock.part.TeamCWUHatchPartMachine;
 import org.leodreamer.sftcore.util.TeamUtils;
+
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -33,7 +33,7 @@ public class WirelessCWUProvider implements IBlockComponentProvider, IServerData
 
     private static final String CWU = "wireless_cwu_stored";
 
-    @RegisterLanguage("Total CWU: %s CWU")
+    @RegisterLanguage("Available: %s CWU/t")
     private static final String TOOLTIP_CWU = "config.jade.plugin_sftcore.wireless_cwu_hatch_provider.tooltip.1";
 
     @RegisterLanguage("No owner")
@@ -42,7 +42,7 @@ public class WirelessCWUProvider implements IBlockComponentProvider, IServerData
     @RegisterLanguage("Bind to: %s")
     private static final String TOOLTIP_2 = "sftcore.jade.wireless_cwu.bound";
 
-    @RegisterLanguage("Bind to unknow user: %s")
+    @RegisterLanguage("Bind to unknown user: %s")
     private static final String TOOLTIP_3 = "sftcore.jade.wireless_cwu.unknown_owner";
 
     private WirelessCWUProvider() {}
@@ -54,14 +54,15 @@ public class WirelessCWUProvider implements IBlockComponentProvider, IServerData
 
     @Override
     public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
-        if (!(accessor.getBlockEntity() instanceof IWirelessCWUContainerHolder holder) || !holder.display()) {
+        if (!(accessor.getBlockEntity() instanceof TeamCWUHatchPartMachine holder)) {
             return;
         }
         tag.putBoolean(PRESENT, true);
-        var owner = holder.getUUID();
-        if (owner != null) {
+        var owner = holder.getOwnerUUID();
+        var container = holder.getNetwork();
+        if (owner != null && container != null) {
             tag.putUUID(OWNER, owner);
-            tag.putString(CWU, BigNumberUtils.getStringValue(holder.getWirelessCWUContainer().getStorage()));
+            tag.putInt(CWU, container.getAvailableCWUt());
         }
     }
 
@@ -85,8 +86,8 @@ public class WirelessCWUProvider implements IBlockComponentProvider, IServerData
         } else {
             tooltip.add(Component.translatable(TOOLTIP_3, owner));
         }
-        var cwu = BigNumberUtils.getBigDecimalValue(tag.getString(CWU));
-        var amount = Component.literal(NumberFormatting.formatNumberReadable(cwu)).withStyle(ChatFormatting.GOLD);
+        var amount = Component.literal(FormattingUtil.formatNumberReadable(tag.getInt(CWU)))
+            .withStyle(ChatFormatting.GOLD);
         tooltip.add(Component.translatable(TOOLTIP_CWU, amount));
     }
 }

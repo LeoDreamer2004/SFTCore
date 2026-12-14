@@ -46,7 +46,7 @@ public final class AdvTerminalMultiblockBuilder {
 
     private final MultiblockControllerMachine controller;
     private final Level level;
-    private final ADVTerminalSettings settings;
+    private final AdvTerminalSettings settings;
     private final BlockSelector selector;
     private final List<Cell> layout = new ArrayList<>();
     private final Map<BlockPos, BlockState> structure = new HashMap<>();
@@ -61,7 +61,7 @@ public final class AdvTerminalMultiblockBuilder {
     ) {
         this.controller = controller;
         level = controller.getLevel();
-        settings = ADVTerminalSettings.read(terminal);
+        settings = AdvTerminalSettings.read(terminal);
         selector = new BlockSelector(settings);
         collectLayout(pattern);
     }

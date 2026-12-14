@@ -4,9 +4,9 @@ import org.leodreamer.sftcore.api.gui.monitor.Format;
 import org.leodreamer.sftcore.api.gui.monitor.Sorting;
 import org.leodreamer.sftcore.api.gui.monitor.Statistics;
 import org.leodreamer.sftcore.api.gui.monitor.Status;
+import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorText;
 import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorUI;
-import org.leodreamer.sftcore.common.item.WirelessEnergyBindingToolBehavior;
-import org.leodreamer.sftcore.common.machine.WirelessEnergyMonitor;
+import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
 import org.leodreamer.sftcore.integration.ponder.api.gregtech.ShowMUIInstruction;
 import org.leodreamer.sftcore.util.NumberFormatting;
 
@@ -43,39 +43,39 @@ record WirelessEnergyPanel(BlockPos binding, long stored, long input, long outpu
     @Override
     public ModularPanel<?> build(PonderLevel level, IntSupplier tick) {
         var source = MetaMachine.getMachine(level, binding);
-        long rate = WirelessEnergyBindingToolBehavior.getRate(source).longValueExact();
+        long rate = WirelessEnergyContainer.rateOf(source).longValueExact();
         long power = switch (filter) {
             case IN -> input;
             case OUT -> output;
             case ALL -> input - output;
         };
         var options = WirelessMonitorUI.options(
-            WirelessMonitorUI.option(Statistics::getDefaultValue),
-            WirelessMonitorUI.option(Format::getDefaultValue),
+            WirelessMonitorUI.option(() -> Statistics.TEAM),
+            WirelessMonitorUI.option(() -> Format.UNIT),
             WirelessMonitorUI.option(() -> filter),
-            WirelessMonitorUI.option(Sorting::getDefaultValue)
+            WirelessMonitorUI.option(() -> Sorting.ASCENDING)
         );
         var readout = Flow.column().coverChildren().padding(5).childPadding(2).background(GTGuiTextures.DISPLAY)
             .child(
-                line(() -> reading(WirelessEnergyMonitor.TOOLTIP_1, storedAfter(tick.getAsInt()), ChatFormatting.AQUA))
+                line(() -> reading(WirelessMonitorText.ENERGY_TOTAL, storedAfter(tick.getAsInt()), ChatFormatting.AQUA))
             )
             .child(
                 line(
                     () -> reading(
-                        WirelessEnergyMonitor.TOOLTIP_2, rate, rate == 0 ? ChatFormatting.RED : ChatFormatting.YELLOW
+                        WirelessMonitorText.ENERGY_LIMIT, rate, rate == 0 ? ChatFormatting.RED : ChatFormatting.YELLOW
                     )
                 )
             )
             .child(
                 line(
                     () -> Component
-                        .translatable(WirelessEnergyMonitor.TOOLTIP_NET_POWER, WirelessMonitorUI.label(filter))
+                        .translatable(WirelessMonitorText.NET_POWER, WirelessMonitorUI.label(filter))
                 )
             )
             .child(
                 line(
                     () -> reading(
-                        WirelessEnergyMonitor.TOOLTIP_NOW, power, power < 0 ? ChatFormatting.RED : ChatFormatting.GREEN
+                        WirelessMonitorText.ENERGY_NOW, power, power < 0 ? ChatFormatting.RED : ChatFormatting.GREEN
                     )
                 )
             );

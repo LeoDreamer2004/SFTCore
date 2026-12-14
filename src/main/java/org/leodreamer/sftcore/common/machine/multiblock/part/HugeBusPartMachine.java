@@ -3,9 +3,7 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.misc.UnlimitedItemStackTransfer;
-import org.leodreamer.sftcore.api.transfer.UnlimitItemTransferHelper;
 import org.leodreamer.sftcore.common.machine.trait.CatalystItemStackHandler;
-import org.leodreamer.sftcore.util.NumberFormatting;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
@@ -19,9 +17,10 @@ import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredIOPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
-import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
+import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.widgets.PopupPanel;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
@@ -31,9 +30,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.server.TickTask;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 import brachy.modularui.api.drawable.Text;
@@ -55,7 +51,6 @@ import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.SlotGroup;
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -96,7 +91,7 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
 
     @Getter
     @SaveField
-    protected NotifiableItemStackHandler inventory;
+    protected final NotifiableItemStackHandler inventory;
 
     @Nullable
     protected TickableSubscription autoIOSubs;
@@ -105,7 +100,7 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
 
     @Getter
     @SaveField
-    protected final NotifiableItemStackHandler circuitInventory;
+    protected final ProgrammableCircuitSlotTrait circuitSlot;
 
     @Getter
     @SaveField
@@ -118,7 +113,9 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
     public HugeBusPartMachine(BlockEntityCreationInfo holder, int tier, IO io, int shareSize) {
         super(holder, tier, io);
         this.inventory = this.attachTrait(createInventory(io));
-        this.circuitInventory = this.attachTrait(createCircuitItemHandler(io));
+        inventory.shouldDropInventoryInWorld(false);
+        circuitSlot = attachTrait(new ProgrammableCircuitSlotTrait());
+        circuitSlot.setEnabled(io == IO.IN);
         this.shareInventory = this.attachTrait(new CatalystItemStackHandler(shareSize, IO.IN, IO.NONE));
     }
 
@@ -141,20 +138,10 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
         };
     }
 
-    protected NotifiableItemStackHandler createCircuitItemHandler(IO io) {
-        if (io == IO.IN) {
-            return new NotifiableItemStackHandler(1, IO.IN, IO.NONE)
-                .setFilter(IntCircuitBehaviour::isIntegratedCircuit);
-        }
-        return new NotifiableItemStackHandler(0, IO.NONE);
-    }
-
     @Override
     public void onLoad() {
         super.onLoad();
-        if (getLevel() instanceof ServerLevel serverLevel) {
-            serverLevel.getServer().tell(new TickTask(0, this::updateInventorySubscription));
-        }
+        scheduleForNextServerTick(this::updateInventorySubscription);
         getHandlerList().setColor(getPaintingColor());
         inventorySubs = getInventory().addChangedListener(this::updateInventorySubscription);
     }
@@ -183,14 +170,14 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
 
     @Override
     public boolean isDistinct() {
-        return getInventory().isDistinct() && circuitInventory.isDistinct() && shareInventory.isDistinct();
+        return getInventory().isDistinct() && circuitSlot.isDistinct() && shareInventory.isDistinct();
     }
 
     @Override
     public void setDistinct(boolean isDistinct) {
         boolean distinct = supportsDistinct() && isDistinct;
         getInventory().setDistinct(distinct);
-        circuitInventory.setDistinct(distinct);
+        circuitSlot.setDistinct(distinct);
         shareInventory.setDistinct(distinct);
     }
 
@@ -200,9 +187,9 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
     }
 
     protected void refundAll() {
-        if (GTTransferUtils.hasAdjacentItemHandler(getLevel(), getBlockPos(), getFrontFacing())) {
+        if (hasTransferTarget()) {
             setWorkingEnabled(false);
-            exportToNearby(getInventory(), getFrontFacing());
+            exportToNearby();
         }
     }
 
@@ -219,26 +206,12 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
         updateInventorySubscription();
     }
 
-    @Override
-    public void onMachineDestroyed() {
-        clearInventory(shareInventory);
-    }
-
-    public void clearInventory(IItemHandlerModifiable inventory) {
-        for (int i = 0; i < inventory.getSlots(); i++) {
-            var stackInSlot = inventory.getStackInSlot(i);
-            if (!stackInSlot.isEmpty()) {
-                inventory.setStackInSlot(i, ItemStack.EMPTY);
-                Block.popResource(getLevel(), getBlockPos(), stackInSlot);
-            }
-        }
+    protected boolean hasTransferTarget() {
+        return GTTransferUtils.hasAdjacentItemHandler(getLevel(), getBlockPos(), getFrontFacing());
     }
 
     protected void updateInventorySubscription() {
-        if (
-            isWorkingEnabled() && ((io == IO.OUT && !getInventory().isEmpty()) || io == IO.IN) &&
-                GTTransferUtils.hasAdjacentItemHandler(getLevel(), getBlockPos(), getFrontFacing())
-        ) {
+        if (isWorkingEnabled() && (io == IO.IN || !inventory.isEmpty()) && getLevel() != null && hasTransferTarget()) {
             autoIOSubs = subscribeServerTick(autoIOSubs, this::autoIO);
         } else if (autoIOSubs != null) {
             autoIOSubs.unsubscribe();
@@ -252,24 +225,43 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
         }
         if (isWorkingEnabled()) {
             if (io == IO.OUT) {
-                exportToNearby(getInventory(), getFrontFacing());
-            } else if (io == IO.IN) {
-                getInventory().importFromNearby(getFrontFacing());
+                exportToNearby();
+            } else {
+                importFromNearby();
             }
         }
         updateInventorySubscription();
     }
 
-    public void exportToNearby(NotifiableItemStackHandler handler, Direction... facings) {
-        if (handler.isEmpty()) {
+    protected void importFromNearby() {
+        inventory.importFromNearby(getFrontFacing());
+    }
+
+    private void exportToNearby() {
+        var target = GTTransferUtils.getAdjacentItemHandler(getLevel(), getBlockPos(), getFrontFacing()).orElse(null);
+        if (target == null) {
             return;
         }
-        var level = getLevel();
-        var pos = getBlockPos();
-        for (var facing : facings) {
-            UnlimitItemTransferHelper.exportToTarget(
-                handler, Integer.MAX_VALUE, f -> true, level, pos.relative(facing), facing.getOpposite()
-            );
+        int remaining = Integer.MAX_VALUE;
+        for (int slot = 0; slot < inventory.getSlots() && remaining > 0; slot++) {
+            var stack = inventory.extractItem(slot, remaining, true);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            int accepted = stack.getCount() - GTTransferUtils.insertItem(target, stack, true).getCount();
+            if (accepted <= 0) {
+                continue;
+            }
+            var extracted = inventory.extractItem(slot, accepted, false);
+            var rejected = GTTransferUtils.insertItem(target, extracted, false);
+            if (!rejected.isEmpty()) {
+                var leftover = inventory.insertItemInternal(slot, rejected, false);
+                if (!leftover.isEmpty()) {
+                    Block.popResource(getLevel(), getBlockPos(), leftover);
+                }
+                continue;
+            }
+            remaining -= accepted;
         }
     }
 
@@ -411,7 +403,7 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
             }
             textList.add(
                 is.getDisplayName().copy().setStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)).append(
-                    Component.literal(NumberFormatting.formatNumber(is.getCount()))
+                    Component.literal(FormattingUtil.formatNumberReadable(is.getCount()))
                         .setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA))
                 )
             );

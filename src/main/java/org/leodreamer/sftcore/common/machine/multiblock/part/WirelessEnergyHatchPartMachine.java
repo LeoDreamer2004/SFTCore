@@ -1,10 +1,7 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
-import org.leodreamer.sftcore.api.annotation.DataGenScanned;
-import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.trait.feature.IWirelessEnergyContainerHolder;
-import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
-import org.leodreamer.sftcore.util.TeamUtils;
+import org.leodreamer.sftcore.api.wireless.IBindable;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
@@ -13,18 +10,14 @@ import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredIOPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableEnergyContainer;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
-import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 
-import lombok.Getter;
-import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -33,28 +26,12 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-@DataGenScanned
 public class WirelessEnergyHatchPartMachine extends TieredIOPartMachine implements IWirelessEnergyContainerHolder {
-
-    @RegisterLanguage("Bind to: %s")
-    public static final String TOOLTIP_BIND = "sftcore.machine.wireless_energy_hatch.tooltip.bind";
-
-    @RegisterLanguage("Unbind!")
-    public static final String TOOLTIP_UNBIND = "sftcore.machine.wireless_energy_hatch.tooltip.unbind";
-
-    @Nullable
-    @Getter
-    @Setter
-    private WirelessEnergyContainer wirelessEnergyContainerCache;
 
     @SaveField
     public final NotifiableEnergyContainer energyContainer;
 
-    @Getter
-    protected final int amperage;
-
-    private final boolean laser;
-
+    @Nullable
     private TickableSubscription energySubscription;
 
     public WirelessEnergyHatchPartMachine(
@@ -64,17 +41,23 @@ public class WirelessEnergyHatchPartMachine extends TieredIOPartMachine implemen
         int amperage,
         boolean laser
     ) {
-        super(holder, tier, io);
-        this.amperage = amperage;
-        this.laser = laser;
-        this.energyContainer = this.attachTrait(createEnergyContainer());
+        this(
+            holder, tier, io, io == IO.IN ?
+                NotifiableEnergyContainer
+                    .receiverContainer(getEnergyCapacity(tier, amperage, laser), GTValues.VEX[tier], amperage) :
+                NotifiableEnergyContainer
+                    .emitterContainer(getEnergyCapacity(tier, amperage, laser), GTValues.VEX[tier], amperage)
+        );
     }
 
-    protected NotifiableEnergyContainer createEnergyContainer() {
-        long capacity = getEnergyCapacity(tier, amperage, laser);
-        return this.io == IO.IN ?
-            NotifiableEnergyContainer.receiverContainer(capacity, GTValues.VEX[this.tier], this.amperage) :
-            NotifiableEnergyContainer.emitterContainer(capacity, GTValues.VEX[this.tier], this.amperage);
+    protected WirelessEnergyHatchPartMachine(
+        BlockEntityCreationInfo holder,
+        int tier,
+        IO io,
+        NotifiableEnergyContainer buffer
+    ) {
+        super(holder, tier, io);
+        energyContainer = attachTrait(buffer);
     }
 
     public static long getEnergyCapacity(int tier, int amperage, boolean laser) {
@@ -97,7 +80,7 @@ public class WirelessEnergyHatchPartMachine extends TieredIOPartMachine implemen
     }
 
     private void updateEnergySubscription() {
-        if (this.getUUID() != null) {
+        if (getLevel() != null && getOwnerUUID() != null) {
             energySubscription = subscribeServerTick(energySubscription, this::updateEnergy);
         } else if (energySubscription != null) {
             energySubscription.unsubscribe();
@@ -105,98 +88,49 @@ public class WirelessEnergyHatchPartMachine extends TieredIOPartMachine implemen
         }
     }
 
-    private void updateEnergy() {
-        if (this.getUUID() == null) {
+    protected void updateEnergy() {
+        if (io == IO.OUT) {
+            upload(energyContainer.getOutputVoltage() * energyContainer.getOutputAmperage());
             return;
         }
-        if (io == IO.IN) {
-            useEnergy();
-        } else {
-            addEnergy();
+        long requested = Math.min(
+            energyContainer.getEnergyCanBeInserted(),
+            energyContainer.getInputVoltage() * energyContainer.getInputAmperage()
+        );
+        if (requested > 0) {
+            var network = getWirelessEnergyContainer(getLevel());
+            if (network != null) {
+                network.transferTo(requested, this, energyContainer::addEnergy);
+            }
         }
     }
 
-    private void useEnergy() {
-        var currentStored = energyContainer.getEnergyStored();
-        var maxStored = energyContainer.getEnergyCapacity();
-        var changeStored = Math
-            .min(maxStored - currentStored, energyContainer.getInputVoltage() * energyContainer.getInputAmperage());
-        if (changeStored <= 0) {
-            return;
-        }
-        var container = getWirelessEnergyContainer();
-        if (container == null) {
-            return;
-        }
-        changeStored = container.removeTierEnergy(changeStored, this);
-        if (changeStored > 0) {
-            energyContainer.setEnergyStored(currentStored + changeStored);
-        }
-    }
-
-    private void addEnergy() {
-        var currentStored = energyContainer.getEnergyStored();
-        if (currentStored <= 0) {
-            return;
-        }
-        var changeStored = Math
-            .min(energyContainer.getOutputVoltage() * energyContainer.getOutputAmperage(), currentStored);
-        var container = getWirelessEnergyContainer();
-        if (container == null) {
-            return;
-        }
-        changeStored = container.addTierEnergy(changeStored, this);
-        if (changeStored > 0) {
-            energyContainer.setEnergyStored(currentStored - changeStored);
+    protected final void upload(long limit) {
+        long stored = energyContainer.getEnergyStored();
+        if (stored > 0) {
+            var network = getWirelessEnergyContainer(getLevel());
+            if (network != null) {
+                energyContainer.setEnergyStored(stored - network.addEnergy(Math.min(stored, limit), this));
+            }
         }
     }
 
     @Override
     public InteractionResult onUseWithItem(ExtendedUseOnContext context) {
-        if (isRemote()) {
-            return InteractionResult.PASS;
-        }
-        var item = context.getItemInHand();
-        if (item.isEmpty()) {
-            return InteractionResult.PASS;
-        }
-        if (item.is(GTItems.TOOL_DATA_STICK.asItem())) {
-            setOwnerUUID(context.getPlayer().getUUID());
-            setWirelessEnergyContainerCache(null);
-            context.getPlayer()
-                .sendSystemMessage(Component.translatable(TOOLTIP_BIND, TeamUtils.getName(context.getPlayer())));
-            updateEnergySubscription();
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.PASS;
+        return IBindable.bind(this, context);
     }
 
     @Override
     public boolean onLeftClick(Player player, InteractionHand hand, @Nullable Direction face) {
-        if (isRemote()) {
-            return false;
-        }
-        var item = player.getItemInHand(hand);
-        if (item.isEmpty()) {
-            return false;
-        }
-        if (item.is(GTItems.TOOL_DATA_STICK.asItem())) {
-            setOwnerUUID(null);
-            setWirelessEnergyContainerCache(null);
-            player.sendSystemMessage(Component.translatable(TOOLTIP_UNBIND));
-            updateEnergySubscription();
-            return true;
-        }
-        return false;
+        return IBindable.unbind(this, player, hand);
     }
 
     @Override
-    @Nullable
-    public UUID getUUID() {
-        return getOwnerUUID();
+    public void setOwnerUUID(@Nullable UUID uuid) {
+        super.setOwnerUUID(uuid);
+        updateEnergySubscription();
     }
 
-    // ********** Misc **********//
     @Override
     public int tintColor(int index) {
         if (index == 2) {

@@ -1,15 +1,13 @@
 package org.leodreamer.sftcore.api.wireless.energy;
 
-import org.leodreamer.sftcore.api.misc.time.TimeStat;
-import org.leodreamer.sftcore.api.wireless.energy.feature.ITransferData;
-import org.leodreamer.sftcore.api.wireless.energy.record.BasicTransferData;
-import org.leodreamer.sftcore.api.wireless.energy.record.LossEnergy;
+import org.leodreamer.sftcore.api.wireless.WirelessStats;
 import org.leodreamer.sftcore.common.config.WirelessConfig;
-import org.leodreamer.sftcore.common.saveddata.WirelessEnergySavedData;
-import org.leodreamer.sftcore.util.BigNumberUtils;
-import org.leodreamer.sftcore.util.TeamUtils;
 
+import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.common.machine.electric.BatteryBufferMachine;
+import com.gregtechceu.gtceu.common.machine.multiblock.electric.PowerSubstationMachine;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.GlobalPos;
@@ -19,164 +17,123 @@ import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.math.BigInteger;
-import java.util.UUID;
-import java.util.WeakHashMap;
+import java.util.function.LongUnaryOperator;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-@Getter
-public class WirelessEnergyContainer {
+public final class WirelessEnergyContainer {
 
-    public static boolean observed;
+    private final Runnable markDirty;
 
-    public static final WeakHashMap<MetaMachine, ITransferData> TRANSFER_DATA = new WeakHashMap<>();
+    @Getter
+    private final WirelessStats stats = new WirelessStats();
 
-    public static MinecraftServer server;
-
-    public static WirelessEnergyContainer getOrCreateContainer(UUID uuid) {
-        return WirelessEnergySavedData.INSTANCE.containerMap
-            .computeIfAbsent(TeamUtils.getTeamUUID(uuid), WirelessEnergyContainer::new);
-    }
-
+    @Getter
     private BigInteger storage;
 
-    private BigInteger rate;
+    @Getter
+    private BigInteger rate = BigInteger.ZERO;
 
+    @Getter
+    @Nullable
     private GlobalPos bindPos;
 
-    private final UUID UUID;
-
-    private final TimeStat EnergyStat;
-
-    public WirelessEnergyContainer(UUID uuid, BigInteger storage, BigInteger rate, GlobalPos bindPos) {
+    public WirelessEnergyContainer(Runnable markDirty, BigInteger storage, @Nullable GlobalPos bindPos) {
+        this.markDirty = markDirty;
         this.storage = storage;
-        this.rate = rate;
         this.bindPos = bindPos;
-        this.UUID = uuid;
-        this.EnergyStat = new TimeStat();
     }
 
-    private WirelessEnergyContainer(UUID uuid) {
-        this.UUID = uuid;
-        this.storage = BigInteger.ZERO;
-        this.rate = BigInteger.ZERO;
-        int currentTick = server.getTickCount();
-        this.EnergyStat = new TimeStat(currentTick);
-    }
-
-    public long addTierEnergy(long energy, @Nullable MetaMachine machine) {
-        return this.addEnergy(energy, machine);
-    }
-
-    public long removeTierEnergy(long energy, @Nullable MetaMachine machine) {
-        return this.removeEnergy(energy, machine);
-    }
-
-    public long addEnergy(long energy, @Nullable MetaMachine machine) {
-        long change = energy;
-        if (WirelessConfig.INSTANCE.isWirelessRateEnable) {
-            change = Math.min(BigNumberUtils.getLongValue(this.rate), energy);
+    public long addEnergy(long amount, MetaMachine machine) {
+        long accepted = limit(amount);
+        if (accepted > 0) {
+            var change = BigInteger.valueOf(accepted);
+            storage = storage.add(change);
+            stats.record(change, machine);
+            markDirty.run();
         }
-        var loss = remainingEnergy(change, machine).getAfterEnergy();
-        if (loss.getCabinEnergy() <= 0) {
+        return accepted;
+    }
+
+    public long transferTo(long amount, MetaMachine machine, LongUnaryOperator receive) {
+        long offered = available(amount);
+        if (offered <= 0) {
             return 0;
         }
-        change = loss.getWirelessEnergy();
-        this.storage = this.storage.add(BigInteger.valueOf(change));
-        WirelessEnergySavedData.INSTANCE.setDirty(true);
-        if (machine != null) {
-            this.EnergyStat.update(BigInteger.valueOf(change), server.getTickCount());
-        }
-        if (observed && machine != null) {
-            TRANSFER_DATA.put(machine, new BasicTransferData(this.UUID, BigInteger.valueOf(change), machine));
-        }
-        return loss.getCabinEnergy();
-    }
-
-    public long removeEnergy(long energy, @Nullable MetaMachine machine) {
-        long storageLong = BigNumberUtils.getLongValue(this.storage);
-        long change = Math.min(storageLong, energy);
-        if (WirelessConfig.INSTANCE.isWirelessRateEnable) {
-            change = Math.min(storageLong, Math.min(BigNumberUtils.getLongValue(this.rate), energy));
-        }
-        var loss = remainingEnergy(change, machine);
-        if (loss.getCabinEnergy() <= 0) {
-            return 0;
-        }
-        change = loss.getWirelessEnergy();
-        this.storage = this.storage.subtract(BigInteger.valueOf(change));
-        WirelessEnergySavedData.INSTANCE.setDirty(true);
-        if (machine != null) {
-            this.EnergyStat.update(BigInteger.valueOf(-change), server.getTickCount());
-        }
-        if (observed && machine != null) {
-            TRANSFER_DATA.put(machine, new BasicTransferData(this.UUID, BigInteger.valueOf(-change), machine));
-        }
-        return loss.getCabinEnergy();
-    }
-
-    public BigInteger addEnergy(BigInteger energy, @Nullable MetaMachine machine) {
-        var change = energy;
-        if (change.compareTo(BigInteger.ZERO) <= 0) {
-            return BigInteger.ZERO;
-        }
-        this.storage = this.storage.add(change);
-        WirelessEnergySavedData.INSTANCE.setDirty(true);
-        if (machine != null) {
-            this.EnergyStat.update(change, server.getTickCount());
-        }
-        if (observed && machine != null) {
-            TRANSFER_DATA.put(machine, new BasicTransferData(UUID, change, machine));
-        }
-        return change;
-    }
-
-    public BigInteger removeEnergy(BigInteger energy, @Nullable MetaMachine machine) {
-        var change = this.storage.min(energy);
-        if (change.compareTo(BigInteger.ZERO) <= 0) {
-            return BigInteger.ZERO;
-        }
-        this.storage = this.storage.subtract(change);
-        WirelessEnergySavedData.INSTANCE.setDirty(true);
-        if (machine != null) {
-            this.EnergyStat.update(change.negate(), server.getTickCount());
-        }
-        if (observed && machine != null) {
-            TRANSFER_DATA.put(machine, new BasicTransferData(this.UUID, change.negate(), machine));
-        }
-        return change;
-    }
-
-    public void setStorage(BigInteger energy) {
-        this.storage = energy;
-        WirelessEnergySavedData.INSTANCE.setDirty(true);
-    }
-
-    public void setRate(BigInteger rate) {
-        this.rate = rate;
-        WirelessEnergySavedData.INSTANCE.setDirty(true);
-    }
-
-    public void setBindPos(GlobalPos bindPos) {
-        this.bindPos = bindPos;
-        WirelessEnergySavedData.INSTANCE.setDirty(true);
-    }
-
-    private LossEnergy remainingEnergy(long energy, @Nullable MetaMachine machine) {
-        if (!(machine instanceof IWirelessLoss lossMachine)) {
-            return new LossEnergy(energy, energy);
-        }
-        long loss = lossMachine.LossNumber();
-        long afterLoss = switch (lossMachine.LossType()) {
-            case FIXED -> Math.max(energy - loss, 0);
-            case PERCENTAGE -> {
-                long numerator = energy * (100 - loss);
-                yield Math.max((numerator >= 0 ? numerator + 50 : numerator - 50) / 100, 0);
+        // Reserve before calling the capability: it may re-enter the same network.
+        storage = storage.subtract(BigInteger.valueOf(offered));
+        long accepted = 0;
+        try {
+            accepted = Math.clamp(receive.applyAsLong(offered), 0L, offered);
+        } finally {
+            if (accepted < offered) {
+                storage = storage.add(BigInteger.valueOf(offered - accepted));
             }
-            case NONE -> energy;
-        };
-        return new LossEnergy(afterLoss, energy);
+        }
+        if (accepted > 0) {
+            stats.record(BigInteger.valueOf(-accepted), machine);
+            markDirty.run();
+        }
+        return accepted;
+    }
+
+    public boolean tryConsume(long amount) {
+        if (amount <= 0 || available(amount) < amount) {
+            return false;
+        }
+        var cost = BigInteger.valueOf(amount);
+        storage = storage.subtract(cost);
+        stats.record(cost.negate(), null);
+        markDirty.run();
+        return true;
+    }
+
+    private long available(long amount) {
+        return storage.min(BigInteger.valueOf(limit(amount))).longValueExact();
+    }
+
+    private long limit(long amount) {
+        if (amount <= 0) {
+            return 0;
+        }
+        return WirelessConfig.INSTANCE.isWirelessRateEnable ?
+            rate.min(BigInteger.valueOf(amount)).longValueExact() : amount;
+    }
+
+    public void bind(GlobalPos pos, BigInteger rate) {
+        this.rate = rate;
+        if (!pos.equals(bindPos)) {
+            bindPos = pos;
+            markDirty.run();
+        }
+    }
+
+    public void refreshRate(MinecraftServer server) {
+        if (bindPos == null) {
+            return;
+        }
+        var level = server.getLevel(bindPos.dimension());
+        rate = level != null && level.isLoaded(bindPos.pos()) ?
+            rateOf(MetaMachine.getMachine(level, bindPos.pos())) : BigInteger.ZERO;
+    }
+
+    public static BigInteger rateOf(@Nullable MetaMachine machine) {
+        if (machine instanceof BatteryBufferMachine battery) {
+            var inventory = battery.getBatteryInventory();
+            var rate = BigInteger.ZERO;
+            for (int slot = 0; slot < inventory.getSlots(); slot++) {
+                var electric = GTCapabilityHelper.getElectricItem(inventory.getStackInSlot(slot));
+                if (electric != null) {
+                    rate = rate.add(BigInteger.valueOf(GTValues.VEX[electric.getTier()]));
+                }
+            }
+            return rate;
+        }
+        if (machine instanceof PowerSubstationMachine station && station.isFormed()) {
+            return station.getEnergyInfo().capacity().divide(BigInteger.valueOf(160));
+        }
+        return BigInteger.ZERO;
     }
 }

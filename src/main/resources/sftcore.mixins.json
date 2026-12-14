@@ -53,6 +53,7 @@
     "gregtech.machine.ParallelHatchMixin",
     "gregtech.machine.PatternStateMixin",
     "gregtech.machine.RotorHolderPartMachineMixin",
+    "gregtech.machine.ProgrammableCircuitSlotTraitMixin",
     "gregtech.machine.SimpleTieredMachineMixin",
     "gregtech.machine.GTMultiblockTextUtilMixin",
     "gregtech.recipe.DimensionConditionMixin",

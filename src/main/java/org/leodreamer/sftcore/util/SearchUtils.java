@@ -15,7 +15,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.SlotResult;
 
 import java.util.Arrays;
 import java.util.stream.Stream;
@@ -63,25 +62,9 @@ public final class SearchUtils {
         return BuiltInRegistries.ITEM.getTag(tag).stream().flatMap(HolderSet.ListBacked::stream).map(ItemStack::new);
     }
 
-    public static ItemStack getItemCuriosEquipped(Player player, Item item) {
-        if (!GTCEu.Mods.isCuriosLoaded()) {
-            return ItemStack.EMPTY;
-        }
-        return CuriosApi.getCuriosInventory(player).flatMap(inventory -> inventory.findFirstCurio(item))
-            .map(SlotResult::stack).orElse(ItemStack.EMPTY);
-    }
-
-    public static ItemStack getItemInventoryEquipped(Player player, Item item) {
-        for (var stack : player.getInventory().items) {
-            if (stack.is(item)) {
-                return stack;
-            }
-        }
-        return ItemStack.EMPTY;
-    }
-
-    public static ItemStack getItemEquipped(Player player, Item item) {
-        var stack = getItemCuriosEquipped(player, item);
-        return stack.isEmpty() ? getItemInventoryEquipped(player, item) : stack;
+    public static boolean hasItem(Player player, Item item) {
+        return player.getInventory().hasAnyMatching(stack -> stack.is(item)) ||
+            GTCEu.Mods.isCuriosLoaded() && CuriosApi.getCuriosInventory(player)
+                .flatMap(inventory -> inventory.findFirstCurio(item)).isPresent();
     }
 }

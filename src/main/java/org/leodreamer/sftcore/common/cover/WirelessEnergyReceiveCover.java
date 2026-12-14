@@ -3,8 +3,6 @@ package org.leodreamer.sftcore.common.cover;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.trait.feature.IWirelessEnergyContainerHolder;
-import org.leodreamer.sftcore.api.machine.trait.feature.WirelessEnergyReceiveCoverHolder;
-import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import com.gregtechceu.gtceu.api.GTValues;
@@ -23,8 +21,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
-import lombok.Getter;
-import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -54,11 +50,6 @@ public class WirelessEnergyReceiveCover extends CoverBehavior implements IWirele
     }
 
     private TickableSubscription subscription;
-
-    @Getter
-    @Setter
-    @Nullable
-    private WirelessEnergyContainer wirelessEnergyContainerCache;
 
     private MetaMachine machine;
 
@@ -106,9 +97,6 @@ public class WirelessEnergyReceiveCover extends CoverBehavior implements IWirele
             case HullMachine hullMachine -> {
                 return hullMachine.getTier() >= this.tier;
             }
-            case WirelessEnergyReceiveCoverHolder holder -> {
-                return holder.getTier() >= this.tier;
-            }
             case null, default -> {
                 return false;
             }
@@ -119,7 +107,7 @@ public class WirelessEnergyReceiveCover extends CoverBehavior implements IWirele
     public void onAttached(ItemStack itemStack, @Nullable ServerPlayer player) {
         super.onAttached(itemStack, player);
         var machine = getMachine();
-        if (machine != null && getUUID() == null && player != null) {
+        if (machine != null && machine.getOwnerUUID() == null && player != null) {
             machine.setOwnerUUID(player.getUUID());
         }
         updateCoverSub();
@@ -135,7 +123,6 @@ public class WirelessEnergyReceiveCover extends CoverBehavior implements IWirele
     public void onRemoved() {
         super.onRemoved();
         machine = null;
-        setWirelessEnergyContainerCache(null);
         if (subscription != null) {
             subscription.unsubscribe();
             subscription = null;
@@ -148,47 +135,45 @@ public class WirelessEnergyReceiveCover extends CoverBehavior implements IWirele
 
     private void updateEnergy() {
         var machine = getMachine();
-        if (getUUID() == null) {
+        if (machine == null || machine.getOwnerUUID() == null) {
             return;
         }
         var energyContainer = getEnergyContainer(coverHolder.getLevel(), coverHolder.getBlockPos(), attachedSide);
         if (energyContainer == null) {
             return;
         }
-        boolean networkInput = machine instanceof BatteryBufferMachine || machine instanceof HullMachine ||
-            machine instanceof WirelessEnergyReceiveCoverHolder;
+        boolean networkInput = machine instanceof BatteryBufferMachine || machine instanceof HullMachine;
         long capacity = networkInput ? energyContainer.getEnergyCapacity() : machineMaxEnergy;
         long requested = Math.min(capacity - energyContainer.getEnergyStored(), energyPerTick);
         if (requested <= 0) {
             return;
         }
-        var container = getWirelessEnergyContainer();
+        var container = getWirelessEnergyContainer(coverHolder.getLevel());
         if (container == null) {
             return;
         }
-        long received = container.removeTierEnergy(requested, machine);
-        if (received > 0) {
-            if (networkInput) {
-                energyContainer.acceptEnergyFromNetwork(null, received / amperage, amperage);
-            } else {
-                energyContainer.addEnergy(received);
-            }
+        if (networkInput) {
+            container.transferTo(requested, machine, offered -> {
+                long voltage = Math.min(offered, Math.min(GTValues.VEX[tier], energyContainer.getInputVoltage()));
+                if (voltage <= 0) {
+                    return 0;
+                }
+                long amps = Math.min(amperage, offered / voltage);
+                return voltage * energyContainer.acceptEnergyFromNetwork(null, voltage, amps);
+            });
+        } else {
+            container.transferTo(requested, machine, energyContainer::addEnergy);
         }
     }
 
     @Override
     @Nullable
-    public UUID getUUID() {
+    public UUID getOwnerUUID() {
         var machine = getMachine();
         if (machine != null) {
             return machine.getOwnerUUID();
         }
         return null;
-    }
-
-    @Override
-    public boolean cover() {
-        return true;
     }
 
     @Nullable

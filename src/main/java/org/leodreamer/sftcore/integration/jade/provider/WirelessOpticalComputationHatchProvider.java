@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.integration.jade.provider;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.feature.IWirelessBindableInfo;
+import org.leodreamer.sftcore.common.machine.multiblock.part.LinkedCWUHatchPartMachine;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -21,27 +21,25 @@ public class WirelessOpticalComputationHatchProvider
 
     public static final WirelessOpticalComputationHatchProvider INSTANCE = new WirelessOpticalComputationHatchProvider();
 
-    @RegisterLanguage("[SFTCore] Wireless OpticalComputation")
+    @RegisterLanguage("[SFTCore] Point-to-point wireless computation")
     static final String JADE_CONFIG = "config.jade.plugin_sftcore.wireless_optical_computation_hatch_provider";
 
     private static final String PRESENT = "wireless_computation_present";
 
     private static final String TRANSMITTER = "wireless_computation_transmitter";
 
-    private static final String BOUND = "wireless_computation_bound";
-
     private static final String POSITION = "wireless_computation_position";
 
-    @RegisterLanguage("Already bound to the receiving Hatch (%s).")
+    @RegisterLanguage("Already bound to the receiving hatch (%s).")
     private static final String TRANSMITTER_BIND = "sftcore.machine.transmitter_hatch.bind";
 
-    @RegisterLanguage("Not bound to the receiving Hatch.")
+    @RegisterLanguage("Not bound to the receiving hatch.")
     private static final String TRANSMITTER_UNBIND = "sftcore.machine.transmitter_hatch.unbind";
 
-    @RegisterLanguage("Already bound to the launch Hatch (%s).")
+    @RegisterLanguage("Already bound to the transmitting hatch (%s).")
     private static final String RECEIVER_BIND = "sftcore.machine.receiver_hatch.bind";
 
-    @RegisterLanguage("Not bound to the launch Hatch")
+    @RegisterLanguage("Not bound to the transmitting hatch")
     private static final String RECEIVER_UNBIND = "sftcore.machine.receiver_hatch.unbind";
 
     private WirelessOpticalComputationHatchProvider() {}
@@ -53,13 +51,15 @@ public class WirelessOpticalComputationHatchProvider
 
     @Override
     public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
-        if (!(accessor.getBlockEntity() instanceof IWirelessBindableInfo holder)) {
+        if (!(accessor.getBlockEntity() instanceof LinkedCWUHatchPartMachine holder)) {
             return;
         }
         tag.putBoolean(PRESENT, true);
         tag.putBoolean(TRANSMITTER, holder.isTransmitter());
-        tag.putBoolean(BOUND, holder.isBound());
-        tag.putString(POSITION, holder.getBindPos());
+        var partner = holder.partner();
+        if (partner != null) {
+            tag.putString(POSITION, partner.getBlockPos().toShortString());
+        }
     }
 
     @Override
@@ -69,7 +69,7 @@ public class WirelessOpticalComputationHatchProvider
             return;
         }
         boolean transmitter = tag.getBoolean(TRANSMITTER);
-        if (tag.getBoolean(BOUND)) {
+        if (tag.contains(POSITION)) {
             tooltip
                 .add(Component.translatable(transmitter ? TRANSMITTER_BIND : RECEIVER_BIND, tag.getString(POSITION)));
         } else {
