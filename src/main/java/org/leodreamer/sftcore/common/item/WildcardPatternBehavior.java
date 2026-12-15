@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -54,14 +55,18 @@ public class WildcardPatternBehavior implements IItemUIHolder, IAddInformation {
         var player = data.getPlayer();
         var openedStack = data.getUsedItemStack();
         var hand = player.getOffhandItem() == openedStack ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-        var provider = new WildcardPatternUIProvider(
-            openedStack,
-            stack -> {
-                if (player.getItemInHand(hand) == openedStack) {
-                    player.setItemInHand(hand, stack);
-                }
+        // Edit one copy so opening the UI never splits a stack of blank patterns.
+        var provider = new WildcardPatternUIProvider(openedStack.copyWithCount(1), stack -> {
+            if (player.getItemInHand(hand) != openedStack) {
+                return;
             }
-        );
+            var blanks = openedStack.split(openedStack.getCount() - 1);
+            openedStack.applyComponents(stack.getComponentsPatch());
+            openedStack.set(DataComponents.MAX_STACK_SIZE, 1);
+            if (!blanks.isEmpty()) {
+                player.getInventory().placeItemBackInInventory(blanks);
+            }
+        });
         return provider.buildUI(data, syncManager, settings);
     }
 

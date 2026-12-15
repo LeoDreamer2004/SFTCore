@@ -2,8 +2,8 @@ plugins {
     id 'java-library'
     id 'eclipse'
     id 'idea'
-    id 'net.neoforged.moddev' version '2.0.148'
-    id 'com.diffplug.spotless' version '8.10.4'
+    id 'net.neoforged.moddev' version '2.0.150'
+    id 'com.diffplug.spotless' version '8.12.0'
 }
 
 group = mod_group_id
@@ -122,6 +122,6 @@ spotless {
         importOrderFile file('gradle/spotless/spotless.importorder')
         removeUnusedImports('cleanthat-javaparser-unnecessaryimport')
         endWithNewline()
-        eclipse('4.41').configFile file('gradle/spotless/spotless.eclipseformat.xml')
+        eclipse('4.42').configFile file('gradle/spotless/spotless.eclipseformat.xml')
     }
 }

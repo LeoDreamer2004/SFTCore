@@ -1,57 +1,54 @@
+// Recheck floating GTM and ModularUI snapshots without refreshing fixed releases.
+configurations.configureEach {
+    resolutionStrategy.cacheChangingModulesFor 0, 'seconds'
+}
+
 dependencies {
     compileOnly 'com.tterrag.registrate:Registrate:MC1.21-1.3.0+67'
     compileOnly 'brachy.modularui:modularui-mc1.21.1:3.3.1-SNAPSHOT'
     compileOnly 'dev.toma.configuration:configuration-1.21.1:3.1.1-neoforge'
-
-    // Local snapshots can be selected without editing the build.
-    if (providers.gradleProperty('gtmJar').isPresent()) {
-        implementation files(providers.gradleProperty('gtmJar').get())
-    } else {
-        implementation 'com.gregtechceu.gtceu:gtceu-1.21.1:8.0.0-SNAPSHOT'
-    }
-
+    implementation 'com.gregtechceu.gtceu:gtceu-1.21.1:8.0.0-SNAPSHOT'
     implementation 'org.appliedenergistics:appliedenergistics2:19.2.20'
     implementation 'mezz.jei:jei-1.21.1-neoforge:19.76.1.484'
     implementation 'maven.modrinth:I7k4B65h:iNnJuUnx' // Just Enough Characters 4.5.30
     compileOnly 'maven.modrinth:uEfK2CXF:pTW8XhMJ' // Just Enough Resources 1.6.0.66
     compileOnly 'maven.modrinth:ugIdhQx4:g8IiDbDX' // PackagedAuto 4.0.8.23
-    implementation 'curse.maven:mekanism-268560:7904058'
+    implementation 'curse.maven:mekanism-268560:7904058' // Mekanism 10.7.19.85
     implementation 'maven.modrinth:OFVYKsAk:a6gl7srE' // Mekanism Generators 10.7.19.85
-    implementation 'curse.maven:applied-mekanistics-574300:7096962'
+    implementation 'curse.maven:applied-mekanistics-574300:7096962' // Applied Mekanistics 1.6.3
     implementation 'maven.modrinth:LNytGWDc:UjX6dr61' // Create 6.0.10
     implementation 'maven.modrinth:vJnhuDde:kwme0Brg' // Cooking for Blockheads 21.1.26
     implementation 'maven.modrinth:MBAkmtvl:b9HO7oBA' // Balm 21.0.68
     compileOnly 'net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1'
     compileOnly 'dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6'
-    compileOnly 'net.caffeinemc:sodium-neoforge-mod:0.8.14-beta.3+mc1.21.1'
+    compileOnly 'net.caffeinemc:sodium-neoforge-mod:0.8.15+mc1.21.1'
     compileOnly 'curse.maven:fusion-854949:10041117' // Fusion 1.3.17
-    compileOnly 'maven.modrinth:TyCTlI4b:7DcHlWYj' // Sophisticated Backpacks 3.26.25.2272
-
+    compileOnly 'maven.modrinth:TyCTlI4b:vhkbiwCN' // Sophisticated Backpacks 3.26.27.2292
     implementation 'maven.modrinth:JiOqfoFM:bC302UUP' // ExtendedAE 2.2.35
     implementation 'maven.modrinth:UhW5uCKw:pfbmdJ3b' // Glodium 2.2
     implementation 'maven.modrinth:jjuIRIVr:RPG4EriK' // MEGA Cells 4.11.0
     implementation 'maven.modrinth:rxYaglEe:ablTMAjP' // Advanced AE 1.6.12
-    implementation 'curse.maven:ae2addonlib-1366135:7222312'
+    implementation 'curse.maven:ae2addonlib-1366135:7222312' // AE2AddonLib 1.0.3
     implementation 'maven.modrinth:8BmcQJ2H:k7D9pAsm' // GeckoLib 4.9.6
-    implementation 'maven.modrinth:pNabrMMw:CxSEpEnO' // AE2WTLib 19.5.1
-    implementation 'maven.modrinth:9s6osm5g:izKINKFg' // Cloth Config 15.0.140
+    implementation 'maven.modrinth:pNabrMMw:2qu7ZbnL' // AE2WTLib 19.6.1
+    implementation 'maven.modrinth:9s6osm5g:hKRoaPL6' // Cloth Config 15.0.166
     implementation 'maven.modrinth:nvQzSEkH:eYz2YBGT' // Jade 15.10.6
     implementation 'maven.modrinth:Ck4E7v7R:QeYKsstN' // GuideME 21.1.22
     implementation 'maven.modrinth:5JMG1gql:Oxp773uX' // Extended Crafting 7.0.9
     implementation 'maven.modrinth:Rw1NrDzF:8421rqFF' // Cucumber 8.0.16
     implementation 'maven.modrinth:qEH6GYul:ADxNEmse' // LibX 6.0.15
-    implementation 'curse.maven:travel-anchors-modern-1208628:6407132'
-    implementation 'maven.modrinth:joEfVgkn:PV8oLZ1q' // Carry On 2.2.6
-    compileOnly 'maven.modrinth:worldedit:WTAFvuRx'
-    runtimeOnly 'maven.modrinth:worldedit:WTAFvuRx'
-    implementation 'dev.ftb.mods:ftb-teams-neoforge:2101.1.9'
+    implementation 'curse.maven:travel-anchors-modern-1208628:6407132' // Travel Anchors 1.1.1
+    implementation 'maven.modrinth:joEfVgkn:PV8oLZ1q' // Carry On 2.2.6.13
+    compileOnly 'maven.modrinth:worldedit:WTAFvuRx' // WorldEdit 7.3.8
+    runtimeOnly 'maven.modrinth:worldedit:WTAFvuRx' // WorldEdit 7.3.8
+    implementation 'dev.ftb.mods:ftb-teams-neoforge:2101.1.12'
     implementation 'dev.ftb.mods:ftb-quests-neoforge:2101.1.41'
     implementation 'dev.ftb.mods:ftb-ultimine-neoforge:2101.1.16'
     implementation 'dev.ftb.mods:ftb-library-neoforge:2101.1.41'
     runtimeOnly 'dev.ftb.mods:ftb-filter-system-neoforge:21.1.5'
     // XMod Compat publishes its optional integrations as runtime dependencies.
     runtimeOnly('dev.ftb.mods:ftb-xmod-compat-neoforge:21.1.15') { transitive = false }
-    implementation 'top.theillusivec4.curios:curios-neoforge:9.4.2+1.21.1'
+    implementation 'top.theillusivec4.curios:curios-neoforge:9.6.1+1.21.1'
 
     compileOnly 'org.projectlombok:lombok:1.18.48'
     annotationProcessor 'org.projectlombok:lombok:1.18.48'

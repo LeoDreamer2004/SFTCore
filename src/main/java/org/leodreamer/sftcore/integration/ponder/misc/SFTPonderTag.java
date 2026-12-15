@@ -38,6 +38,7 @@ public enum SFTPonderTag {
     AE_AUTOMATION_EXAMPLES("ae2_automation_examples"),
     MEK_MULTIBLOCK("mek_multiblock"),
     GT_MACHINES("gt_machines"),
+    GT_TOOLS("gt_tools"),
     GT_COVERS("gt_covers");
 
     private final ResourceLocation rl;
@@ -205,6 +206,14 @@ public enum SFTPonderTag {
             iHelper.addToTag(AE_AUTOMATION.rl).add(buffer);
             iHelper.addToTag(GT_MACHINES.rl).add(buffer);
         }
+
+        helper.registerTag(GT_TOOLS.rl)
+            .addToIndex()
+            .item(SFTPonderGroup.TOOL_WRENCH.representative(), true, false)
+            .title("GregTech Tools")
+            .description("Connect machines, maintain tools and use field equipment")
+            .register();
+        SFTPonderGroup.GT_TOOLS.representatives().forEach(iHelper.addToTag(GT_TOOLS.rl)::add);
 
         helper.registerTag(GT_COVERS.rl)
             .addToIndex()

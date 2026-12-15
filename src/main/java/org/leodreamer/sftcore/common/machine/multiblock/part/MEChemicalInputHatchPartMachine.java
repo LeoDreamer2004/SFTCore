@@ -6,6 +6,7 @@ import org.leodreamer.sftcore.api.gui.chemical.ChemicalGuiHelper;
 import org.leodreamer.sftcore.common.machine.trait.chemical.ExportOnlyAEChemicalList;
 import org.leodreamer.sftcore.common.machine.trait.chemical.NotifiableChemicalTank;
 import org.leodreamer.sftcore.integration.ae2.gui.AEChemicalConfigWidget;
+import org.leodreamer.sftcore.integration.ae2.gui.WirelessMEPanel;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -23,10 +24,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
 import appeng.api.stacks.GenericStack;
-import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
@@ -109,19 +108,10 @@ public class MEChemicalInputHatchPartMachine extends MEChemicalHatchPartMachine 
         ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
         UISettings settings
     ) {
-        var isOnlineValue = new BooleanSyncValue(this::isOnline, this::setOnline);
-        syncManager.syncValue("is_online", isOnlineValue);
         registerConfigActions(syncManager);
 
         var flow = Flow.col().coverChildren();
-        flow.child(
-            Text.dynamic(
-                () -> isOnlineValue.getBoolValue() ?
-                    Component.translatable("gtceu.gui.me_network.online") :
-                    Component.translatable("gtceu.gui.me_network.offline")
-            )
-                .asWidget().marginTop(2).marginBottom(4)
-        );
+        flow.child(WirelessMEPanel.header(this, syncManager));
         flow.child(
             new AEChemicalConfigWidget(chemicalHandler, CONFIG_SIZE)
                 .syncManager(syncManager)

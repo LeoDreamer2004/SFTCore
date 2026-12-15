@@ -7,7 +7,6 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
-import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
@@ -44,7 +43,6 @@ public final class SFTRecipeRemovals {
         var outputs = new ItemLike[] {
             GTMachines.HULL[GTValues.LV].asItem(),
             GTMachines.CLEANING_MAINTENANCE_HATCH.asItem(),
-            GTAEMachines.ME_PATTERN_BUFFER.asItem(),
             GCYMMachines.ROTARY_HEARTH_FURNACE.asItem(),
             GCYMMachines.MEGA_VACUUM_FREEZER.asItem(),
             GTItems.TERMINAL,

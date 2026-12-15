@@ -33,6 +33,7 @@ import gripe._90.megacells.definition.MEGABlocks;
 import gripe._90.megacells.definition.MEGAItems;
 import mekanism.common.registries.MekanismItems;
 import net.blay09.mods.cookingforblockheads.block.ModBlocks;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.pedroksl.advanced_ae.common.definitions.AAEBlocks;
 import net.pedroksl.advanced_ae.common.definitions.AAEItems;
 
@@ -42,8 +43,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
-import static com.gregtechceu.gtceu.common.data.GTItems.EMITTER_LuV;
-import static com.gregtechceu.gtceu.common.data.GTMachines.DUAL_IMPORT_HATCH;
 import static com.gregtechceu.gtceu.common.data.GTMachines.HULL;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
@@ -229,24 +228,19 @@ public final class AE2Recipes {
             .EUt(VA[EV])
             .save(provider);
 
-        ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id("patter_buffer"))
-            .inputItems(DUAL_IMPORT_HATCH[LuV], 1)
-            .inputItems(EMITTER_LuV, 1)
-            .inputItems(CustomTags.LuV_CIRCUITS, 4)
-            .inputItems(EAESingletons.EX_PATTERN_PROVIDER.asItem(), 4)
-            .inputItems(EAESingletons.EX_INTERFACE.asItem(), 2)
-            .inputItems(AEItems.SPEED_CARD.asItem(), 16)
-            .inputItems(AEItems.CAPACITY_CARD.asItem(), 4)
+        ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id("wildcard_me_pattern_buffer_hatch"))
+            .inputItems(GTAEMachines.ME_PATTERN_BUFFER)
+            .inputItems(DataComponentIngredient.of(true, SFTItems.WILDCARD_PATTERN.asStack()), 16)
+            .inputItems(GTItems.EMITTER_IV)
+            .inputItems(CustomTags.IV_CIRCUITS, 4)
             .inputItems(wireGtSingle, SamariumIronArsenicOxide, 32)
             .inputFluids(SolderingAlloy, L * 4)
             .inputFluids(Lubricant, 500)
-            .outputItems(GTAEMachines.ME_PATTERN_BUFFER)
-            .scannerResearch(
-                b -> b.researchStack(DUAL_IMPORT_HATCH[LuV].asStack())
-                    .duration(1200)
-                    .EUt(VA[LuV])
-            )
-            .duration(600).EUt(VA[LuV]).save(provider);
+            .outputItems(SFTPartMachines.WILDCARD_ME_PATTERN_BUFFER_HATCH)
+            .scannerResearch(b -> b.researchStack(SFTItems.WILDCARD_PATTERN.asStack()).duration(1200).EUt(VA[IV]))
+            .duration(600)
+            .EUt(VA[IV])
+            .save(provider);
     }
 
     private static void machineRecipes(RecipeOutput provider) {

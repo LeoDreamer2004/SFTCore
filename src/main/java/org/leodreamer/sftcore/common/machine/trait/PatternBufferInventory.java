@@ -122,6 +122,7 @@ public final class PatternBufferInventory implements INBTSerializable<CompoundTa
 
     public final class PatternSlot {
 
+        private final PatternBufferCatalysts catalysts = new PatternBufferCatalysts();
         private final Object2LongOpenHashMap<AEItemKey> items = new Object2LongOpenHashMap<>(2);
         private final Object2LongOpenHashMap<AEFluidKey> fluids = new Object2LongOpenHashMap<>(2);
         private @Nullable List<ItemStack> itemStacks;
@@ -130,6 +131,10 @@ public final class PatternBufferInventory implements INBTSerializable<CompoundTa
         private @Nullable Set<Fluid> fluidTypes;
 
         private PatternSlot() {}
+
+        public PatternBufferCatalysts catalysts() {
+            return catalysts;
+        }
 
         public boolean isItemEmpty() {
             return items.isEmpty();
@@ -144,7 +149,7 @@ public final class PatternBufferInventory implements INBTSerializable<CompoundTa
         }
 
         public long itemCount() {
-            return items.values().longStream().sum();
+            return items.values().longStream().sum() + catalysts.items().stream().mapToLong(ItemStack::getCount).sum();
         }
 
         public long fluidAmount() {
@@ -169,7 +174,7 @@ public final class PatternBufferInventory implements INBTSerializable<CompoundTa
 
         public List<ItemStack> getItems() {
             if (itemStacks == null) {
-                itemStacks = new ArrayList<>(items.size());
+                itemStacks = new ArrayList<>(catalysts.items());
                 items.object2LongEntrySet().forEach(
                     entry -> itemStacks.addAll(
                         GTMath.splitStacks(entry.getKey().getReadOnlyStack(), entry.getLongValue())
@@ -192,6 +197,9 @@ public final class PatternBufferInventory implements INBTSerializable<CompoundTa
         }
 
         private void invalidate() {
+            if (isEmpty()) {
+                catalysts.clear();
+            }
             itemStacks = null;
             fluidStacks = null;
             itemTypes = null;
@@ -204,7 +212,7 @@ public final class PatternBufferInventory implements INBTSerializable<CompoundTa
         }
 
         private void add(AEKey key, long amount) {
-            if (amount <= 0) {
+            if (amount <= 0 || catalysts.accept(key, amount)) {
                 return;
             }
             if (key instanceof AEItemKey item) {
@@ -216,12 +224,14 @@ public final class PatternBufferInventory implements INBTSerializable<CompoundTa
 
         private List<GenericStack> contents() {
             var stacks = new ArrayList<GenericStack>(items.size() + fluids.size());
+            stacks.addAll(catalysts.providers());
             items.forEach((key, amount) -> stacks.add(new GenericStack(key, amount)));
             fluids.forEach((key, amount) -> stacks.add(new GenericStack(key, amount)));
             return stacks;
         }
 
         private void restore(List<GenericStack> stacks) {
+            catalysts.clear();
             items.clear();
             fluids.clear();
             stacks.forEach(stack -> add(stack.what(), stack.amount()));
@@ -229,6 +239,7 @@ public final class PatternBufferInventory implements INBTSerializable<CompoundTa
         }
 
         public void pushPattern(IPatternDetails pattern, KeyCounter[] inputs) {
+            catalysts.clear();
             pattern.pushInputsToExternalInventory(inputs, this::add);
             changed();
         }

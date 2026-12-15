@@ -28,6 +28,7 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+@SuppressWarnings("unused")
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public final class SFTAdvancements {
@@ -550,10 +551,7 @@ public final class SFTAdvancements {
             "Parallelization",
             "Build a parallel hatch and put it on a large machine"
         )
-        .obtain(GCYMMachines.PARALLEL_HATCH[GTValues.IV].asItem())
-        .obtain(GCYMMachines.PARALLEL_HATCH[GTValues.LuV].asItem())
-        .obtain(GCYMMachines.PARALLEL_HATCH[GTValues.ZPM].asItem())
-        .obtain(GCYMMachines.PARALLEL_HATCH[GTValues.UV].asItem())
+        .obtain(registeredItems(GCYMMachines.PARALLEL_HATCH))
         .buildAndRegister();
 
     public static final AdvancementHolder LARGE_MACHINE = SFTAdvancementBuilder.create("large_machine")
@@ -564,27 +562,7 @@ public final class SFTAdvancements {
             "Large-scale Processing",
             "Build a large machine"
         )
-        .form(GCYMMachines.LARGE_ARC_SMELTER)
-        .form(GCYMMachines.LARGE_ASSEMBLER)
-        .form(GCYMMachines.LARGE_AUTOCLAVE)
-        .form(GCYMMachines.LARGE_BREWER)
-        .form(GCYMMachines.LARGE_CENTRIFUGE)
-        .form(GCYMMachines.LARGE_CHEMICAL_BATH)
-        .form(GCYMMachines.LARGE_CIRCUIT_ASSEMBLER)
-        .form(GCYMMachines.LARGE_CUTTER)
-        .form(GCYMMachines.LARGE_DISTILLERY)
-        .form(GCYMMachines.LARGE_ELECTROLYZER)
-        .form(GCYMMachines.LARGE_ELECTROMAGNET)
-        .form(GCYMMachines.LARGE_ENGRAVING_LASER)
-        .form(GCYMMachines.LARGE_EXTRACTOR)
-        .form(GCYMMachines.LARGE_EXTRUDER)
-        .form(GCYMMachines.LARGE_MACERATION_TOWER)
-        .form(GCYMMachines.LARGE_MATERIAL_PRESS)
-        .form(GCYMMachines.LARGE_MIXER)
-        .form(GCYMMachines.LARGE_PACKER)
-        .form(GCYMMachines.LARGE_SIFTING_FUNNEL)
-        .form(GCYMMachines.LARGE_SOLIDIFIER)
-        .form(GCYMMachines.LARGE_WIREMILL)
+        .form(SFTMachines.LARGE_GCYM_MACHINES)
         .buildAndRegister();
 
     public static final AdvancementHolder GCYM_COLLECTOR = SFTAdvancementBuilder.create("gcym_collector")
@@ -595,27 +573,7 @@ public final class SFTAdvancements {
             "Full Metal Panic!",
             "Build all parallelizable GCYM machines"
         )
-        .form(GCYMMachines.LARGE_ARC_SMELTER)
-        .form(GCYMMachines.LARGE_ASSEMBLER)
-        .form(GCYMMachines.LARGE_AUTOCLAVE)
-        .form(GCYMMachines.LARGE_BREWER)
-        .form(GCYMMachines.LARGE_CENTRIFUGE)
-        .form(GCYMMachines.LARGE_CHEMICAL_BATH)
-        .form(GCYMMachines.LARGE_CIRCUIT_ASSEMBLER)
-        .form(GCYMMachines.LARGE_CUTTER)
-        .form(GCYMMachines.LARGE_DISTILLERY)
-        .form(GCYMMachines.LARGE_ELECTROLYZER)
-        .form(GCYMMachines.LARGE_ELECTROMAGNET)
-        .form(GCYMMachines.LARGE_ENGRAVING_LASER)
-        .form(GCYMMachines.LARGE_EXTRACTOR)
-        .form(GCYMMachines.LARGE_EXTRUDER)
-        .form(GCYMMachines.LARGE_MACERATION_TOWER)
-        .form(GCYMMachines.LARGE_MATERIAL_PRESS)
-        .form(GCYMMachines.LARGE_MIXER)
-        .form(GCYMMachines.LARGE_PACKER)
-        .form(GCYMMachines.LARGE_SIFTING_FUNNEL)
-        .form(GCYMMachines.LARGE_SOLIDIFIER)
-        .form(GCYMMachines.LARGE_WIREMILL)
+        .form(SFTMachines.LARGE_GCYM_MACHINES)
         .buildAndRegister();
 
     public static final AdvancementHolder POWER_SUBSTATION = SFTAdvancementBuilder.create("power_substation")

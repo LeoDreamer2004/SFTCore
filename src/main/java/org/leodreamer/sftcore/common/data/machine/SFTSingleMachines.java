@@ -30,7 +30,12 @@ public final class SFTSingleMachines {
         .machine("wireless_controller", GTWirelessControllerMachine::new)
         .transform(
             SFTMachineBuilders.tooltips(
-                tip -> tip.intro("Use Wireless Connector to connect to any GregTech ME Buses")
+                tip -> tip.intro(
+                    "Select a team network from an ME part in the same dimension",
+                    "After moving the controller, select its saved network to restore all bindings",
+                    "Cables take priority over wireless links",
+                    "Different names on one grid or one name on separate grids suspend wireless links"
+                )
             )
         )
         .langValue("Wireless Controller")

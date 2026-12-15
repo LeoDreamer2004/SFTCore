@@ -6,8 +6,6 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.integration.IntegrateMods;
 import org.leodreamer.sftcore.util.RLUtils;
 
-import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
@@ -93,26 +91,8 @@ public class MixinTooltips {
     @RegisterLanguage("Also available in the void")
     public static final String AVAILABLE_IN_VOID = "sftcore.mixin.gtceu.condition.demension.available_in_void";
 
-    @RegisterLanguage("Select Target: %1$d, %2$d, %3$d")
-    public static final String WIRELESS_SELECTED = "sftcore.mixin.extended_ae.wireless_connector.selected";
-
-    @RegisterLanguage("The machine is connected successfully.")
-    public static final String WIRELESS_CONNECT = "sftcore.mixin.extended_ae.wireless_connector.connect";
-
-    @RegisterLanguage("The wireless controller is missing.")
-    public static final String WIRELESS_MISSING = "sftcore.mixin.extended_ae.wireless_connector.missing";
-
     @RegisterLanguage("Hold a (certus) quartz knife in the offhand to enable the cut-paste mode")
     public static final String MEMORY_CARD_CUT_MODE = "sftcore.mixin.ae2.memory_card.cut_mode.tooltip";
-
-    @RegisterLanguage("• Has been optimized to automatically scale the patterns when crafting")
-    public static final String PATTERN_BUFFER_0 = "sftcore.mixin.ae2.pattern_buffer.tooltip.0";
-
-    @RegisterLanguage("• Has been optimized to cache the recipe in each slot")
-    public static final String PATTERN_BUFFER_1 = "sftcore.mixin.ae2.pattern_buffer.tooltip.1";
-
-    @RegisterLanguage("• Not compatible with the Wildcard Pattern, please use the Wildcard ME Pattern Buffer instead")
-    public static final String PATTERN_BUFFER_2 = "sftcore.mixin.ae2.pattern_buffer.tooltip.2";
 
     @RegisterLanguage("Recipe Cached")
     public static final String PATTERN_CACHED = "sftcore.mixin.ae2.pattern_buffer.cached";
@@ -147,15 +127,6 @@ public class MixinTooltips {
             ModItems.travelStaff.asItem(),
             SFTTooltipsBuilder.of()
                 .insert(Component.translatable(TRAVELER_ANCHOR).withStyle(ChatFormatting.AQUA))
-                .modifiedBySFT()
-        );
-
-        map.put(
-            GTAEMachines.ME_PATTERN_BUFFER.asItem(),
-            SFTTooltipsBuilder.of()
-                .insert(Component.translatable(PATTERN_BUFFER_0).withStyle(ChatFormatting.GOLD))
-                .insert(Component.translatable(PATTERN_BUFFER_1).withStyle(ChatFormatting.GOLD))
-                .insert(Component.translatable(PATTERN_BUFFER_2).withStyle(ChatFormatting.GOLD))
                 .modifiedBySFT()
         );
 

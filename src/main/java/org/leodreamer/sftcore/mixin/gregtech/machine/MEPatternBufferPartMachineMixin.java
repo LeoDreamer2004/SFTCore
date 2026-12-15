@@ -2,6 +2,8 @@ package org.leodreamer.sftcore.mixin.gregtech.machine;
 
 import org.leodreamer.sftcore.api.feature.IMEPatternBufferCache;
 import org.leodreamer.sftcore.api.recipe.cache.PatternRecipeCache;
+import org.leodreamer.sftcore.common.machine.trait.PatternBufferCatalysts;
+import org.leodreamer.sftcore.common.machine.trait.PatternBufferSlotHandler;
 import org.leodreamer.sftcore.integration.ae2.feature.IMemoryCardInteraction;
 import org.leodreamer.sftcore.integration.ae2.feature.IPromptProvider;
 import org.leodreamer.sftcore.integration.ae2.item.MemoryCardUtils;
@@ -11,7 +13,6 @@ import org.leodreamer.sftcore.integration.ae2.logic.MemoryCardPatternInventoryPr
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.*;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
-import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroupDistinctness;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -180,35 +181,16 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
 
         var handler = sftcore$cacheSlotHandlers[slot];
         if (handler == null) {
-            handler = new CacheSlotRecipeHandlerList(internalInventory[slot]);
+            var worker = internalInventory[slot];
+            handler = new PatternBufferSlotHandler(
+                ((PatternBufferCatalysts.Slot) worker).sftcore$getCatalysts(),
+                getCircuitSlot(), getShareInventory(), getShareTank(),
+                new SlotItemRecipeHandler(worker), new SlotFluidRecipeHandler(worker)
+            );
             sftcore$cacheSlotHandlers[slot] = handler;
         }
 
         return handler;
-    }
-
-    @Unique
-    private class CacheSlotRecipeHandlerList extends RecipeHandlerList {
-
-        CacheSlotRecipeHandlerList(MEPatternBufferPartMachine.InternalSlot slot) {
-            super(IO.IN);
-            addHandlers(
-                getCircuitSlot(),
-                getShareInventory(),
-                getShareTank(),
-                new SlotItemRecipeHandler(slot),
-                new SlotFluidRecipeHandler(slot)
-            );
-            setGroup(RecipeHandlerGroupDistinctness.BUS_DISTINCT);
-        }
-
-        @Override
-        public boolean isDistinct() {
-            return true;
-        }
-
-        @Override
-        public void setDistinct(boolean ignored, boolean notify) {}
     }
 
     @Unique

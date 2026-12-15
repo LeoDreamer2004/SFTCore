@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.integration.ponder.misc;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.SFTItems;
+import org.leodreamer.sftcore.common.data.SFTTools;
 import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
@@ -10,6 +11,7 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
@@ -19,6 +21,7 @@ import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
+import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
@@ -53,6 +56,7 @@ import java.util.stream.Stream;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static com.gregtechceu.gtceu.api.item.tool.GTToolType.*;
 import static org.leodreamer.sftcore.integration.ponder.misc.GroupUtilities.*;
 
 @ParametersAreNonnullByDefault
@@ -245,6 +249,42 @@ public enum SFTPonderGroup {
     BATTERY_BUFFERS(
         Stream.of(GTMachines.BATTERY_BUFFER_4, GTMachines.BATTERY_BUFFER_8, GTMachines.BATTERY_BUFFER_16)
             .flatMap(Arrays::stream).filter(Objects::nonNull).toArray(ItemLike[]::new)
+    ),
+
+    GT_TOOLS(),
+    TOOL_WIRE_CUTTER(GT_TOOLS, tools(WIRE_CUTTER, WIRE_CUTTER_LV, WIRE_CUTTER_HV, WIRE_CUTTER_IV)),
+    TOOL_WRENCH(GT_TOOLS, tools(WRENCH, WRENCH_LV, WRENCH_HV, WRENCH_IV)),
+    TOOL_SCREWDRIVER(GT_TOOLS, tools(SCREWDRIVER, SCREWDRIVER_LV, SCREWDRIVER_HV, SCREWDRIVER_IV)),
+    TOOL_SOFT_MALLET(GT_TOOLS, tools(SOFT_MALLET)),
+    TOOL_HARD_HAMMER(GT_TOOLS, tools(HARD_HAMMER)),
+    TOOL_CROWBAR(GT_TOOLS, tools(CROWBAR)),
+    TOOL_PLUNGER(GT_TOOLS, tools(PLUNGER)),
+    TOOL_FILE(GT_TOOLS, tools(FILE)),
+    TOOL_MORTAR(GT_TOOLS, tools(MORTAR)),
+    TOOL_KNIFE(GT_TOOLS, tools(KNIFE)),
+    TOOL_SAW(GT_TOOLS, tools(SAW)),
+    TOOL_BUZZSAW(GT_TOOLS, tools(BUZZSAW_LV)),
+    TOOL_PICKAXE(GT_TOOLS, tools(PICKAXE)),
+    TOOL_MINING_HAMMER(GT_TOOLS, tools(MINING_HAMMER)),
+    TOOL_DRILL(GT_TOOLS, tools(DRILL_LV, DRILL_MV, DRILL_HV, DRILL_EV, DRILL_IV)),
+    TOOL_SHOVEL(GT_TOOLS, tools(SHOVEL)),
+    TOOL_SPADE(GT_TOOLS, tools(SPADE)),
+    TOOL_AXE(GT_TOOLS, tools(AXE)),
+    TOOL_CHAINSAW(GT_TOOLS, tools(CHAINSAW_LV, CHAINSAW_HV, CHAINSAW_IV)),
+    TOOL_HOE(GT_TOOLS, tools(HOE)),
+    TOOL_SCYTHE(GT_TOOLS, tools(SCYTHE)),
+    TOOL_SWORD(GT_TOOLS, tools(SWORD)),
+    TOOL_BUTCHERY_KNIFE(GT_TOOLS, tools(BUTCHERY_KNIFE)),
+    TOOL_SCANNER(GT_TOOLS, GTItems.PORTABLE_SCANNER, GTItems.PORTABLE_DEBUG_SCANNER),
+    TOOL_PROSPECTOR(GT_TOOLS, GTItems.PROSPECTOR_LV, GTItems.PROSPECTOR_HV, GTItems.PROSPECTOR_LuV),
+    TOOL_MAGNET(GT_TOOLS, GTItems.ITEM_MAGNET_LV, GTItems.ITEM_MAGNET_HV),
+    TOOL_TERMINAL(GT_TOOLS, GTItems.TERMINAL),
+    TOOL_ADVANCED_TERMINAL(GT_TOOLS, SFTItems.ADVANCED_TERMINAL),
+    TOOL_VAJRA(GT_TOOLS, tools(SFTTools.VAJRA)),
+    TOOL_MEMORY_CARD(GT_TOOLS, GTItems.MACHINE_MEMORY_CARD),
+    TOOL_PAINT(GT_TOOLS, concat(new ItemLike[] { GTItems.SPRAY_SOLVENT }, GTItems.SPRAY_CAN_DYES)),
+    TOOL_LIGHTER(
+        GT_TOOLS, GTItems.TOOL_MATCHES, GTItems.TOOL_MATCHBOX, GTItems.TOOL_LIGHTER_INVAR, GTItems.TOOL_LIGHTER_PLATINUM
     ),
 
     GT_CABLES(GTMaterialBlocks.CABLE_BLOCKS.values().stream().map(DeferredHolder::get).toArray(ItemLike[]::new)),
@@ -448,6 +488,15 @@ public enum SFTPonderGroup {
 }
 
 final class GroupUtilities {
+
+    static ItemLike[] tools(GTToolType... types) {
+        // GTM uses a sparse material-by-tool table. Keep the manual variant first for the index.
+        return Arrays.stream(types)
+            .flatMap(type -> GTMaterialItems.TOOL_ITEMS.column(type).values().stream())
+            .filter(Objects::nonNull)
+            .map(entry -> entry.get().asItem())
+            .toArray(ItemLike[]::new);
+    }
 
     static Stream<MachineDefinition> electricMachines(int tier) {
         var machines = GTRegistries.MACHINES.stream()

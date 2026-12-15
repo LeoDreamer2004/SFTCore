@@ -4,8 +4,11 @@ import org.leodreamer.sftcore.api.feature.IMEPatternBufferCache;
 import org.leodreamer.sftcore.api.recipe.cache.PatternRecipeCache;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternLogic;
+import org.leodreamer.sftcore.common.machine.trait.PatternBufferCatalysts;
 import org.leodreamer.sftcore.common.machine.trait.PatternBufferInventory;
 import org.leodreamer.sftcore.common.machine.trait.PatternBufferInventory.PatternSlot;
+import org.leodreamer.sftcore.common.machine.trait.PatternBufferSlotHandler;
+import org.leodreamer.sftcore.integration.ae2.gui.WirelessMEPanel;
 import org.leodreamer.sftcore.integration.ae2.logic.GTMachineTarget;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
@@ -30,7 +33,6 @@ import com.gregtechceu.gtceu.common.mui.widgets.PopupPanel;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEBusPartMachine;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -60,7 +62,6 @@ import brachy.modularui.widgets.layout.Grid;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.SlotGroup;
 import com.mojang.blaze3d.platform.InputConstants;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import lombok.Getter;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -148,8 +149,6 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     private final List<RecipeHandlerList> bufferHandlers;
 
-    private final List<RecipeHandlerList> cacheSlotHandlers = new ArrayList<>();
-
     @Nullable
     protected TickableSubscription updateSubs;
 
@@ -221,7 +220,6 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         } else {
             recipeCache.clear(size);
         }
-        cacheSlotHandlers.clear();
         workers.clear();
 
         wildcardDetailsSlotMap.clear();
@@ -300,13 +298,20 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     private class Worker {
 
         final PatternSlot slot;
-        final SlotItemHandler itemHandler;
-        final SlotFluidHandler fluidHandler;
+        private @Nullable PatternBufferSlotHandler handler;
 
         Worker(PatternSlot slot) {
             this.slot = slot;
-            this.itemHandler = new SlotItemHandler(slot);
-            this.fluidHandler = new SlotFluidHandler(slot);
+        }
+
+        PatternBufferSlotHandler handler() {
+            if (handler == null) {
+                handler = new PatternBufferSlotHandler(
+                    slot.catalysts(), getCircuitSlot(), getShareInventory(), getShareTank(),
+                    new SlotItemHandler(slot), new SlotFluidHandler(slot)
+                );
+            }
+            return handler;
         }
     }
 
@@ -503,61 +508,21 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                 return contents;
             }
 
+            var selection = simulate ? contents : PatternBufferCatalysts.selectionInputs(recipe, contents);
             for (var worker : workers) {
                 var slot = worker.slot;
                 if (slot.isEmpty() || !couldSlotMatchContents(slot, contents)) {
                     continue;
                 }
 
-                var left = consumeWorker(worker, io, recipe, contents, true);
-                if (!left.isEmpty()) {
-                    continue;
+                var handler = worker.handler();
+                var left = handler.handleRecipe(io, recipe, selection, true);
+                if (left.isEmpty()) {
+                    return simulate ? left : handler.handleRecipe(io, recipe, contents, false);
                 }
-
-                return simulate ? left : consumeWorker(worker, io, recipe, contents, false);
             }
 
             return contents;
-        }
-
-        private Map<RecipeCapability<?>, List<Object>> consumeWorker(
-            Worker worker,
-            IO io,
-            GTRecipe recipe,
-            Map<RecipeCapability<?>, List<Object>> contents,
-            boolean simulate
-        ) {
-            var copy = new Reference2ObjectOpenHashMap<>(contents);
-            for (var it = copy.reference2ObjectEntrySet().fastIterator(); it.hasNext();) {
-                var entry = it.next();
-                var handlers = handlersFor(entry.getKey(), worker);
-                for (var handler : handlers) {
-                    if (
-                        io == IO.IN && handler.getTotalContentAmount() == 0 &&
-                            !handler.getCapability().skipEmptyContentCheck()
-                    ) {
-                        continue;
-                    }
-
-                    var handlerLeft = handler.handleRecipe(io, recipe, entry.getValue(), simulate);
-                    if (handlerLeft.isEmpty()) {
-                        it.remove();
-                        break;
-                    }
-                    entry.setValue(new ArrayList<>(handlerLeft));
-                }
-            }
-            return copy;
-        }
-
-        private List<IRecipeHandler<?>> handlersFor(RecipeCapability<?> capability, Worker worker) {
-            if (capability == ItemRecipeCapability.CAP) {
-                return List.of(getCircuitSlot(), getShareInventory(), worker.itemHandler);
-            }
-            if (capability == FluidRecipeCapability.CAP) {
-                return List.of(getShareTank(), worker.fluidHandler);
-            }
-            return List.of();
         }
 
         @Override
@@ -733,18 +698,8 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     ) {
         var patternSlotGroup = new SlotGroup("wildcard_pattern_slots", 1, 0, true);
 
-        var isOnlineValue = new BooleanSyncValue(this::isOnline, this::setOnline);
-        syncManager.syncValue("wildcard_is_online", isOnlineValue);
-
         var flow = Flow.col().coverChildren();
-        flow.child(
-            Text.dynamic(
-                () -> isOnlineValue.getBoolValue() ?
-                    Component.translatable("gtceu.gui.me_network.online") :
-                    Component.translatable("gtceu.gui.me_network.offline")
-            )
-                .asWidget().marginTop(2).marginBottom(4)
-        );
+        flow.child(WirelessMEPanel.header(this, syncManager));
         flow.child(
             new ItemSlot()
                 .slot(
@@ -859,43 +814,6 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     @Override
     public @Nullable RecipeHandlerList sftcore$getSlotHandler(int slot) {
-        if (slotInvalid(slot)) {
-            return null;
-        }
-
-        while (cacheSlotHandlers.size() <= slot) {
-            cacheSlotHandlers.add(null);
-        }
-
-        var handler = cacheSlotHandlers.get(slot);
-        if (handler == null) {
-            handler = new CacheSlotRecipeHandlerList(internalInventory.get(slot));
-            cacheSlotHandlers.set(slot, handler);
-        }
-
-        return handler;
-    }
-
-    private class CacheSlotRecipeHandlerList extends RecipeHandlerList {
-
-        CacheSlotRecipeHandlerList(PatternSlot slot) {
-            super(IO.IN);
-            addHandlers(
-                getCircuitSlot(),
-                getShareInventory(),
-                getShareTank(),
-                new SlotItemHandler(slot),
-                new SlotFluidHandler(slot)
-            );
-            setGroup(RecipeHandlerGroupDistinctness.BUS_DISTINCT);
-        }
-
-        @Override
-        public boolean isDistinct() {
-            return true;
-        }
-
-        @Override
-        public void setDistinct(boolean ignored, boolean notify) {}
+        return slotInvalid(slot) ? null : workers.get(slot).handler();
     }
 }

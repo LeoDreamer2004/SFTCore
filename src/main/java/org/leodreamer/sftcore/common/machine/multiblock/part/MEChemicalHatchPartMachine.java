@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
+import org.leodreamer.sftcore.common.machine.trait.WirelessGridHolder;
+
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -40,6 +42,7 @@ public abstract class MEChemicalHatchPartMachine extends ChemicalHatchPartMachin
     public MEChemicalHatchPartMachine(BlockEntityCreationInfo info, IO io) {
         super(info, definitionOf(info).getTier(), io, INITIAL_TANK_CAPACITY_1X, CONFIG_SIZE);
         this.nodeHolder = attachTrait(new GridNodeHolder(this));
+        WirelessGridHolder.attach(this);
         this.actionSource = IActionSource.ofMachine(nodeHolder.getMainNode()::getNode);
     }
 

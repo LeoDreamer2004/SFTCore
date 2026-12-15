@@ -4,6 +4,7 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 
+import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
@@ -79,6 +80,12 @@ public class SFTTooltipsBuilder {
         components.addAll(tooltips);
     }
 
+    public void addTo(MachineDefinition.Properties properties) {
+        for (var tooltip : tooltips) {
+            properties.tooltips().add(() -> tooltip);
+        }
+    }
+
     public Component[] array() {
         return tooltips.toArray(new Component[0]);
     }
@@ -119,31 +126,14 @@ public class SFTTooltipsBuilder {
         return this;
     }
 
-    @RegisterLanguage(
-        "§2" + TITLE_BULLET +
-            "§lBlast Furnace Coil Bonus: §7§oFor every voltage tier above §bMV§7§o, temperature is increased by §r100K"
-    )
-    static final String EBF_0 = "gtceu.machine.electric_blast_furnace.tooltip.0";
-
-    @RegisterLanguage(
-        "§7§o   For every §f900K§7§o above the recipe temperature, energy consumption is reduced by §f5%%§r"
-    )
-    static final String EBF_1 = "gtceu.machine.electric_blast_furnace.tooltip.1";
-
-    @RegisterLanguage("§7§o   For every §f1800K§7§o above the recipe temperature, one perfect overclock is granted§r")
-    static final String EBF_2 = "gtceu.machine.electric_blast_furnace.tooltip.2";
-
     public SFTTooltipsBuilder ebf() {
-        return this.component(EBF_0)
-            .component(EBF_1)
-            .component(EBF_2);
+        return this.component(GTMRewriteTooltips.EBF_TEMPERATURE)
+            .component(GTMRewriteTooltips.EBF_DISCOUNT)
+            .component(GTMRewriteTooltips.EBF_OVERCLOCK);
     }
 
-    @RegisterLanguage("§c" + TITLE_BULLET + "§lParallelizable§r")
-    static final String PARALLELIZABLE = "gtceu.multiblock.parallelizable.tooltip";
-
     public SFTTooltipsBuilder parallelizable() {
-        return this.component(PARALLELIZABLE);
+        return this.component(GTMRewriteTooltips.PARALLELIZABLE);
     }
 
     @RegisterLanguage("Parallel limit: total input SU / recipe SU, rounded down")
@@ -153,18 +143,12 @@ public class SFTTooltipsBuilder {
         return insert(bullet(Component.translatable(STRESS_PARALLEL)));
     }
 
-    @RegisterLanguage("§e" + TITLE_BULLET + "Sharing: §a✔§r")
-    static final String ENABLE_SHARING = "gtceu.part_sharing.enabled";
-
     public SFTTooltipsBuilder enableSharing() {
-        return this.component(ENABLE_SHARING);
+        return this.component(GTMRewriteTooltips.ENABLE_SHARING);
     }
 
-    @RegisterLanguage("§e" + TITLE_BULLET + "Sharing: §4✘§r")
-    static final String DISABLE_SHARING = "gtceu.part_sharing.disabled";
-
     public SFTTooltipsBuilder disableSharing() {
-        return this.component(DISABLE_SHARING);
+        return this.component(GTMRewriteTooltips.DISABLE_SHARING);
     }
 
     @RegisterLanguage("§a" + TITLE_BULLET + "§lEnergy Multiplier§r§a: %s§r")
@@ -181,39 +165,19 @@ public class SFTTooltipsBuilder {
         return this.component(TIME_MULTIPLIER, FormattingUtil.formatNumbers(multiplier));
     }
 
-    @RegisterLanguage("§6" + TITLE_BULLET + "§lPerfect Overclock§r")
-    static final String PERFECT_OVERLOCK = "sftcore.multiblock.perfect_overclock.tooltip";
-
-    @RegisterLanguage("§7§o   Increase power casually without increasing total energy consumption§r")
-    static final String PERFECT_OVERLOCK_1 = "sftcore.multiblock.perfect_overclock.tooltip.1";
-
     public SFTTooltipsBuilder perfectOverlock() {
-        return this.component(PERFECT_OVERLOCK)
-            .component(PERFECT_OVERLOCK_1);
+        return this.component(GTMRewriteTooltips.PERFECT_OVERCLOCK)
+            .component(GTMRewriteTooltips.PERFECT_OVERCLOCK_DETAILS);
     }
-
-    @RegisterLanguage("§d" + TITLE_BULLET + "§lHalf Perfect Overclock§r")
-    static final String HALF_PERFECT_OVERLOCK = "sftcore.multiblock.half_perfect_overclock.tooltip";
-
-    @RegisterLanguage("§7§o   Process 3 times faster when overclocked with 4 times power§r")
-    static final String HALF_PERFECT_OVERLOCK_1 = "sftcore.multiblock.half_perfect_overclock.tooltip.1";
 
     public SFTTooltipsBuilder halfPerfectOverlock() {
-        return this.component(HALF_PERFECT_OVERLOCK)
-            .component(HALF_PERFECT_OVERLOCK_1);
+        return this.component(GTMRewriteTooltips.HALF_PERFECT_OVERCLOCK)
+            .component(GTMRewriteTooltips.HALF_PERFECT_OVERCLOCK_DETAILS);
     }
 
-    @RegisterLanguage("§e" + TITLE_BULLET + "§lLaser Hatch: §a✔§r")
-    static final String ALLOW_LASER = "sftcore.multiblock.allow_laser";
-
-    @RegisterLanguage(
-        "§7§o   Laser hatch can provide huge energy, and must be used together with a normal energy hatch"
-    )
-    static final String ALLOW_LASER_1 = "sftcore.multiblock.allow_laser.1";
-
     public SFTTooltipsBuilder allowLaser() {
-        return this.component(ALLOW_LASER)
-            .component(ALLOW_LASER_1);
+        return this.component(GTMRewriteTooltips.ALLOW_LASER)
+            .component(GTMRewriteTooltips.ALLOW_LASER_DETAILS);
     }
 
     public SFTTooltipsBuilder gcymReduce() {
@@ -239,28 +203,13 @@ public class SFTTooltipsBuilder {
             );
     }
 
-    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %s")
-    static final String AVAILABLE_RECIPE_MAP_1 = "gtceu.machine.available_recipe_map_1.tooltip";
-
-    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %1$s, %2$s")
-    static final String AVAILABLE_RECIPE_MAP_2 = "gtceu.machine.available_recipe_map_2.tooltip";
-
-    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %1$s, %2$s, %3$s")
-    static final String AVAILABLE_RECIPE_MAP_3 = "gtceu.machine.available_recipe_map_3.tooltip";
-
-    @RegisterLanguage("§5" + TITLE_BULLET + "§lRecipe Types: %1$s, %2$s, %3$s, %4$s")
-    static final String AVAILABLE_RECIPE_MAP_4 = "gtceu.machine.available_recipe_map_4.tooltip";
-
     public SFTTooltipsBuilder availableTypes(GTRecipeTypeEntry... recipeTypes) {
         int number = recipeTypes.length;
         if (number == 0) {
             return this;
         }
-        if (number > 4) {
-            throw new IllegalArgumentException("Too many recipe types to generate a component");
-        }
         return this.component(
-            "gtceu.machine.available_recipe_map_" + number + ".tooltip",
+            GTMRewriteTooltips.recipeTypes(number),
             Arrays.stream(recipeTypes)
                 .map(GTRecipeTypeEntry::getName)
                 .toArray()
@@ -286,12 +235,9 @@ public class SFTTooltipsBuilder {
     }
 
     @RegisterLanguage("* Modified By SFT *")
-    static final String MODIFIED_BY_SFT = "sftcore.modified_by_sft";
+    public static final String MODIFIED_BY_SFT = "sftcore.modified_by_sft";
 
     public SFTTooltipsBuilder modifiedBySFT() {
-        return this.insert(
-            Component.translatable(MODIFIED_BY_SFT)
-                .withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC, ChatFormatting.UNDERLINE)
-        );
+        return this.component(MODIFIED_BY_SFT);
     }
 }

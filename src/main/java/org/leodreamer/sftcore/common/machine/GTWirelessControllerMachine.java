@@ -1,49 +1,51 @@
 package org.leodreamer.sftcore.common.machine;
 
+import org.leodreamer.sftcore.common.machine.trait.WirelessGridHolder;
 import org.leodreamer.sftcore.common.save.WirelessSavedData;
-import org.leodreamer.sftcore.integration.ae2.feature.IWirelessAEMachine;
-import org.leodreamer.sftcore.integration.ae2.logic.WirelessGrid;
+import org.leodreamer.sftcore.integration.ae2.gui.WirelessMEPanel;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.machine.TickableSubscription;
+import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
-import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.integration.ae2.machine.feature.IGridConnectedMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.trait.GridNodeHolder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 
-import appeng.api.networking.GridHelper;
 import appeng.api.networking.IManagedGridNode;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import brachy.modularui.factory.PosGuiData;
+import brachy.modularui.screen.UISettings;
+import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class GTWirelessControllerMachine extends MetaMachine implements IGridConnectedMachine {
+public class GTWirelessControllerMachine extends MetaMachine implements IGridConnectedMachine, IMuiMachine {
+
+    public static final int NAME_LIMIT = 24;
 
     @SaveField
-    protected final GridNodeHolder nodeHolder;
+    private final GridNodeHolder nodeHolder;
 
-    @SyncToClient
+    @SaveField
+    @Getter
+    private @Nullable UUID networkId;
+
     @Getter
     @Setter
-    protected boolean isOnline;
-
-    @Nullable
-    private WirelessGrid grid = null;
-
-    private final Map<BlockPos, TickableSubscription> waitTasks = new Object2ObjectOpenHashMap<>();
+    private boolean isOnline;
 
     public GTWirelessControllerMachine(BlockEntityCreationInfo info) {
         super(info);
@@ -55,98 +57,65 @@ public class GTWirelessControllerMachine extends MetaMachine implements IGridCon
         return nodeHolder.getMainNode();
     }
 
-    public void join(IWirelessAEMachine other) {
-        if (grid == null) {
-            return;
-        }
-        if (grid.members().add(other.self().getBlockPos())) {
-            WirelessSavedData.INSTANCE.setDirty();
-            connect(other);
-        }
-    }
-
-    void connect(IWirelessAEMachine otherMachine) {
-        var node = getGridNode();
-        var otherNode = otherMachine.getGridNode();
-        if (node == null || otherNode == null) {
-            return;
-        }
-        try {
-            GridHelper.createConnection(node, otherNode);
-            otherMachine.sftcore$setWirelessGrid(grid);
-        } catch (IllegalStateException ignored) {}
-    }
-
     @Override
     public void onLoad() {
         super.onLoad();
-        if (grid == null) {
-            var level = getLevel();
-            if (level == null) {
-                return;
-            }
-            grid = WirelessSavedData.INSTANCE.createOrGetGrid(level.dimension(), getBlockPos());
-        }
-        for (var member : grid.members()) {
-            if (!waitTasks.containsKey(member)) {
-                waitTasks.put(member, subscribeServerTick(() -> waitForReady(member)));
-            }
+        if (getLevel() instanceof ServerLevel level) {
+            WirelessSavedData.get(level).track(this);
         }
     }
 
     @Override
     public void onUnload() {
-        super.onUnload();
-        if (getLevel() == null || getLevel().isClientSide) {
-            return;
+        if (getLevel() instanceof ServerLevel level) {
+            WirelessSavedData.get(level).untrack(this);
         }
-        waitTasks.values().forEach(TickableSubscription::unsubscribe);
+        super.onUnload();
+    }
 
-        // GTM YOU ARE JOKING!
-        // OK, it's my fault. Do not remove the grid data when the server is saving.
+    public void select(Player player, @Nullable UUID id) {
         if (
-            getLevel() instanceof ServerLevel serverLevel &&
-                serverLevel.getServer().isCurrentlySaving()
+            !(getLevel() instanceof ServerLevel level) || !WirelessSavedData.mayConfigure(this, player) ||
+                Objects.equals(networkId, id)
         ) {
             return;
         }
+        var data = WirelessSavedData.get(level);
+        if (id != null && !data.owns(id, this)) {
+            return;
+        }
+        WirelessGridHolder.detachFrom(this);
+        data.untrack(this);
+        networkId = id;
+        data.track(this);
+        setChanged();
+    }
 
-        waitTasks.clear();
-        if (grid != null) {
-            for (var member : grid.members()) {
-                var machine = getWirelessMachineAt(member);
-                if (machine != null) {
-                    machine.sftcore$setWirelessGrid(null);
-                }
-            }
-            WirelessSavedData.INSTANCE.removeGrid(grid);
+    public void rename(Player player, @Nullable UUID expected, String name) {
+        var trimmed = name.strip();
+        if (
+            !(getLevel() instanceof ServerLevel level) || !WirelessSavedData.mayConfigure(this, player) ||
+                !Objects.equals(expected, networkId) || trimmed.isEmpty() || trimmed.length() > NAME_LIMIT ||
+                trimmed.indexOf('§') >= 0 || trimmed.codePoints().anyMatch(Character::isISOControl)
+        ) {
+            return;
+        }
+        var id = WirelessSavedData.get(level).name(player, networkId, trimmed);
+        if (id != null) {
+            select(player, id);
         }
     }
 
-    void waitForReady(BlockPos member) {
-        if (getOffsetTimer() % 20 == 0) {
-            Objects.requireNonNull(grid);
-            var machine = getWirelessMachineAt(member);
-            if (machine == null) {
-                return;
-            }
-            var otherMain = machine.getMainNode();
-            if (otherMain.isReady()) {
-                connect(machine);
-                var subscription = waitTasks.get(member);
-                if (subscription != null) {
-                    subscription.unsubscribe();
-                    waitTasks.remove(member);
-                }
-            }
-        }
+    @Override
+    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
+        return IMuiMachine.super.getPanelBuilder(data, syncManager, settings)
+            .attachInventory(false).addDefaultConfigurators(false);
     }
 
-    @Nullable
-    private IWirelessAEMachine getWirelessMachineAt(BlockPos pos) {
-        if (MetaMachine.getMachine(getLevel(), pos) instanceof IWirelessAEMachine machine) {
-            return machine;
-        }
-        return null;
+    @Override
+    public void buildMainUI(
+        ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager, UISettings settings
+    ) {
+        mainWidget.child(WirelessMEPanel.controller(this, syncManager));
     }
 }

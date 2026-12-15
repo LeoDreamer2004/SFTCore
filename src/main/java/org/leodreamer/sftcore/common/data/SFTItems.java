@@ -116,7 +116,7 @@ public final class SFTItems {
         .item("wildcard_pattern", ComponentItem::new)
         .lang("Wildcard Pattern")
         .model(generatedModel(SFTCore.id("item/wildcard_pattern")))
-        .properties(p -> p.stacksTo(1))
+        .properties(p -> p.stacksTo(16))
         .onRegister(attach(new WildcardPatternBehavior()))
         .register();
 

@@ -50,7 +50,7 @@ public final class SFTPartMachines {
     public static final MachineEntry<MachineDefinition> WILDCARD_ME_PATTERN_BUFFER_HATCH = REGISTRATE
         .machine("wildcard_me_pattern_buffer_hatch", WildcardMEPatternBufferPartMachine::new)
         .langValue("Wildcard ME Pattern Buffer")
-        .tier(LuV)
+        .tier(IV)
         .rotationState(RotationState.ALL)
         .abilities(PartAbility.IMPORT_ITEMS, PartAbility.IMPORT_FLUIDS)
         .colorOverlayTieredHullModel(SFTCore.id("block/overlay/machine/overlay_wildcard_me_buffer_hatch"))

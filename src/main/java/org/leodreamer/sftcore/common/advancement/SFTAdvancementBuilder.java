@@ -151,6 +151,11 @@ public class SFTAdvancementBuilder {
         return criterion("formed_" + rlToStr(id), FormedGTMultiblockTrigger.Instance.machine(id));
     }
 
+    public SFTAdvancementBuilder form(Iterable<? extends MachineEntry<?>> controllers) {
+        controllers.forEach(this::form);
+        return this;
+    }
+
     public SFTAdvancementBuilder recipeExecute(GTRecipeTypeEntry recipeType, String... recipeIds) {
         // execute_{recipeType}_{recipeId}*
         var typeId = recipeType.getId();

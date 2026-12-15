@@ -12,7 +12,6 @@ import net.minecraft.network.chat.Component;
 import appeng.api.stacks.AmountFormat;
 import appeng.api.stacks.GenericStack;
 import brachy.modularui.api.drawable.Text;
-import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.DynamicLinkedSyncHandler;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.Widget;
@@ -35,18 +34,8 @@ public final class MEOutputUI {
         PanelSyncManager syncManager, IGridConnectedMachine machine, KeyStorage buffer,
         BiFunction<List<GenericStack>, Integer, Widget<?>> icon
     ) {
-        var isOnlineValue = new BooleanSyncValue(machine::isOnline, machine::setOnline);
-        syncManager.syncValue("is_online", isOnlineValue);
-
         var flow = Flow.col().coverChildren();
-        flow.child(
-            Text.dynamic(
-                () -> isOnlineValue.getBoolValue() ?
-                    Component.translatable("gtceu.gui.me_network.online") :
-                    Component.translatable("gtceu.gui.me_network.offline")
-            )
-                .asWidget().marginTop(2).marginBottom(4)
-        );
+        flow.child(WirelessMEPanel.header(machine, syncManager));
 
         var storageSyncHandler = new AEKeyStorageSyncHandler(buffer);
         syncManager.syncValue("ae_output_display", storageSyncHandler);
