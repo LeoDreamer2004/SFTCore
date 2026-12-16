@@ -29,6 +29,9 @@ final class ResearchPanels {
     private ResearchPanels() {}
 
     static @Nullable ModularPanel<?> array(PonderLevel level) {
+        if (!(level.getBlockEntity(ResearchScenes.ARRAY) instanceof HPCAMachine array)) {
+            return null;
+        }
         var panel = new ModularPanel<>("ponder_hpca").size(183, 66).background(GTGuiTextures.BACKGROUND);
         var components = new ArrayList<HPCAComponentTrait>();
         for (int row = 0; row < 3; row++) {
@@ -41,7 +44,7 @@ final class ResearchPanels {
                 panel.child(part.getComponentIcon().asWidget().size(18).pos(6 + col * 18, 6 + row * 18));
             }
         }
-        var grid = new HPCAMachine.HPCAGridHandler(null);
+        var grid = new HPCAMachine.HPCAGridHandler(array);
         grid.onStructureForm(components);
         int demand = grid.getMaxCoolingDemand();
         int cooling = grid.getMaxCoolingAmount();

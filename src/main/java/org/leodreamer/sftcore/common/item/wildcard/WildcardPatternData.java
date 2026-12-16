@@ -95,45 +95,49 @@ public record WildcardPatternData(
                 if (!input && content.chance() == 0) {
                     continue;
                 }
-                boolean catalyst = input && content.chance() == 0;
-                if (!catalyst && capability == ItemRecipeCapability.CAP) {
-                    var ingredient = ItemRecipeCapability.CAP.of(content.content());
-                    var tag = GenericGTTag.fromIngredient(ingredient.ingredient());
-                    if (!tag.equals(GenericGTTag.EMPTY)) {
-                        components.add(new TagIOComponent(tag, ingredient.count()));
-                        continue;
-                    }
-                }
-                var stack = readStack(capability, content.content());
-                if (stack == null || stack.amount() <= 0) {
+                var component = readComponent(capability, content);
+                if (component == null) {
                     return null;
                 }
-                if (catalyst) {
-                    // for catalyst, use the virtual item provider
-                    if (!(stack.what() instanceof AEItemKey item)) {
-                        return null;
-                    }
-                    var virtual = VirtualItemProviderBehavior.createVirtualCatalyst(item.toStack());
-                    components.add(new SimpleIOComponent(new GenericStack(AEItemKey.of(virtual), stack.amount())));
-                } else {
-                    // try to use tag first
-                    var tag = GenericGTTag.fromKey(stack.what());
-                    components.add(
-                        tag.equals(GenericGTTag.EMPTY) ? new SimpleIOComponent(stack) :
-                            new TagIOComponent(tag, Math.toIntExact(stack.amount()))
-                    );
-                }
+                components.add(component);
             }
         }
         return components;
     }
 
-    private static @Nullable GenericStack readStack(RecipeCapability<?> capability, Object content) {
+    private static @Nullable WildcardIOComponent readComponent(RecipeCapability<?> capability, Content content) {
+        boolean catalyst = content.chance() == 0;
         if (capability == ItemRecipeCapability.CAP) {
-            var ingredient = ItemRecipeCapability.CAP.of(content);
+            var ingredient = SearchUtils.getFixedItemIngredient(content);
+            if (ingredient == null) {
+                return null;
+            }
+            if (!catalyst) {
+                var tag = GenericGTTag.fromIngredient(ingredient.ingredient());
+                if (!tag.equals(GenericGTTag.EMPTY)) {
+                    return new TagIOComponent(tag, ingredient.count());
+                }
+            }
             var stack = SearchUtils.getFirstItem(ingredient.ingredient());
-            return stack.isEmpty() ? null : new GenericStack(AEItemKey.of(stack), ingredient.count());
+            if (stack.isEmpty()) {
+                return null;
+            }
+            var item = catalyst ? VirtualItemProviderBehavior.createVirtualCatalyst(stack) : stack;
+            return new SimpleIOComponent(new GenericStack(AEItemKey.of(item), ingredient.count()));
         }
+        if (catalyst) {
+            return null;
+        }
+        var stack = readStack(capability, content.content());
+        if (stack == null || stack.amount() <= 0) {
+            return null;
+        }
+        var tag = GenericGTTag.fromKey(stack.what());
+        return tag.equals(GenericGTTag.EMPTY) ? new SimpleIOComponent(stack) :
+            new TagIOComponent(tag, Math.toIntExact(stack.amount()));
+    }
+
+    private static @Nullable GenericStack readStack(RecipeCapability<?> capability, Object content) {
         if (capability == FluidRecipeCapability.CAP) {
             var ingredient = FluidRecipeCapability.CAP.of(content);
             var stacks = ingredient.getFluids();

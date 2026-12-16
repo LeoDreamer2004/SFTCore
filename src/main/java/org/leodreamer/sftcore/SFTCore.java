@@ -41,7 +41,6 @@ public class SFTCore {
     }
 
     private static void registerContent(IEventBus bus) {
-        REGISTRATE.registerEventListeners(bus);
         SFTRecipeCapabilities.register(bus);
         SFTDataComponents.register(bus);
         SFTRecipeConditions.register(bus);

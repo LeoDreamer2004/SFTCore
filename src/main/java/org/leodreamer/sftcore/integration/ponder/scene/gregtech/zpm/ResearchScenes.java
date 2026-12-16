@@ -50,7 +50,7 @@ import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MAC
 @WithPonderTags(GT_MACHINES)
 public class ResearchScenes {
 
-    private static final BlockPos ARRAY = new BlockPos(13, 1, 9);
+    static final BlockPos ARRAY = new BlockPos(13, 1, 9);
     static final BlockPos GRID = ARRAY.west(2).above(2);
     private static final BlockPos SOURCE = ARRAY.west(4).above(3);
     private static final BlockPos POWER = ARRAY.above();

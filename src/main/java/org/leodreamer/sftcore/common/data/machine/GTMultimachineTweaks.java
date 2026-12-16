@@ -18,6 +18,7 @@ import java.util.function.Consumer;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils.*;
 import static com.gregtechceu.gtceu.api.machine.MachineDefinition.*;
 import static com.gregtechceu.gtceu.common.data.GTMachines.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.*;
@@ -76,7 +77,9 @@ public final class GTMultimachineTweaks {
     }
 
     private static Consumer<Properties> processing(SFTTooltipsBuilder tooltips, RecipeModifier... modifiers) {
-        var pipeline = new RecipeModifierList(addAll(modifiers, BATCH_MODE, SPOILAGE_TRANSFER));
+        var pipeline = new RecipeModifierList(
+            spoilageEnabled() ? addAll(modifiers, BATCH_MODE, SPOILAGE_TRANSFER) : add(modifiers, BATCH_MODE)
+        );
         return properties -> {
             properties.recipeModifier(pipeline);
             tooltips.addTo(properties);

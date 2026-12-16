@@ -116,7 +116,10 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
         var catalysts = new ArrayList<GenericStack>();
         int circuit = 0;
         for (var content : recipe.getInputContents(ItemRecipeCapability.CAP)) {
-            var ingredient = ItemRecipeCapability.CAP.of(content.content());
+            var ingredient = SearchUtils.getFixedItemIngredient(content);
+            if (ingredient == null) {
+                return null;
+            }
             if (content.chance() == 0) {
                 var stack = SearchUtils.getFirstItem(ingredient.ingredient());
                 if (stack.isEmpty()) {
@@ -174,7 +177,10 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
         var outputs = new ArrayList<GenericStack>();
         for (var content : recipe.getOutputContents(ItemRecipeCapability.CAP)) {
             if (content.chance() > 0) {
-                var ingredient = ItemRecipeCapability.CAP.of(content.content());
+                var ingredient = SearchUtils.getFixedItemIngredient(content);
+                if (ingredient == null) {
+                    return List.of();
+                }
                 var stack = SearchUtils.getFirstItem(ingredient.ingredient());
                 if (stack.isEmpty()) {
                     return List.of();

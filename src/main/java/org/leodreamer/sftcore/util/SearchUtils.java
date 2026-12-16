@@ -1,7 +1,11 @@
 package org.leodreamer.sftcore.util;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderIngredient;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,16 +18,33 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.Arrays;
 import java.util.stream.Stream;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class SearchUtils {
 
     private static final String EMPTY_TAG_PREFIX = "Empty Tag: ";
 
     private SearchUtils() {}
+
+    // GTM stores the real count inside the provider. Encoding a pattern must never roll it.
+    public static @Nullable SizedIngredient getFixedItemIngredient(Content content) {
+        var ingredient = ItemRecipeCapability.CAP.of(content.content());
+        if (!(ingredient.ingredient().getCustomIngredient() instanceof IntProviderIngredient provider)) {
+            return ingredient;
+        }
+        var count = provider.getCountProvider();
+        int amount = count.getMinValue();
+        return amount > 0 && amount == count.getMaxValue() ? new SizedIngredient(provider.getInner(), amount) : null;
+    }
 
     public static ItemStack getFirstItem(Ingredient ingredient) {
         return getIngredientItems(ingredient).findFirst().orElse(ItemStack.EMPTY);
