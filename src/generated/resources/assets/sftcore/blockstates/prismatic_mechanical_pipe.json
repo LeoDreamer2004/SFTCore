@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/prismatic_mechanical_pipe"
+    }
+  }
+}

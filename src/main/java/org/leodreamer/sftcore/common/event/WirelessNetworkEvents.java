@@ -5,7 +5,7 @@ import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorText;
 import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
 import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
 import org.leodreamer.sftcore.client.gui.WirelessHudOverlay;
-import org.leodreamer.sftcore.common.config.WirelessConfig;
+import org.leodreamer.sftcore.common.config.SFTServerConfig;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.util.SearchUtils;
 
@@ -25,6 +25,7 @@ import dev.ftb.mods.ftbteams.api.Team;
 import dev.ftb.mods.ftbteams.api.event.TeamEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -44,6 +45,7 @@ public final class WirelessNetworkEvents {
 
     private WirelessNetworkEvents() {}
 
+    @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(
             Snapshot.TYPE, Snapshot.CODEC,
@@ -63,8 +65,13 @@ public final class WirelessNetworkEvents {
         }
     }
 
-    public static void register() {
-        WirelessEnergyContainer.configureRateLimit(() -> WirelessConfig.INSTANCE.isWirelessRateEnable);
+    @SubscribeEvent
+    public static void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(WirelessNetworkEvents::setup);
+    }
+
+    private static void setup() {
+        WirelessEnergyContainer.configureRateLimit(SFTServerConfig.WIRELESS_RATE_LIMIT);
         if (GTCEu.Mods.isFTBTeamsLoaded()) {
             TeamEvent.PLAYER_CHANGED.register(event -> {
                 var owner = event.getPlayerId();

@@ -2,19 +2,42 @@ package org.leodreamer.sftcore;
 
 import org.leodreamer.sftcore.client.gui.StagePlaque;
 import org.leodreamer.sftcore.client.gui.WirelessHudOverlay;
+import org.leodreamer.sftcore.common.config.SFTClientConfig;
+import org.leodreamer.sftcore.integration.mek.render.TransmitterVisual;
+import org.leodreamer.sftcore.integration.mek.render.WindGeneratorVisual;
 import org.leodreamer.sftcore.integration.ponder.SFTPonderPlugin;
 
 import net.createmod.ponder.foundation.PonderIndex;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
-public class SFTClient {
+@Mod(value = SFTCore.MOD_ID, dist = Dist.CLIENT)
+public final class SFTClient {
 
-    public static void registerHud(RegisterGuiLayersEvent event) {
+    public SFTClient(IEventBus bus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, SFTClientConfig.SPEC);
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        bus.addListener(this::registerHud);
+        bus.addListener(this::clientSetup);
+    }
+
+    private void registerHud(RegisterGuiLayersEvent event) {
         event.registerAboveAll(SFTCore.id("wireless_hud"), new WirelessHudOverlay());
         event.registerAboveAll(SFTCore.id("stage_plaque"), StagePlaque::render);
     }
 
-    public static void init() {
-        PonderIndex.addPlugin(new SFTPonderPlugin());
+    private void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            PonderIndex.addPlugin(new SFTPonderPlugin());
+            TransmitterVisual.register();
+            WindGeneratorVisual.register();
+        });
     }
 }

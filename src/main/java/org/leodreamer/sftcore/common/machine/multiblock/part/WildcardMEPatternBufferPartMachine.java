@@ -206,9 +206,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
             return List.of();
         }
 
-        return WildcardPatternLogic.on(stack)
-            .generateAllPatterns(getLevel(), true)
-            .toList();
+        return WildcardPatternLogic.on(stack).generateAllPatterns(getLevel(), true);
     }
 
     private void installGeneratedPatterns(List<IPatternDetails> generatedPatterns, boolean preserveInternalContents) {
@@ -721,7 +719,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     @Override
     public List<IPatternDetails> getAvailablePatterns() {
-        return new ArrayList<>(wildcardDetails);
+        return wildcardDetails;
     }
 
     @Override

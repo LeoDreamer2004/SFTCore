@@ -1,0 +1,9 @@
+{
+  "parent": "mekanism:block/transmitter/large/large",
+  "textures": {
+    "side": "sftcore:block/prismatic_mechanical_pipe_vertical",
+    "center_down": "sftcore:block/prismatic_mechanical_pipe",
+    "side_opaque": "sftcore:block/prismatic_mechanical_pipe_vertical_opaque",
+    "center_opaque": "sftcore:block/prismatic_mechanical_pipe_opaque"
+  }
+}

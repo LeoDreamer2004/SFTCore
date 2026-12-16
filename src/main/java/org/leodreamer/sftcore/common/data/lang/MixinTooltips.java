@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import appeng.core.definitions.AEParts;
 import com.deos.travel_anchors.item.ModItems;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import mekanism.common.item.block.transmitter.ItemBlockTransporter;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.Lazy;
@@ -97,6 +98,13 @@ public class MixinTooltips {
     @RegisterLanguage("Recipe Cached")
     public static final String PATTERN_CACHED = "sftcore.mixin.ae2.pattern_buffer.cached";
 
+    @RegisterLanguage("Items in transit are hidden to improve performance")
+    private static final String HIDDEN_TRANSIT_ITEMS = "sftcore.mixin.mekanism.transporter.tooltip";
+
+    private static final SFTTooltipsBuilder TRANSPORTER_TOOLTIP = SFTTooltipsBuilder.of()
+        .insert(SFTTooltipsBuilder.bullet(Component.translatable(HIDDEN_TRANSIT_ITEMS)))
+        .modifiedBySFT();
+
     private static final Lazy<Map<Item, SFTTooltipsBuilder>> TOOLTIPS = Lazy.of(MixinTooltips::build);
 
     private static Map<Item, SFTTooltipsBuilder> build() {
@@ -136,7 +144,8 @@ public class MixinTooltips {
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         var tooltip = event.getToolTip();
-        var builder = TOOLTIPS.get().get(event.getItemStack().getItem());
+        var item = event.getItemStack().getItem();
+        var builder = item instanceof ItemBlockTransporter<?> ? TRANSPORTER_TOOLTIP : TOOLTIPS.get().get(item);
         if (builder != null) {
             builder.addTo(tooltip);
         }

@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.mixin.gregtech.recipe;
 
-import org.leodreamer.sftcore.SFTConfig;
+import org.leodreamer.sftcore.common.config.SFTServerConfig;
+import org.leodreamer.sftcore.common.event.RecipeDurationEvents;
 
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.lookup.RecipeAdditionHandler;
@@ -22,8 +23,8 @@ public abstract class RecipeAdditionHandlerMixin {
     // GTM may rebuild a recipe several times before staging the final instance.
     @Inject(method = "addStaging", at = @At("HEAD"))
     private void sftcore$scaleDuration(GTRecipe recipe, CallbackInfo ci) {
-        if (!recipe.getInputEUt().isEmpty()) {
-            recipe.duration = Math.max(1, (int) (recipe.duration * SFTConfig.durationMultiplier));
+        if (SFTServerConfig.SPEC.isLoaded()) {
+            RecipeDurationEvents.scale(recipe);
         }
     }
 }

@@ -16,10 +16,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-import appeng.api.crafting.PatternDetailsHelper;
+import appeng.api.networking.crafting.ICraftingProvider;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.helpers.patternprovider.PatternContainer;
+import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
@@ -88,26 +89,27 @@ public class PatternContainerProvider implements IBlockComponentProvider, IServe
 
     @Override
     public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
-        if (accessor.getBlockEntity() instanceof PatternContainer container) {
-            var itemPatterns = new ListTag();
-            var fluidPatterns = new ListTag();
-            int cnt = 0;
-            for (var stack : container.getTerminalPatternInventory()) {
-                var detail = PatternDetailsHelper.decodePattern(stack, accessor.getLevel());
-                if (detail == null) {
-                    continue;
-                }
-                var key = detail.getPrimaryOutput().what();
-                var id = key.getId().toString();
-                if (key instanceof AEItemKey) {
-                    itemPatterns.add(StringTag.valueOf(id));
-                } else if (key instanceof AEFluidKey) {
-                    fluidPatterns.add(StringTag.valueOf(id));
-                }
-                if (++cnt >= MAX_DISPLAY) {
-                    break;
-                }
+        var provider = switch (accessor.getBlockEntity()) {
+            case PatternProviderLogicHost host -> host.getLogic();
+            case ICraftingProvider buffer when buffer instanceof PatternContainer -> buffer;
+            case null, default -> null;
+        };
+        if (provider == null) {
+            return;
+        }
+
+        var patterns = provider.getAvailablePatterns();
+        var itemPatterns = new ListTag();
+        var fluidPatterns = new ListTag();
+        for (int i = 0; i < Math.min(MAX_DISPLAY, patterns.size()); i++) {
+            var key = patterns.get(i).getPrimaryOutput().what();
+            if (key instanceof AEItemKey) {
+                itemPatterns.add(StringTag.valueOf(key.getId().toString()));
+            } else if (key instanceof AEFluidKey) {
+                fluidPatterns.add(StringTag.valueOf(key.getId().toString()));
             }
+        }
+        if (!itemPatterns.isEmpty() || !fluidPatterns.isEmpty()) {
             tag.put(ITEM_PATTERNS, itemPatterns);
             tag.put(FLUID_PATTERNS, fluidPatterns);
         }

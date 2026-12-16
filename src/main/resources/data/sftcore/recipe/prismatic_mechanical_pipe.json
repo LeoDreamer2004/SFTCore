@@ -1,0 +1,7 @@
+{
+  "type": "mekanism:metallurgic_infusing",
+  "item_input": { "item": "mekanism:ultimate_mechanical_pipe", "count": 64 },
+  "chemical_input": { "tag": "mekanism:refined_obsidian", "amount": 640 },
+  "per_tick_usage": false,
+  "output": { "id": "sftcore:prismatic_mechanical_pipe", "count": 1 }
+}

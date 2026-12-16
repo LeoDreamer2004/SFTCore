@@ -1,0 +1,22 @@
+{
+    "blend": {
+        "func": "add",
+        "srcrgb": "srcalpha",
+        "dstrgb": "1-srcalpha",
+        "srcalpha": "zero",
+        "dstalpha": "one"
+    },
+    "vertex": "sftcore:bloom_blur",
+    "fragment": "gtceu:blur",
+    "attributes": [ "Position" ],
+    "samplers": [
+        { "name": "DiffuseSampler" }
+    ],
+    "uniforms": [
+        { "name": "ScreenSize", "type": "float",     "count": 2,  "values": [ 1.0, 1.0 ] },
+        { "name": "OutSize",    "type": "float",     "count": 2,  "values": [ 1.0, 1.0 ] },
+        { "name": "BlurDir",    "type": "float",     "count": 2,  "values": [ 1.0, 1.0 ] },
+        { "name": "Radius",     "type": "float",     "count": 1,  "values": [ 5.0 ] },
+        { "name": "SampleStep", "type": "float",     "count": 1,  "values": [ 1.0 ] }
+    ]
+}

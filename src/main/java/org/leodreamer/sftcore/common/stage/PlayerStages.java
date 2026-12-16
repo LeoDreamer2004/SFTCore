@@ -94,7 +94,8 @@ public final class PlayerStages {
         PacketDistributor.sendToAllPlayers(new Snapshot(Map.copyOf(ONLINE)));
     }
 
-    public static void register(RegisterPayloadHandlersEvent event) {
+    @SubscribeEvent
+    public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(
             Snapshot.TYPE, Snapshot.CODEC,
             (packet, context) -> ClientStages.update(packet.stages, context.player().getGameProfile().getName())

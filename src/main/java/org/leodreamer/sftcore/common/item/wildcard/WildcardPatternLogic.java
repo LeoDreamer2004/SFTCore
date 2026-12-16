@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.common.item.wildcard;
 
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
+import org.leodreamer.sftcore.integration.ae2.logic.ProcessingPatternCache;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -17,7 +18,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Stream;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -83,17 +83,20 @@ public class WildcardPatternLogic {
         return changed;
     }
 
-    public Stream<IPatternDetails> generateAllPatterns(Level level) {
+    public List<IPatternDetails> generateAllPatterns(Level level) {
         return generateAllPatterns(level, false);
     }
 
-    public Stream<IPatternDetails> generateAllPatterns(Level level, boolean stable) {
-        return getMaterialPatterns(stable).stream()
-            .filter(this::isMaterialEnabled)
-            .map(pattern -> {
-                var encoded = PatternDetailsHelper.encodeProcessingPattern(pattern.inputs(), pattern.outputs());
-                return PatternDetailsHelper.decodePattern(encoded, level);
-            })
-            .filter(Objects::nonNull);
+    public List<IPatternDetails> generateAllPatterns(Level level, boolean stable) {
+        return ProcessingPatternCache.of(level).expand(
+            getData(), stable, () -> getMaterialPatterns(stable).stream()
+                .filter(this::isMaterialEnabled)
+                .map(pattern -> {
+                    var encoded = PatternDetailsHelper.encodeProcessingPattern(pattern.inputs(), pattern.outputs());
+                    return PatternDetailsHelper.decodePattern(encoded, level);
+                })
+                .filter(Objects::nonNull)
+                .toList()
+        );
     }
 }

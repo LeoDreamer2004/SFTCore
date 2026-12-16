@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.data;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.block.VoidPortalBlock;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
+import org.leodreamer.sftcore.integration.mek.PrismaticPipe;
 
 import com.gregtechceu.gtceu.common.data.models.GTModels;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
@@ -11,6 +12,7 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,10 +21,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
+import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.util.entry.BlockEntry;
+import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullBiFunction;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
+import net.neoforged.neoforge.common.Tags;
 
 import java.util.Arrays;
 import java.util.List;
@@ -40,6 +45,19 @@ public final class SFTBlocks {
         .block("void_portal", VoidPortalBlock::new)
         .initialProperties(() -> Blocks.OBSIDIAN)
         .simpleItem()
+        .register();
+
+    public static final BlockEntry<PrismaticPipe> PRISMATIC_MECHANICAL_PIPE = REGISTRATE
+        .block("prismatic_mechanical_pipe", properties -> new PrismaticPipe())
+        .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+        .blockstate(
+            (ctx, provider) -> provider.simpleBlock(
+                ctx.getEntry(), provider.models().getExistingFile(SFTCore.id("block/" + ctx.getName()))
+            )
+        )
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE, Tags.Blocks.RELOCATION_NOT_SUPPORTED)
+        .item(PrismaticPipe.PipeItem::new)
+        .build()
         .register();
 
     public static final BlockEntry<Block> MULTI_FUNCTIONAL_CASING = createCasingBlock(

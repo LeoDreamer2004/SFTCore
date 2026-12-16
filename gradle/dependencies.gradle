@@ -6,7 +6,6 @@ configurations.configureEach {
 dependencies {
     compileOnly 'com.tterrag.registrate:Registrate:MC1.21-1.3.0+67'
     compileOnly 'brachy.modularui:modularui-mc1.21.1:3.3.1-SNAPSHOT'
-    compileOnly 'dev.toma.configuration:configuration-1.21.1:3.1.1-neoforge'
     implementation 'com.gregtechceu.gtceu:gtceu-1.21.1:8.0.0-SNAPSHOT'
     implementation 'org.appliedenergistics:appliedenergistics2:19.2.20'
     implementation 'mezz.jei:jei-1.21.1-neoforge:19.76.1.484'
@@ -19,6 +18,10 @@ dependencies {
     implementation 'maven.modrinth:LNytGWDc:UjX6dr61' // Create 6.0.10
     implementation 'maven.modrinth:vJnhuDde:kwme0Brg' // Cooking for Blockheads 21.1.26
     implementation 'maven.modrinth:MBAkmtvl:b9HO7oBA' // Balm 21.0.68
+    compileOnly 'maven.modrinth:Boon8xwi:B2gBjJSj' // Inventory Essentials 21.1.20
+    compileOnly 'maven.modrinth:NcUtCpym:SnQ4SoDe' // Xaero's World Map 1.47.0
+    compileOnly 'curse.maven:placebo-283644:9153039' // Placebo 9.9.4
+    compileOnly 'maven.modrinth:E6BFl96N:aDF1ew8Y' // ME Requester 1.5.1
     compileOnly 'net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1'
     compileOnly 'dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6'
     compileOnly 'net.caffeinemc:sodium-neoforge-mod:0.8.15+mc1.21.1'
