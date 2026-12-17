@@ -10,7 +10,11 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
+import java.util.function.UnaryOperator;
+
 import javax.annotation.ParametersAreNonnullByDefault;
+
+import static org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder.POINT;
 
 /**
  * Reuses GTM's tooltip keys so that its live values, modifier keys and component styles still work.
@@ -22,13 +26,12 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public final class GTMRewriteTooltips {
 
-    private static final String POINT = "§6• §7";
     private static final String DETAIL = "§7   ";
 
     private GTMRewriteTooltips() {}
 
     public static void parallelHatch(MachineDefinition.Properties properties) {
-        replace(properties, DISABLE_SHARING, Component.translatable(ENABLE_SHARING));
+        replace(properties, DISABLE_SHARING, ignored -> Component.translatable(ENABLE_SHARING));
         SFTTooltipsBuilder.of().modifiedBySFT().addTo(properties);
     }
 
@@ -37,9 +40,19 @@ public final class GTMRewriteTooltips {
         int slots = DualHatchPartMachine.getDualHatchInventorySize(tier);
         int tanks = (int) Math.sqrt(slots);
         int capacity = DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier);
-        replace(properties, ITEM_SLOTS, Component.translatable(ITEM_SLOTS, slots));
-        replace(properties, FLUID_STORAGE_MULTIPLE, Component.translatable(FLUID_STORAGE_MULTIPLE, tanks, capacity));
+        replace(properties, ITEM_SLOTS, ignored -> Component.translatable(ITEM_SLOTS, slots));
+        replace(
+            properties, FLUID_STORAGE_MULTIPLE,
+            ignored -> Component.translatable(FLUID_STORAGE_MULTIPLE, tanks, capacity)
+        );
         SFTTooltipsBuilder.of().modifiedBySFT().addTo(properties);
+    }
+
+    public static void steamMiner(MachineDefinition.Properties properties) {
+        // GTM appends the mining interval to the steam cost, using 280 ticks instead of 320 for low pressure.
+        replace(properties, MachineRatings.USES_PER_TICK_STEAM, Component::plainCopy);
+        int ticksPerBlock = properties.tier() == 0 ? 320 : 240;
+        SFTTooltipsBuilder.of().component(FieldMachines.MINING_INTERVAL, ticksPerBlock / 20).addTo(properties);
     }
 
     public static void patternBuffer(MachineDefinition.Properties properties) {
@@ -51,11 +64,12 @@ public final class GTMRewriteTooltips {
             .addTo(properties);
     }
 
-    // GTM registers these hatch lines as static components. Replace them once, keeping the original order.
-    private static void replace(MachineDefinition.Properties properties, String key, Component replacement) {
+    // GTM registers these lines as static components. Replace them once, keeping the original order.
+    private static void replace(MachineDefinition.Properties properties, String key, UnaryOperator<Component> update) {
         for (var it = properties.tooltips().listIterator(); it.hasNext();) {
             var line = it.next().get();
             if (line != null && line.getContents() instanceof TranslatableContents text && key.equals(text.getKey())) {
+                var replacement = update.apply(line);
                 it.set(() -> replacement);
                 return;
             }
@@ -721,6 +735,15 @@ public final class GTMRewriteTooltips {
 
         @RegisterLanguage("§6● §lFishing interval§r§6: §f%d ticks")
         private static final String FISHER_SPEED = "gtceu.machine.fisher.speed";
+
+        @RegisterLanguage(POINT + "Mine ores below the machine and keep the §etop vent §7clear")
+        private static final String STEAM_MINER = "gtceu.machine.steam_miner.tooltip";
+
+        @RegisterLanguage(POINT + "Mine ores below the machine in a starting area of §f%1$s × %2$s §7blocks")
+        private static final String MINER = "gtceu.machine.miner.tooltip";
+
+        @RegisterLanguage("§6● §lTime per block§r§6: §f%d s")
+        private static final String MINING_INTERVAL = "sftcore.machine.steam_miner.interval";
 
         @RegisterLanguage("§f%d s §7per block")
         private static final String MINER_PER_BLOCK = "gtceu.machine.miner.per_block";

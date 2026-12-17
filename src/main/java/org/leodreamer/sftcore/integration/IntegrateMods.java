@@ -24,4 +24,5 @@ public class IntegrateMods {
     public static final String EAE = ExtendedAE.MODID;
     public static final String AE2WT = "ae2wtlib";
     public static final String JECH = JustEnoughCharacters.MODID;
+    public static final String RECHISELED = "rechiseled";
 }

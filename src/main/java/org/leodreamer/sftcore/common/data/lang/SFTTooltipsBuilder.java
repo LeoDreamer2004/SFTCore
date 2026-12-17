@@ -2,7 +2,9 @@ package org.leodreamer.sftcore.common.data.lang;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
+import org.leodreamer.sftcore.common.machine.multiblock.part.ConfigurableAutoMaintenanceHatchPartMachine;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
@@ -22,7 +24,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.UnaryOperator;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -31,9 +32,10 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public class SFTTooltipsBuilder {
 
-    private static final String TITLE_BULLET = "● ";
+    public static final String POINT = "§6• §7";
 
     private final List<Component> tooltips;
+    private int nextLine;
     @Nullable
     private final ResourceLocation id;
 
@@ -101,24 +103,19 @@ public class SFTTooltipsBuilder {
     }
 
     public SFTTooltipsBuilder intro(String... contents) {
-        return intro(UnaryOperator.identity(), contents);
+        for (String content : contents) {
+            line(content);
+        }
+        return this;
     }
 
-    public SFTTooltipsBuilder intro(UnaryOperator<MutableComponent> componentStyle, String... contents) {
-        if (this.id == null) {
-            throw new IllegalStateException("Cannot insert an intro tooltip without a machine");
+    public SFTTooltipsBuilder line(String text, Object... args) {
+        if (id == null) {
+            throw new IllegalStateException("Cannot insert a tooltip line without a machine");
         }
-
-        var keys = new ArrayList<String>();
-
-        for (int i = 0; i < contents.length; i++) {
-            var key = id.getNamespace() + ".machine." + id.getPath() + ".tooltip." + i;
-            LANG.put(key, contents[i]);
-            keys.add(key);
-        }
-        tooltips.addAll(keys.stream().map(Component::translatable).map(componentStyle).toList());
-
-        return this;
+        String key = id.getNamespace() + ".machine." + id.getPath() + ".tooltip." + nextLine++;
+        LANG.put(key, text);
+        return component(key, args);
     }
 
     public SFTTooltipsBuilder creativeOnly() {
@@ -136,11 +133,73 @@ public class SFTTooltipsBuilder {
         return this.component(GTMRewriteTooltips.PARALLELIZABLE);
     }
 
-    @RegisterLanguage("Parallel limit: total input SU / recipe SU, rounded down")
+    @RegisterLanguage("§c● §lParallel limit§r§c: §7Total input SU ÷ recipe SU, rounded down")
     private static final String STRESS_PARALLEL = "sftcore.multiblock.stress_parallel.tooltip";
 
     public SFTTooltipsBuilder stressParallel() {
-        return insert(bullet(Component.translatable(STRESS_PARALLEL)));
+        return component(STRESS_PARALLEL);
+    }
+
+    @RegisterLanguage("§c● §lParallel limit§r§c: §f%s")
+    private static final String PARALLEL_LIMIT = "sftcore.multiblock.parallel_limit.tooltip";
+
+    public SFTTooltipsBuilder infiniteParallel() {
+        return component(PARALLEL_LIMIT, FormattingUtil.formatNumbers(Integer.MAX_VALUE));
+    }
+
+    @RegisterLanguage("§b● §lMinimum speed§r§b: §f%s RPM")
+    private static final String MIN_SPEED = "sftcore.multiblock.minimum_speed.tooltip";
+
+    public SFTTooltipsBuilder minimumSpeed(float rpm) {
+        return component(MIN_SPEED, KineticRecipeHelper.format(rpm));
+    }
+
+    @RegisterLanguage(POINT + "Enabled kinetic input boxes draw §estress §7even when idle")
+    private static final String IDLE_STRESS = "sftcore.machine.kinetic_input_box.idle_stress";
+
+    public SFTTooltipsBuilder idleStress() {
+        return component(IDLE_STRESS);
+    }
+
+    @RegisterLanguage(POINT + "Use a §bdata stick§7: §eright-click §7to bind to your network, §eleft-click §7to unbind")
+    private static final String WIRELESS_BINDING = "sftcore.machine.wireless.binding";
+
+    public SFTTooltipsBuilder wirelessBinding() {
+        return component(WIRELESS_BINDING);
+    }
+
+    @RegisterLanguage("§9● §lAdjustable duration multiplier§r§9: §f%1$s–%2$s")
+    private static final String DURATION_RANGE = "sftcore.machine.maintenance_hatch.duration_range";
+
+    public SFTTooltipsBuilder autoMaintenance() {
+        return component("gtceu.machine.auto_maintenance_hatch.tooltip")
+            .component(
+                DURATION_RANGE,
+                FormattingUtil.formatNumbers(ConfigurableAutoMaintenanceHatchPartMachine.MIN_DURATION_MULTIPLIER),
+                FormattingUtil.formatNumbers(ConfigurableAutoMaintenanceHatchPartMachine.MAX_DURATION_MULTIPLIER)
+            );
+    }
+
+    @RegisterLanguage("§6● §lItems per slot§r§6: §f%s")
+    private static final String SLOT_CAPACITY = "sftcore.machine.huge_item_bus.slot_capacity";
+
+    public SFTTooltipsBuilder hugeItemSlots(int slots) {
+        return component("gtceu.universal.tooltip.item_storage_capacity", slots)
+            .component(SLOT_CAPACITY, FormattingUtil.formatNumbers(Integer.MAX_VALUE));
+    }
+
+    @RegisterLanguage(POINT + "Catalyst slots only supply §enon-consumable §7ingredients")
+    private static final String CATALYST_SLOTS = "sftcore.machine.huge_item_bus.catalyst_slots";
+
+    public SFTTooltipsBuilder catalystSlots() {
+        return component(CATALYST_SLOTS);
+    }
+
+    @RegisterLanguage(POINT + "Place §bvirtual catalysts §7in the circuit slot")
+    private static final String VIRTUAL_CATALYSTS = "sftcore.machine.programmable_hatch.virtual_catalysts";
+
+    public SFTTooltipsBuilder virtualCatalysts() {
+        return component(VIRTUAL_CATALYSTS);
     }
 
     public SFTTooltipsBuilder enableSharing() {
@@ -151,14 +210,14 @@ public class SFTTooltipsBuilder {
         return this.component(GTMRewriteTooltips.DISABLE_SHARING);
     }
 
-    @RegisterLanguage("§a" + TITLE_BULLET + "§lEnergy Multiplier§r§a: %s§r")
+    @RegisterLanguage("§a● §lPower multiplier§r§a: §f%s")
     static final String ENERGY_MULTIPLIER = "sftcore.multiblock.energy_multiplier.tooltip";
 
     public SFTTooltipsBuilder energyMultiplier(double multiplier) {
         return this.component(ENERGY_MULTIPLIER, FormattingUtil.formatNumbers(multiplier));
     }
 
-    @RegisterLanguage("§9" + TITLE_BULLET + "§lTime Multiplier§r§9: %s§r")
+    @RegisterLanguage("§9● §lDuration multiplier§r§9: §f%s")
     static final String TIME_MULTIPLIER = "sftcore.multiblock.time_multiplier.tooltip";
 
     public SFTTooltipsBuilder timeMultiplier(double multiplier) {
@@ -185,11 +244,11 @@ public class SFTTooltipsBuilder {
             .timeMultiplier(SFTRecipeModifiers.GCYM_DURATION_MULTIPLIER);
     }
 
-    @RegisterLanguage("§c" + TITLE_BULLET + "§lCoil Discount§r")
+    @RegisterLanguage("§c● §lCoil discount§r")
     static final String MEGA_REDUCE_WITH_COIL = "sftcore.multiblock.mega_reduce_with_coil";
 
     @RegisterLanguage(
-        "§7   Every §d%1$s K§7 increase in coil temperature multiplies recipe power by §a%2$s§7 and duration by §9%3$s§r"
+        "§7   Every §f%1$s K §7of coil temperature multiplies power by §f%2$s §7and duration by §f%3$s"
     )
     static final String MEGA_REDUCE_WITH_COIL_1 = "sftcore.multiblock.mega_reduce_with_coil.1";
 
@@ -197,7 +256,7 @@ public class SFTTooltipsBuilder {
         return this.component(MEGA_REDUCE_WITH_COIL)
             .component(
                 MEGA_REDUCE_WITH_COIL_1,
-                SFTRecipeModifiers.MEGA_COIL_TEMP_LEVEL,
+                FormattingUtil.formatNumbers(SFTRecipeModifiers.MEGA_COIL_TEMP_LEVEL),
                 FormattingUtil.formatNumbers(SFTRecipeModifiers.MEGA_COIL_EUT_MULTIPLIER),
                 FormattingUtil.formatNumbers(SFTRecipeModifiers.MEGA_COIL_DURATION_MULTIPLIER)
             );

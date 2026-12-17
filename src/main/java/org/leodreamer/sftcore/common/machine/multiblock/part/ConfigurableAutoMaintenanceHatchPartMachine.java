@@ -31,8 +31,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class ConfigurableAutoMaintenanceHatchPartMachine extends MaintenanceHatchPartMachine
     implements IMuiMachine {
 
-    private static final float MAX_DURATION_MULTIPLIER = 5f;
-    private static final float MIN_DURATION_MULTIPLIER = 0.2f;
+    public static final float MAX_DURATION_MULTIPLIER = 5f;
+    public static final float MIN_DURATION_MULTIPLIER = 0.2f;
 
     public ConfigurableAutoMaintenanceHatchPartMachine(BlockEntityCreationInfo info) {
         super(info, GTValues.IV, true);

@@ -30,6 +30,11 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 @MethodsReturnNonnullByDefault
 public class MechanicalMinerMachine extends WorkableKineticMultiblockMachine {
 
+    public static final int REQUIRED_RPM = 128;
+    public static final int REQUIRED_STRESS = 65_536;
+    public static final int ORES_PER_CYCLE = 10;
+    public static final int CYCLE_SECONDS = 1;
+
     private static final List<MaterialRegistryEntry> ORES = List.of(
         Almandine, Alunite, Amethyst, Apatite, Asbestos, Barite, BasalticMineralSand, Bastnasite, Bauxite,
         Bentonite, Beryllium, BlueTopaz, Bornite, Calcite, Cassiterite, CassiteriteSand, CertusQuartz,
@@ -53,10 +58,10 @@ public class MechanicalMinerMachine extends WorkableKineticMultiblockMachine {
     public static SFTRecipeBuilder recipeBuilder() {
         var ores = Ingredient.of(ORES.stream().map(material -> ChemicalHelper.get(oreEndstone, material)));
         return SFTRecipeBuilder.of("random_ore", SFTRecipeTypes.MECHANICAL_MINER_RECIPES)
-            .duration(20)
-            .inputRPM(128)
-            .inputStress(65536)
-            .output(ItemRecipeCapability.CAP, new SizedIngredient(ores, 10));
+            .duration(CYCLE_SECONDS * 20)
+            .inputRPM(REQUIRED_RPM)
+            .inputStress(REQUIRED_STRESS)
+            .output(ItemRecipeCapability.CAP, new SizedIngredient(ores, ORES_PER_CYCLE));
     }
 
     @Override
@@ -70,7 +75,7 @@ public class MechanicalMinerMachine extends WorkableKineticMultiblockMachine {
         // Keep the display recipe's alternatives intact; roll one concrete output per cycle.
         modified = modified.copy();
         var material = ORES.get(level.random.nextInt(ORES.size()));
-        var output = ChemicalHelper.get(oreEndstone, material, 10);
+        var output = ChemicalHelper.get(oreEndstone, material, ORES_PER_CYCLE);
         modified.outputs.put(
             ItemRecipeCapability.CAP,
             List.of(new Content(SizedIngredient.of(output.getItem(), output.getCount()), 10000, 10000))

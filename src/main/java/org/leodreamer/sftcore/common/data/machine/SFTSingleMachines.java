@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
+import static org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder.POINT;
 
 public final class SFTSingleMachines {
 
@@ -19,7 +20,7 @@ public final class SFTSingleMachines {
         .machine("ore_replicator", OreReplicatorMachine::new)
         .transform(
             SFTMachineBuilders.tooltips(
-                tip -> tip.tip("Place it under an ore block and it will generate ores")
+                tips -> tips.tip(POINT + "Place an §eore block §7directly above to keep the output stocked with copies")
             )
         )
         .langValue("Ore Replicator")
@@ -30,11 +31,11 @@ public final class SFTSingleMachines {
         .machine("wireless_controller", GTWirelessControllerMachine::new)
         .transform(
             SFTMachineBuilders.tooltips(
-                tip -> tip.intro(
-                    "Select a team network from an ME part in the same dimension",
-                    "After moving the controller, select its saved network to restore all bindings",
-                    "Cables take priority over wireless links",
-                    "Different names on one grid or one name on separate grids suspend wireless links"
+                tips -> tips.intro(
+                    POINT + "Select your §bteam network §7on an ME part in the §esame dimension",
+                    POINT + "After moving the controller, reselect the saved network to restore its links",
+                    POINT + "§eWired connections §7take priority over wireless links",
+                    POINT + "Wireless links pause if one grid has multiple names or multiple grids share a name"
                 )
             )
         )
@@ -49,8 +50,9 @@ public final class SFTSingleMachines {
     public static final MachineEntry<MachineDefinition> WIRELESS_CWU_MONITOR = REGISTRATE
         .machine("wireless_cwu_monitor", holder -> new WirelessMonitorMachine(holder, true))
         .transform(
-            SFTMachineBuilders
-                .tooltips(tips -> tips.tip("Monitors available computation and usage on the team network"))
+            SFTMachineBuilders.tooltips(
+                tips -> tips.tip(POINT + "Check §bavailable computation §7and usage per hatch on the team network")
+            )
         )
         .langValue("Team Wireless Computation Monitor")
         .rotationState(RotationState.NON_Y_AXIS)
@@ -60,7 +62,11 @@ public final class SFTSingleMachines {
 
     public static final MachineEntry<MachineDefinition> WIRELESS_ENERGY_MONITOR = REGISTRATE
         .machine("wireless_energy_monitor", holder -> new WirelessMonitorMachine(holder, false))
-        .transform(SFTMachineBuilders.tooltips(tips -> tips.tip("You can monitor the total energy and usage")))
+        .transform(
+            SFTMachineBuilders.tooltips(
+                tips -> tips.tip(POINT + "Check §estored energy §7and power flow on the wireless grid")
+            )
+        )
         .langValue("Wireless Energy Monitor")
         .rotationState(RotationState.NON_Y_AXIS)
         .workableTieredHullModel(SFTCore.id("block/machines/wireless_monitor"))

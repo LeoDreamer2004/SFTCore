@@ -2,6 +2,7 @@ package org.leodreamer.sftcore;
 
 import org.leodreamer.sftcore.common.advancement.SFTCriteriaTriggers;
 import org.leodreamer.sftcore.common.config.SFTServerConfig;
+import org.leodreamer.sftcore.common.config.SFTStartupConfig;
 import org.leodreamer.sftcore.common.data.*;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeCapabilities;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
@@ -35,6 +36,7 @@ public class SFTCore {
     public static final Logger LOGGER = LogManager.getLogger(NAME);
 
     public SFTCore(IEventBus bus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.STARTUP, SFTStartupConfig.SPEC);
         container.registerConfig(ModConfig.Type.SERVER, SFTServerConfig.SPEC);
         registerContent(bus);
         bus.addListener(this::commonSetup);

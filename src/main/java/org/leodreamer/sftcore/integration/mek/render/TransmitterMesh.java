@@ -25,15 +25,20 @@ public final class TransmitterMesh extends ModelVertices {
 
     private static final int MAX_MODELS = 2048;
     private static final LinkedHashMap<Key, Model> MODELS = new LinkedHashMap<>(128, 0.75F, true);
-    private static final SimpleMaterial MATERIAL = SimpleMaterial.builder()
+    private static final SimpleMaterial OIT_MATERIAL = SimpleMaterial.builder()
         .transparency(Transparency.ORDER_INDEPENDENT).mipmap(false).build();
+    private static final SimpleMaterial ALPHA_MATERIAL = SimpleMaterial.builderOf(OIT_MATERIAL)
+        .transparency(Transparency.TRANSLUCENT).build();
+    private static SimpleMaterial material = OIT_MATERIAL;
 
     private record Key(TextureAtlasSprite sprite, int shape, int stage) {}
 
     private TransmitterMesh() {}
 
-    static void reset() {
+    static void reset(boolean irisInstancing) {
         MODELS.clear();
+        // Iris instancing shaders do not write Flywheel's OIT buffers.
+        material = irisInstancing ? ALPHA_MATERIAL : OIT_MATERIAL;
     }
 
     @Nullable
@@ -53,7 +58,7 @@ public final class TransmitterMesh extends ModelVertices {
         if (vertices.vertexCount() == 0 || vertices.vertexCount() % 4 != 0) {
             return null;
         }
-        var model = vertices.build(MATERIAL);
+        var model = vertices.build(material);
         MODELS.put(key, model);
         if (MODELS.size() > MAX_MODELS) {
             MODELS.pollFirstEntry();

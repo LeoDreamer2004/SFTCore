@@ -133,18 +133,18 @@ public final class TransmitterVisual extends AbstractVisual implements BlockEnti
 
     private static void prepare(RenderFrameEvent.Pre event) {
         var backend = BackendManager.currentBackend();
+        var backendId = Backend.REGISTRY.getId(backend);
+        boolean irisInstancing = IRIS_INSTANCING.equals(backendId);
         if (invalidated || backend != lastBackend) {
             lastBackend = backend;
             invalidated = false;
             failed = false;
             LIVE.values().forEach(TransmitterVisual::clear);
-            TransmitterMesh.reset();
+            TransmitterMesh.reset(irisInstancing);
         }
         var mc = Minecraft.getInstance();
-        // Translucent contents require an order-independent transparency pass.
-        var backendId = Backend.REGISTRY.getId(backend);
         boolean available = !failed && mc.level != null && !LIVE.isEmpty() &&
-            (INDIRECT.equals(backendId) || IRIS_INSTANCING.equals(backendId)) &&
+            (INDIRECT.equals(backendId) || irisInstancing) &&
             VisualizationManager.supportsVisualization(mc.level) && !MekanismConfig.client.opaqueTransmitters.get();
         boolean pipes = available && SFTClientConfig.MECHANICAL_PIPES.getAsBoolean();
         boolean tubes = available && SFTClientConfig.PRESSURIZED_TUBES.getAsBoolean();

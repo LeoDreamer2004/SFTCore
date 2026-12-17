@@ -38,6 +38,8 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder.POINT;
+
 /**
  * Copy version for chemical from {@link com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine}
  */
@@ -65,16 +67,16 @@ public class ChemicalHatchPartMachine extends TieredIOPartMachine implements IMu
     @SaveField
     protected final ProgrammableCircuitSlotTrait circuitSlot;
 
-    @RegisterLanguage("Chemical in Mekanism Input for Multiblocks")
+    @RegisterLanguage(POINT + "Supply §bchemicals §7to a multiblock")
     public static final String IMPORT_TOOLTIP = "sftcore.machine.chemical_hatch.import.tooltip";
 
-    @RegisterLanguage("Chemical in Mekanism Output for Multiblocks")
+    @RegisterLanguage(POINT + "Extract §bchemicals §7from a multiblock")
     public static final String EXPORT_TOOLTIP = "sftcore.machine.chemical_hatch.export.tooltip";
 
-    @RegisterLanguage("§9Chemical Capacity: §f%d mB")
+    @RegisterLanguage("§9● §lChemical capacity§r§9: §f%s mB")
     public static final String CHEMICAL_CAPACITY = "sftcore.tooltip.chemical_storage_capacity";
 
-    @RegisterLanguage("§9Chemical Capacity: §f%1$d §7Tanks, §f%2$d mB §7each")
+    @RegisterLanguage("§9● §lChemical capacity§r§9: §f%1$d §7tanks of §f%2$s mB")
     public static final String CHEMICAL_CAPACITY_MULTI = "sftcore.tooltip.chemical_storage_capacity_multi";
 
     public ChemicalHatchPartMachine(BlockEntityCreationInfo info, int tier, IO io, long initialCapacity, int slots) {

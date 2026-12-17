@@ -48,6 +48,7 @@ import static com.gregtechceu.gtceu.common.data.GTBlocks.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.*;
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.MULTI_FUNCTIONAL_CASING;
+import static org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder.POINT;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers.*;
 
 @ParametersAreNonnullByDefault
@@ -60,13 +61,20 @@ public final class SFTMultiMachines {
         .multiblock("mechanical_miner", MechanicalMinerMachine::new)
         .langValue("Mechanical Miner")
         .rotationState(RotationState.ALL)
-        .tooltips(
-            SFTTooltipsBuilder.machine(SFTCore.id("mechanical_miner"))
-                .intro(
-                    "Kinetic input hatches continuously consume stress, even while idle",
-                    "At least 65,536su and 128 RPM: produces 10 of one random ore every second"
-                )
-                .array()
+        .transform(
+            SFTMachineBuilders.tooltips(
+                tips -> tips
+                    .idleStress()
+                    .minimumSpeed(MechanicalMinerMachine.REQUIRED_RPM)
+                    .line(
+                        "§6● §lRequired stress§r§6: §f%s SU",
+                        KineticRecipeHelper.format(MechanicalMinerMachine.REQUIRED_STRESS)
+                    )
+                    .line(
+                        "§a● §lOutput§r§a: §f%1$s §7blocks of a random ore every §f%2$s s",
+                        MechanicalMinerMachine.ORES_PER_CYCLE, MechanicalMinerMachine.CYCLE_SECONDS
+                    )
+            )
         )
         .recipeType(SFTRecipeTypes.MECHANICAL_MINER_RECIPES)
         .alwaysTryModifyRecipe(true)
@@ -94,6 +102,13 @@ public final class SFTMultiMachines {
     public static final MachineEntry<MultiblockMachineDefinition> FISHBIG_MAKER = REGISTRATE
         .multiblock("fishbig_maker", WorkableKineticMultiblockMachine::new)
         .rotationState(RotationState.ALL)
+        .transform(
+            SFTMachineBuilders.tooltips(
+                tips -> tips
+                    .tip(POINT + "Supply the recipe's speed and stress through up to §f2 §7kinetic input boxes")
+                    .idleStress()
+            )
+        )
         .recipeType(SFTRecipeTypes.FISHBIG_MAKER_RECIPES)
         .appearanceBlock(GeneratorsBlocks.FISSION_REACTOR_CASING)
         .pattern(
@@ -139,14 +154,12 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 tips -> tips
-                    .tip("Combines multiple Create recipe steps into one operation")
-                    .intro(
-                        SFTTooltipsBuilder::bullet,
-                        "Put Create Encapsulation Patterns in the Mechanical Pattern Hatch",
-                        "Supply at least %s RPM through a Kinetic Input Box"
-                            .formatted(KineticRecipeHelper.format(CECompiledRecipe.REQUIRED_RPM)),
-                        "Each step adds %s SU times its multiplier"
-                            .formatted(KineticRecipeHelper.format(CECompiledRecipe.STRESS_PER_STEP))
+                    .tip(POINT + "Combine multiple §6Create §7recipe steps into one operation")
+                    .intro(POINT + "Insert a §bCreate Encapsulation Pattern §7into the §eMechanical Pattern Hatch")
+                    .minimumSpeed(CECompiledRecipe.REQUIRED_RPM)
+                    .line(
+                        "§6● §lRequired stress§r§6: §f%s SU §7× sum of step multipliers",
+                        KineticRecipeHelper.format(CECompiledRecipe.STRESS_PER_STEP)
                     )
                     .stressParallel()
             )
@@ -344,9 +357,9 @@ public final class SFTMultiMachines {
             SFTMachineBuilders.tooltips(
                 builder -> builder
                     .intro(
-                        "• §7The simple machine in the controller UI slot limits the recipe type and voltage§r",
-                        "• §7The voltage of energy hatch and machine must match, though it is allowed to use two energy hatch§r",
-                        "• §7For every 1 level above §6Cupronickel§7, the machine gets 4 extra parallels§r"
+                        POINT + "The machine in the §econtroller slot §7sets the recipe type and voltage tier",
+                        POINT + "Use §f1 §7or §f2 §7energy hatches of the §esame tier §7as that machine",
+                        "§c● §lParallel limit§r§c: §f4 §7with §6Cupronickel§7, plus §f4 §7per higher coil tier"
                     )
                     .energyMultiplier(0.9)
                     .timeMultiplier(0.8)
@@ -425,6 +438,11 @@ public final class SFTMultiMachines {
     public static final MachineEntry<MultiblockMachineDefinition> HURRY_UP = REGISTRATE
         .multiblock("hurry_up", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.ALL)
+        .transform(
+            SFTMachineBuilders.tooltips(
+                tips -> tips.tip(POINT + "Craft §etime acceleration §7items, including the §bTime Bottle")
+            )
+        )
         .recipeType(SFTRecipeTypes.HURRY_UP_RECIPES)
         .recipeModifiers(OC_NON_PERFECT)
         .appearanceBlock(TREATED_WOOD_PLANK)
@@ -560,8 +578,8 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .tip("Collect gas from the anywhere")
-                    .intro("•§7 Has (nearly)§c§l infinite§7 parallels")
+                    .tip("Collect gases anywhere")
+                    .infiniteParallel()
             )
         )
         .pattern(
@@ -642,7 +660,7 @@ public final class SFTMultiMachines {
                     .parallelizable()
                     .availableTypes(GTRecipeTypes.CRACKING_RECIPES)
                     .intro(
-                        "• §7For every 1 level above §6Cupronickel§7, recipe energy and time consumption are both reduced by 10%"
+                        POINT + "Each coil tier above §6Cupronickel §7cuts base power and duration by §f10%%"
                     )
                     .gcymReduce()
                     .halfPerfectOverlock()
@@ -782,7 +800,7 @@ public final class SFTMultiMachines {
             SFTMachineBuilders.tooltips(
                 builder -> builder
                     .tip("Break Everything. Reconstruct Everything.")
-                    .intro("•§7 Has (nearly)§c§l infinite§7 parallels")
+                    .infiniteParallel()
                     .allowLaser()
             )
         )

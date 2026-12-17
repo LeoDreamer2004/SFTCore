@@ -7,7 +7,7 @@
         "dstalpha": "one"
     },
     "vertex": "sftcore:bloom_blur",
-    "fragment": "gtceu:blur",
+    "fragment": "sftcore:bloom_blur",
     "attributes": [ "Position" ],
     "samplers": [
         { "name": "DiffuseSampler" }

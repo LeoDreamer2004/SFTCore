@@ -12,6 +12,13 @@ description = '''${mod_description}'''
 [[mixins]]
 config = "sftcore.mixins.json"
 
+# The startup config must be loaded before Rechiseled constructs its block builders.
+[[dependencies."${mod_id}"]]
+modId = "rechiseled"
+type = "optional"
+ordering = "BEFORE"
+side = "BOTH"
+
 [[dependencies."${mod_id}"]]
 modId = "neoforge"
 type = "required"
