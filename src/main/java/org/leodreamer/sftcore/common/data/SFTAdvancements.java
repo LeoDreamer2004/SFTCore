@@ -240,6 +240,7 @@ public final class SFTAdvancements {
 
     public static final AdvancementHolder TRANSFORMER = SFTAdvancementBuilder.create("transformer")
         .parent(ALUMINIUM)
+        .any()
         .display(
             GTMachines.TRANSFORMER[GTValues.LV].asItem(),
             "Transformer architecture",
