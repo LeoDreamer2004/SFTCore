@@ -7,6 +7,7 @@ import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScann
 import org.leodreamer.sftcore.integration.ponder.api.annotation.WithPonderTags;
 import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderMaintenanceDemo;
 
+import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -16,11 +17,13 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static com.gregtechceu.gtceu.api.GTValues.LuV;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.AUTO_MAINTENANCE;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.CLEANING_MAINTENANCE;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.CONFIGURABLE_AUTO_MAINTENANCE;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.CONFIGURABLE_CLEANING_MAINTENANCE;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.CONFIGURABLE_MAINTENANCE;
+import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.CONFIGURABLE_STERILE_MAINTENANCE;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.MAINTENANCE;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MACHINES;
 
@@ -127,7 +130,7 @@ public class MaintenanceScenes {
         scene.title("gt_cleaning_maintenance", "Cleanroom Conditions for a Multiblock");
         var demo = new PonderMaintenanceDemo(scene, util, GTMachines.AUTO_MAINTENANCE_HATCH);
         scene.text(85, "Etching this fiber-reinforced printed circuit board requires a cleanroom.");
-        demo.showBoard();
+        demo.showProduct(GTItems.EXTREME_CIRCUIT_BOARD.asStack());
         demo.highlight(
             "An automatic hatch prevents faults, but cannot satisfy the cleanroom requirement.", PonderPalette.RED
         );
@@ -154,7 +157,7 @@ public class MaintenanceScenes {
             PonderPalette.GREEN
         );
         scene.text(85, "Use a recipe that needs a cleanroom. A sterile cleanroom is a different requirement.");
-        demo.showBoard();
+        demo.showProduct(GTItems.EXTREME_CIRCUIT_BOARD.asStack());
         scene.text(85, "At 1.00 the reactor meets the cleanroom requirement and runs at its usual speed.");
         demo.etchBoard();
 
@@ -163,6 +166,39 @@ public class MaintenanceScenes {
         demo.configure(0.5f);
         scene.text(85, "The next batch takes half as long, without tools, tape or a separate cleanroom.");
         demo.etchBoard();
+        demo.finish();
+    }
+
+    @PonderScene(groups = CONFIGURABLE_STERILE_MAINTENANCE, file = "ponder_gt_base")
+    public static void configurableSterile(SFTSceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("gt_configurable_sterile_maintenance", "One Hatch for Standard and Sterile Recipes");
+        var demo = new PonderMaintenanceDemo(scene, util, SFTPartMachines.CONFIGURABLE_CLEANING_MAINTENANCE_HATCH, LuV);
+        demo.highlight(
+            "This hatch supplies a standard cleanroom. Stem cells require sterile conditions.", PonderPalette.RED
+        );
+        scene.text(85, "Grow your first stem cells in a sterile cleanroom. Use 64 to assemble the new hatch.");
+        demo.showProduct(GTItems.STEM_CELLS.asStack(64));
+
+        demo.replace(SFTPartMachines.CONFIGURABLE_STERILE_MAINTENANCE_HATCH);
+        demo.highlight(
+            "The new hatch keeps automatic maintenance and supplies both cleanroom types to this reactor.",
+            PonderPalette.GREEN
+        );
+        scene
+            .text(110, "You can still adjust the duration from 0.20 to 5.00. Set it to 0.50 to halve the recipe time.");
+        demo.configure(0.5f);
+        scene.text(85, "The reactor now grows stem cells under sterile conditions.");
+        demo.growStemCells();
+
+        scene.addKeyframe();
+        scene.text(85, "A sterile cleanroom alone cannot etch this board. It needs a standard cleanroom.");
+        demo.showProduct(GTItems.EXTREME_CIRCUIT_BOARD.asStack());
+        scene.text(85, "Keep the same hatch and settings. The reactor can etch the board immediately.");
+        demo.etchBoard();
+        demo.highlight(
+            "This is a complete upgrade to the configurable maintenance hatches. No room switching is needed.",
+            PonderPalette.GREEN
+        );
         demo.finish();
     }
 }

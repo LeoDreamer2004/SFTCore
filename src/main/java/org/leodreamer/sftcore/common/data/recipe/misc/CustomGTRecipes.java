@@ -162,6 +162,19 @@ public final class CustomGTRecipes {
             .output(SFTPartMachines.CONFIGURABLE_CLEANING_MAINTENANCE_HATCH.asStack())
             .save(provider);
 
+        ASSEMBLER_RECIPES
+            .recipeBuilder(SFTCore.id("configurable_sterile_maintenance_hatch"))
+            .inputItems(SFTPartMachines.CONFIGURABLE_AUTO_MAINTENANCE_HATCH)
+            .inputItems(FIELD_GENERATOR_ZPM, 2)
+            .inputItems(STEM_CELLS, 64)
+            .inputItems(GTBlocks.FILTER_CASING_STERILE, 2)
+            .inputItems(CustomTags.ZPM_CIRCUITS, 4)
+            .inputFluids(Polybenzimidazole.getFluid(L * 8))
+            .outputItems(SFTPartMachines.CONFIGURABLE_STERILE_MAINTENANCE_HATCH)
+            .duration(1200)
+            .EUt(VA[ZPM])
+            .save(provider);
+
         for (int tier : tiersBetween(LV, EV)) {
             ASSEMBLER_RECIPES
                 .recipeBuilder(SFTCore.id(VN[tier].toLowerCase() + "_accelerator_cover"))

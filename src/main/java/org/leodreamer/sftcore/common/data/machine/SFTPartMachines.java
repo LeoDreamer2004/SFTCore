@@ -87,25 +87,15 @@ public final class SFTPartMachines {
         .tier(IV)
         .register();
 
-    public static final MachineEntry<MachineDefinition> CONFIGURABLE_CLEANING_MAINTENANCE_HATCH = REGISTRATE
-        .machine(
-            "configurable_cleaning_maintenance_hatch",
-            info -> new ConfigurableCleaningMaintenanceHatchPartMachine(info, CleanroomType.CLEANROOM)
-        )
-        .rotationState(RotationState.ALL)
-        .abilities(PartAbility.MAINTENANCE)
-        .modelProperty(IS_FORMED, false)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                tips -> tips
-                    .autoMaintenance()
-                    .intro("§b● §lCleanroom type§r§b: §fStandard cleanroom")
-                    .disableSharing()
-            )
-        )
-        .overlayTieredHullModel(GTCEu.id("block/machine/part/cleaning_maintenance_hatch"))
-        .tier(LuV)
-        .register();
+    public static final MachineEntry<MachineDefinition> CONFIGURABLE_CLEANING_MAINTENANCE_HATCH = registerConfigurableCleaningHatch(
+        "configurable_cleaning_maintenance_hatch", CleanroomType.CLEANROOM,
+        "§b● §lCleanroom type§r§b: §fStandard cleanroom"
+    );
+
+    public static final MachineEntry<MachineDefinition> CONFIGURABLE_STERILE_MAINTENANCE_HATCH = registerConfigurableCleaningHatch(
+        "configurable_sterile_maintenance_hatch", CleanroomType.STERILE_CLEANROOM,
+        "§b● §lCleanroom types§r§b: §fStandard and sterile cleanrooms"
+    );
 
     public static final MachineEntry<MachineDefinition> MECHANICAL_PATTERN_HATCH = REGISTRATE
         .machine("mechanical_pattern_hatch", MechanicalPatternHatchPartMachine::new)
@@ -554,6 +544,27 @@ public final class SFTPartMachines {
 final class MachineUtilities {
 
     private MachineUtilities() {}
+
+    static MachineEntry<MachineDefinition> registerConfigurableCleaningHatch(
+        String id, CleanroomType type, String cleanroomTooltip
+    ) {
+        boolean sterile = type == CleanroomType.STERILE_CLEANROOM;
+        var overlay = sterile ? SFTCore.id("block/machine/part/sterile_maintenance_hatch") :
+            GTCEu.id("block/machine/part/cleaning_maintenance_hatch");
+        return REGISTRATE.machine(id, info -> new ConfigurableCleaningMaintenanceHatchPartMachine(info, type))
+            .rotationState(RotationState.ALL)
+            .abilities(PartAbility.MAINTENANCE)
+            .modelProperty(IS_FORMED, false)
+            .transform(
+                SFTMachineBuilders.tooltips(tips -> {
+                    tips.autoMaintenance().intro(cleanroomTooltip).disableSharing();
+                    return sterile ? tips.textureComeFrom("GregTech Leisure") : tips;
+                })
+            )
+            .overlayTieredHullModel(overlay)
+            .tier(ConfigurableCleaningMaintenanceHatchPartMachine.tierFor(type))
+            .register();
+    }
 
     static MachineEntry<MachineDefinition>[] registerKineticInputBoxes() {
         @SuppressWarnings("unchecked")

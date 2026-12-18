@@ -15,7 +15,7 @@ import java.util.Set;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.GTValues.LuV;
-import static com.gregtechceu.gtceu.api.GTValues.UV;
+import static com.gregtechceu.gtceu.api.GTValues.ZPM;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -31,16 +31,23 @@ public class ConfigurableCleaningMaintenanceHatchPartMachine
         BlockEntityCreationInfo info,
         CleanroomType cleanroomType
     ) {
-        super(info, LuV);
+        super(info, tierFor(cleanroomType));
         this.cleanroomType = cleanroomType;
-        cleanroomProvider = attachTrait(new CleanroomProviderTrait(Set.of(cleanroomType)));
+        // GTM checks exact membership. A sterile room alone cannot satisfy a standard recipe.
+        var providedTypes = cleanroomType == CleanroomType.STERILE_CLEANROOM ?
+            Set.of(CleanroomType.CLEANROOM, CleanroomType.STERILE_CLEANROOM) : Set.of(cleanroomType);
+        cleanroomProvider = attachTrait(new CleanroomProviderTrait(providedTypes));
         cleanroomProvider.setActive(true);
+    }
+
+    public static int tierFor(CleanroomType cleanroomType) {
+        return cleanroomType == CleanroomType.STERILE_CLEANROOM ? ZPM : LuV;
     }
 
     @Override
     public void addedToController(MultiblockControllerMachine controller, String name) {
         super.addedToController(controller, name);
-        controller.self().getTraitOptional(CleanroomReceiverTrait.class)
+        controller.getTraitOptional(CleanroomReceiverTrait.class)
             .ifPresent(t -> t.setCleanroomProvider(cleanroomProvider));
     }
 
@@ -49,10 +56,5 @@ public class ConfigurableCleaningMaintenanceHatchPartMachine
         super.removedFromController(controller);
         controller.getTraitOptional(CleanroomReceiverTrait.class)
             .ifPresent(CleanroomReceiverTrait::removeCleanroom);
-    }
-
-    @Override
-    public int getTier() {
-        return cleanroomType == CleanroomType.CLEANROOM ? LuV : UV;
     }
 }

@@ -47,6 +47,15 @@ public final class PonderMaintenanceDemo {
     private float duration = 1;
 
     public PonderMaintenanceDemo(SFTSceneBuilder scene, SceneBuildingUtil util, MachineEntry<MachineDefinition> part) {
+        this(scene, util, part, LV);
+    }
+
+    public PonderMaintenanceDemo(
+        SFTSceneBuilder scene,
+        SceneBuildingUtil util,
+        MachineEntry<MachineDefinition> part,
+        int energyTier
+    ) {
         this.scene = scene;
         this.util = util;
         scene.scaleSceneView(0.85f);
@@ -68,7 +77,7 @@ public final class PonderMaintenanceDemo {
             GTMachines.FLUID_IMPORT_HATCH[LV].getBlock()
         );
         reactor.install(scene, select.position(hatch.above()), GTMachines.FLUID_EXPORT_HATCH[LV].getBlock());
-        reactor.install(scene, select.position(hatch.below()), GTMachines.ENERGY_INPUT_HATCH[LV].getBlock());
+        reactor.install(scene, select.position(hatch.below()), GTMachines.ENERGY_INPUT_HATCH[energyTier].getBlock());
         reactor.install(scene, select.position(hatch), part.getBlock());
         reactor.form(scene);
         scene.world().showSection(select.fromTo(controller.west().below(), hatch.above().south(2)), Direction.DOWN);
@@ -166,6 +175,10 @@ public final class PonderMaintenanceDemo {
         run("extreme_circuit_board_persulfate");
     }
 
+    public void growStemCells() {
+        run("stem_cells");
+    }
+
     private void run(String id) {
         var panel = new PonderGTRecipePanel(
             GTRecipeTypes.LARGE_CHEMICAL_RECIPES, GTCEu.id(id), 18,
@@ -181,9 +194,9 @@ public final class PonderMaintenanceDemo {
         scene.idle(35);
     }
 
-    public void showBoard() {
+    public void showProduct(ItemStack product) {
         scene.overlay().showControls(Vec3.atCenterOf(reactor.getController()), Pointing.DOWN, 70)
-            .withItem(GTItems.EXTREME_CIRCUIT_BOARD.asStack());
+            .withItem(product);
         scene.idle(95);
     }
 

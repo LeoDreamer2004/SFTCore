@@ -1,0 +1,6 @@
+{
+  "parent": "gtceu:block/machine/part/cleaning_maintenance_hatch",
+  "textures": {
+    "overlay_emissive": "sftcore:block/overlay/machine/overlay_sterile_maintenance_cleaning_emissive"
+  }
+}
