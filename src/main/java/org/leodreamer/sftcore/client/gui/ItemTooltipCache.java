@@ -1,10 +1,13 @@
 package org.leodreamer.sftcore.client.gui;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -23,6 +26,8 @@ public final class ItemTooltipCache {
     private final ItemStack stack;
     private final @Nullable Player player;
     private @Nullable ItemAttributeModifiers modifiers;
+    private HolderLookup.@Nullable RegistryLookup<Enchantment> enchantmentLookup;
+    private @Nullable ItemEnchantments enchantments;
     private @Nullable List<String> slots;
 
     private ItemTooltipCache(ItemStack stack, @Nullable Player player) {
@@ -55,6 +60,20 @@ public final class ItemTooltipCache {
             cache.modifiers = lookup.get();
         }
         return cache.modifiers;
+    }
+
+    public static ItemEnchantments enchantments(
+        ItemStack stack, HolderLookup.RegistryLookup<Enchantment> lookup, Supplier<ItemEnchantments> resolve
+    ) {
+        var cache = CURRENT.get();
+        if (cache == null || cache.stack != stack) {
+            return resolve.get();
+        }
+        if (cache.enchantments == null || cache.enchantmentLookup != lookup) {
+            cache.enchantments = resolve.get();
+            cache.enchantmentLookup = lookup;
+        }
+        return cache.enchantments;
     }
 
     public static List<String> curioSlots(ItemStack stack, @Nullable Player player, Supplier<List<String>> lookup) {

@@ -36,7 +36,7 @@ public abstract class ItemStackTooltipMixin {
         );
     }
 
-    // Only the modifier list is shared. Slot filtering and enchantments still run for each group.
+    // Slot filtering and modifier callbacks still run for each group.
     @WrapOperation(
         method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V",
         at = @At(

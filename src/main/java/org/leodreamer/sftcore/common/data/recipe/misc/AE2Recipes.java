@@ -6,16 +6,17 @@ import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
+import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -26,6 +27,7 @@ import net.minecraft.world.item.Items;
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
 import appeng.core.definitions.AEParts;
+import appeng.core.definitions.ItemDefinition;
 import appeng.datagen.providers.tags.ConventionTags;
 import com.glodblock.github.extendedae.common.EAESingletons;
 import com.simibubi.create.AllBlocks;
@@ -34,7 +36,9 @@ import gripe._90.megacells.definition.MEGAItems;
 import mekanism.common.registries.MekanismItems;
 import net.blay09.mods.cookingforblockheads.block.ModBlocks;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.pedroksl.advanced_ae.common.definitions.AAEBlocks;
+import net.pedroksl.advanced_ae.common.definitions.AAEFluids;
 import net.pedroksl.advanced_ae.common.definitions.AAEItems;
 
 import java.util.Locale;
@@ -46,7 +50,7 @@ import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTMachines.HULL;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
-import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.CERTUS_QUARTZ_CHARGE_RECIPES;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.CRYSTAL_REACTION_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LARGE_INSCRIBER;
 
 @ParametersAreNonnullByDefault
@@ -55,34 +59,8 @@ public final class AE2Recipes {
 
     public static void init(RecipeOutput provider) {
         machineRecipes(provider);
-
-        CERTUS_QUARTZ_CHARGE_RECIPES.recipeBuilder(GTCEu.id("certus_quartz_charge"))
-            .inputItems(gem, CertusQuartz, 32)
-            .inputFluids(GTMaterials.Water.getFluid(1000))
-            .outputItems(AEItems.CERTUS_QUARTZ_CRYSTAL_CHARGED.asItem(), 32)
-            .duration(50)
-            .EUt(VA[MV])
-            .save(provider);
-
-        MIXER_RECIPES.recipeBuilder(SFTCore.id("fluix_crystal"))
-            .outputItems(AEItems.FLUIX_CRYSTAL.asItem(), 2)
-            .inputItems(AEItems.CERTUS_QUARTZ_CRYSTAL_CHARGED.asItem())
-            .inputItems(dust, Redstone)
-            .inputItems(gem, NetherQuartz)
-            .inputFluids(Water, 50)
-            .duration(20)
-            .EUt(VA[ULV])
-            .save(provider);
-
-        MIXER_RECIPES.recipeBuilder(SFTCore.id("sky_steel_ingot"))
-            .outputItems(MEGAItems.SKY_STEEL_INGOT.asItem(), 2)
-            .inputItems(AEItems.CERTUS_QUARTZ_CRYSTAL_CHARGED.asItem())
-            .inputItems(ingot, Iron)
-            .inputItems(AEBlocks.SKY_STONE_BLOCK.asItem())
-            .inputFluids(Lava, 50)
-            .duration(20)
-            .EUt(VA[ULV])
-            .save(provider);
+        mixerRecipes(provider);
+        crystalReactions(provider);
 
         MACERATOR_RECIPES.recipeBuilder(SFTCore.id("fluix_crystal_dust"))
             .outputItems(AEItems.FLUIX_DUST.asItem())
@@ -241,6 +219,98 @@ public final class AE2Recipes {
             .duration(600)
             .EUt(VA[IV])
             .save(provider);
+    }
+
+    private static void mixerRecipes(RecipeOutput provider) {
+        MIXER_RECIPES.recipeBuilder(SFTCore.id("fluix_crystal"))
+            .inputItems(AEItems.CERTUS_QUARTZ_CRYSTAL_CHARGED, 4)
+            .inputItems(dust, Redstone, 4)
+            .inputItems(gem, NetherQuartz, 4)
+            .inputFluids(Water, 200)
+            .outputItems(AEItems.FLUIX_CRYSTAL, 8)
+            .duration(20)
+            .EUt(VA[ULV])
+            .save(provider);
+
+        mixSkyAlloy(provider, Iron, MEGAItems.SKY_STEEL_INGOT);
+        mixSkyAlloy(provider, Copper, MEGAItems.SKY_BRONZE_INGOT);
+        mixSkyAlloy(provider, Osmium, MEGAItems.SKY_OSMIUM_INGOT);
+
+        MIXER_RECIPES.recipeBuilder(SFTCore.id("entro_ingot"))
+            .inputItems(EAESingletons.ENTRO_DUST, 4)
+            .inputItems(ingot, Gold, 4)
+            .inputItems(gem, Lapis, 4)
+            .inputFluids(Water, 200)
+            .outputItems(EAESingletons.ENTRO_INGOT, 4)
+            .duration(20)
+            .EUt(VA[ULV])
+            .save(provider);
+    }
+
+    private static void mixSkyAlloy(RecipeOutput provider, MaterialRegistryEntry metal, ItemDefinition<?> alloy) {
+        MIXER_RECIPES.recipeBuilder(SFTCore.id(alloy.id().getPath()))
+            .inputItems(AEItems.CERTUS_QUARTZ_CRYSTAL_CHARGED, 4)
+            .inputItems(ingot, metal, 4)
+            .inputItems(AEBlocks.SKY_STONE_BLOCK, 4)
+            .inputFluids(Lava, 200)
+            .outputItems(alloy, 8)
+            .duration(20)
+            .EUt(VA[ULV])
+            .save(provider);
+    }
+
+    private static void crystalReactions(RecipeOutput provider) {
+        CRYSTAL_REACTION_RECIPES.recipeBuilder(SFTCore.id("charged_certus_quartz_crystal"))
+            .inputItems(gem, CertusQuartz, 32)
+            .inputFluids(Water, 1000)
+            .outputItems(AEItems.CERTUS_QUARTZ_CRYSTAL_CHARGED, 32)
+            .duration(50)
+            .EUt(VA[MV])
+            .save(provider);
+
+        CRYSTAL_REACTION_RECIPES.recipeBuilder(SFTCore.id("entro_crystal"))
+            .inputItems(AEItems.FLUIX_CRYSTAL, 32)
+            .inputFluids(Water, 500)
+            .outputItems(EAESingletons.ENTRO_CRYSTAL, 32)
+            .duration(20)
+            .EUt(VA[HV])
+            .save(provider);
+
+        quantumReaction("shattered_singularity")
+            .inputItems(AEItems.SINGULARITY)
+            .inputItems(dust, EnderPearl, 2)
+            .inputItems(AEItems.SKY_DUST, 2)
+            .inputFluids(Lava, 100)
+            .outputItems(AAEItems.SHATTERED_SINGULARITY, 4)
+            .save(provider);
+
+        quantumReaction("quantum_infusion")
+            .inputItems(AAEItems.QUANTUM_INFUSED_DUST)
+            .inputFluids(Water, 4000)
+            .outputFluids(AAEFluids.QUANTUM_INFUSION.stack(2000))
+            .save(provider);
+
+        // GT converts plain fluid stacks to common tags, which AdvancedAE does not provide here.
+        var quantumInfusion = SizedFluidIngredient.of(AAEFluids.QUANTUM_INFUSION.stack(1000));
+        quantumReaction("quantum_alloy")
+            .inputItems(ingot, Copper, 4)
+            .inputItems(AAEItems.SHATTERED_SINGULARITY, 4)
+            .inputItems(AEItems.SINGULARITY, 4)
+            .inputFluids(quantumInfusion)
+            .outputItems(AAEItems.QUANTUM_ALLOY, 2)
+            .save(provider);
+
+        quantumReaction("quantum_alloy_plate")
+            .inputItems(AAEItems.QUANTUM_ALLOY, 8)
+            .inputItems(Items.NETHERITE_INGOT, 2)
+            .inputItems(Items.NETHER_STAR)
+            .inputFluids(quantumInfusion)
+            .outputItems(AAEItems.QUANTUM_ALLOY_PLATE, 2)
+            .save(provider);
+    }
+
+    private static GTRecipeBuilder quantumReaction(String id) {
+        return CRYSTAL_REACTION_RECIPES.recipeBuilder(SFTCore.id(id)).duration(100).EUt(VA[HV]);
     }
 
     private static void machineRecipes(RecipeOutput provider) {

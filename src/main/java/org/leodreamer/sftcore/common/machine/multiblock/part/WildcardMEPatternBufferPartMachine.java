@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
+import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.feature.IMEPatternBufferCache;
 import org.leodreamer.sftcore.api.recipe.cache.PatternRecipeCache;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
@@ -32,7 +34,9 @@ import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.common.mui.widgets.PopupPanel;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEBusPartMachine;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -53,6 +57,7 @@ import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.RichTooltip;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.BooleanSyncValue;
+import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.value.sync.SyncHandlers;
 import brachy.modularui.widget.ParentWidget;
@@ -77,10 +82,14 @@ import javax.annotation.ParametersAreNonnullByDefault;
  * Wildcard version for {@link com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine},
  * as mixin the pattern buffer with wildcard pattern is too tricky and hard to maintain and optimize
  */
+@DataGenScanned
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     implements ICraftingProvider, PatternContainer, IDataStickInteractable, IMEPatternBufferCache {
+
+    @RegisterLanguage("Cached recipes: %1$s / %2$s")
+    private static final String CACHED_RECIPES = "sftcore.machine.wildcard_me_pattern_buffer_hatch.cached_recipes";
 
     private final InternalInventory internalPatternInventory = new InternalInventory() {
 
@@ -695,20 +704,34 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         UISettings settings
     ) {
         var patternSlotGroup = new SlotGroup("wildcard_pattern_slots", 1, 0, true);
+        var cached = new IntSyncValue(() -> isRemote() ? 0 : recipeCache.cachedCount(getLevel().getRecipeManager()));
+        var total = new IntSyncValue(() -> wildcardDetails.size());
+        syncManager.syncValue("wildcard_cached_recipes", cached);
+        syncManager.syncValue("wildcard_total_recipes", total);
+
+        var slot = new ItemSlot();
+        slot.slot(
+            SyncHandlers.itemSlot(patternInventory, 0)
+                .slotGroup(patternSlotGroup)
+                .accessibility(true, true)
+                .filter(WildcardPatternDecoder.INSTANCE::isEncodedPattern)
+                .changeListener((oldStack, newStack, client, init) -> {
+                    if (!client && !init && !ItemStack.matches(oldStack, newStack)) {
+                        onPatternChange(0);
+                    }
+                })
+        );
+        slot.background(GTGuiTextures.SLOT, GTGuiTextures.PATTERN_OVERLAY);
+        slot.itemTooltip().tooltipBuilder(
+            tooltip -> tooltip.addLine(
+                Component.translatable(CACHED_RECIPES, cached.getIntValue(), total.getIntValue())
+                    .withStyle(ChatFormatting.GREEN)
+            )
+        );
 
         var flow = Flow.col().coverChildren();
         flow.child(WirelessMEPanel.header(this, syncManager));
-        flow.child(
-            new ItemSlot()
-                .slot(
-                    SyncHandlers.itemSlot(patternInventory, 0)
-                        .slotGroup(patternSlotGroup)
-                        .accessibility(true, true)
-                        .filter(WildcardPatternDecoder.INSTANCE::isEncodedPattern)
-                        .changeListener((index, oldStack, newStack, init) -> onPatternChange(0))
-                )
-                .background(GTGuiTextures.SLOT, GTGuiTextures.PATTERN_OVERLAY)
-        );
+        flow.child(slot);
 
         mainWidget.child(flow.center());
     }

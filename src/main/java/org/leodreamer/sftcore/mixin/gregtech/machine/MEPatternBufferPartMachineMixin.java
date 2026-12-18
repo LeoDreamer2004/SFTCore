@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.mixin.gregtech.machine;
 
 import org.leodreamer.sftcore.api.feature.IMEPatternBufferCache;
 import org.leodreamer.sftcore.api.recipe.cache.PatternRecipeCache;
+import org.leodreamer.sftcore.common.data.lang.MixinTooltips;
 import org.leodreamer.sftcore.common.machine.trait.PatternBufferCatalysts;
 import org.leodreamer.sftcore.common.machine.trait.PatternBufferSlotHandler;
 import org.leodreamer.sftcore.integration.ae2.feature.IMemoryCardInteraction;
@@ -19,17 +20,30 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEBusPartMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import appeng.api.crafting.IPatternDetails;
 import appeng.api.implementations.blockentities.PatternContainerGroup;
 import appeng.api.inventories.InternalInventory;
+import appeng.api.stacks.KeyCounter;
 import appeng.core.definitions.AEBlocks;
+import brachy.modularui.value.sync.IntSyncValue;
+import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widgets.layout.Grid;
+import brachy.modularui.widgets.slot.ItemSlot;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import org.apache.commons.lang3.ArrayUtils;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -38,10 +52,12 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -64,6 +80,18 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
     private InternalInventory internalPatternInventory;
 
     @Shadow
+    @Final
+    private @Nullable IPatternDetails[] patternSlotDetails;
+
+    @Shadow
+    @Final
+    private List<?> workers;
+
+    @Shadow
+    @Final
+    protected static int MAX_PATTERN_COUNT;
+
+    @Shadow
     public abstract NotifiableItemStackHandler getShareInventory();
 
     @Shadow
@@ -73,8 +101,14 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
     @SaveField
     private final PatternRecipeCache sftcore$recipeCache = new PatternRecipeCache();
 
+    // A newly submitted batch can be waiting for ingredients while the previous recipe is still cached.
+    // GT's save system replaces the entire array via VarHandle when loading a world.
     @Unique
-    private final RecipeHandlerList[] sftcore$cacheSlotHandlers = new RecipeHandlerList[27];
+    @SaveField
+    private int[] sftcore$batchPatterns = new int[MAX_PATTERN_COUNT];
+
+    @Unique
+    private final RecipeHandlerList[] sftcore$cacheSlotHandlers = new RecipeHandlerList[MAX_PATTERN_COUNT];
 
     public MEPatternBufferPartMachineMixin(BlockEntityCreationInfo info, IO io) {
         super(info, io, new NotifiableItemStackHandler(0, IO.NONE));
@@ -130,6 +164,70 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
 
     /* --- cache optimization --- */
 
+    @WrapOperation(
+        method = "pushPattern",
+        at = @At(
+            value = "INVOKE",
+            target = "Lcom/gregtechceu/gtceu/integration/ae2/machine/MEPatternBufferPartMachine$InternalSlot;pushPattern(Lappeng/api/crafting/IPatternDetails;[Lappeng/api/stacks/KeyCounter;)V"
+        )
+    )
+    private void sftcore$trackBatch(
+        MEPatternBufferPartMachine.InternalSlot worker, IPatternDetails patternDetails,
+        KeyCounter[] inputHolder, Operation<Void> original
+    ) {
+        int slot = ArrayUtils.indexOf(internalInventory, worker);
+        int patterns = 0;
+        for (int i = 0; i < patternSlotDetails.length; i++) {
+            if (patternDetails.equals(patternSlotDetails[i])) {
+                patterns |= 1 << i;
+            }
+        }
+        sftcore$batchPatterns[slot] = patterns;
+        original.call(worker, patternDetails, inputHolder);
+    }
+
+    @Unique
+    private int sftcore$cachedPatterns() {
+        if (isRemote()) {
+            return 0;
+        }
+        int installed = 0;
+        for (int i = 0; i < patternSlotDetails.length; i++) {
+            if (patternSlotDetails[i] != null) {
+                installed |= 1 << i;
+            }
+        }
+        return sftcore$recipeCache.cachedPatterns(getLevel().getRecipeManager(), workers.size(), installed);
+    }
+
+    @ModifyArg(
+        method = "buildMainUI",
+        at = @At(
+            value = "INVOKE",
+            target = "Lbrachy/modularui/widgets/layout/Grid;gridOfSizeWidth(IILbrachy/modularui/widgets/layout/Grid$GridPosMapper;)Lbrachy/modularui/widgets/layout/Grid;"
+        ),
+        index = 2
+    )
+    private Grid.GridPosMapper<ItemSlot> sftcore$showCachedPatterns(
+        Grid.GridPosMapper<ItemSlot> original, @Local(argsOnly = true) PanelSyncManager syncManager
+    ) {
+        var cached = new IntSyncValue(this::sftcore$cachedPatterns);
+        syncManager.syncValue("sftcore_cached_patterns", cached);
+        return (x, y, index) -> {
+            var slot = original.apply(x, y, index);
+            if (slot != null) {
+                slot.itemTooltip().tooltipBuilder(tooltip -> {
+                    if ((cached.getIntValue() & (1 << index)) != 0) {
+                        tooltip.addLine(
+                            Component.translatable(MixinTooltips.PATTERN_CACHED).withStyle(ChatFormatting.GREEN)
+                        );
+                    }
+                });
+            }
+            return slot;
+        };
+    }
+
     @Inject(method = "onLoad", at = @At("TAIL"))
     private void sftcore$loadCachedRecipes(CallbackInfo ci) {
         if (!isRemote()) {
@@ -137,13 +235,17 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
         }
     }
 
-    @Inject(method = "onPatternChange", at = @At("HEAD"))
-    private void sftcore$clearCacheOnPatternChange(int index, CallbackInfo ci) {
-        // Worker slots share the entire pattern pool; their indices are not pattern-slot indices.
-        if (!isRemote()) {
-            sftcore$recipeCache.clear(internalInventory.length);
-            setChanged();
+    @WrapMethod(method = "onPatternChange")
+    private void sftcore$clearCacheOnPatternChange(int index, Operation<Void> original) {
+        var oldPattern = patternSlotDetails[index];
+        original.call(index);
+        // ModularUI also reports occupied slots during initial sync.
+        if (Objects.equals(oldPattern, patternSlotDetails[index])) {
+            return;
         }
+        // Worker slots share the entire pattern pool; their indices are not pattern-slot indices.
+        sftcore$recipeCache.clear(internalInventory.length);
+        setChanged();
     }
 
     @Override
@@ -168,7 +270,7 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
 
     @Override
     public void sftcore$setCachedRecipe(int slot, GTRecipe recipe) {
-        if (sftcore$recipeCache.put(slot, recipe)) {
+        if (sftcore$recipeCache.put(slot, recipe, sftcore$batchPatterns[slot])) {
             setChanged();
         }
     }

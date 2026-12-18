@@ -204,18 +204,18 @@ public final class SFTMultiMachines {
         )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> CERTUS_QUARTZ_CHARGER = REGISTRATE
-        .multiblock("certus_quartz_charger", WorkableElectricMultiblockMachine::new)
+    public static final MachineEntry<MultiblockMachineDefinition> CRYSTAL_REACTOR = REGISTRATE
+        .multiblock("crystal_reactor", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.NON_Y_AXIS)
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .tip("Release the power of Certus Quartz")
+                    .tip("Better than the Reaction Chamber")
                     .parallelizable()
             )
         )
         .appearanceBlock(CASING_STEEL_SOLID)
-        .recipeType(SFTRecipeTypes.CERTUS_QUARTZ_CHARGE_RECIPES)
+        .recipeType(SFTRecipeTypes.CRYSTAL_REACTION_RECIPES)
         .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT)
         .pattern(
             definition -> MultiblockFileReader.start(definition)

@@ -26,19 +26,23 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public final class PatternRecipeCache implements INBTSerializable<CompoundTag> {
 
-    private record Entry(int slot, ResourceLocation id) {
+    private record Entry(int slot, ResourceLocation id, int patternMask) {
 
         private static final Codec<Entry> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                 ExtraCodecs.NON_NEGATIVE_INT.fieldOf("slot").forGetter(Entry::slot),
-                ResourceLocation.CODEC.fieldOf("id").forGetter(Entry::id)
+                ResourceLocation.CODEC.fieldOf("id").forGetter(Entry::id),
+                ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("patterns", 0).forGetter(Entry::patternMask)
             ).apply(instance, Entry::new)
         );
     }
 
     private static final Codec<List<Entry>> CODEC = Entry.CODEC.listOf().fieldOf("recipes").codec();
 
-    private GTRecipe[] recipes = new GTRecipe[0];
+    private record CachedRecipe(GTRecipe recipe, int patternMask) {}
+
+    private CachedRecipe[] recipes = new CachedRecipe[0];
+    private int cachedCount;
     private long generation = -1;
     // GT loads fields before the machine knows its generated patterns or has a recipe manager.
     private @Nullable List<Entry> pending;
@@ -47,8 +51,9 @@ public final class PatternRecipeCache implements INBTSerializable<CompoundTag> {
         if (recipes.length == size) {
             Arrays.fill(recipes, null);
         } else {
-            recipes = new GTRecipe[size];
+            recipes = new CachedRecipe[size];
         }
+        cachedCount = 0;
         pending = null;
         generation = RecipeSearchCache.generation();
     }
@@ -62,9 +67,20 @@ public final class PatternRecipeCache implements INBTSerializable<CompoundTag> {
             }
             var holder = manager.byKey(entry.id).orElse(null);
             if (holder != null && holder.value() instanceof GTRecipe recipe) {
-                recipes[entry.slot] = recipe;
+                put(entry.slot, recipe, entry.patternMask);
             }
         }
+    }
+
+    private void ensureCurrent(RecipeManager manager) {
+        if (generation != RecipeSearchCache.generation()) {
+            restore(manager, recipes.length);
+        }
+    }
+
+    public int cachedCount(RecipeManager manager) {
+        ensureCurrent(manager);
+        return cachedCount;
     }
 
     @Nullable
@@ -72,17 +88,39 @@ public final class PatternRecipeCache implements INBTSerializable<CompoundTag> {
         if (slot < 0 || slot >= recipes.length) {
             return null;
         }
-        if (generation != RecipeSearchCache.generation()) {
-            restore(manager, recipes.length);
+        ensureCurrent(manager);
+        var cached = recipes[slot];
+        return cached == null ? null : cached.recipe;
+    }
+
+    public int cachedPatterns(RecipeManager manager, int workers, int installed) {
+        int mask = 0;
+        for (int slot = 0; slot < workers; slot++) {
+            if (get(slot, manager) != null) {
+                int patterns = recipes[slot].patternMask;
+                // A worker without a recorded source is unambiguous only in a single-pattern buffer.
+                mask |= patterns == 0 && Integer.bitCount(installed) == 1 ? installed : patterns;
+            }
         }
-        return recipes[slot];
+        return mask & installed;
     }
 
     public boolean put(int slot, GTRecipe recipe) {
-        if (slot < 0 || slot >= recipes.length || recipes[slot] == recipe) {
+        return put(slot, recipe, 0);
+    }
+
+    public boolean put(int slot, GTRecipe recipe, int patternMask) {
+        if (slot < 0 || slot >= recipes.length) {
             return false;
         }
-        recipes[slot] = recipe;
+        var cached = recipes[slot];
+        if (cached != null && cached.recipe == recipe && cached.patternMask == patternMask) {
+            return false;
+        }
+        if (cached == null) {
+            cachedCount++;
+        }
+        recipes[slot] = new CachedRecipe(recipe, patternMask);
         return true;
     }
 
@@ -92,10 +130,11 @@ public final class PatternRecipeCache implements INBTSerializable<CompoundTag> {
         }
         var entries = new ArrayList<Entry>();
         for (int slot = 0; slot < recipes.length; slot++) {
-            var recipe = recipes[slot];
-            var id = recipe == null ? null : recipe.getId();
+            var cached = recipes[slot];
+            // GTRecipe accepts a nullable ID for transient recipes.
+            var id = cached == null ? null : cached.recipe.getId();
             if (id != null) {
-                entries.add(new Entry(slot, id));
+                entries.add(new Entry(slot, id, cached.patternMask));
             }
         }
         return entries;

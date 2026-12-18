@@ -37,7 +37,8 @@ public class ParallelScenes {
         scene.title("gt_parallel", "Parallel Processing and Throughput");
         var demo = new PonderParallelDemo(scene, util);
         scene.text(
-            95, "Parallel processing runs several copies of the same recipe together. Let's charge 128 crystals."
+            95,
+            "Parallel processing runs several copies of the same recipe together. Let's charge 128 crystals in a Crystal Reactor."
         );
         scene.idle(105);
         scene.text(
@@ -49,7 +50,7 @@ public class ParallelScenes {
         scene.addKeyframe();
         demo.upgradePower();
         scene.overlay().showOutlineWithText(util.select().position(demo.energy), 85)
-            .text("With an HV energy hatch, the charger can spend 480 EU/t on a single overclocked batch.");
+            .text("With an HV energy hatch, the reactor can spend 480 EU/t on a single overclocked batch.");
         scene.idle(95);
         scene.text(100, "Each batch now takes about half as long but still yields just 32 crystals.");
         demo.charge(1, 44);
@@ -73,7 +74,7 @@ public class ParallelScenes {
         demo.charge(4, 88);
         scene.text(
             105,
-            "All 128 crystals finish in one cycle. The overclocked charger only finishes two batches, or 64 crystals, in that time."
+            "All 128 crystals finish in one cycle. The overclocked reactor only finishes two batches, or 64 crystals, in that time."
         )
             .colored(PonderPalette.GREEN);
         scene.idle(115);
@@ -86,7 +87,7 @@ public class ParallelScenes {
         scene.addKeyframe();
         scene.overlay().showOutlineWithText(util.select().position(demo.energy), 100)
             .text(
-                "The setting is a ceiling. Even set to 16, this HV charger only has room for four copies at 120 EU/t."
+                "The setting is a ceiling. Even set to 16, this HV reactor only has room for four copies at 120 EU/t."
             );
         scene.idle(110);
         scene.text(

@@ -79,14 +79,14 @@ public final class ControllerRecipes {
             .output(MEGA_ALLOY_BLAST_SMELTER.asStack())
             .save(provider);
 
-        SFTVanillaRecipeHelper.addShapedRecipe("certus_quartz_charger")
+        SFTVanillaRecipeHelper.addShapedRecipe("crystal_reactor")
             .pattern("ABA", "CSC", "WCW")
             .arg('A', AEBlocks.QUARTZ_BLOCK)
             .arg('B', ELECTRIC_PISTON_HV)
             .arg('C', CustomTags.HV_CIRCUITS)
             .arg('W', new MaterialEntry(cableGtSingle, Copper))
             .arg('S', HULL[HV])
-            .output(CERTUS_QUARTZ_CHARGER.asStack())
+            .output(CRYSTAL_REACTOR.asStack())
             .save(provider);
 
         SFTVanillaRecipeHelper.addShapedRecipe("desulfurizer")

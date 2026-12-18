@@ -240,7 +240,6 @@ public final class SFTAdvancements {
 
     public static final AdvancementHolder TRANSFORMER = SFTAdvancementBuilder.create("transformer")
         .parent(ALUMINIUM)
-        .any()
         .display(
             GTMachines.TRANSFORMER[GTValues.LV].asItem(),
             "Transformer architecture",
@@ -841,10 +840,10 @@ public final class SFTAdvancements {
     // GT allocates a full tier array even for machines registered at only a few tiers.
     private static List<Item> registeredItems(MachineEntry<?>[]... groups) {
         var items = new ArrayList<Item>();
-        for (var tiers : groups) {
-            for (var machine : tiers) {
-                if (machine != null) {
-                    items.add(machine.asItem());
+        for (var group : groups) {
+            for (int tier = 0; tier < Math.min(GTValues.UHV, group.length); tier++) {
+                if (group[tier] != null) {
+                    items.add(group[tier].asItem());
                 }
             }
         }

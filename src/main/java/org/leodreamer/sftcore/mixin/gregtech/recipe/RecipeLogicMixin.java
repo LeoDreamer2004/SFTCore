@@ -226,7 +226,7 @@ public abstract class RecipeLogicMixin extends MachineTrait {
 
                 // A temporary shortage does not invalidate the recipe associated with this worker slot.
                 var cached = cache.sftcore$getCachedRecipe(slot);
-                if (cached != null && sftcore$tryRecipeFromSlot(cache, slot, cached, false)) {
+                if (cached != null && sftcore$tryRecipeFromSlot(cache, slot, cached)) {
                     return true;
                 }
             }
@@ -249,7 +249,7 @@ public abstract class RecipeLogicMixin extends MachineTrait {
                         continue;
                     }
 
-                    if (sftcore$tryRecipeFromSlot(cache, slot, match, true)) {
+                    if (sftcore$tryRecipeFromSlot(cache, slot, match)) {
                         return;
                     }
                 }
@@ -270,12 +270,7 @@ public abstract class RecipeLogicMixin extends MachineTrait {
     }
 
     @Unique
-    private boolean sftcore$tryRecipeFromSlot(
-        IMEPatternBufferCache cache,
-        int slot,
-        GTRecipe originRecipe,
-        boolean updateCacheOnSuccess
-    ) {
+    private boolean sftcore$tryRecipeFromSlot(IMEPatternBufferCache cache, int slot, GTRecipe originRecipe) {
         var slotHandler = cache.sftcore$getSlotHandler(slot);
         if (slotHandler == null) {
             return false;
@@ -315,9 +310,8 @@ public abstract class RecipeLogicMixin extends MachineTrait {
         if (lastRecipe != null && status == RecipeLogic.Status.WORKING) {
             lastOriginRecipe = originRecipe;
 
-            if (updateCacheOnSuccess) {
-                cache.sftcore$setCachedRecipe(slot, originRecipe);
-            }
+            // Even a cache hit can come from a different pattern using the same recipe.
+            cache.sftcore$setCachedRecipe(slot, originRecipe);
 
             return true;
         }

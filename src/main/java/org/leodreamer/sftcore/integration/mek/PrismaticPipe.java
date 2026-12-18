@@ -4,7 +4,9 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.SFTBlockEntities;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -31,6 +33,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @DataGenScanned
 @ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class PrismaticPipe extends BlockLargeTransmitter<TileEntityMechanicalPipe> {
 
     @RegisterLanguage("Prismatic Mechanical Pipe")
@@ -40,6 +43,11 @@ public final class PrismaticPipe extends BlockLargeTransmitter<TileEntityMechani
 
     public PrismaticPipe() {
         super(createType());
+    }
+
+    @Override
+    public MutableComponent getName() {
+        return super.getName().withColor(0xFFD36A);
     }
 
     private static BlockTypeTile<TileEntityMechanicalPipe> createType() {
@@ -70,6 +78,11 @@ public final class PrismaticPipe extends BlockLargeTransmitter<TileEntityMechani
 
         public PipeItem(PrismaticPipe block, Properties properties) {
             super(block, properties);
+        }
+
+        @Override
+        public Component getName(ItemStack stack) {
+            return getBlock().getName();
         }
 
         @Override

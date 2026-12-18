@@ -1,24 +1,22 @@
 package org.leodreamer.sftcore.common.data.recipe.misc;
 
+import appeng.core.definitions.AEItems;
+import com.simibubi.create.AllItems;
+import mekanism.common.registries.MekanismItems;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
-import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-
-import appeng.core.definitions.AEItems;
-import com.simibubi.create.AllItems;
-import mekanism.common.registries.MekanismItems;
-import mekanism.common.resource.PrimaryResource;
-import mekanism.common.resource.ResourceType;
-
 import static com.gregtechceu.gtceu.api.GTValues.LV;
 import static com.gregtechceu.gtceu.api.GTValues.VA;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.Lava;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.CHEMICAL_BATH_RECIPES;
+import static mekanism.common.resource.PrimaryResource.*;
+import static mekanism.common.resource.ResourceType.INGOT;
 
 public final class VanillaRecipes {
 
@@ -48,7 +46,7 @@ public final class VanillaRecipes {
         uuMatterRecipes(provider);
         SFTVanillaRecipeHelper.addShapedRecipe("void_portal")
             .pattern("GGG", "GDG", "GGG")
-            .arg('G', Items.GOLD_BLOCK)
+            .arg('G', Items.GOLD_INGOT)
             .arg('D', Items.DIAMOND_BLOCK)
             .output(SFTBlocks.VOID_PORTAL)
             .save(provider);
@@ -67,38 +65,15 @@ public final class VanillaRecipes {
         uu(provider, Items.EMERALD, 2, "UUU", "   ", "UUU");
         uu(provider, Items.DIAMOND, 1, "U U", " U ", "U U");
         uu(provider, Items.NETHERITE_SCRAP, 1, "UUU", "U U", "UUU");
-
         uu(provider, AllItems.ZINC_INGOT.asItem(), 3, "U  ", " U ", "  U");
+        uu(provider, AEItems.SKY_DUST.asItem(), 6, "  U", " U ", "  U");
 
         var mek = MekanismItems.PROCESSED_RESOURCES;
-        uu(
-            provider,
-            mek.get(ResourceType.INGOT, PrimaryResource.OSMIUM).get(),
-            3,
-            " U ",
-            "  U",
-            "U  "
-        );
-        uu(
-            provider,
-            mek.get(ResourceType.INGOT, PrimaryResource.LEAD).get(),
-            3,
-            "   ",
-            " U ",
-            "U U"
-        );
-        uu(provider, mek.get(ResourceType.INGOT, PrimaryResource.TIN).get(), 4, "   ", "U U", " U ");
-        uu(
-            provider,
-            mek.get(ResourceType.INGOT, PrimaryResource.URANIUM).get(),
-            10,
-            " U ",
-            "UUU",
-            "   "
-        );
+        uu(provider, mek.get(INGOT, OSMIUM).get(), 3, " U ", "  U", "U  ");
+        uu(provider, mek.get(INGOT, LEAD).get(), 3, "   ", " U ", "U U");
+        uu(provider, mek.get(INGOT, TIN).get(), 4, "   ", "U U", " U ");
+        uu(provider, mek.get(INGOT, URANIUM).get(), 10, " U ", "UUU", "   ");
         uu(provider, MekanismItems.FLUORITE_GEM.get(), 8, "   ", "UUU", " U ");
-
-        uu(provider, AEItems.SKY_DUST.asItem(), 6, "  U", " U ", "  U");
     }
 
     private static void uu(RecipeOutput provider, Item output, int amount, String... pattern) {

@@ -53,9 +53,9 @@ public final class SFTRecipeTypes {
         .register();
 
     // ae2 integration
-    public static final GTRecipeTypeEntry CERTUS_QUARTZ_CHARGE_RECIPES = register("certus_quartz_charge", MULTIBLOCK)
+    public static final GTRecipeTypeEntry CRYSTAL_REACTION_RECIPES = register("crystal_reaction", MULTIBLOCK)
         .setEUIO(IO.IN)
-        .setMaxIOSize(2, 1, 1, 0)
+        .setMaxIOSize(3, 1, 1, 1)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
         .setSound(GTSoundEntries.ELECTROLYZER).register();
 

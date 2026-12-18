@@ -1,10 +1,10 @@
 package org.leodreamer.sftcore.integration.ponder.api.gregtech;
 
+import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
@@ -39,7 +39,7 @@ public final class PonderParallelDemo {
 
     private final SFTSceneBuilder scene;
     private final SceneBuildingUtil util;
-    private final PonderMultiblock charger;
+    private final PonderMultiblock reactor;
     private final BlockPos controller;
     private final Selection body;
     public final BlockPos energy;
@@ -51,25 +51,25 @@ public final class PonderParallelDemo {
         scene.showBasePlate(7, 5);
         scene.setSceneOffsetY(-0.75f);
         scene.scaleSceneView(0.88f);
-        charger = new PonderMultiblock(
-            SFTMultiMachines.CERTUS_QUARTZ_CHARGER.get(), new BlockPos(2, 1, 2), Direction.NORTH,
+        reactor = new PonderMultiblock(
+            SFTMultiMachines.CRYSTAL_REACTOR.get(), new BlockPos(2, 1, 2), Direction.NORTH,
             GTBlocks.CASING_STEEL_SOLID.get()
         );
-        controller = charger.getController();
+        controller = reactor.getController();
         energy = controller.east().above(2);
         hatch = controller.east().above();
         var select = util.select();
         body = select.fromTo(controller.west(), energy.south(2));
-        charger.placeBlocks(scene);
-        charger.install(scene, select.position(controller.west()), GTMachines.ITEM_IMPORT_BUS[MV].getBlock());
-        charger.install(scene, select.position(controller.east()), GTMachines.ITEM_EXPORT_BUS[MV].getBlock());
-        charger
+        reactor.placeBlocks(scene);
+        reactor.install(scene, select.position(controller.west()), GTMachines.ITEM_IMPORT_BUS[MV].getBlock());
+        reactor.install(scene, select.position(controller.east()), GTMachines.ITEM_EXPORT_BUS[MV].getBlock());
+        reactor
             .install(scene, select.position(controller.west().above()), GTMachines.FLUID_IMPORT_HATCH[MV].getBlock());
-        charger
+        reactor
             .install(scene, select.position(controller.west().above(2)), GTMachines.AUTO_MAINTENANCE_HATCH.getBlock());
-        charger.install(scene, select.position(energy), GTMachines.ENERGY_INPUT_HATCH[MV].getBlock());
+        reactor.install(scene, select.position(energy), GTMachines.ENERGY_INPUT_HATCH[MV].getBlock());
         placeMachine(scene, controller.above(2).south(), GTMachines.MUFFLER_HATCH[MV].getBlock(), Direction.UP);
-        charger.form(scene);
+        reactor.form(scene);
         scene.world().showSection(body, Direction.DOWN);
         scene.rotateCameraY(25);
         scene.idle(30);
@@ -77,13 +77,13 @@ public final class PonderParallelDemo {
 
     private void replace(BlockPos pos, MetaMachineBlock part) {
         var section = util.select().position(pos);
-        charger.invalidate(scene);
+        reactor.invalidate(scene);
         scene.world().hideSection(section, Direction.UP);
         scene.idle(18);
-        charger.install(scene, section, part);
+        reactor.install(scene, section, part);
         scene.world().showSection(section, Direction.DOWN);
         scene.idle(18);
-        charger.form(scene);
+        reactor.form(scene);
         scene.effects().indicateSuccess(pos);
     }
 
@@ -122,10 +122,10 @@ public final class PonderParallelDemo {
 
     public void charge(int parallels, int ticks) {
         var panel = new PonderGTRecipePanel(
-            SFTRecipeTypes.CERTUS_QUARTZ_CHARGE_RECIPES, GTCEu.id("certus_quartz_charge"), 24, ticks, parallels
+            SFTRecipeTypes.CRYSTAL_REACTION_RECIPES, SFTCore.id("charged_certus_quartz_crystal"), 24, ticks, parallels
         );
-        charger.feed(scene, panel, ItemRecipeCapability.CAP, 0, controller.west(), Pointing.LEFT, 30);
-        charger.feed(scene, panel, FluidRecipeCapability.CAP, 0, controller.west().above(), Pointing.UP, 30);
+        reactor.feed(scene, panel, ItemRecipeCapability.CAP, 0, controller.west(), Pointing.LEFT, 30);
+        reactor.feed(scene, panel, FluidRecipeCapability.CAP, 0, controller.west().above(), Pointing.UP, 30);
         scene.idle(40);
         panel.show(scene, util.vector().blockSurface(controller, Direction.NORTH), 30);
         scene.idle(panel.insertTicks());
@@ -137,7 +137,7 @@ public final class PonderParallelDemo {
     }
 
     public void clear() {
-        charger.invalidate(scene);
+        reactor.invalidate(scene);
         scene.world().hideSection(body, Direction.UP);
         scene.idle(25);
     }

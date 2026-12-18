@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 
 import appeng.api.config.Actionable;
 import appeng.api.crafting.PatternDetailsHelper;
+import appeng.api.inventories.InternalInventory;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import appeng.api.storage.ITerminalHost;
@@ -26,7 +27,9 @@ import appeng.menu.me.common.MEStorageMenu;
 import appeng.menu.me.items.PatternEncodingTermMenu;
 import appeng.menu.slot.FakeSlot;
 import appeng.menu.slot.RestrictedInputSlot;
+import appeng.parts.encoding.PatternEncodingLogic;
 import appeng.util.ConfigInventory;
+import appeng.util.inv.AppEngInternalInventory;
 import com.glodblock.github.extendedae.common.tileentities.matrix.TileAssemblerMatrixPattern;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -99,6 +102,18 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
 
     public PatternEncodingTermMenuMixin(MenuType<?> menuType, int id, Inventory ip, ITerminalHost host) {
         super(menuType, id, ip, host);
+    }
+
+    // The network count belongs to the menu. Saving it as a real stack can invalidate the entire cable bus.
+    @Redirect(
+        method = "<init>(Lnet/minecraft/world/inventory/MenuType;ILnet/minecraft/world/entity/player/Inventory;Lappeng/helpers/IPatternTerminalMenuHost;Z)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lappeng/parts/encoding/PatternEncodingLogic;getBlankPatternInv()Lappeng/api/inventories/InternalInventory;"
+        ), remap = false
+    )
+    private InternalInventory sftcore$createBlankPatternDisplay(PatternEncodingLogic logic) {
+        return new AppEngInternalInventory(1);
     }
 
     @Inject(
@@ -222,8 +237,13 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
     }
 
     @Inject(method = "broadcastChanges", at = @At("TAIL"))
-    private void updateSlotOnChanged(CallbackInfo ci) {
-        sftcore$updateSlot();
+    private void sftcore$syncBlankPatternCount(CallbackInfo ci) {
+        if (isServerSide()) {
+            int count = Math.clamp(getPreviousAvailableStacks().get(sftcore$key), 0, Integer.MAX_VALUE);
+            if (blankPatternSlot.getItem().getCount() != count) {
+                blankPatternSlot.set(count == 0 ? ItemStack.EMPTY : AEItems.BLANK_PATTERN.stack(count));
+            }
+        }
     }
 
     @Inject(method = "clear", at = @At("HEAD"), remap = false)
@@ -240,29 +260,10 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         }
     }
 
-    @Unique
-    private void sftcore$updateSlot() {
-        var host = getHost();
-        if (host == null) {
-            blankPatternSlot.set(ItemStack.EMPTY);
-            return;
-        }
-        var inventory = host.getInventory();
-        if (inventory == null) {
-            return;
-        }
-        int left = (int) inventory.getAvailableStacks().get(sftcore$key);
-        if (left == 0) {
-            blankPatternSlot.set(ItemStack.EMPTY);
-            return;
-        }
-        var stack = blankPatternSlot.getItem();
-        if (stack.isEmpty()) {
-            blankPatternSlot.set(new ItemStack(AEItems.BLANK_PATTERN, left));
-        } else {
-            // faster
-            stack.setCount(left);
-        }
+    // AE2 normally pulls a spare blank into the terminal before and after encoding.
+    @Inject(method = "refillBlank", at = @At("HEAD"), cancellable = true, remap = false)
+    private void sftcore$skipBlankPatternRefill(CallbackInfo ci) {
+        ci.cancel();
     }
 
     @Inject(method = "encode", at = @At("HEAD"), remap = false, cancellable = true)
@@ -353,10 +354,14 @@ public abstract class PatternEncodingTermMenuMixin extends MEStorageMenu
         return new AvailableGTMachinesPacket(containerId, targets.stream().map(GTTransferLogic.Target::row).toList());
     }
 
-    @Redirect(method = "encode", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"))
-    private void extractPatternFromStorage(ItemStack instance, int decrement) {
-        if (storage != null) {
-            storage.extract(sftcore$key, 1, Actionable.MODULATE, getActionSource());
+    @Inject(
+        method = "encode",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"),
+        cancellable = true
+    )
+    private void sftcore$consumeBlankPattern(CallbackInfo ci) {
+        if (storage.extract(sftcore$key, 1, Actionable.MODULATE, getActionSource()) != 1) {
+            ci.cancel();
         }
     }
 

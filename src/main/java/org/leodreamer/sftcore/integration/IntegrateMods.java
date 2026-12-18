@@ -23,6 +23,7 @@ public class IntegrateMods {
     public static final String AAE = AdvancedAE.MOD_ID;
     public static final String EAE = ExtendedAE.MODID;
     public static final String AE2WT = "ae2wtlib";
+    public static final String AE2_JEI = "ae2jeiintegration";
     public static final String JECH = JustEnoughCharacters.MODID;
     public static final String RECHISELED = "rechiseled";
 }
