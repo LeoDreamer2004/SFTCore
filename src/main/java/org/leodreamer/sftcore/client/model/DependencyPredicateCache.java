@@ -17,6 +17,7 @@ public final class DependencyPredicateCache<K, V> {
     private final Function<K, V> resolver;
     private final Function<V, Collection<K>> dependencies;
     private final Predicate<K> predicate;
+    private final Map<Root<K, V>, Boolean> roots = new HashMap<>();
     private final Map<V, List<K>> dependencyCache = new IdentityHashMap<>();
     private final Map<K, Boolean> directMatches = new HashMap<>();
     private final Set<K> negative = new HashSet<>();
@@ -33,7 +34,20 @@ public final class DependencyPredicateCache<K, V> {
     }
 
     public boolean test(K rootName, V root) {
+        var key = new Root<>(rootName, root);
+        var cached = roots.get(key);
+        if (cached != null) {
+            return cached;
+        }
         int revision = generation;
+        boolean result = traverse(rootName, root, revision);
+        if (revision == generation) {
+            roots.put(key, result);
+        }
+        return result;
+    }
+
+    private boolean traverse(K rootName, V root, int revision) {
         if (matches(rootName)) {
             return true;
         }
@@ -76,9 +90,24 @@ public final class DependencyPredicateCache<K, V> {
 
     public void invalidate() {
         generation++;
+        roots.clear();
         dependencyCache.clear();
         directMatches.clear();
         negative.clear();
+    }
+
+    // Variants sharing an id may have different dependencies, even when their models compare equal.
+    private record Root<K, V>(K name, V model) {
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Root<?, ?> key && model == key.model && name.equals(key.name);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * name.hashCode() + System.identityHashCode(model);
+        }
     }
 
     private List<K> children(V model) {

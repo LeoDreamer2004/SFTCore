@@ -438,6 +438,8 @@
   "sftcore.configuration.disableInferredRecycling.tooltip": "根据工作台和机器配方反推的回收配方存在较多 Bug，且生成性能较差，因此默认禁用。基础材料加工及工具、转子按耐久度回收不受影响。重启游戏后生效。",
   "sftcore.configuration.enableRechiseledStairsAndSlabs": "启用 Rechiseled 楼梯和台阶",
   "sftcore.configuration.enableRechiseledStairsAndSlabs.tooltip": "注册 Rechiseled 的楼梯和台阶，包括连接纹理变体。服务端和所有客户端必须保持一致。关闭后，已有存档中的这些方块可能会消失。重启游戏后生效。",
+  "sftcore.configuration.simplifyCollisionShapes": "简化碰撞箱和选中框",
+  "sftcore.configuration.simplifyCollisionShapes.tooltip": "简化碰撞箱和选中框以加快加载。放置后的精妙背包、可控振源和物流分类机各使用单个长方体。通用机械的能量立方使用完整方块，数字型采矿机使用 9 个长方体。服务端和所有客户端应保持一致。重启游戏后生效。",
   "sftcore.configuration.keepDistinct": "导出时移除重复的方块物品",
   "sftcore.configuration.keepDistinct.tooltip": "导出全部注册表时，已列在方块列表中的条目不再重复列入物品列表。",
   "sftcore.configuration.durationMultiplier": "格雷科技配方耗时倍率",

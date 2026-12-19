@@ -40,6 +40,7 @@ dependencies {
     compileOnly 'curse.maven:ctm-267602:5587515' // ConnectedTexturesMod 1.2.1+3
     compileOnly 'maven.modrinth:B0g2vT6l:khGc65S0' // Rechiseled 1.3.0
     compileOnly 'maven.modrinth:TyCTlI4b:vhkbiwCN' // Sophisticated Backpacks 3.26.27.2292
+    compileOnly 'curse.maven:sophisticated-storage-619320:10407987' // Sophisticated Storage 1.6.30.2280
     implementation 'maven.modrinth:JiOqfoFM:bC302UUP' // ExtendedAE 2.2.35
     implementation 'maven.modrinth:UhW5uCKw:pfbmdJ3b' // Glodium 2.2
     implementation 'maven.modrinth:jjuIRIVr:RPG4EriK' // MEGA Cells 4.11.0

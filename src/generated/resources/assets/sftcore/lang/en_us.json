@@ -1331,6 +1331,8 @@
   "sftcore.configuration.mechanicalPipes.tooltip": "Use Flywheel to render fluids inside mechanical pipes.",
   "sftcore.configuration.pressurizedTubes": "Pressurized tubes",
   "sftcore.configuration.pressurizedTubes.tooltip": "Use Flywheel to render chemicals in pressurized tubes.",
+  "sftcore.configuration.simplifyCollisionShapes": "Simplify collision and selection shapes",
+  "sftcore.configuration.simplifyCollisionShapes.tooltip": "Speed up loading by simplifying collision and selection shapes. Placed Sophisticated Backpacks, Seismic Vibrators, and Logistical Sorters each use one box. Mekanism energy cubes use a full block and the Digital Miner uses nine boxes. Use the same value on the server and all clients. Requires a game restart.",
   "sftcore.configuration.title": "SFTCore Settings",
   "sftcore.configuration.universalCables": "Universal cables",
   "sftcore.configuration.universalCables.tooltip": "Use Flywheel to render energy inside universal cables.",

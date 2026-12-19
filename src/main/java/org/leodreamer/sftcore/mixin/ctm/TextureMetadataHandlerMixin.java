@@ -8,6 +8,7 @@ import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
 
 import com.google.common.collect.Multimap;
+import com.google.gson.JsonParseException;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -26,7 +27,9 @@ import team.chisel.ctm.client.util.TextureMetadataHandler;
 
 import java.io.IOException;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Pseudo
 @Mixin(value = TextureMetadataHandler.class, remap = false)
@@ -46,9 +49,11 @@ public abstract class TextureMetadataHandlerMixin {
     private void sftcore$scopeDependencies(ModelEvent.ModifyBakingResult event, Operation<Void> original) {
         var previous = SFTCORE_DEPENDENCIES.get();
         var bakery = (ModelBakeryInvoker) event.getModelBakery();
+        var malformed = new HashSet<ResourceLocation>();
         SFTCORE_DEPENDENCIES.set(
             new DependencyPredicateCache<>(
-                bakery::sftcore$getModel, UnbakedModel::getDependencies, this::sftcore$hasConnectedTexture
+                bakery::sftcore$getModel, UnbakedModel::getDependencies,
+                id -> sftcore$hasConnectedTexture(id, malformed)
             )
         );
         try {
@@ -63,15 +68,22 @@ public abstract class TextureMetadataHandlerMixin {
     }
 
     @Unique
-    private boolean sftcore$hasConnectedTexture(ResourceLocation id) {
+    private boolean sftcore$hasConnectedTexture(ResourceLocation id, Set<ResourceLocation> malformed) {
         // Resolving metadata can add more textures to the multimap during this scan.
         for (var material : List.copyOf(scrapedTextures.get(id))) {
+            var texture = ResourceUtil.spriteToAbsolute(material.texture());
+            if (malformed.contains(texture)) {
+                continue;
+            }
             try {
-                if (ResourceUtil.getMetadata(ResourceUtil.spriteToAbsolute(material.texture())).isPresent()) {
+                if (ResourceUtil.getMetadata(texture).isPresent()) {
                     return true;
                 }
-            } catch (IOException ignored) {
-                // CTM skips unreadable metadata and continues with the next texture.
+            } catch (IOException exception) {
+                // CTM does not cache parse failures. Allow transient IO errors to be retried.
+                if (exception.getCause() instanceof JsonParseException) {
+                    malformed.add(texture);
+                }
             }
         }
         return false;

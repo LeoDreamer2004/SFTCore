@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.mixin.vanilla;
 
+import org.leodreamer.sftcore.client.model.BarrelPartCache;
 import org.leodreamer.sftcore.client.model.FusionModelCache;
 
 import net.minecraft.client.resources.model.ModelBakery;
@@ -12,9 +13,9 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class ModelBakeryMixin {
 
     @WrapMethod(method = "bakeModels")
-    private void sftcore$scopeFusionCaches(ModelBakery.TextureGetter textures, Operation<Void> original) {
+    private void sftcore$scopeModelCaches(ModelBakery.TextureGetter textures, Operation<Void> original) {
         // Discard all source-model references even when baking fails. Later dynamic
         // baking and every resource reload must start without cached conversions.
-        FusionModelCache.duringBake(() -> original.call(textures));
+        BarrelPartCache.duringBake(() -> FusionModelCache.duringBake(() -> original.call(textures)));
     }
 }

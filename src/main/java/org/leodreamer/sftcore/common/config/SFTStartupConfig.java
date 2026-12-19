@@ -10,6 +10,7 @@ public final class SFTStartupConfig {
     public static final Map<String, String> LANG;
     public static final ModConfigSpec.BooleanValue DISABLE_INFERRED_RECYCLING;
     public static final ModConfigSpec.BooleanValue ENABLE_RECHISELED_STAIRS_AND_SLABS;
+    public static final ModConfigSpec.BooleanValue SIMPLIFY_COLLISION_SHAPES;
 
     private static final String RESTART = "Requires a game restart.";
 
@@ -28,6 +29,14 @@ public final class SFTStartupConfig {
             "Register Rechiseled stairs and slabs, including variants with connected textures. " +
                 "Use the same value on the server and all clients. Disabling these blocks can remove them from " +
                 "existing worlds. " + RESTART
+        );
+        builder.gameRestart();
+        SIMPLIFY_COLLISION_SHAPES = builder.define(
+            "simplifyCollisionShapes", true, "Simplify collision and selection shapes",
+            "Speed up loading by simplifying collision and selection shapes. Placed Sophisticated Backpacks, " +
+                "Seismic Vibrators, and Logistical Sorters each use one box. Mekanism energy cubes use a full " +
+                "block and the Digital Miner uses nine boxes. " +
+                "Use the same value on the server and all clients. " + RESTART
         );
 
         SPEC = builder.build();
