@@ -1,10 +1,8 @@
 package org.leodreamer.sftcore;
 
-import org.leodreamer.sftcore.common.advancement.SFTCriteriaTriggers;
 import org.leodreamer.sftcore.common.config.SFTServerConfig;
 import org.leodreamer.sftcore.common.config.SFTStartupConfig;
 import org.leodreamer.sftcore.common.data.*;
-import org.leodreamer.sftcore.common.data.recipe.SFTRecipeCapabilities;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
 
@@ -43,10 +41,8 @@ public class SFTCore {
     }
 
     private static void registerContent(IEventBus bus) {
-        SFTRecipeCapabilities.register(bus);
         SFTDataComponents.register(bus);
         SFTRecipeConditions.register(bus);
-        SFTCriteriaTriggers.register(bus);
 
         SFTCreativeTabs.init();
         SFTCovers.init();

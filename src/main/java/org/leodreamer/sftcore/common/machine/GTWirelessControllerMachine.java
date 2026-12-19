@@ -60,27 +60,27 @@ public class GTWirelessControllerMachine extends MetaMachine implements IGridCon
     @Override
     public void onLoad() {
         super.onLoad();
-        if (getLevel() instanceof ServerLevel level) {
-            WirelessSavedData.get(level).track(this);
+        if (getLevel() instanceof ServerLevel serverLevel) {
+            WirelessSavedData.get(serverLevel).track(this);
         }
     }
 
     @Override
     public void onUnload() {
-        if (getLevel() instanceof ServerLevel level) {
-            WirelessSavedData.get(level).untrack(this);
+        if (getLevel() instanceof ServerLevel serverLevel) {
+            WirelessSavedData.get(serverLevel).untrack(this);
         }
         super.onUnload();
     }
 
     public void select(Player player, @Nullable UUID id) {
         if (
-            !(getLevel() instanceof ServerLevel level) || !WirelessSavedData.mayConfigure(this, player) ||
+            !(getLevel() instanceof ServerLevel serverLevel) || !WirelessSavedData.mayConfigure(this, player) ||
                 Objects.equals(networkId, id)
         ) {
             return;
         }
-        var data = WirelessSavedData.get(level);
+        var data = WirelessSavedData.get(serverLevel);
         if (id != null && !data.owns(id, this)) {
             return;
         }
@@ -94,13 +94,13 @@ public class GTWirelessControllerMachine extends MetaMachine implements IGridCon
     public void rename(Player player, @Nullable UUID expected, String name) {
         var trimmed = name.strip();
         if (
-            !(getLevel() instanceof ServerLevel level) || !WirelessSavedData.mayConfigure(this, player) ||
+            !(getLevel() instanceof ServerLevel serverLevel) || !WirelessSavedData.mayConfigure(this, player) ||
                 !Objects.equals(expected, networkId) || trimmed.isEmpty() || trimmed.length() > NAME_LIMIT ||
                 trimmed.indexOf('§') >= 0 || trimmed.codePoints().anyMatch(Character::isISOControl)
         ) {
             return;
         }
-        var id = WirelessSavedData.get(level).name(player, networkId, trimmed);
+        var id = WirelessSavedData.get(serverLevel).name(player, networkId, trimmed);
         if (id != null) {
             select(player, id);
         }

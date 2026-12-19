@@ -1,11 +1,11 @@
 {
   "parent": "sftcore:primitive_blast_furnace",
   "criteria": {
-    "has_gtceu_steel_ingot": {
+    "has_mekanism_ingot_steel": {
       "conditions": {
         "items": [
           {
-            "items": "gtceu:steel_ingot"
+            "items": "mekanism:ingot_steel"
           }
         ]
       },
@@ -20,7 +20,7 @@
     "frame": "goal",
     "icon": {
       "count": 1,
-      "id": "gtceu:steel_ingot"
+      "id": "mekanism:ingot_steel"
     },
     "title": {
       "translate": "advancements.sftcore.steel.title"
@@ -28,7 +28,7 @@
   },
   "requirements": [
     [
-      "has_gtceu_steel_ingot"
+      "has_mekanism_ingot_steel"
     ]
   ],
   "sends_telemetry_event": true

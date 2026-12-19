@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "sftcore:block/me_quest_detector"
+    },
+    "lit=true": {
+      "model": "sftcore:block/me_quest_detector_on"
+    }
+  }
+}

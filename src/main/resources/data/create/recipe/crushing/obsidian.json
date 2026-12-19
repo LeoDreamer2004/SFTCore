@@ -1,0 +1,11 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    { "item": "minecraft:obsidian" }
+  ],
+  "processing_time": 500,
+  "results": [
+    { "id": "mekanism:dust_obsidian" },
+    { "chance": 0.75, "id": "minecraft:obsidian" }
+  ]
+}

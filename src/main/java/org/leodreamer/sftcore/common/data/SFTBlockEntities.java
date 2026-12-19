@@ -1,7 +1,9 @@
 package org.leodreamer.sftcore.common.data;
 
+import org.leodreamer.sftcore.integration.ftbquests.QuestDetectorBlockEntity;
 import org.leodreamer.sftcore.integration.mek.PrismaticPipe;
 
+import appeng.api.AECapabilities;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import mekanism.client.render.transmitter.RenderMechanicalPipe;
 import mekanism.common.tile.transmitter.TileEntityMechanicalPipe;
@@ -9,6 +11,17 @@ import mekanism.common.tile.transmitter.TileEntityMechanicalPipe;
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 
 public final class SFTBlockEntities {
+
+    public static final BlockEntityEntry<QuestDetectorBlockEntity> ME_QUEST_DETECTOR = REGISTRATE
+        .blockEntity(SFTBlocks.ME_QUEST_DETECTOR.getId().getPath(), QuestDetectorBlockEntity::new)
+        .validBlock(SFTBlocks.ME_QUEST_DETECTOR)
+        .registerCapability(
+            event -> event.registerBlockEntity(
+                AECapabilities.IN_WORLD_GRID_NODE_HOST, SFTBlockEntities.ME_QUEST_DETECTOR.get(),
+                (detector, side) -> detector
+            )
+        )
+        .register();
 
     public static final BlockEntityEntry<TileEntityMechanicalPipe> PRISMATIC_MECHANICAL_PIPE = REGISTRATE
         .<TileEntityMechanicalPipe>blockEntity(

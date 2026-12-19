@@ -164,7 +164,7 @@ public final class CustomGTRecipes {
 
         ASSEMBLER_RECIPES
             .recipeBuilder(SFTCore.id("configurable_sterile_maintenance_hatch"))
-            .inputItems(SFTPartMachines.CONFIGURABLE_AUTO_MAINTENANCE_HATCH)
+            .inputItems(SFTPartMachines.CONFIGURABLE_CLEANING_MAINTENANCE_HATCH)
             .inputItems(FIELD_GENERATOR_ZPM, 2)
             .inputItems(STEM_CELLS, 64)
             .inputItems(GTBlocks.FILTER_CASING_STERILE, 2)

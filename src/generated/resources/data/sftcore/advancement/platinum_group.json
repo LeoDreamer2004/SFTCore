@@ -11,16 +11,6 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "has_gtceu_osmium_dust": {
-      "conditions": {
-        "items": [
-          {
-            "items": "gtceu:osmium_dust"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
     "has_gtceu_palladium_dust": {
       "conditions": {
         "items": [
@@ -60,6 +50,16 @@
         ]
       },
       "trigger": "minecraft:inventory_changed"
+    },
+    "has_mekanism_dust_osmium": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mekanism:dust_osmium"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "display": {
@@ -92,7 +92,7 @@
       "has_gtceu_iridium_dust"
     ],
     [
-      "has_gtceu_osmium_dust"
+      "has_mekanism_dust_osmium"
     ]
   ],
   "sends_telemetry_event": true

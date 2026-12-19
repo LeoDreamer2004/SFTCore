@@ -1,0 +1,12 @@
+{
+  "type": "extendedae:circuit_cutter",
+  "input": {
+    "ingredient": {
+      "item": "extendedae:silicon_block"
+    }
+  },
+  "output": {
+    "count": 9,
+    "id": "ae2:printed_silicon"
+  }
+}

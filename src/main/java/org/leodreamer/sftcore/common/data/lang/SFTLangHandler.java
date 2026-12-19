@@ -4,6 +4,9 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.advancement.SFTAdvancementBuilder;
+import org.leodreamer.sftcore.common.config.SFTClientConfig;
+import org.leodreamer.sftcore.common.config.SFTServerConfig;
+import org.leodreamer.sftcore.common.config.SFTStartupConfig;
 import org.leodreamer.sftcore.integration.ponder.SFTPonderPlugin;
 import org.leodreamer.sftcore.util.ReflectUtils;
 
@@ -21,13 +24,12 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class SFTLangHandler extends LangHandler {
 
     public static void init(RegistrateLangProvider provider) {
-        for (var entry : SFTTooltipsBuilder.LANG.entrySet()) {
-            provider.add(entry.getKey(), entry.getValue());
-        }
+        SFTClientConfig.LANG.forEach(provider::add);
+        SFTServerConfig.LANG.forEach(provider::add);
+        SFTStartupConfig.LANG.forEach(provider::add);
 
-        for (var entry : SFTAdvancementBuilder.LANG.entrySet()) {
-            provider.add(entry.getKey(), entry.getValue());
-        }
+        SFTTooltipsBuilder.LANG.forEach(provider::add);
+        SFTAdvancementBuilder.LANG.forEach(provider::add);
 
         for (var clazz : ReflectUtils.getClassesWithAnnotation(DataGenScanned.class)) {
             var languageFields = ReflectUtils

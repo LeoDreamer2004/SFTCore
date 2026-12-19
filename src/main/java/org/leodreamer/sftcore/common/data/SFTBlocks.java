@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.data;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.block.VoidPortalBlock;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
+import org.leodreamer.sftcore.integration.ftbquests.QuestDetectorBlock;
 import org.leodreamer.sftcore.integration.mek.PrismaticPipe;
 
 import com.gregtechceu.gtceu.common.data.models.GTModels;
@@ -20,6 +21,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.util.entry.BlockEntry;
@@ -40,6 +42,28 @@ import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public final class SFTBlocks {
+
+    public static final BlockEntry<QuestDetectorBlock> ME_QUEST_DETECTOR = REGISTRATE
+        .block("me_quest_detector", QuestDetectorBlock::new)
+        .initialProperties(() -> Blocks.IRON_BLOCK)
+        .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+        .blockstate((ctx, provider) -> {
+            var name = ctx.getName();
+            var texture = SFTCore.id("block/me_quests_detector");
+            var models = provider.models();
+            var off = models.cubeBottomTop(name, texture.withSuffix("_side"), texture.withSuffix("_bottom"), texture);
+            var on = models.cubeBottomTop(
+                name + "_on", texture.withSuffix("_on_side"), texture.withSuffix("_on_bottom"),
+                texture.withSuffix("_on_top")
+            );
+            provider.getVariantBuilder(ctx.getEntry())
+                .partialState().with(BlockStateProperties.LIT, false).modelForState().modelFile(off).addModel()
+                .partialState().with(BlockStateProperties.LIT, true).modelForState().modelFile(on).addModel();
+        })
+        .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH, Tags.Blocks.RELOCATION_NOT_SUPPORTED)
+        .item(createTooltipBlockItem(QuestDetectorBlock.tooltips()))
+        .build()
+        .register();
 
     public static final BlockEntry<VoidPortalBlock> VOID_PORTAL = REGISTRATE
         .block("void_portal", VoidPortalBlock::new)

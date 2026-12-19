@@ -279,15 +279,16 @@ public final class WirelessMEPanel {
                 var font = Minecraft.getInstance().font;
                 var graphics = context.getGraphics();
                 var label = label(current, entry);
-                var color = current.wired ? 0xFF435573 : current.conflict() ? 0xFFAE2035 :
-                    entry == null || !current.online ? 0xFF535866 : 0xFF176858;
+                var color = theme.getTextColor();
                 for (int i = 0; i < 3; i++) {
                     graphics.fill(x + 4 + i * 3, y + 8 - i * 2, x + 6 + i * 3, y + 10, color);
                     if (current.editable && !current.wired) {
                         graphics.fill(x + width - 10 + i, y + 6 + i, x + width - 5 - i, y + 7 + i, color);
                     }
                 }
-                graphics.drawString(font, font.plainSubstrByWidth(label, width - 28), x + 15, y + 3, color, false);
+                graphics.drawString(
+                    font, font.plainSubstrByWidth(label, width - 28), x + 15, y + 3, color, theme.isTextShadow()
+                );
             });
             tooltipAutoUpdate(true).tooltipDynamic(t -> {
                 var current = view.getValue();
@@ -370,9 +371,12 @@ public final class WirelessMEPanel {
                                 case CONFLICT -> 0xFFB32538;
                             };
                             graphics.fill(x + 4, y + 6, x + 8, y + 10, color);
+                            if (entry.id.equals(current.selected)) {
+                                graphics.renderOutline(x + 2, y + 4, 8, 8, theme.getTextColor());
+                            }
                             graphics.drawString(
                                 font, font.plainSubstrByWidth(entry.name, w - 15), x + 11, y + 4,
-                                entry.id.equals(current.selected) ? color : 0xFF383D4C, false
+                                theme.getTextColor(), theme.isTextShadow()
                             );
                         })
                         .tooltipDynamic(t -> {

@@ -62,5 +62,6 @@ public class SFTJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeUnavailable() {
         runtime = null;
+        DeferredTooltipSearch.clear();
     }
 }

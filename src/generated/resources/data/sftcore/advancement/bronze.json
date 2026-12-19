@@ -1,11 +1,11 @@
 {
   "parent": "sftcore:root",
   "criteria": {
-    "has_gtceu_bronze_ingot": {
+    "has_mekanism_ingot_bronze": {
       "conditions": {
         "items": [
           {
-            "items": "gtceu:bronze_ingot"
+            "items": "mekanism:ingot_bronze"
           }
         ]
       },
@@ -20,7 +20,7 @@
     "frame": "goal",
     "icon": {
       "count": 1,
-      "id": "gtceu:bronze_ingot"
+      "id": "mekanism:ingot_bronze"
     },
     "title": {
       "translate": "advancements.sftcore.bronze.title"
@@ -28,7 +28,7 @@
   },
   "requirements": [
     [
-      "has_gtceu_bronze_ingot"
+      "has_mekanism_ingot_bronze"
     ]
   ],
   "sends_telemetry_event": true

@@ -8,7 +8,6 @@ import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
@@ -25,7 +24,6 @@ import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
-import net.minecraft.core.Holder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,7 +37,6 @@ import mekanism.common.registries.MekanismItems;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -56,7 +53,6 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.*;
 public final class CommonGTRecipes {
 
     public static void init(RecipeOutput provider) {
-        integrateMaterialsRecipes(provider);
         transitionStageRecipes(provider);
         desulfurizeRecipes(provider);
         oilDrillingRigRecipes(provider);
@@ -70,26 +66,6 @@ public final class CommonGTRecipes {
         wirelessHatchRecipes(provider);
         wirelessLaserHatchRecipes(provider);
         wirelessComputationRecipes(provider);
-    }
-
-    private static void integrateMaterialsRecipes(RecipeOutput provider) {
-        var transferMaterialsIngot = new MaterialRegistryEntry[] { Brass, Bronze, Steel, Uranium238, Osmium, Tin,
-            Lead };
-        for (var material : transferMaterialsIngot) {
-            materialTransfer(provider, ingot, material);
-        }
-        var transferMaterialsDust = new MaterialRegistryEntry[] { Bronze, Steel, Uranium238, Osmium, Tin, Lead, Salt,
-            Lithium };
-        for (var material : transferMaterialsDust) {
-            materialTransfer(provider, dust, material);
-        }
-    }
-
-    private static void materialTransfer(RecipeOutput provider, Holder<TagPrefix> tag, MaterialRegistryEntry material) {
-        VanillaRecipeHelper.addShapelessRecipe(
-            provider, SFTCore.id("material_transfer_" + material.getName() + "_" + tag.value().name),
-            ChemicalHelper.get(tag, material), Objects.requireNonNull(ChemicalHelper.getTag(tag, material))
-        );
     }
 
     private static void transitionStageRecipes(RecipeOutput provider) {
@@ -255,7 +231,7 @@ public final class CommonGTRecipes {
 
         greenhouse(provider, "sugar_cane", SUGAR_CANE, false, SUGAR_CANE, 24);
 
-        greenhouse(provider, "sugar_cane", SUGAR_CANE, true, SUGAR_CANE, 48);
+        greenhouse(provider, "sugar_cane_boost", SUGAR_CANE, true, SUGAR_CANE, 48);
 
         greenhouse(provider, "kelp", KELP, false, KELP, 24);
 

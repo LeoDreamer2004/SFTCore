@@ -9,6 +9,9 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 
+import appeng.core.definitions.AEItems;
+import dev.ftb.mods.ftbquests.registry.ModItems;
+
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.frameGt;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.plateDouble;
@@ -17,11 +20,20 @@ import static com.gregtechceu.gtceu.common.data.GTItems.ROBOT_ARM_MV;
 import static com.gregtechceu.gtceu.common.data.GTMachines.HULL;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.Aluminium;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLER_RECIPES;
+import static org.leodreamer.sftcore.common.data.SFTBlocks.ME_QUEST_DETECTOR;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.MULTI_FUNCTIONAL_CASING;
 
 public final class BlockRecipes {
 
     public static void init(RecipeOutput provider) {
+        SFTVanillaRecipeHelper.addShapedRecipe(ME_QUEST_DETECTOR.getId().getPath())
+            .pattern("IFI", "FBF", "IFI")
+            .arg('I', Items.IRON_INGOT)
+            .arg('F', AEItems.FLUIX_CRYSTAL.asItem())
+            .arg('B', ModItems.BOOK.get())
+            .output(ME_QUEST_DETECTOR.asStack())
+            .save(provider);
+
         SFTVanillaRecipeHelper.addShapedRecipe("multi_functional_casing_crafting")
             .pattern("BhB", "BAB", "BCB")
             .arg('A', new MaterialEntry(frameGt, Aluminium))

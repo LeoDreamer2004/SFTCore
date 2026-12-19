@@ -1,7 +1,9 @@
 package org.leodreamer.sftcore.mixin.advancedae;
 
 import org.leodreamer.sftcore.common.data.SFTItems;
+import org.leodreamer.sftcore.integration.ftbquests.CraftingReceipts;
 
+import appeng.api.config.Actionable;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
@@ -14,6 +16,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = AdvCraftingCPULogic.class, remap = false)
 public abstract class AdvCraftingCpuLogicMixin {
@@ -30,7 +33,25 @@ public abstract class AdvCraftingCpuLogicMixin {
     public abstract long getWaitingFor(AEKey template);
 
     @Shadow
+    public abstract long getStored(AEKey template);
+
+    @Shadow
     protected abstract void finishJob(boolean success);
+
+    @Inject(
+        method = "insert",
+        at = @At(
+            value = "INVOKE",
+            target = "Lappeng/crafting/inv/ListCraftingInventory;insert(Lappeng/api/stacks/AEKey;JLappeng/api/config/Actionable;)V",
+            shift = At.Shift.AFTER
+        )
+    )
+    private void sftcore$onIntermediate(AEKey key, long amount, Actionable mode, CallbackInfoReturnable<Long> cir) {
+        var receipts = CraftingReceipts.find(cpu.getGrid());
+        if (receipts != null) {
+            receipts.record(key, getStored(key));
+        }
+    }
 
     @Inject(
         method = "tickCraftingLogic",

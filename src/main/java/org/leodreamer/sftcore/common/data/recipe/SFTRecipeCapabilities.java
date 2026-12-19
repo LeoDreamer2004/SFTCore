@@ -4,20 +4,22 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
 import org.leodreamer.sftcore.api.recipe.capability.StressRecipeCapability;
 
-import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
-public class SFTRecipeCapabilities {
+@EventBusSubscriber(modid = SFTCore.MOD_ID)
+public final class SFTRecipeCapabilities {
 
-    private static final DeferredRegister<RecipeCapability<?>> CAPABILITIES = DeferredRegister
-        .create(GTRegistries.Keys.RECIPE_CAPABILITY, SFTCore.MOD_ID);
+    private SFTRecipeCapabilities() {}
 
-    public static void register(IEventBus bus) {
-        CAPABILITIES.register("stress", () -> StressRecipeCapability.CAP);
-        CAPABILITIES.register("chemical", () -> ChemicalRecipeCapability.CAP);
-        CAPABILITIES.register(bus);
+    @SubscribeEvent
+    public static void register(RegisterEvent event) {
+        event.register(GTRegistries.Keys.RECIPE_CAPABILITY, helper -> {
+            helper.register(SFTCore.id("stress"), StressRecipeCapability.CAP);
+            helper.register(SFTCore.id("chemical"), ChemicalRecipeCapability.CAP);
+        });
     }
 }

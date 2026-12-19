@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.common.advancement;
 
+import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.advancement.trigger.*;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -13,9 +14,11 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPart
 
 import net.minecraft.core.registries.Registries;
 
-import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
+@EventBusSubscriber(modid = SFTCore.MOD_ID)
 public final class SFTCriteriaTriggers {
 
     // spotless:off
@@ -47,8 +50,9 @@ public final class SFTCriteriaTriggers {
 
     private SFTCriteriaTriggers() {}
 
-    public static void register(IEventBus bus) {
-        bus.addListener((RegisterEvent event) -> event.register(Registries.TRIGGER_TYPE, helper -> {
+    @SubscribeEvent
+    public static void register(RegisterEvent event) {
+        event.register(Registries.TRIGGER_TYPE, helper -> {
             helper.register(FormedGTMultiblockTrigger.ID, FORMED_GT_MULTIBLOCK);
             helper.register(SHARED_MULTIBLOCK_PART.getId(), SHARED_MULTIBLOCK_PART);
             helper.register(RecipeExecutedTrigger.ID, RECIPE_EXECUTED);
@@ -61,6 +65,6 @@ public final class SFTCriteriaTriggers {
             helper.register(OXYGEN_BOOSTED_COMBUSTION.getId(), OXYGEN_BOOSTED_COMBUSTION);
             helper.register(CENTRAL_MONITOR_MODULE_INSTALLED.getId(), CENTRAL_MONITOR_MODULE_INSTALLED);
             helper.register(LARGE_TURBINE_FULL_SPEED.getId(), LARGE_TURBINE_FULL_SPEED);
-        }));
+        });
     }
 }

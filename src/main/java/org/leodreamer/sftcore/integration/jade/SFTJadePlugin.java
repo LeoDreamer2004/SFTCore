@@ -5,6 +5,7 @@ import org.leodreamer.sftcore.common.machine.multiblock.part.TeamCWUHatchPartMac
 import org.leodreamer.sftcore.common.machine.multiblock.part.WildcardMEPatternBufferPartMachine;
 import org.leodreamer.sftcore.integration.jade.provider.ChemicalRecipeOutputProvider;
 import org.leodreamer.sftcore.integration.jade.provider.ConfigurableMaintenanceHatchProvider;
+import org.leodreamer.sftcore.integration.jade.provider.MultiblockErrorProvider;
 import org.leodreamer.sftcore.integration.jade.provider.PatternContainerProvider;
 import org.leodreamer.sftcore.integration.jade.provider.WirelessCWUProvider;
 import org.leodreamer.sftcore.integration.jade.provider.WirelessEnergyProvider;
@@ -12,6 +13,7 @@ import org.leodreamer.sftcore.integration.jade.provider.WirelessOpticalComputati
 
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine;
 
@@ -27,6 +29,7 @@ public class SFTJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
+        registration.registerBlockDataProvider(MultiblockErrorProvider.INSTANCE, MultiblockControllerMachine.class);
         // Energy covers may be attached to any GTM machine.
         registration.registerBlockDataProvider(WirelessEnergyProvider.INSTANCE, MetaMachine.class);
         registration.registerBlockDataProvider(WirelessCWUProvider.INSTANCE, TeamCWUHatchPartMachine.class);
@@ -46,6 +49,7 @@ public class SFTJadePlugin implements IWailaPlugin {
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
+        registration.registerBlockComponent(MultiblockErrorProvider.INSTANCE, MetaMachineBlock.class);
         registration.registerBlockComponent(WirelessEnergyProvider.INSTANCE, MetaMachineBlock.class);
         registration.registerBlockComponent(WirelessCWUProvider.INSTANCE, MetaMachineBlock.class);
         registration.registerBlockComponent(WirelessOpticalComputationHatchProvider.INSTANCE, MetaMachineBlock.class);

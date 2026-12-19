@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "sftcore:block/me_quests_detector_bottom",
+    "side": "sftcore:block/me_quests_detector_side",
+    "top": "sftcore:block/me_quests_detector"
+  }
+}

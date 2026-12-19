@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.mixin.gregtech.recipe;
 
+import org.leodreamer.sftcore.common.config.SFTStartupConfig;
+
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 import com.gregtechceu.gtceu.common.recipe.condition.ResearchCondition;
@@ -79,7 +81,8 @@ public abstract class GTRecipeBuilderMixin {
         if (removePreviousMatInfo) {
             removeExistingMaterialInfo();
         }
-        if (itemMaterialInfo || fluidMaterialInfo) {
+        // This is where GTM records both resolved materials and pending inputs for nested recipes.
+        if ((itemMaterialInfo || fluidMaterialInfo) && !SFTStartupConfig.DISABLE_INFERRED_RECYCLING.getAsBoolean()) {
             addOutputMaterialInfo();
         }
         tempItemStacks = null;
