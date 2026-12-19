@@ -1,15 +1,17 @@
 package org.leodreamer.sftcore.common.data.recipe.misc;
 
-import appeng.core.definitions.AEItems;
-import com.simibubi.create.AllItems;
-import mekanism.common.registries.MekanismItems;
-import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
+
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+
+import appeng.core.definitions.AEItems;
+import com.simibubi.create.AllItems;
+import mekanism.common.registries.MekanismItems;
 
 import static com.gregtechceu.gtceu.api.GTValues.LV;
 import static com.gregtechceu.gtceu.api.GTValues.VA;

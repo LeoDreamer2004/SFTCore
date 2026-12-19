@@ -1,13 +1,13 @@
 package org.leodreamer.sftcore.common.config;
 
-import lombok.Getter;
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 
+import lombok.Getter;
 import net.neoforged.neoforge.common.ModConfigSpec;
-import org.leodreamer.sftcore.api.annotation.DataGenScanned;
-import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

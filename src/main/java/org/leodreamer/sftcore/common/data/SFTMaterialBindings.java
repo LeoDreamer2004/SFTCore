@@ -136,7 +136,7 @@ public final class SFTMaterialBindings {
         bindFluid(SulfuricAcid, LIQUID, MekanismFluids.SULFURIC_ACID);
         bindFluid(HydrofluoricAcid, LIQUID, MekanismFluids.HYDROFLUORIC_ACID);
         bindFluid(HydrochloricAcid, LIQUID, MekanismFluids.HYDROGEN_CHLORIDE);
-        bindFluid(Oxygen, LIQUID, MekanismFluids.OXYGEN);
+        bindFluid(Oxygen, GAS, MekanismFluids.OXYGEN);
         bindFluid(Hydrogen, GAS, MekanismFluids.HYDROGEN);
         bindFluid(Chlorine, GAS, MekanismFluids.CHLORINE);
         bindFluid(SulfurDioxide, GAS, MekanismFluids.SULFUR_DIOXIDE);
