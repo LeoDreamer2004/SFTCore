@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.common.machine.multiblock;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
 import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
-import org.leodreamer.sftcore.api.recipe.capability.StressRecipeCapability;
 import org.leodreamer.sftcore.common.item.cepattern.CEPatternData;
 import org.leodreamer.sftcore.common.machine.multiblock.part.MechanicalPatternHatchPartMachine;
 
@@ -39,8 +38,7 @@ public class MechanicalBoxMachine extends WorkableKineticMultiblockMachine {
         if (modified == null) {
             return null;
         }
-        float requiredStress = (float) modified.getTickInputContents(StressRecipeCapability.CAP).stream()
-            .mapToDouble(content -> StressRecipeCapability.CAP.of(content.content())).sum();
+        float requiredStress = KineticRecipeHelper.getRequiredStress(modified);
         if (requiredStress <= 0) {
             return modified;
         }

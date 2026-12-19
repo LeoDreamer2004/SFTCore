@@ -41,15 +41,15 @@ public class ItemMaterialDataMixin {
         )
     )
     private static List<TagKey<Item>> sftcore$indexTags(
-        TagPrefix prefix, Material material, Operation<List<TagKey<Item>>> original,
+        TagPrefix prefix, Material mat, Operation<List<TagKey<Item>>> original,
         @Local(argsOnly = true) MaterialEntry entry
     ) {
         if (prefix.getClass() != TagPrefix.class) {
-            return original.call(prefix, material);
+            return original.call(prefix, mat);
         }
         // Consume the tags here so the original loop needs no intermediate stream or list.
         for (var type : ((TagPrefixAccessor) prefix).sftcore$getTags()) {
-            var tag = type.getTag(prefix, material);
+            var tag = type.getTag(prefix, mat);
             if (tag != null) {
                 ItemMaterialData.TAG_MATERIAL_ENTRY.putIfAbsent(tag, entry);
             }

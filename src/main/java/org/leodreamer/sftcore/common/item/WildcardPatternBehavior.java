@@ -9,7 +9,6 @@ import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternUIProvider;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -27,28 +26,40 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
 public class WildcardPatternBehavior implements IItemUIHolder, IAddInformation {
 
-    @RegisterLanguage("Expands GT material tags into a processing pattern for each matching material")
+    @RegisterLanguage("Generates a processing pattern for each material matching the GT tags")
     private static final String DESCRIPTION_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.description";
 
-    @RegisterLanguage("Right-click to edit inputs, outputs, and the material blacklist")
+    @Accent(SAND)
+    @RegisterLanguage("Right-click: Edit inputs, outputs and the material blacklist")
     private static final String EDIT_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.edit";
 
-    @RegisterLanguage("Use in an ME Pattern Provider or Wildcard ME Pattern Buffer")
+    @Accent(LILAC)
+    @RegisterLanguage("Insert into an ME Pattern Provider or a Wildcard ME Pattern Buffer")
     private static final String USAGE_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.usage";
 
-    @RegisterLanguage("Input: ")
+    @Accent(SKY)
+    @RegisterLanguage("Input: %s")
     private static final String INPUT_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.input";
 
-    @RegisterLanguage("Output: ")
+    @Accent(MINT)
+    @RegisterLanguage("Output: %s")
     private static final String OUTPUT_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.output";
 
+    @Accent(ROSE)
     @RegisterLanguage("Blacklisted materials: %s")
     private static final String BLACKLIST_TOOLTIP = "item.sftcore.wildcard_pattern.tooltip.blacklist";
+
+    private static final SFTTooltipsBuilder INSTRUCTIONS = SFTTooltipsBuilder.of()
+        .description(DESCRIPTION_TOOLTIP)
+        .component(EDIT_TOOLTIP)
+        .component(USAGE_TOOLTIP);
 
     @Override
     public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
@@ -74,24 +85,14 @@ public class WildcardPatternBehavior implements IItemUIHolder, IAddInformation {
     public void appendHoverText(
         ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag isAdvanced
     ) {
-        tooltipComponents.add(Component.translatable(DESCRIPTION_TOOLTIP).withStyle(ChatFormatting.GRAY));
-        tooltipComponents.add(
-            SFTTooltipsBuilder.bullet(Component.translatable(EDIT_TOOLTIP).withStyle(ChatFormatting.YELLOW))
-        );
-        tooltipComponents.add(SFTTooltipsBuilder.bullet(Component.translatable(USAGE_TOOLTIP)));
-
+        INSTRUCTIONS.addTo(tooltipComponents);
         var data = WildcardPatternLogic.on(stack).getData();
         for (var input : data.inputs()) {
-            tooltipComponents.add(
-                Component.translatable(INPUT_TOOLTIP).withStyle(ChatFormatting.AQUA).append(input.createTooltip())
-            );
+            tooltipComponents.add(Component.translatable(INPUT_TOOLTIP, input.createTooltip()));
         }
         for (var output : data.outputs()) {
-            tooltipComponents.add(
-                Component.translatable(OUTPUT_TOOLTIP).withStyle(ChatFormatting.GREEN).append(output.createTooltip())
-            );
+            tooltipComponents.add(Component.translatable(OUTPUT_TOOLTIP, output.createTooltip()));
         }
-        var blacklisted = Component.literal(Integer.toString(data.blacklist().size())).withStyle(ChatFormatting.GOLD);
-        tooltipComponents.add(Component.translatable(BLACKLIST_TOOLTIP, blacklisted).withStyle(ChatFormatting.GRAY));
+        tooltipComponents.add(Component.translatable(BLACKLIST_TOOLTIP, data.blacklist().size()));
     }
 }

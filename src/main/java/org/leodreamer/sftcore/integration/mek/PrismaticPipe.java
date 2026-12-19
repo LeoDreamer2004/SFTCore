@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 
-import mekanism.api.text.EnumColor;
 import mekanism.common.MekanismLang;
 import mekanism.common.block.attribute.AttributeTier;
 import mekanism.common.block.transmitter.BlockLargeTransmitter;
@@ -31,6 +30,8 @@ import java.util.List;
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @DataGenScanned
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -38,6 +39,14 @@ public final class PrismaticPipe extends BlockLargeTransmitter<TileEntityMechani
 
     @RegisterLanguage("Prismatic Mechanical Pipe")
     private static final String NAME = "block.sftcore.prismatic_mechanical_pipe";
+
+    @Accent(TEAL)
+    @RegisterLanguage("Transfer capacity: %s mB/t")
+    private static final String CAPACITY = "block.sftcore.prismatic_mechanical_pipe.tooltip.capacity";
+
+    @Accent(SKY)
+    @RegisterLanguage("Pump rate: %s mB/t")
+    private static final String PUMP_RATE = "block.sftcore.prismatic_mechanical_pipe.tooltip.pump_rate";
 
     public static final int RATE = 64_000_000;
 
@@ -88,8 +97,8 @@ public final class PrismaticPipe extends BlockLargeTransmitter<TileEntityMechani
         @Override
         protected void addStats(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
             String rate = TextUtils.format(RATE);
-            tooltip.add(MekanismLang.CAPACITY_MB_PER_TICK.translateColored(EnumColor.INDIGO, EnumColor.GRAY, rate));
-            tooltip.add(MekanismLang.PUMP_RATE_MB.translateColored(EnumColor.INDIGO, EnumColor.GRAY, rate));
+            tooltip.add(Component.translatable(CAPACITY, rate));
+            tooltip.add(Component.translatable(PUMP_RATE, rate));
         }
     }
 }

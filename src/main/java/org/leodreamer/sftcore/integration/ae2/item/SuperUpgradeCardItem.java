@@ -2,8 +2,9 @@ package org.leodreamer.sftcore.integration.ae2.item;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.common.data.lang.SFTItemTooltips;
+import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -24,6 +25,8 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
@@ -36,15 +39,20 @@ public class SuperUpgradeCardItem extends AEBaseItem {
         this.card = cardType;
     }
 
-    @RegisterLanguage("Can be used infinitely. Press shift and right click the ae block to install the update")
-    static final String TOOLTIP = "sftcore.item.super_upgrade_card.tooltip";
+    @Accent(SAND)
+    @RegisterLanguage("Sneak-right-click a compatible ME device: Fill available slots with acceleration cards")
+    private static final String INSTALL = "sftcore.item.super_upgrade_card.tooltip";
+
+    private static final SFTTooltipsBuilder TOOLTIPS = SFTTooltipsBuilder.of()
+        .description(SFTItemTooltips.REUSABLE_UPGRADE)
+        .component(INSTALL);
 
     @Override
     public void appendHoverText(
         ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag advancedTooltips
     ) {
         super.appendHoverText(stack, context, lines, advancedTooltips);
-        lines.add(Component.translatable(TOOLTIP).withStyle(ChatFormatting.YELLOW));
+        TOOLTIPS.addTo(lines);
     }
 
     @Override

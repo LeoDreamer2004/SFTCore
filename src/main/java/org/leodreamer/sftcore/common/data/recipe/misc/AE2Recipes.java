@@ -29,6 +29,7 @@ import appeng.core.definitions.AEItems;
 import appeng.core.definitions.AEParts;
 import appeng.core.definitions.ItemDefinition;
 import appeng.datagen.providers.tags.ConventionTags;
+import appeng.items.materials.StorageComponentItem;
 import com.glodblock.github.extendedae.common.EAESingletons;
 import com.simibubi.create.AllBlocks;
 import gripe._90.megacells.definition.MEGABlocks;
@@ -41,6 +42,7 @@ import net.pedroksl.advanced_ae.common.definitions.AAEBlocks;
 import net.pedroksl.advanced_ae.common.definitions.AAEFluids;
 import net.pedroksl.advanced_ae.common.definitions.AAEItems;
 
+import java.util.List;
 import java.util.Locale;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -61,13 +63,10 @@ public final class AE2Recipes {
         machineRecipes(provider);
         mixerRecipes(provider);
         crystalReactions(provider);
+        storageComponentRecipes(provider);
 
-        MACERATOR_RECIPES.recipeBuilder(SFTCore.id("fluix_crystal_dust"))
-            .outputItems(AEItems.FLUIX_DUST.asItem())
-            .inputItems(AEItems.FLUIX_CRYSTAL.asItem())
-            .duration(10)
-            .EUt(VA[LV])
-            .save(provider);
+        macerateCrystal(provider, "fluix_crystal_dust", AEItems.FLUIX_CRYSTAL.asItem(), AEItems.FLUIX_DUST.asItem());
+        macerateCrystal(provider, "entro_crystal_dust", EAESingletons.ENTRO_CRYSTAL, EAESingletons.ENTRO_DUST);
 
         SFTVanillaRecipeHelper.addShapedRecipe("wireless_connect")
             .pattern("ABA", "CDC", "ABA")
@@ -158,7 +157,6 @@ public final class AE2Recipes {
             .inputItems(AllBlocks.LARGE_WATER_WHEEL.asItem(), 2)
             .inputItems(AEBlocks.QUANTUM_LINK.asItem(), 2)
             .inputItems(AEBlocks.QUANTUM_RING.asItem(), 16)
-            .inputItems(AEItems.QUANTUM_ENTANGLED_SINGULARITY.asItem(), 2)
             .inputItems(AEItems.CELL_COMPONENT_64K.asItem())
             .inputItems(AEItems.FLUID_CELL_HOUSING.asItem())
             .inputFluids(Glue.getFluid(4000))
@@ -219,6 +217,49 @@ public final class AE2Recipes {
             .duration(600)
             .EUt(VA[IV])
             .save(provider);
+    }
+
+    private static void storageComponentRecipes(RecipeOutput provider) {
+        // Each assembler step consumes just one component, including the handoff from AE2 to MEGA Cells.
+        var previous = AEItems.CELL_COMPONENT_1K;
+        var kiloComponents = List.of(
+            AEItems.CELL_COMPONENT_4K, AEItems.CELL_COMPONENT_16K,
+            AEItems.CELL_COMPONENT_64K, AEItems.CELL_COMPONENT_256K
+        );
+        for (var next : kiloComponents) {
+            storageComponentUpgrade(previous, next, ULV)
+                .inputItems(plate, Redstone)
+                .EUt(VA[MV])
+                .save(provider);
+            previous = next;
+        }
+
+        var megaComponents = List.of(
+            MEGAItems.CELL_COMPONENT_1M, MEGAItems.CELL_COMPONENT_4M, MEGAItems.CELL_COMPONENT_16M,
+            MEGAItems.CELL_COMPONENT_64M, MEGAItems.CELL_COMPONENT_256M
+        );
+        for (int i = 0; i < megaComponents.size(); i++) {
+            var next = megaComponents.get(i);
+            storageComponentUpgrade(previous, next, LV + i)
+                .inputItems(AEItems.ENGINEERING_PROCESSOR)
+                .EUt(VA[HV])
+                .save(provider);
+            previous = next;
+        }
+    }
+
+    private static GTRecipeBuilder storageComponentUpgrade(
+        ItemDefinition<StorageComponentItem> previous, ItemDefinition<StorageComponentItem> next, int circuitTier
+    ) {
+        return ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id(next.id().getPath()))
+            .inputItems(previous)
+            .inputItems(CustomTags.CIRCUITS_ARRAY[circuitTier], 2)
+            .inputItems(AEItems.LOGIC_PROCESSOR)
+            .inputItems(AEItems.CALCULATION_PROCESSOR)
+            .inputItems(plate, Quartzite)
+            .inputFluids(SolderingAlloy, L / 2)
+            .outputItems(next)
+            .duration(40);
     }
 
     private static void mixerRecipes(RecipeOutput provider) {
@@ -423,6 +464,15 @@ public final class AE2Recipes {
                 .EUt(GTValues.VA[tier])
                 .save(provider);
         }
+    }
+
+    private static void macerateCrystal(RecipeOutput provider, String id, Item crystal, Item powder) {
+        MACERATOR_RECIPES.recipeBuilder(SFTCore.id(id))
+            .inputItems(crystal)
+            .outputItems(powder)
+            .duration(10)
+            .EUt(VA[LV])
+            .save(provider);
     }
 
     private static void inscribe(RecipeOutput provider, String id, Item ingredient, Item processor) {

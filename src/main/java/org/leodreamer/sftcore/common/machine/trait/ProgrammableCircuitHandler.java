@@ -45,7 +45,7 @@ public final class ProgrammableCircuitHandler extends MachineTrait implements II
         if (
             !stack.is(SFTItems.VIRTUAL_ITEM_PROVIDER.get()) || !circuit.isEnabled() ||
                 !circuit.isControllerAllowsCircuits() ||
-                getMachine() instanceof SimpleTieredMachine machine && !ProgrammableCover.isInstalled(machine)
+                getMachine() instanceof SimpleTieredMachine machine && ProgrammableCover.isMissing(machine)
         ) {
             return ItemStack.EMPTY;
         }

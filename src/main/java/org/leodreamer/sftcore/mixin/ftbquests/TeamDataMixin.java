@@ -3,6 +3,8 @@ package org.leodreamer.sftcore.mixin.ftbquests;
 import org.leodreamer.sftcore.common.stage.PlayerStages;
 import org.leodreamer.sftcore.integration.ftbquests.QuestScanner;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
+
 import dev.ftb.mods.ftbquests.quest.BaseQuestFile;
 import dev.ftb.mods.ftbquests.quest.TeamData;
 import org.jetbrains.annotations.Nullable;
@@ -16,6 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Date;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 @Mixin(value = TeamData.class, remap = false)
 public abstract class TeamDataMixin implements QuestScanner.Holder {
 

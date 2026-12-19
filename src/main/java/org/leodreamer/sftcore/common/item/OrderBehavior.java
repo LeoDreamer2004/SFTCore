@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.item;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.client.renderer.ContainedItemRenderer;
+import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.ICustomDescriptionId;
@@ -10,7 +11,6 @@ import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -34,11 +34,8 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-/**
- * These codes are from <a href=
- * "https://github.com/GregTech-Odyssey/GTOCore/blob/main/src/main/java/com/gtocore/common/item/OrderItem.java">GregTech
- * Odyssey</a>
- */
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
@@ -106,14 +103,26 @@ public class OrderBehavior
     @RegisterLanguage("Order Configuration")
     static final String ORDER_CONFIG = "item.sftcore.order.config";
 
-    @RegisterLanguage("Right click to put a virtual item")
-    static final String TOOLTIP_0 = "item.sftcore.order.tooltip.0";
+    @RegisterLanguage("Request a full set of multiblock parts in one ME crafting job")
+    private static final String DESCRIPTION = "item.sftcore.order.tooltip.description";
 
-    @RegisterLanguage("Can be used as the product for AE2 automatic crafting")
-    static final String TOOLTIP_1 = "item.sftcore.order.tooltip.1";
+    @Accent(SAND)
+    @RegisterLanguage("Right-click: Choose an item to identify this order")
+    private static final String MARK = "item.sftcore.order.tooltip.0";
 
-    @RegisterLanguage("When the crafting is completed, it will automatically cancel, no need to cancel manually")
-    static final String TOOLTIP_2 = "item.sftcore.order.tooltip.2";
+    @Accent(LILAC)
+    @RegisterLanguage("In a processing pattern, use the materials as inputs and the order as the output")
+    private static final String PATTERN = "item.sftcore.order.tooltip.1";
+
+    @Accent(MINT)
+    @RegisterLanguage("The job ends when all materials are sent, with no order to return")
+    private static final String COMPLETION = "item.sftcore.order.tooltip.2";
+
+    private static final SFTTooltipsBuilder TOOLTIPS = SFTTooltipsBuilder.of()
+        .description(DESCRIPTION)
+        .component(MARK)
+        .component(PATTERN)
+        .component(COMPLETION);
 
     @Override
     public void appendHoverText(
@@ -122,9 +131,7 @@ public class OrderBehavior
         List<Component> list,
         TooltipFlag tooltipFlag
     ) {
-        list.add(Component.translatable(TOOLTIP_0));
-        list.add(Component.translatable(TOOLTIP_1));
-        list.add(Component.translatable(TOOLTIP_2).withStyle(ChatFormatting.DARK_AQUA));
+        TOOLTIPS.addTo(list);
     }
 
     public static final class Renderer extends ContainedItemRenderer {

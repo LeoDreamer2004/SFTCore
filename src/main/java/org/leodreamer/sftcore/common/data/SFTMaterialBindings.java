@@ -63,7 +63,7 @@ public final class SFTMaterialBindings {
         prefix.setIgnored(material, item);
     }
 
-    private static ItemRegistryObject<Item> processedItem(ResourceType type, PrimaryResource resource) {
+    public static ItemRegistryObject<Item> processedItem(ResourceType type, PrimaryResource resource) {
         return Objects.requireNonNull(
             MekanismItems.PROCESSED_RESOURCES.get(type, resource),
             () -> "Missing Mekanism item for " + resource + " / " + type

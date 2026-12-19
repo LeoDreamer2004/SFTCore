@@ -491,7 +491,7 @@ public enum SFTPonderGroup {
 final class GroupUtilities {
 
     static ItemLike[] tools(GTToolType... types) {
-        // GTM uses a sparse material-by-tool table. Keep the manual variant first for the index.
+        // GTM's ArrayTable includes null cells for unsupported material/tool pairs. Keep manual tools first.
         return Arrays.stream(types)
             .flatMap(type -> GTMaterialItems.TOOL_ITEMS.column(type).values().stream())
             .filter(Objects::nonNull)

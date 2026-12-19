@@ -52,10 +52,6 @@ public final class RLUtils {
         return getFluidByRL(ResourceLocation.parse(name));
     }
 
-    public static @Nullable Fluid getFluidById(String modId, String path) {
-        return getFluidByRL(ResourceLocation.fromNamespaceAndPath(modId, path));
-    }
-
     public static @Nullable Fluid getFluidByRL(ResourceLocation rl) {
         return getByRL(BuiltInRegistries.FLUID, rl);
     }

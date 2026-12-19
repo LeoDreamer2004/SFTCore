@@ -12,7 +12,7 @@ import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
-import static org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder.POINT;
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 
 public final class SFTSingleMachines {
 
@@ -20,7 +20,9 @@ public final class SFTSingleMachines {
         .machine("ore_replicator", OreReplicatorMachine::new)
         .transform(
             SFTMachineBuilders.tooltips(
-                tips -> tips.tip(POINT + "Place an §eore block §7directly above to keep the output stocked with copies")
+                tips -> tips
+                    .entry(SKY, "Place the ore block to copy directly above the machine")
+                    .entry(MINT, "The output slot automatically refills with copies of that ore")
             )
         )
         .langValue("Ore Replicator")
@@ -31,12 +33,14 @@ public final class SFTSingleMachines {
         .machine("wireless_controller", GTWirelessControllerMachine::new)
         .transform(
             SFTMachineBuilders.tooltips(
-                tips -> tips.intro(
-                    POINT + "Select your §bteam network §7on an ME part in the §esame dimension",
-                    POINT + "After moving the controller, reselect the saved network to restore its links",
-                    POINT + "§eWired connections §7take priority over wireless links",
-                    POINT + "Wireless links pause if one grid has multiple names or multiple grids share a name"
-                )
+                tips -> tips
+                    .tip("Connects ME parts to your team's network without cables")
+                    .entry(TEAL, "Select the team network on an ME part in the same dimension")
+                    .entry(SKY, "After moving the controller, reselect the saved network to reconnect")
+                    .entry(SAND, "Wired connections take priority")
+                    .entry(
+                        ROSE, "Wireless links pause if a grid has several names or grids share a name"
+                    )
             )
         )
         .langValue("Wireless Controller")
@@ -51,7 +55,7 @@ public final class SFTSingleMachines {
         .machine("wireless_cwu_monitor", holder -> new WirelessMonitorMachine(holder, true))
         .transform(
             SFTMachineBuilders.tooltips(
-                tips -> tips.tip(POINT + "Check §bavailable computation §7and usage per hatch on the team network")
+                tips -> tips.entry(TEAL, "Shows available team computation and usage by hatch")
             )
         )
         .langValue("Team Wireless Computation Monitor")
@@ -64,7 +68,7 @@ public final class SFTSingleMachines {
         .machine("wireless_energy_monitor", holder -> new WirelessMonitorMachine(holder, false))
         .transform(
             SFTMachineBuilders.tooltips(
-                tips -> tips.tip(POINT + "Check §estored energy §7and power flow on the wireless grid")
+                tips -> tips.entry(SKY, "Shows stored energy and power flow on the wireless grid")
             )
         )
         .langValue("Wireless Energy Monitor")

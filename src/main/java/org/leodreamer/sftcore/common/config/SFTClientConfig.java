@@ -14,6 +14,16 @@ public final class SFTClientConfig {
     public static final ModConfigSpec.BooleanValue MECHANICAL_PIPES;
     public static final ModConfigSpec.BooleanValue PRESSURIZED_TUBES;
     public static final ModConfigSpec.BooleanValue UNIVERSAL_CABLES;
+    public static final ModConfigSpec.BooleanValue ALLOY_TOOLTIPS;
+    public static final ModConfigSpec.EnumValue<MoleculeDisplay> MOLECULE_DISPLAY;
+    public static final ModConfigSpec.BooleanValue AROMATIC_CIRCLES;
+
+    public enum MoleculeDisplay {
+        AUTO,
+        ALWAYS,
+        SHIFT,
+        OFF
+    }
 
     static {
         var builder = new SFTConfigBuilder();
@@ -45,6 +55,26 @@ public final class SFTClientConfig {
         );
         UNIVERSAL_CABLES = builder.define(
             "universalCables", true, "Universal cables", "Use Flywheel to render energy inside universal cables."
+        );
+        builder.pop();
+
+        ALLOY_TOOLTIPS = builder.define(
+            "alloyTooltips", true, "Alloy tooltips",
+            "Use themed item and fluid tooltips with an ID and mod name footer when available."
+        );
+
+        builder.push(
+            "molecules", "Molecular structures",
+            "Show skeletal structures below GregTech chemical formulas in item and JEI fluid tooltips."
+        );
+        MOLECULE_DISPLAY = builder.defineEnum(
+            "moleculeDisplay", MoleculeDisplay.AUTO, "Show structures",
+            "AUTO requires Shift only for large structures. ALWAYS shows all structures, SHIFT requires Shift for " +
+                "every structure, and OFF hides them. The original formula stays visible."
+        );
+        AROMATIC_CIRCLES = builder.define(
+            "aromaticCircles", false, "Aromatic circles",
+            "Draw isolated benzene rings with a circle instead of alternating double bonds."
         );
         builder.pop();
 

@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.common.data.recipe.builder;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.api.recipe.RecipeTitle;
 import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
 import org.leodreamer.sftcore.api.recipe.capability.StressRecipeCapability;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
@@ -27,9 +28,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public class SFTRecipeBuilder extends GTRecipeBuilder {
 
-    public static final String INPUT_STRESS = "input_stress";
-    public static final String INPUT_RPM = "input_rpm";
-
     public SFTRecipeBuilder(ResourceLocation id, GTRecipeType recipeType) {
         super(id, recipeType);
     }
@@ -48,6 +46,12 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
 
     public static SFTRecipeBuilder of(ResourceLocation id, GTRecipeTypeEntry recipeType) {
         return of(id, recipeType.get());
+    }
+
+    /** The key is translated on the client and travels with copies of this recipe. */
+    public SFTRecipeBuilder title(RecipeTitle title) {
+        title.writeTo(data);
+        return this;
     }
 
     @Override
@@ -177,13 +181,11 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
         perTick = true;
         input(StressRecipeCapability.CAP, stress);
         perTick = lastPerTick;
-        this.data.putFloat(INPUT_STRESS, stress);
         return this;
     }
 
     public SFTRecipeBuilder inputRPM(float rpm, boolean reverse) {
         addCondition(new RPMCondition(rpm).setReverse(reverse));
-        this.data.putFloat(INPUT_RPM, rpm);
         return this;
     }
 

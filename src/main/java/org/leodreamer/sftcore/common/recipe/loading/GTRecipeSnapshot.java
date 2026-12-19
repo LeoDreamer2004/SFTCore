@@ -15,6 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import net.neoforged.neoforge.common.crafting.IntersectionIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.crafting.SingleFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -27,7 +28,7 @@ import java.util.Map;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-/** Reconstructs the subset of GTRecipeSerializer's JSON round trip with known, registry-independent semantics. */
+/** Copies supported GT recipes without resolving tags or sharing mutable state with the builder. */
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 final class GTRecipeSnapshot {
@@ -37,7 +38,7 @@ final class GTRecipeSnapshot {
     static @Nullable GTRecipe create(GTRecipe recipe) {
         if (
             recipe.getClass() != GTRecipe.class || recipe.getSerializer().getClass() != GTRecipeSerializer.class ||
-                !recipe.conditions.isEmpty() || !recipe.ingredientActions.isEmpty() || !recipe.data.isEmpty() ||
+                !recipe.conditions.isEmpty() || !recipe.ingredientActions.isEmpty() ||
                 !recipe.inputChanceLogics.isEmpty() || !recipe.outputChanceLogics.isEmpty() ||
                 !recipe.tickInputChanceLogics.isEmpty() || !recipe.tickOutputChanceLogics.isEmpty() ||
                 recipe.duration < 0
@@ -53,10 +54,13 @@ final class GTRecipeSnapshot {
             return null;
         }
 
+        // Keep the builder's NBT types. A JSON round trip can narrow numeric tags.
+        var data = recipe.data.isEmpty() ? new CompoundTag() : recipe.data.copy();
+
         // As on the codec path, GTM assigns the winning holder's ID when staging the recipe.
         return new GTRecipe(
             recipe.recipeType, inputs, outputs, tickInputs, tickOutputs,
-            Map.of(), Map.of(), Map.of(), Map.of(), List.of(), List.of(), new CompoundTag(),
+            Map.of(), Map.of(), Map.of(), Map.of(), List.of(), List.of(), data,
             recipe.duration, recipe.parallels, recipe.subtickParallels, recipe.batchParallels,
             recipe.recipeCategory, recipe.groupColor, recipe.keepSpoilingProgress
         );
@@ -111,8 +115,11 @@ final class GTRecipeSnapshot {
     private static @Nullable SizedIngredient copyItem(SizedIngredient item) {
         var ingredient = item.ingredient();
         if (ingredient.isCustom()) {
-            // GTM's circuit codec interns the configuration, but its vanilla wrapper has a per-load cache.
             var custom = ingredient.getCustomIngredient();
+            if (custom instanceof IntersectionIngredient(var children)) {
+                return copyTagIntersection(children, item.count());
+            }
+            // GTM's circuit codec interns the configuration, but its vanilla wrapper has a per-load cache.
             return custom instanceof IntCircuitIngredient circuit && circuit.getClass() == IntCircuitIngredient.class ?
                 new SizedIngredient(circuit.toVanilla(), item.count()) : null;
         }
@@ -129,5 +136,20 @@ final class GTRecipeSnapshot {
                 .of(stack.getItem(), item.count());
             default -> null;
         };
+    }
+
+    private static @Nullable SizedIngredient copyTagIntersection(List<Ingredient> children, int count) {
+        var copies = new ArrayList<Ingredient>(children.size());
+        for (var child : children) {
+            if (child.isCustom()) {
+                return null;
+            }
+            var values = child.getValues();
+            if (values.length != 1 || !(values[0] instanceof Ingredient.TagValue(var tag))) {
+                return null;
+            }
+            copies.add(Ingredient.of(tag));
+        }
+        return new SizedIngredient(new IntersectionIngredient(copies).toVanilla(), count);
     }
 }

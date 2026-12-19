@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
@@ -196,7 +197,7 @@ public record WirelessMonitorText(Statistics scope, Format format, Status status
     private Component transfer(ServerLevel level, WirelessStats.Transfer entry, boolean computation) {
         var hover = position(entry.pos()).append(" ")
             .append(Component.translatable(OWNER, TeamUtils.getName(level, entry.owner())));
-        var rate = new BigDecimal(entry.amount()).divide(BigDecimal.valueOf(20));
+        var rate = new BigDecimal(entry.amount()).divide(BigDecimal.valueOf(20), 2, RoundingMode.UNNECESSARY);
         var line = entry.machine().copy()
             .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover)))
             .append(rate.signum() > 0 ? " +" : " ").append(format.format(rate));

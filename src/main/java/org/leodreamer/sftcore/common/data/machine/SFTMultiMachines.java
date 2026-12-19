@@ -5,6 +5,7 @@ import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
 import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
 import org.leodreamer.sftcore.api.pattern.MultiblockFileReader;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
+import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.data.machine.ui.SFTMachineDisplays;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
@@ -21,7 +22,6 @@ import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblo
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
-import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.common.data.*;
 
@@ -36,9 +36,6 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.generators.common.registries.GeneratorsBlocks;
-import net.neoforged.neoforge.registries.DeferredHolder;
-
-import java.util.Arrays;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -48,7 +45,6 @@ import static com.gregtechceu.gtceu.common.data.GTBlocks.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.*;
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.MULTI_FUNCTIONAL_CASING;
-import static org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder.POINT;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers.*;
 
 @ParametersAreNonnullByDefault
@@ -64,16 +60,16 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 tips -> tips
-                    .idleStress()
                     .minimumSpeed(MechanicalMinerMachine.REQUIRED_RPM)
-                    .line(
-                        "§6● §lRequired stress§r§6: §f%s SU",
+                    .entry(
+                        TooltipEntry.PEACH, "Required stress: %s SU",
                         KineticRecipeHelper.format(MechanicalMinerMachine.REQUIRED_STRESS)
                     )
-                    .line(
-                        "§a● §lOutput§r§a: §f%1$s §7blocks of a random ore every §f%2$s s",
+                    .entry(
+                        TooltipEntry.MINT, "Mines %1$s blocks of a random ore every %2$s s",
                         MechanicalMinerMachine.ORES_PER_CYCLE, MechanicalMinerMachine.CYCLE_SECONDS
                     )
+                    .idleStress()
             )
         )
         .recipeType(SFTRecipeTypes.MECHANICAL_MINER_RECIPES)
@@ -105,7 +101,7 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 tips -> tips
-                    .tip(POINT + "Supply the recipe's speed and stress through up to §f2 §7kinetic input boxes")
+                    .entry(TooltipEntry.TEAL, "Use 1 or 2 kinetic input boxes to supply the required speed and stress")
                     .idleStress()
             )
         )
@@ -154,11 +150,11 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 tips -> tips
-                    .tip(POINT + "Combine multiple §6Create §7recipe steps into one operation")
-                    .intro(POINT + "Insert a §bCreate Encapsulation Pattern §7into the §eMechanical Pattern Hatch")
+                    .tip("Runs several Create processing steps in a single operation")
+                    .entry(TooltipEntry.LILAC, "Insert a Create Encapsulation Pattern into the Mechanical Pattern Hatch")
                     .minimumSpeed(CECompiledRecipe.REQUIRED_RPM)
-                    .line(
-                        "§6● §lRequired stress§r§6: §f%s SU §7× sum of step multipliers",
+                    .entry(
+                        TooltipEntry.PEACH, "Required stress: %s SU × sum of step multipliers",
                         KineticRecipeHelper.format(CECompiledRecipe.STRESS_PER_STEP)
                     )
                     .stressParallel()
@@ -317,11 +313,14 @@ public final class SFTMultiMachines {
     public static final MachineEntry<MultiblockMachineDefinition> COMMON_MEKANISM_PROCESS_FACTORY = REGISTRATE
         .multiblock("common_mekanism_process_factory", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.ALL)
-        .tooltips(
-            SFTTooltipsBuilder.of()
-                .parallelizable()
-                .halfPerfectOverlock()
-                .list()
+        .transform(
+            SFTMachineBuilders.tooltips(
+                tips -> tips
+                    .tip("Combines several Mekanism processes in one multiblock")
+                    .entry(TooltipEntry.LILAC, "Set the circuit number shown in JEI")
+                    .parallelizable()
+                    .halfPerfectOverlock()
+            )
         )
         .recipeType(SFTRecipeTypes.MEKANISM_PROCESSING_RECIPES)
         .recipeModifiers(PARALLEL_HATCH, OC_HALF_PERFECT, BATCH_MODE)
@@ -356,11 +355,9 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .intro(
-                        POINT + "The machine in the §econtroller slot §7sets the recipe type and voltage tier",
-                        POINT + "Use §f1 §7or §f2 §7energy hatches of the §esame tier §7as that machine",
-                        "§c● §lParallel limit§r§c: §f4 §7with §6Cupronickel§7, plus §f4 §7per higher coil tier"
-                    )
+                    .entry(TooltipEntry.LILAC, "The machine in the controller slot sets the recipe type and voltage tier")
+                    .entry(TooltipEntry.SKY, "Use 1 or 2 energy hatches of the same tier as the machine")
+                    .entry(TooltipEntry.ROSE, "Parallel limit: 4 with Cupronickel, plus 4 per higher coil tier")
                     .energyMultiplier(0.9)
                     .timeMultiplier(0.8)
                     .structureComeFrom("GregTech Leisure")
@@ -381,12 +378,7 @@ public final class SFTMultiMachines {
                     'A',
                     blocks(MULTI_FUNCTIONAL_CASING.get())
                         .setMinGlobalLimited(12)
-                        .or(
-                            autoAbilities(
-                                Arrays.stream(CommonFactoryMachine.AVAILABLE_RECIPES)
-                                    .map(DeferredHolder::value).toArray(GTRecipeType[]::new)
-                            )
-                        )
+                        .or(autoAbilities(definition.getRecipeTypes()))
                         .or(abilities(PartAbility.MAINTENANCE).setExactLimit(1))
                 )
                 .build()
@@ -438,11 +430,7 @@ public final class SFTMultiMachines {
     public static final MachineEntry<MultiblockMachineDefinition> HURRY_UP = REGISTRATE
         .multiblock("hurry_up", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.ALL)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                tips -> tips.tip(POINT + "Craft §etime acceleration §7items, including the §bTime Bottle")
-            )
-        )
+        .transform(SFTMachineBuilders.tooltips(tips -> tips.tip("Craft Time Bottles and other acceleration items")))
         .recipeType(SFTRecipeTypes.HURRY_UP_RECIPES)
         .recipeModifiers(OC_NON_PERFECT)
         .appearanceBlock(TREATED_WOOD_PLANK)
@@ -544,7 +532,7 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .tip("Oh, It's not so environmental friendly...")
+                    .tip("Well, this isn't exactly eco-friendly...")
                     .parallelizable()
             )
         )
@@ -614,7 +602,7 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .tip("Expert in producing semiconductor")
+                    .tip("A specialist in semiconductor production")
                     .parallelizable()
                     .ebf()
             )
@@ -659,8 +647,9 @@ public final class SFTMultiMachines {
                 builder -> builder
                     .parallelizable()
                     .availableTypes(GTRecipeTypes.CRACKING_RECIPES)
-                    .intro(
-                        POINT + "Each coil tier above §6Cupronickel §7cuts base power and duration by §f10%%"
+                    .entry(
+                        TooltipEntry.CORAL,
+                        "Coil discount: Each tier above Cupronickel cuts base power and duration by 10%%"
                     )
                     .gcymReduce()
                     .halfPerfectOverlock()

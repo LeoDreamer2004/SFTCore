@@ -36,7 +36,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class CreativeInputHatchPartMachine extends TieredIOPartMachine
     implements IDistinctPart, IPaintable, IMuiMachine {
 
-    private static final int SLOT_COUNT = 9;
+    public static final int SLOT_COUNT = 9;
 
     @SaveField
     public final NotifiableFluidTank tank;

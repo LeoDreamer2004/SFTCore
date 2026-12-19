@@ -190,7 +190,7 @@ public final class AdvTerminalMultiblockBuilder {
             return false;
         }
         return materials.useItem(item, stack -> {
-            if (level.getBlockState(pos) != current || (!current.isAir() && !canRemove(player, pos, current))) {
+            if (level.getBlockState(pos) != current || (!current.isAir() && removalBlocked(player, pos, current))) {
                 return false;
             }
             var drops = drops(player, pos, current);
@@ -219,7 +219,8 @@ public final class AdvTerminalMultiblockBuilder {
             }
             var state = level.getBlockState(pos);
             if (
-                state.isAir() || !selector.matches(cell.predicate(), state.getBlock()) || !canRemove(player, pos, state)
+                state.isAir() || !selector.matches(cell.predicate(), state.getBlock()) ||
+                    removalBlocked(player, pos, state)
             ) {
                 continue;
             }
@@ -238,11 +239,12 @@ public final class AdvTerminalMultiblockBuilder {
         }
     }
 
-    private boolean canRemove(ServerPlayer player, BlockPos pos, BlockState state) {
-        return state.getDestroySpeed(level, pos) >= 0 &&
-            !CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player, pos, state)
-                .isCanceled() &&
-            level.getBlockState(pos) == state;
+    private boolean removalBlocked(ServerPlayer player, BlockPos pos, BlockState state) {
+        boolean breakable = state.getDestroySpeed(level, pos) >= 0;
+        return !breakable ||
+            CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player, pos, state)
+                .isCanceled() ||
+            level.getBlockState(pos) != state;
     }
 
     private List<ItemStack> drops(ServerPlayer player, BlockPos pos, BlockState state) {

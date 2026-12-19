@@ -132,11 +132,7 @@ public class FissionReactorBuilder implements ISimpleRelativePosition, ICubeShap
         int maxFuelHeight = dimensions.height() - 3;
 
         for (int x = 1; x < dimensions.width() - 1; x++) {
-            for (int z = 1; z < dimensions.depth() - 1; z++) {
-                if (!isFuelColumnPosition(x, z)) {
-                    continue;
-                }
-
+            for (int z = firstFuelZ(x); z < dimensions.depth() - 1; z += 2) {
                 if (fuelLeft <= 0 || rodsLeft <= 0) {
                     return;
                 }
@@ -170,8 +166,9 @@ public class FissionReactorBuilder implements ISimpleRelativePosition, ICubeShap
         }
     }
 
-    private boolean isFuelColumnPosition(int x, int z) {
-        return ((x + z) & 1) == 0;
+    // Alternate columns to leave a coolant gap between adjacent fuel assemblies.
+    private static int firstFuelZ(int x) {
+        return (x & 1) == 0 ? 2 : 1;
     }
 
     private boolean canPlaceOrKeepColumn(
@@ -202,11 +199,7 @@ public class FissionReactorBuilder implements ISimpleRelativePosition, ICubeShap
         int maxFuelHeight = dimensions.height() - 3;
 
         for (int x = 1; x < dimensions.width() - 1; x++) {
-            for (int z = 1; z < dimensions.depth() - 1; z++) {
-                if (!isFuelColumnPosition(x, z)) {
-                    continue;
-                }
-
+            for (int z = firstFuelZ(x); z < dimensions.depth() - 1; z += 2) {
                 for (int y = 1; y <= maxFuelHeight; y++) {
                     result.put(
                         new BlockPos(x, y, z),

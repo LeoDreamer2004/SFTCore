@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.common.data.recipe.misc;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.data.SFTMaterialBindings;
 import org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
@@ -14,6 +15,8 @@ import com.simibubi.create.AllItems;
 import mekanism.common.registries.MekanismChemicals;
 import mekanism.common.registries.MekanismFluids;
 import mekanism.common.registries.MekanismItems;
+import mekanism.common.resource.PrimaryResource;
+import mekanism.common.resource.ResourceType;
 import mekanism.common.tags.MekanismTags;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import mekanism.generators.common.registries.GeneratorsChemicals;
@@ -269,7 +272,7 @@ public final class MekanismRecipes {
             .recipeBuilder(SFTCore.id("uranium_hexafluoride"))
             .outputFluids(MekanismFluids.URANIUM_HEXAFLUORIDE.asStack(2000))
             .inputItems(MekanismItems.FLUORITE_GEM)
-            .inputItems(ingot, Uranium238, 2)
+            .inputItems(SFTMaterialBindings.processedItem(ResourceType.INGOT, PrimaryResource.URANIUM), 2)
             .inputFluids(Oxygen.getFluid(200))
             .inputFluids(SulfuricAcid.getFluid(100))
             .duration(300)

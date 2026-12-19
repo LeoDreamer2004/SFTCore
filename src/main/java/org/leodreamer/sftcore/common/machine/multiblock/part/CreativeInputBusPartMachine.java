@@ -42,6 +42,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class CreativeInputBusPartMachine extends TieredIOPartMachine implements IDistinctPart, IPaintable, IMuiMachine {
 
     private static final int GRID_SIZE = 5;
+    public static final int SLOT_COUNT = GRID_SIZE * GRID_SIZE;
 
     @Getter
     @SaveField
@@ -71,7 +72,7 @@ public class CreativeInputBusPartMachine extends TieredIOPartMachine implements 
     }
 
     protected int getInventorySize() {
-        return GRID_SIZE * GRID_SIZE;
+        return SLOT_COUNT;
     }
 
     @Override

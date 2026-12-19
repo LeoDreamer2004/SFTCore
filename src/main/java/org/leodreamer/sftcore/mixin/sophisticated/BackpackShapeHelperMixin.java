@@ -28,9 +28,9 @@ public abstract class BackpackShapeHelperMixin {
             target = "Lnet/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackShapeHelper;or(Ljava/util/stream/Stream;)Lnet/minecraft/world/phys/shapes/VoxelShape;"
         )
     )
-    private static VoxelShape sftcore$combineParts(Stream<VoxelShape> parts, Operation<VoxelShape> original) {
+    private static VoxelShape sftcore$combineParts(Stream<VoxelShape> shapes, Operation<VoxelShape> original) {
         return SFTStartupConfig.SIMPLIFY_COLLISION_SHAPES.getAsBoolean() ?
-            sftcore$bounds(parts) : original.call(parts);
+            sftcore$bounds(shapes) : original.call(shapes);
     }
 
     @WrapOperation(

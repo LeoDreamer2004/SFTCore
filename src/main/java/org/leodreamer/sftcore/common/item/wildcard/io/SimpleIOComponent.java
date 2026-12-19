@@ -93,8 +93,8 @@ public final class SimpleIOComponent extends WildcardIOComponent {
         if (stack == null) {
             return Component.translatable(EMPTY_TOOLTIP).withStyle(ChatFormatting.GRAY);
         }
-        return stack.what().getDisplayName().copy().withStyle(ChatFormatting.YELLOW)
-            .append(Component.literal(" x " + stack.amount()).withStyle(ChatFormatting.GRAY));
+        return stack.what().getDisplayName().copy()
+            .append(" × " + stack.amount());
     }
 
     @Override

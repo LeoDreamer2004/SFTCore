@@ -33,8 +33,8 @@ public final class ModifiedBySFTTooltip {
                     SFTTooltipsBuilder.MODIFIED_BY_SFT.equals(text.getKey())
             ) {
                 float hue = Math.floorMod(Util.getMillis(), CYCLE_MILLIS) / (float) CYCLE_MILLIS;
-                var colored = line.copy()
-                    .withStyle(ChatFormatting.ITALIC, ChatFormatting.UNDERLINE)
+                var colored = Component.literal(SFTTooltipsBuilder.BULLET)
+                    .append(line.copy().withStyle(ChatFormatting.BOLD))
                     .withColor(Mth.hsvToRgb(hue, 0.65f, 1.0f));
                 lines.set(i, Either.left(colored));
                 return;

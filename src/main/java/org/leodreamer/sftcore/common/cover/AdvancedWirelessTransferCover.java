@@ -27,17 +27,23 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
 public class AdvancedWirelessTransferCover extends WirelessTransferCover implements IMuiCover {
 
-    @RegisterLanguage("§7Can use §f filter card")
+    @Accent(LILAC)
+    @RegisterLanguage("Use a filter card to select what this cover can send")
     private static final String ADVANCED_TOOLTIP = "item.sftcore.advanced_wireless_transfer.tooltip.1";
 
+    @Accent(TEAL)
+    @RegisterLanguage("Multiple covers of this type can share one machine")
+    private static final String INSTALLATION = "item.sftcore.advanced_wireless_transfer.tooltip.installation";
+
     public static SFTTooltipsBuilder getTooltips(int transferType) {
-        return SFTTooltipsBuilder.of().component(ADVANCED_TOOLTIP)
-            .insert(WirelessTransferCover.getTooltips(transferType).array());
+        return WirelessTransferCover.getTooltips(transferType).component(ADVANCED_TOOLTIP).component(INSTALLATION);
     }
 
     @SaveField

@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.integration.ponder.scene.gregtech.ev;
 
+import org.leodreamer.sftcore.client.gui.FittedText;
 import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderGTRecipePanel;
 
@@ -72,8 +73,9 @@ final class PlatinumOverlay extends PonderElementBase implements PonderOverlayEl
             String voltage = energy.getTotalEU() + " EU/t (" + GTValues.VN[tier] + ")";
             cards.add(
                 new Card(
-                    station, station.mode(), title, voltage, 0xFF000000 | GTValues.VCM[tier], inputs,
-                    contents(recipe, IO.OUT)
+                    station, station.mode(), FittedText.of("[" + (cards.size() + 1) + "] " + title.getString()),
+                    FittedText.of(voltage), 0xFF000000 | GTValues.VCM[tier],
+                    inputs.stream().map(Entry::of).toList(), contents(recipe, IO.OUT).stream().map(Entry::of).toList()
                 )
             );
         }
@@ -139,7 +141,7 @@ final class PlatinumOverlay extends PonderElementBase implements PonderOverlayEl
         }
         int titleWidth = Math.min(180, font.width(scene.getTitle()));
         var top = transform.sceneToScreen(new Vec3(4, 5, PlatinumScenes.PINK + 5), partialTicks);
-        cards.get(active).draw(screen, graphics, active + 1, titleWidth, top.y - 12);
+        cards.get(active).draw(screen, graphics, titleWidth, top.y - 12);
         pose.popPose();
     }
 
@@ -187,12 +189,22 @@ final class PlatinumOverlay extends PonderElementBase implements PonderOverlayEl
         return active;
     }
 
+    private record Entry(GenericStack stack, FittedText label) {
+
+        static Entry of(GenericStack stack) {
+            String unit = stack.what() instanceof AEItemKey ? "" : "mB";
+            return new Entry(
+                stack, FittedText.of(stack.amount() + unit + " " + stack.what().getDisplayName().getString())
+            );
+        }
+    }
+
     private record Card(
-        PlatinumStation station, ItemStack mode, Component title, String voltage, int color, List<GenericStack> inputs,
-        List<GenericStack> outputs
+        PlatinumStation station, ItemStack mode, FittedText title, FittedText voltage, int color, List<Entry> inputs,
+        List<Entry> outputs
     ) {
 
-        void draw(PonderUI screen, GuiGraphics graphics, int number, int titleWidth, float maxHeight) {
+        void draw(PonderUI screen, GuiGraphics graphics, int titleWidth, float maxHeight) {
             float available = (screen.width - titleWidth - 76f) / WIDTH;
             if (available <= 0) {
                 return;
@@ -208,9 +220,9 @@ final class PlatinumOverlay extends PonderElementBase implements PonderOverlayEl
             graphics.fill(0, 0, WIDTH, 2, color);
             graphics.renderItem(mode, 4, 4);
             int textColor = FastColor.ARGB32.lerp(.35f, color, 0xFFFFFFFF);
-            int voltageX = WIDTH - Minecraft.getInstance().font.width(voltage) - 6;
-            label(graphics, "[" + number + "] " + title.getString(), 24, 8, voltageX - 30, textColor);
-            label(graphics, voltage, voltageX, 8, WIDTH - voltageX, textColor);
+            int voltageX = WIDTH - voltage.width() - 6;
+            title.draw(graphics, 24, 8, textColor, voltageX - 30);
+            voltage.draw(graphics, voltageX, 8, textColor, WIDTH - voltageX);
             graphics.fill(4, 21, WIDTH - 4, 22, FastColor.ARGB32.color(100, color));
             Icon.ARROW_RIGHT.getBlitter().dest(WIDTH / 2 - 8, (height + 22) / 2 - 8, 16, 16).blit(graphics);
             column(graphics, inputs, 4);
@@ -218,32 +230,18 @@ final class PlatinumOverlay extends PonderElementBase implements PonderOverlayEl
             pose.popPose();
         }
 
-        private static void column(GuiGraphics graphics, List<GenericStack> stacks, int x) {
+        private static void column(GuiGraphics graphics, List<Entry> entries, int x) {
             int y = 23;
-            for (var stack : stacks) {
-                String amount = Long.toString(stack.amount());
+            for (var entry : entries) {
+                var stack = entry.stack();
                 if (stack.what() instanceof AEItemKey key) {
                     graphics.renderItem(key.toStack(), x, y);
                 } else {
                     AEGuiHelper.drawFluid(graphics, stack, x, y);
-                    amount += "mB";
                 }
-                label(
-                    graphics, amount + " " + stack.what().getDisplayName().getString(), x + 18, y + 4, 102, 0xFFFFFFFF
-                );
+                entry.label().draw(graphics, x + 18, y + 4, 0xFFFFFFFF, 102);
                 y += 18;
             }
-        }
-
-        private static void label(GuiGraphics graphics, String text, int x, int y, int width, int color) {
-            var font = Minecraft.getInstance().font;
-            float scale = Math.min(1f, (float) width / font.width(text));
-            var pose = graphics.pose();
-            pose.pushPose();
-            pose.translate(x, y + 4 * (1 - scale), 0);
-            pose.scale(scale, scale, 1);
-            graphics.drawString(font, text, 0, 0, color, false);
-            pose.popPose();
         }
     }
 }

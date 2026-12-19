@@ -8,7 +8,6 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -123,8 +122,8 @@ public final class TagIOComponent extends WildcardIOComponent {
 
     @Override
     public Component createTooltip() {
-        return TagTranslation.translate(tag).withStyle(ChatFormatting.LIGHT_PURPLE)
-            .append(Component.literal(" x " + getTagAmount()).withStyle(ChatFormatting.GRAY));
+        return TagTranslation.translate(tag)
+            .append(" × " + getTagAmount());
     }
 
     @Override

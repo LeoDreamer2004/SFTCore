@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.common.item;
 
+import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.client.renderer.ContainedItemRenderer;
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
 import org.leodreamer.sftcore.common.data.SFTItems;
@@ -8,6 +10,7 @@ import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -35,9 +38,27 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
+@DataGenScanned
 public final class VirtualItemProviderBehavior implements IAddInformation, IItemUIHolder {
+
+    @RegisterLanguage("Represents a non-consumable ingredient in a processing pattern")
+    private static final String DESCRIPTION = "item.sftcore.virtual_item_provider.tooltip.description";
+
+    @Accent(SAND)
+    @RegisterLanguage("Right-click: Insert or replace the catalyst")
+    private static final String EDIT = "item.sftcore.virtual_item_provider.tooltip.edit";
+
+    @Accent(LILAC)
+    @RegisterLanguage("The catalyst cannot be removed from a virtual copy")
+    private static final String READ_ONLY = "item.sftcore.virtual_item_provider.tooltip.read_only";
+
+    @Accent(TEAL)
+    @RegisterLanguage("Catalyst: %s")
+    private static final String CATALYST = "item.sftcore.virtual_item_provider.tooltip.catalyst";
 
     public static final VirtualItemProviderBehavior INSTANCE = new VirtualItemProviderBehavior();
 
@@ -70,14 +91,13 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
 
     @Override
     public void appendHoverText(
-        ItemStack itemstack, Item.TooltipContext context, List<Component> list,
-        TooltipFlag flag
+        ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag
     ) {
-        var virtualItem = getVirtualItem(itemstack);
-        if (!virtualItem.isEmpty()) {
-            list.add(
-                Component.translatable("gui.ae2.Items").append(": ").append(virtualItem.getDisplayName())
-            );
+        lines.add(Component.translatable(DESCRIPTION).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(stack.has(SFTDataComponents.VIRTUAL_ITEM) ? READ_ONLY : EDIT));
+        var catalyst = getVirtualItem(stack);
+        if (!catalyst.isEmpty()) {
+            lines.add(Component.translatable(CATALYST, catalyst.getHoverName()));
         }
     }
 

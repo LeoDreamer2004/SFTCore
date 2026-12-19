@@ -13,6 +13,7 @@ import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -42,26 +43,38 @@ import brachy.modularui.widgets.textfield.TextFieldWidget;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
 import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
 public class CreativeFluidBehavior implements IItemComponent, IComponentCapability, IAddInformation, IItemUIHolder {
 
-    @RegisterLanguage("§2Fluid Stored: §f%s")
-    public static final String TOOLTIP_1 = "item.sftcore.creative_fluid_cell.tooltip.1";
+    @Accent(TEAL)
+    @RegisterLanguage("Fluid: %s")
+    private static final String FLUID = "item.sftcore.creative_fluid_cell.tooltip.1";
 
-    @RegisterLanguage("Right click to open GUI to set fluid")
-    public static final String TOOLTIP_2 = "item.sftcore.creative_fluid_cell.tooltip.2";
+    @Accent(SAND)
+    @RegisterLanguage("Right-click: Choose a fluid and configure precise output")
+    private static final String CONFIGURE = "item.sftcore.creative_fluid_cell.tooltip.2";
 
-    @RegisterLanguage("Enabled Accurate output(%1$d mB)")
-    public static final String TOOLTIP_3 = "item.sftcore.creative_fluid_cell.tooltip.3";
+    @Accent(SKY)
+    @RegisterLanguage("Precise output: %s mB")
+    private static final String PRECISE_OUTPUT = "item.sftcore.creative_fluid_cell.tooltip.3";
+
+    @RegisterLanguage("Provides an unlimited supply of the selected fluid")
+    private static final String DESCRIPTION = "item.sftcore.creative_fluid_cell.tooltip.description";
+
+    private static final SFTTooltipsBuilder TOOLTIPS = SFTTooltipsBuilder.of()
+        .description(DESCRIPTION)
+        .component(CONFIGURE)
+        .creativeOnly();
 
     @RegisterLanguage("Enable Accurate output")
     public static final String ENABLE_ACCURATE = "item.sftcore.creative_fluid_cell.gui.button.1";
@@ -73,15 +86,14 @@ public class CreativeFluidBehavior implements IItemComponent, IComponentCapabili
     public void appendHoverText(
         ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag isAdvanced
     ) {
-        SFTTooltipsBuilder.of().creativeOnly().addTo(tooltipComponents);
-        if (!getStored(stack).isEmpty()) {
-            FluidUtil.getFluidContained(stack)
-                .ifPresent(tank -> tooltipComponents.add(Component.translatable(TOOLTIP_1, tank.getHoverName())));
+        TOOLTIPS.addTo(tooltipComponents);
+        var fluid = getStored(stack);
+        if (!fluid.isEmpty()) {
+            tooltipComponents.add(Component.translatable(FLUID, fluid.getHoverName()));
             if (getAccurate(stack)) {
-                tooltipComponents.add(Component.translatable(TOOLTIP_3, getCapacity(stack)));
+                tooltipComponents
+                    .add(Component.translatable(PRECISE_OUTPUT, FormattingUtil.formatNumbers(getCapacity(stack))));
             }
-        } else {
-            tooltipComponents.add(Component.translatable(TOOLTIP_2));
         }
     }
 

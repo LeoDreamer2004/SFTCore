@@ -22,6 +22,8 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
@@ -57,7 +59,7 @@ public class AccelerateCover extends DetectorCover {
 
     @Override
     protected void update() {
-        // for every N tick, the recipe progress is increased by M ticks
+        // Each cycle skips the first tick and advances the recipe on every other tick in the cycle.
         var rate = getAccelerationRate(tier);
         if (coverHolder.getOffsetTimer() % rate.getDenominator() == 0) {
             return;
@@ -82,14 +84,25 @@ public class AccelerateCover extends DetectorCover {
         return null;
     }
 
-    @RegisterLanguage("Accelerate the recipe by §e%d%%§r")
+    @RegisterLanguage("Speeds up processing recipes without accelerating power generation")
+    private static final String DESCRIPTION = "item.sftcore.accelerate_cover.tooltip.description";
+
+    @Accent(SAND)
+    @RegisterLanguage("Install one per overclockable machine")
+    private static final String INSTALLATION = "item.sftcore.accelerate_cover.tooltip.installation";
+
+    @Accent(MINT)
+    @RegisterLanguage("Recipe speed bonus: +%s%%")
     private static final String TOOLTIP = "item.sftcore.accelerate_cover.tooltip";
 
     public static SFTTooltipsBuilder getTooltips(int tier) {
         var rate = getAccelerationRate(tier);
-        int accel = 100 * rate.getNumerator() / rate.getDenominator();
+        int period = rate.getDenominator();
+        int bonusPercent = 100 * rate.getNumerator() * (period - 1) / period;
         return SFTTooltipsBuilder.of()
-            .component(TOOLTIP, accel)
+            .description(DESCRIPTION)
+            .component(TOOLTIP, bonusPercent)
+            .component(INSTALLATION)
             .textureComeFrom("Thermal Expansion");
     }
 }

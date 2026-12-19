@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.client.model;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
@@ -10,6 +11,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public final class ModelTextureCache implements ResourceProvider {
 
     private static final ThreadLocal<ModelTextureCache> CURRENT = new ThreadLocal<>();

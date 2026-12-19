@@ -6,7 +6,7 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.client.renderer.KineticPartMachineRenderer;
 import org.leodreamer.sftcore.common.block.ChemicalHatchBlock;
 import org.leodreamer.sftcore.common.block.KineticMachineBlock;
-import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
+import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 import org.leodreamer.sftcore.common.machine.multiblock.part.*;
 
@@ -41,7 +41,7 @@ import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelPropertie
 import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.*;
 import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.ALL_TIERS;
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
-import static org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder.POINT;
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.Accent;
 import static org.leodreamer.sftcore.common.data.machine.MachineUtilities.*;
 import static org.leodreamer.sftcore.common.machine.multiblock.part.ChemicalHatchPartMachine.*;
 
@@ -59,11 +59,9 @@ public final class SFTPartMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .tip(POINT + "Insert a §bWildcard Pattern §7to publish its recipes to the §6ME network")
-                    .intro(
-                        POINT + "Each generated pattern keeps its ingredients and §erecipe cache §7separate",
-                        POINT + "Place catalysts in §eshared slots §7for all generated patterns"
-                    )
+                    .tip("Publishes recipes from a Wildcard Pattern to the ME network")
+                    .entry(TooltipEntry.SKY, "Each generated pattern has its own inputs and recipe cache")
+                    .entry(TooltipEntry.LILAC, "All generated patterns share the catalyst slots")
                     .enableSharing()
                     .textureComeFrom("GregTech Odyssey")
             )
@@ -89,12 +87,12 @@ public final class SFTPartMachines {
 
     public static final MachineEntry<MachineDefinition> CONFIGURABLE_CLEANING_MAINTENANCE_HATCH = registerConfigurableCleaningHatch(
         "configurable_cleaning_maintenance_hatch", CleanroomType.CLEANROOM,
-        "§b● §lCleanroom type§r§b: §fStandard cleanroom"
+        "Cleanroom type: Standard cleanroom"
     );
 
     public static final MachineEntry<MachineDefinition> CONFIGURABLE_STERILE_MAINTENANCE_HATCH = registerConfigurableCleaningHatch(
         "configurable_sterile_maintenance_hatch", CleanroomType.STERILE_CLEANROOM,
-        "§b● §lCleanroom types§r§b: §fStandard and sterile cleanrooms"
+        "Cleanroom types: Standard and sterile cleanrooms"
     );
 
     public static final MachineEntry<MachineDefinition> MECHANICAL_PATTERN_HATCH = REGISTRATE
@@ -102,7 +100,8 @@ public final class SFTPartMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 tips -> tips
-                    .tip(POINT + "Store §bCreate Encapsulation Patterns §7for the §eMechanical Box")
+                    .tip("Stores Create Encapsulation Patterns for the Mechanical Box")
+                    .entry(TooltipEntry.LILAC, "Pattern slots: %s", MechanicalPatternHatchPartMachine.SLOT_COUNT)
                     .disableSharing()
             )
         )
@@ -132,7 +131,9 @@ public final class SFTPartMachines {
                         )
                         .component(
                             "gtceu.universal.tooltip.fluid_storage_capacity_mult", tier,
-                            DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier)
+                            FormattingUtil.formatNumbers(
+                                DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier)
+                            )
                         )
                         .enableSharing()
                         .modifiedBySFT()
@@ -160,7 +161,9 @@ public final class SFTPartMachines {
                         )
                         .component(
                             "gtceu.universal.tooltip.fluid_storage_capacity_mult", tier,
-                            DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier)
+                            FormattingUtil.formatNumbers(
+                                DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier)
+                            )
                         )
                         .enableSharing()
                         .modifiedBySFT()
@@ -214,7 +217,7 @@ public final class SFTPartMachines {
         .langValue("ME Chemical Output Hatch")
         .transform(
             SFTMachineBuilders.tooltips(
-                tips -> tips.tip(POINT + "Send chemical outputs to the §6ME network")
+                tips -> tips.entry(TooltipEntry.MINT, "Sends produced chemicals to the ME network")
             )
         )
         .rotationState(RotationState.ALL)
@@ -230,7 +233,9 @@ public final class SFTPartMachines {
         .langValue("ME Chemical Input Hatch")
         .transform(
             SFTMachineBuilders.tooltips(
-                tips -> tips.tip(POINT + "Keep the configured amounts of §bchemicals §7in stock from the §6ME network")
+                tips -> tips
+                    .tip("Restocks chemicals from the ME network to the configured amounts")
+                    .entry(TooltipEntry.SKY, "Chemical types: %s", MEChemicalHatchPartMachine.CONFIG_SIZE)
             )
         )
         .rotationState(RotationState.ALL)
@@ -247,7 +252,9 @@ public final class SFTPartMachines {
         .langValue("ME Chemical Stocking Input Hatch")
         .transform(
             SFTMachineBuilders.tooltips(
-                tips -> tips.tip(POINT + "Draw §bchemicals §7directly from the §6ME network §7as recipes need them")
+                tips -> tips
+                    .tip("Draws chemicals directly from the ME network as recipes need them")
+                    .entry(TooltipEntry.SKY, "Chemical types: %s", MEChemicalHatchPartMachine.CONFIG_SIZE)
             )
         )
         .rotationState(RotationState.ALL)
@@ -343,7 +350,7 @@ public final class SFTPartMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 tips -> tips
-                    .tip(POINT + "Buffer item and fluid outputs before sending them to the §6ME network")
+                    .entry(TooltipEntry.MINT, "Buffers items and fluids before sending them to the ME network")
                     .enableSharing()
             )
         )
@@ -369,7 +376,9 @@ public final class SFTPartMachines {
                         .component(
                             "gtceu.universal.tooltip.fluid_storage_capacity_mult",
                             (int) Math.sqrt(DualHatchPartMachine.getDualHatchInventorySize(tier)),
-                            DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier)
+                            FormattingUtil.formatNumbers(
+                                DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier)
+                            )
                         )
                         .enableSharing()
                 )
@@ -421,7 +430,7 @@ public final class SFTPartMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 tips -> tips
-                    .tip(POINT + "Feed energy into the §efront face §7to charge the wireless grid")
+                    .entry(TooltipEntry.SKY, "Sends energy received on the front face to the wireless grid")
                     .wirelessBinding()
             )
         )
@@ -498,7 +507,16 @@ public final class SFTPartMachines {
         .colorOverlayTieredHullModel(
             GTMachineModels.OVERLAY_FLUID_HATCH_INPUT, "overlay_pipe_9x", "overlay_pipe_in_emissive"
         )
-        .transform(SFTMachineBuilders.tooltips(SFTTooltipsBuilder::creativeOnly))
+        .transform(
+            SFTMachineBuilders.tooltips(
+                tips -> tips
+                    .entry(
+                        TooltipEntry.TEAL, "Supplies up to %s selected fluids without limit",
+                        CreativeInputHatchPartMachine.SLOT_COUNT
+                    )
+                    .creativeOnly()
+            )
+        )
         .abilities(PartAbility.IMPORT_FLUIDS, PartAbility.IMPORT_FLUIDS_9X)
         .tier(GTValues.MAX)
         .register();
@@ -510,7 +528,16 @@ public final class SFTPartMachines {
         .colorOverlayTieredHullModel(
             GTMachineModels.OVERLAY_ITEM_HATCH_INPUT, "overlay_pipe", "overlay_pipe_in_emissive"
         )
-        .transform(SFTMachineBuilders.tooltips(SFTTooltipsBuilder::creativeOnly))
+        .transform(
+            SFTMachineBuilders.tooltips(
+                tips -> tips
+                    .entry(
+                        TooltipEntry.PEACH, "Supplies up to %s selected items without limit",
+                        CreativeInputBusPartMachine.SLOT_COUNT
+                    )
+                    .creativeOnly()
+            )
+        )
         .abilities(PartAbility.IMPORT_ITEMS)
         .tier(GTValues.MAX)
         .register();
@@ -520,7 +547,14 @@ public final class SFTPartMachines {
         .machine("creative_energy_hatch", holder -> new CreativeEnergyHatchPartMachine(holder, false))
         .langValue("§rCreative Energy Hatch")
         .rotationState(RotationState.ALL)
-        .transform(SFTMachineBuilders.tooltips(SFTTooltipsBuilder::creativeOnly))
+        .transform(
+            SFTMachineBuilders.tooltips(
+                tips -> tips
+                    .entry(TooltipEntry.SKY, "Set the voltage and amperage in the hatch")
+                    .enableSharing()
+                    .creativeOnly()
+            )
+        )
         .overlayTieredHullModel("energy_input_hatch")
         .abilities(PartAbility.INPUT_ENERGY)
         .tier(GTValues.MAX)
@@ -531,7 +565,14 @@ public final class SFTPartMachines {
         .machine("creative_laser_hatch", holder -> new CreativeEnergyHatchPartMachine(holder, true))
         .langValue("§rCreative Laser Target Hatch")
         .rotationState(RotationState.ALL)
-        .transform(SFTMachineBuilders.tooltips(SFTTooltipsBuilder::creativeOnly))
+        .transform(
+            SFTMachineBuilders.tooltips(
+                tips -> tips
+                    .entry(TooltipEntry.SKY, "Set the laser voltage and amperage in the hatch")
+                    .disableSharing()
+                    .creativeOnly()
+            )
+        )
         .overlayTieredHullModel("laser_target_hatch")
         .abilities(PartAbility.INPUT_LASER)
         .tier(GTValues.MAX)
@@ -557,7 +598,7 @@ final class MachineUtilities {
             .modelProperty(IS_FORMED, false)
             .transform(
                 SFTMachineBuilders.tooltips(tips -> {
-                    tips.autoMaintenance().intro(cleanroomTooltip).disableSharing();
+                    tips.autoMaintenance().entry(TooltipEntry.TEAL, cleanroomTooltip).disableSharing();
                     return sterile ? tips.textureComeFrom("GregTech Leisure") : tips;
                 })
             )
@@ -590,7 +631,7 @@ final class MachineUtilities {
                 .abilities(SFTPartAbility.INPUT_KINETIC)
                 .transform(
                     SFTMachineBuilders.tooltips(
-                        tips -> tips.tip(POINT + "Supply §ekinetic stress §7to a multiblock").idleStress()
+                        tips -> tips.tip("Supplies kinetic stress to a multiblock").idleStress()
                     )
                 )
                 .tier(tier)
@@ -655,12 +696,8 @@ final class MachineUtilities {
                 .allowCoverOnFront(true)
                 .transform(
                     SFTMachineBuilders.tooltips(
-                        tips -> {
-                            tips.component(io == IO.IN ? IMPORT_TOOLTIP : EXPORT_TOOLTIP);
-                            String capacity = FormattingUtil.formatNumbers(getTankCapacity(initialCapacity, tier));
-                            return slots == 1 ? tips.component(CHEMICAL_CAPACITY, capacity) :
-                                tips.component(CHEMICAL_CAPACITY_MULTI, slots, capacity);
-                        }
+                        tips -> tips.component(io == IO.IN ? IMPORT_TOOLTIP : EXPORT_TOOLTIP)
+                            .chemicalCapacity(slots, getTankCapacity(initialCapacity, tier))
                     )
                 )
                 .register(),
@@ -680,13 +717,11 @@ final class MachineUtilities {
                 SFTMachineBuilders.tooltips(
                     tips -> tips
                         .tip(
-                            transmitter ? POINT + "Send computation to §eone paired receiver" :
-                                POINT + "Draw computation from §eone paired transmitter"
+                            transmitter ? "Sends computation to one paired receiver" :
+                                "Draws computation from one paired transmitter"
                         )
-                        .intro(
-                            POINT + "§eShift + right-click §7one hatch with a §bdata stick",
-                            POINT + "§eRight-click §7the other hatch in the §esame dimension §7to pair them"
-                        )
+                        .entry(TooltipEntry.SAND, "Sneak-right-click either hatch with a data stick to save its position")
+                        .entry(TooltipEntry.TEAL, "Right-click the other hatch in the same dimension to pair them")
                         .disableSharing()
                 )
             )
@@ -705,8 +740,8 @@ final class MachineUtilities {
                 SFTMachineBuilders.tooltips(
                     tips -> tips
                         .tip(
-                            transmitter ? POINT + "Supply computation to your §bteam network §7on demand" :
-                                POINT + "Draw computation from your §bteam network"
+                            transmitter ? "Supplies computation to your team's network on demand" :
+                                "Draws computation from your team's network"
                         )
                         .wirelessBinding()
                         .disableSharing()
@@ -725,10 +760,12 @@ final class MachineUtilities {
         return registerWirelessHatch(io, amperage, ability, SFTPartMachines.WIRELESS_LASER_TIERS, true);
     }
 
-    @RegisterLanguage(POINT + "Power a multiblock from the §ewireless grid")
+    @Accent(TooltipEntry.SKY)
+    @RegisterLanguage("Power source: Wireless grid")
     private static final String WIRELESS_INPUT = "sftcore.machine.wireless_energy_hatch.input";
 
-    @RegisterLanguage(POINT + "Send a multiblock's energy output to the §ewireless grid")
+    @Accent(TooltipEntry.MINT)
+    @RegisterLanguage("Power destination: Wireless grid")
     private static final String WIRELESS_OUTPUT = "sftcore.machine.wireless_energy_hatch.output";
 
     private static MachineEntry<MachineDefinition>[] registerWirelessHatch(
@@ -752,7 +789,7 @@ final class MachineUtilities {
                             .wirelessBinding()
                             .component(
                                 "gtceu.universal.tooltip.voltage_" + voltage,
-                                FormattingUtil.formatNumbers(GTValues.V[tier]), GTValues.VNF[tier]
+                                FormattingUtil.formatNumbers(GTValues.V[tier]), GTValues.VN[tier]
                             )
                             .component("gtceu.universal.tooltip.amperage_" + voltage, amperage)
                             .component(

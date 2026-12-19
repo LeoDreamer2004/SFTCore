@@ -41,8 +41,8 @@ public abstract class RecipeHelperMixin {
         if (
             sftcore$sameTickContents(recipe.tickInputs, lastDisplayedRecipe.tickInputs) &&
                 sftcore$sameTickContents(recipe.tickOutputs, lastDisplayedRecipe.tickOutputs) &&
-                !sftcore$hasRangedContent(lastDisplayedRecipe.tickInputs) &&
-                !sftcore$hasRangedContent(lastDisplayedRecipe.tickOutputs)
+                sftcore$hasFixedAmounts(lastDisplayedRecipe.tickInputs) &&
+                sftcore$hasFixedAmounts(lastDisplayedRecipe.tickOutputs)
         ) {
             cir.setReturnValue(recipe);
         }
@@ -74,7 +74,7 @@ public abstract class RecipeHelperMixin {
     }
 
     @Unique
-    private static boolean sftcore$hasRangedContent(Map<RecipeCapability<?>, List<Content>> entries) {
+    private static boolean sftcore$hasFixedAmounts(Map<RecipeCapability<?>, List<Content>> entries) {
         for (var contents : entries.values()) {
             for (var content : contents) {
                 if (
@@ -83,10 +83,10 @@ public abstract class RecipeHelperMixin {
                         content.content() instanceof SizedFluidIngredient fluid &&
                             fluid.ingredient() instanceof IRangedIngredient
                 ) {
-                    return true;
+                    return false;
                 }
             }
         }
-        return false;
+        return true;
     }
 }

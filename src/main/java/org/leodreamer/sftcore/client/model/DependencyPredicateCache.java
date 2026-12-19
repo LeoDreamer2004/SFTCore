@@ -101,7 +101,8 @@ public final class DependencyPredicateCache<K, V> {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Root<?, ?> key && model == key.model && name.equals(key.name);
+            return other instanceof Root<?, ?>(var otherName, var otherModel) &&
+                model == otherModel && name.equals(otherName);
         }
 
         @Override

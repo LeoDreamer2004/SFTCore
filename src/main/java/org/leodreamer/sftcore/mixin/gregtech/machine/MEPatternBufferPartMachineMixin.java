@@ -105,6 +105,7 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
     // GT's save system replaces the entire array via VarHandle when loading a world.
     @Unique
     @SaveField
+    @SuppressWarnings("FieldMayBeFinal")
     private int[] sftcore$batchPatterns = new int[MAX_PATTERN_COUNT];
 
     @Unique

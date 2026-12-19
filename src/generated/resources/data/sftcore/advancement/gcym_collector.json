@@ -121,6 +121,18 @@
       },
       "trigger": "sftcore:formed_gt_multiblock"
     },
+    "formed_gtceu_large_spooler": {
+      "conditions": {
+        "machine": "gtceu:large_spooler"
+      },
+      "trigger": "sftcore:formed_gt_multiblock"
+    },
+    "formed_gtceu_large_welder": {
+      "conditions": {
+        "machine": "gtceu:large_welder"
+      },
+      "trigger": "sftcore:formed_gt_multiblock"
+    },
     "formed_gtceu_large_wiremill": {
       "conditions": {
         "machine": "gtceu:large_wiremill"
@@ -202,6 +214,12 @@
     ],
     [
       "formed_gtceu_large_solidifier"
+    ],
+    [
+      "formed_gtceu_large_spooler"
+    ],
+    [
+      "formed_gtceu_large_welder"
     ],
     [
       "formed_gtceu_large_wiremill"

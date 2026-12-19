@@ -2,8 +2,9 @@ package org.leodreamer.sftcore.integration.mek;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.common.data.lang.SFTItemTooltips;
+import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -21,16 +22,31 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
 public class SuperUpgradeItem extends Item {
 
+    @Accent(SAND)
+    @RegisterLanguage("Sneak-right-click a compatible machine: Install this upgrade up to its limit")
+    private static final String INSTALL = "sftcore.item.super_upgrade.tooltip";
+
+    @Accent(SKY)
+    @RegisterLanguage("Upgrade limit: %s")
+    private static final String LIMIT = "sftcore.item.super_upgrade.tooltip.limit";
+
     private final Upgrade upgrade;
+    private final SFTTooltipsBuilder tooltips;
 
     public SuperUpgradeItem(Properties properties, Upgrade upgrade) {
         super(properties.rarity(Rarity.RARE).stacksTo(1));
         this.upgrade = upgrade;
+        this.tooltips = SFTTooltipsBuilder.of()
+            .description(SFTItemTooltips.REUSABLE_UPGRADE)
+            .component(INSTALL)
+            .component(LIMIT, upgrade.getMax());
     }
 
     @Override
@@ -55,9 +71,6 @@ public class SuperUpgradeItem extends Item {
         return InteractionResult.PASS;
     }
 
-    @RegisterLanguage("Can be used infinitely. Press shift and right click the machine to install the update")
-    static final String TOOLTIP = "sftcore.item.super_upgrade.tooltip";
-
     @Override
     public void appendHoverText(
         ItemStack stack,
@@ -66,6 +79,6 @@ public class SuperUpgradeItem extends Item {
         TooltipFlag isAdvanced
     ) {
         super.appendHoverText(stack, context, components, isAdvanced);
-        components.add(Component.translatable(TOOLTIP).withStyle(ChatFormatting.YELLOW));
+        tooltips.addTo(components);
     }
 }

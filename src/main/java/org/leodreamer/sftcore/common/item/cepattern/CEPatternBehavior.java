@@ -7,7 +7,6 @@ import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -23,25 +22,41 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
 public class CEPatternBehavior implements IItemUIHolder, IAddInformation {
 
-    @RegisterLanguage("Right-click to add Create recipes using JEI and set their multipliers")
+    @Accent(SAND)
+    @RegisterLanguage("Right-click: Import Create recipes from JEI and set each multiplier")
     private static final String EDIT_TOOLTIP = "item.sftcore.create_encapsulation_pattern.tooltip.edit";
 
-    @RegisterLanguage("Insert the configured pattern into the Mechanical Box's Mechanical Pattern Hatch")
+    @Accent(LILAC)
+    @RegisterLanguage("Insert the pattern into the Mechanical Pattern Hatch on a Mechanical Box")
     private static final String USAGE_TOOLTIP = "item.sftcore.create_encapsulation_pattern.tooltip.usage";
 
-    @RegisterLanguage("Re-encode blank or encoded patterns as ME Processing Patterns in the editor")
+    @Accent(TEAL)
+    @RegisterLanguage("Use a blank or encoded pattern to make an ME Processing Pattern")
     private static final String ENCODE_TOOLTIP = "item.sftcore.create_encapsulation_pattern.tooltip.encode";
 
-    @RegisterLanguage("Blank Pattern")
+    @Accent(SKY)
+    @RegisterLanguage("Blank pattern")
     private static final String BLANK_TOOLTIP = "item.sftcore.create_encapsulation_pattern.tooltip.blank";
 
-    @RegisterLanguage("Total sub-steps: %s")
+    @Accent(MINT)
+    @RegisterLanguage("Total steps: %s including multipliers")
     private static final String STEPS_TOOLTIP = "item.sftcore.create_encapsulation_pattern.tooltip.steps";
+
+    @RegisterLanguage("Combines several Create recipes into a single processing chain")
+    private static final String DESCRIPTION = "item.sftcore.create_encapsulation_pattern.tooltip.description";
+
+    private static final SFTTooltipsBuilder INSTRUCTIONS = SFTTooltipsBuilder.of()
+        .description(DESCRIPTION)
+        .component(EDIT_TOOLTIP)
+        .component(USAGE_TOOLTIP)
+        .component(ENCODE_TOOLTIP);
 
     @Override
     public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
@@ -61,19 +76,14 @@ public class CEPatternBehavior implements IItemUIHolder, IAddInformation {
         List<Component> tooltips,
         TooltipFlag isAdvanced
     ) {
-        tooltips.add(SFTTooltipsBuilder.bullet(Component.translatable(EDIT_TOOLTIP).withStyle(ChatFormatting.YELLOW)));
-        tooltips.add(SFTTooltipsBuilder.bullet(Component.translatable(USAGE_TOOLTIP)));
-        tooltips.add(SFTTooltipsBuilder.bullet(Component.translatable(ENCODE_TOOLTIP)));
-
+        INSTRUCTIONS.addTo(tooltips);
         var data = CEPatternData.read(stack);
         if (data.isEmpty()) {
-            tooltips.add(Component.translatable(BLANK_TOOLTIP).withStyle(ChatFormatting.GRAY));
+            tooltips.add(Component.translatable(BLANK_TOOLTIP));
             return;
         }
 
         int totalSteps = data.multipliers().stream().mapToInt(Integer::intValue).sum();
-        var stepCount = Component.literal(Integer.toString(totalSteps))
-            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
-        tooltips.add(Component.translatable(STEPS_TOOLTIP, stepCount).withStyle(ChatFormatting.GRAY));
+        tooltips.add(Component.translatable(STEPS_TOOLTIP, totalSteps));
     }
 }

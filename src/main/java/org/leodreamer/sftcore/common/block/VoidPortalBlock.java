@@ -4,6 +4,7 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.SFTDimensions;
+import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -24,6 +25,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -101,8 +104,14 @@ public class VoidPortalBlock extends Block {
         );
     }
 
-    @RegisterLanguage("Right click and see what will happen")
-    static final String TOOLTIP = "sftcore.void_portal.tooltip";
+    @RegisterLanguage("Right-click and see what happens")
+    private static final String TOOLTIP = "sftcore.void_portal.tooltip";
+
+    @Accent(TEAL)
+    @RegisterLanguage("Return from the Void to your respawn point, or to world spawn if none is set")
+    private static final String RETURN = "sftcore.void_portal.tooltip.return";
+
+    private static final SFTTooltipsBuilder TOOLTIPS = SFTTooltipsBuilder.of().description(TOOLTIP).component(RETURN);
 
     @Override
     public void appendHoverText(
@@ -111,7 +120,7 @@ public class VoidPortalBlock extends Block {
         List<Component> pTooltip,
         TooltipFlag pFlag
     ) {
-        pTooltip.add(Component.translatable(TOOLTIP));
+        TOOLTIPS.addTo(pTooltip);
         super.appendHoverText(pStack, context, pTooltip, pFlag);
     }
 }

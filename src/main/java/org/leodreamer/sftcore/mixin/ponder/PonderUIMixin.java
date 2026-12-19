@@ -28,7 +28,7 @@ public abstract class PonderUIMixin {
     )
     private void sftcore$renderBloom(
         GuiGraphics graphics, int mouseX, int mouseY, int i, float partialTicks, CallbackInfo ci,
-        @Local PonderScene scene
+        @Local(name = "scene") PonderScene scene
     ) {
         PonderBloom.render(scene, graphics.pose(), partialTicks);
     }

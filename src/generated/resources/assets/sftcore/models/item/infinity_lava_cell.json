@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "extendedae:item/infinity_cell"
+    "layer0": "sftcore:item/infinity_lava_cell",
+    "layer1": "ae2:item/storage_cell_led"
   }
 }

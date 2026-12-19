@@ -4,6 +4,8 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
+import org.leodreamer.sftcore.common.data.recipe.GTMRecipeTitles;
+import org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
 import com.gregtechceu.gtceu.api.GTValues;
@@ -148,8 +150,8 @@ public final class CommonGTRecipes {
     private static void desulfurize(
         RecipeOutput provider, String id, MaterialRegistryEntry input, MaterialRegistryEntry output
     ) {
-        DESULFURIZE_RECIPES
-            .recipeBuilder(SFTCore.id(id))
+        SFTRecipeBuilder.of(id, DESULFURIZE_RECIPES)
+            .title(GTMRecipeTitles.ADSORPTIVE_DESULFURIZATION)
             .notConsumable(dust, ActivatedCarbon, 8)
             .inputFluids(input.getFluid(32000))
             .outputItems(dust, Sulfur, 32)

@@ -20,7 +20,7 @@ public abstract class CraftingCpuHelperMixin {
     // Both CPU implementations reserve inputs here. A failed extraction has already rolled back.
     @Inject(method = "tryExtractInitialItems", at = @At("RETURN"))
     private static void sftcore$onReservedFluids(
-        ICraftingPlan plan, IGrid grid, ListCraftingInventory inventory, IActionSource source,
+        ICraftingPlan plan, IGrid grid, ListCraftingInventory cpuInventory, IActionSource src,
         CallbackInfoReturnable<GenericStack> cir
     ) {
         if (cir.getReturnValue() != null) {
@@ -28,7 +28,7 @@ public abstract class CraftingCpuHelperMixin {
         }
         var detector = CraftingReceipts.find(grid);
         if (detector != null) {
-            for (var entry : inventory.list) {
+            for (var entry : cpuInventory.list) {
                 if (entry.getKey() instanceof AEFluidKey fluid) {
                     detector.record(fluid, entry.getLongValue());
                 }

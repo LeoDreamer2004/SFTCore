@@ -18,11 +18,11 @@ public abstract class GridConnectionMixin {
     // AE merges the grids before notifying the endpoints. Do not bridge two ME networks even for one tick.
     @Inject(method = "create", at = @At("HEAD"))
     private static void sftcore$preferCable(
-        IGridNode a, IGridNode b, @Nullable Direction direction, CallbackInfoReturnable<GridConnection> cir
+        IGridNode aNode, IGridNode bNode, @Nullable Direction fromAtoB, CallbackInfoReturnable<GridConnection> cir
     ) {
-        if (direction != null) {
-            WirelessGridHolder.beforeCableConnection(a);
-            WirelessGridHolder.beforeCableConnection(b);
+        if (fromAtoB != null) {
+            WirelessGridHolder.beforeCableConnection(aNode);
+            WirelessGridHolder.beforeCableConnection(bNode);
         }
     }
 }

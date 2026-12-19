@@ -28,7 +28,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public abstract class MEChemicalHatchPartMachine extends ChemicalHatchPartMachine implements IGridConnectedMachine {
 
-    protected static final int CONFIG_SIZE = 16;
+    public static final int CONFIG_SIZE = 16;
 
     @SaveField
     protected final GridNodeHolder nodeHolder;

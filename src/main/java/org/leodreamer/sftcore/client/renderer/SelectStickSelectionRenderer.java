@@ -8,7 +8,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
@@ -18,7 +18,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.joml.Matrix4f;
 
 @EventBusSubscriber(
     modid = SFTCore.MOD_ID,
@@ -59,7 +58,8 @@ public final class SelectStickSelectionRenderer {
             return;
         }
 
-        var box = createSelectionBox(area.pos1, area.pos2);
+        // Inflate slightly to avoid z-fighting with the selected blocks.
+        var box = AABB.encapsulatingFullBlocks(area.pos1, area.pos2).inflate(0.003D);
         renderSelectionBox(event.getPoseStack(), event.getCamera(), box);
     }
 
@@ -69,19 +69,6 @@ public final class SelectStickSelectionRenderer {
 
     private static boolean isSelectStick(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() == SFTItems.SELECT_STICK.get();
-    }
-
-    private static AABB createSelectionBox(BlockPos a, BlockPos b) {
-        int minX = Math.min(a.getX(), b.getX());
-        int minY = Math.min(a.getY(), b.getY());
-        int minZ = Math.min(a.getZ(), b.getZ());
-
-        int maxX = Math.max(a.getX(), b.getX()) + 1;
-        int maxY = Math.max(a.getY(), b.getY()) + 1;
-        int maxZ = Math.max(a.getZ(), b.getZ()) + 1;
-
-        // avoid z-fighting
-        return new AABB(minX, minY, minZ, maxX, maxY, maxZ).inflate(0.003D);
     }
 
     private static void renderSelectionBox(PoseStack poseStack, Camera camera, AABB box) {
@@ -107,100 +94,18 @@ public final class SelectStickSelectionRenderer {
     }
 
     private static void drawFilledBox(PoseStack poseStack, AABB box) {
-        var builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        var matrix = poseStack.last().pose();
-
-        double minX = box.minX;
-        double minY = box.minY;
-        double minZ = box.minZ;
-        double maxX = box.maxX;
-        double maxY = box.maxY;
-        double maxZ = box.maxZ;
-
-        // bottom
-        vertex(builder, matrix, minX, minY, minZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, maxX, minY, minZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, maxX, minY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, minX, minY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
-
-        // top
-        vertex(builder, matrix, minX, maxY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, maxX, maxY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, maxX, maxY, minZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, minX, maxY, minZ, FILL_R, FILL_G, FILL_B, FILL_A);
-
-        // north
-        vertex(builder, matrix, minX, minY, minZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, minX, maxY, minZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, maxX, maxY, minZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, maxX, minY, minZ, FILL_R, FILL_G, FILL_B, FILL_A);
-
-        // south
-        vertex(builder, matrix, maxX, minY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, maxX, maxY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, minX, maxY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, minX, minY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
-
-        // west
-        vertex(builder, matrix, minX, minY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, minX, maxY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, minX, maxY, minZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, minX, minY, minZ, FILL_R, FILL_G, FILL_B, FILL_A);
-
-        // east
-        vertex(builder, matrix, maxX, minY, minZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, maxX, maxY, minZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, maxX, maxY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
-        vertex(builder, matrix, maxX, minY, maxZ, FILL_R, FILL_G, FILL_B, FILL_A);
-
+        var builder = Tesselator.getInstance()
+            .begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        LevelRenderer.addChainedFilledBoxVertices(
+            poseStack, builder, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ,
+            FILL_R, FILL_G, FILL_B, FILL_A
+        );
         BufferUploader.drawWithShader(builder.buildOrThrow());
     }
 
     private static void drawLineBox(PoseStack poseStack, AABB box) {
         var builder = Tesselator.getInstance().begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
-        var matrix = poseStack.last().pose();
-
-        double minX = box.minX;
-        double minY = box.minY;
-        double minZ = box.minZ;
-        double maxX = box.maxX;
-        double maxY = box.maxY;
-        double maxZ = box.maxZ;
-
-        line(builder, matrix, minX, minY, minZ, maxX, minY, minZ);
-        line(builder, matrix, maxX, minY, minZ, maxX, minY, maxZ);
-        line(builder, matrix, maxX, minY, maxZ, minX, minY, maxZ);
-        line(builder, matrix, minX, minY, maxZ, minX, minY, minZ);
-
-        line(builder, matrix, minX, maxY, minZ, maxX, maxY, minZ);
-        line(builder, matrix, maxX, maxY, minZ, maxX, maxY, maxZ);
-        line(builder, matrix, maxX, maxY, maxZ, minX, maxY, maxZ);
-        line(builder, matrix, minX, maxY, maxZ, minX, maxY, minZ);
-
-        line(builder, matrix, minX, minY, minZ, minX, maxY, minZ);
-        line(builder, matrix, maxX, minY, minZ, maxX, maxY, minZ);
-        line(builder, matrix, maxX, minY, maxZ, maxX, maxY, maxZ);
-        line(builder, matrix, minX, minY, maxZ, minX, maxY, maxZ);
-
+        LevelRenderer.renderLineBox(poseStack, builder, box, LINE_R, LINE_G, LINE_B, LINE_A);
         BufferUploader.drawWithShader(builder.buildOrThrow());
-    }
-
-    private static void line(
-        BufferBuilder builder,
-        Matrix4f matrix,
-        double x1, double y1, double z1,
-        double x2, double y2, double z2
-    ) {
-        vertex(builder, matrix, x1, y1, z1, LINE_R, LINE_G, LINE_B, LINE_A);
-        vertex(builder, matrix, x2, y2, z2, LINE_R, LINE_G, LINE_B, LINE_A);
-    }
-
-    private static void vertex(
-        BufferBuilder builder,
-        Matrix4f matrix,
-        double x, double y, double z,
-        float r, float g, float b, float a
-    ) {
-        builder.addVertex(matrix, (float) x, (float) y, (float) z).setColor(r, g, b, a);
     }
 }

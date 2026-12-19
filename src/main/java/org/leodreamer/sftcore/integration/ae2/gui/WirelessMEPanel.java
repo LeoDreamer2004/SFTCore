@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.utils.Alignment;
 import brachy.modularui.value.sync.GenericSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.Widget;
@@ -402,9 +403,9 @@ public final class WirelessMEPanel {
                         })
                 );
             } else if (current.entries.isEmpty()) {
-                rows.child(Text.lang(NONE).asWidget().widthRel(1f).height(16));
+                rows.child(Text.lang(NONE).asWidget().widthRel(1f).height(12).textAlign(Alignment.Center));
             }
-            return new Menu<>().widthRel(1f).coverChildrenHeight().child(rows);
+            return new Menu<>().widthRel(1f).coverChildrenHeight().padding(2).child(rows);
         }
     }
 }

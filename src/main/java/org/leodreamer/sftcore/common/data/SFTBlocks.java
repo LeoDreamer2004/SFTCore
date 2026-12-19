@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.data;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.block.VoidPortalBlock;
+import org.leodreamer.sftcore.common.data.lang.SFTItemTooltips;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.integration.ftbquests.QuestDetectorBlock;
 import org.leodreamer.sftcore.integration.mek.PrismaticPipe;
@@ -87,7 +88,10 @@ public final class SFTBlocks {
     public static final BlockEntry<Block> MULTI_FUNCTIONAL_CASING = createCasingBlock(
         "multi_functional_casing",
         SFTCore.id("block/casings/solid/multi_functional_casing"),
-        SFTTooltipsBuilder.of().textureComeFrom("GregTech Odyssey").array()
+        SFTTooltipsBuilder.of()
+            .component(SFTItemTooltips.COMMON_FACTORY_CASING)
+            .textureComeFrom("GregTech Odyssey")
+            .array()
     );
 
     public static BlockEntry<Block> createCasingBlock(String name, ResourceLocation texture, Component... tooltips) {
@@ -126,7 +130,6 @@ public final class SFTBlocks {
                 List<Component> tooltip,
                 TooltipFlag flag
             ) {
-                // Add custom tooltips here if needed
                 tooltip.addAll(Arrays.asList(tooltips));
                 super.appendHoverText(stack, context, tooltip, flag);
             }

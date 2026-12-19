@@ -25,18 +25,31 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-/**
- * These codes are partially from <a href=
- * "https://github.com/GregTech-Odyssey/GTOCore/blob/main/src/main/java/com/gtocore/common/item/TimeTwisterBehavior.java">GregTech
- * Odyssey</a> (while I'm also the contributor)
- */
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
 public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
 
-    @RegisterLanguage("Right click on a machine and finish the current recipe instantly with the wireless energy")
+    private static final int SKIP_PERCENT = 95;
+
+    @RegisterLanguage("Uses energy from your wireless grid to speed up non-generating recipes")
+    private static final String DESCRIPTION = "item.sftcore.time_bottle.tooltip.description";
+
+    @Accent(SAND)
+    @RegisterLanguage("Right-click a running machine: Skip %s%% of the remaining processing time")
     private static final String TOOLTIP = "item.sftcore.time_bottle.tooltip";
+
+    @Accent(SKY)
+    @RegisterLanguage("Energy cost: Machine overclock voltage × ticks skipped")
+    private static final String COST = "item.sftcore.time_bottle.tooltip.cost";
+
+    private static final SFTTooltipsBuilder TOOLTIPS = SFTTooltipsBuilder.of()
+        .description(DESCRIPTION)
+        .component(TOOLTIP, SKIP_PERCENT)
+        .component(COST)
+        .textureComeFrom("Time In a Bottle");
 
     @RegisterLanguage("Your wireless energy DOES NOT support the machine acceleration.")
     private static final String ENERGY_LACK = "item.sftcore.time_bottle.energy_lack";
@@ -58,7 +71,7 @@ public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
         if (!logic.isWorking() || recipe == null || recipe.getOutputEUt().getTotalEU() > 0) {
             return InteractionResult.PASS;
         }
-        int leftDuration = (int) ((logic.getDuration() - logic.getProgress()) * 0.95);
+        int leftDuration = (int) ((logic.getDuration() - logic.getProgress()) * (SKIP_PERCENT / 100.0));
         long voltage = overclockMachine.getOverclockVoltage();
         if (leftDuration <= 0 || voltage <= 0) {
             return InteractionResult.PASS;
@@ -86,9 +99,6 @@ public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
         List<Component> components,
         TooltipFlag isAdvanced
     ) {
-        SFTTooltipsBuilder.of()
-            .insert(Component.translatable(TOOLTIP))
-            .textureComeFrom("Time In a Bottle")
-            .addTo(components);
+        TOOLTIPS.addTo(components);
     }
 }

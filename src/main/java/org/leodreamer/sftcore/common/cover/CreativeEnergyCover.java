@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.common.cover;
 
+import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import com.gregtechceu.gtceu.api.GTValues;
@@ -22,13 +24,23 @@ import org.jetbrains.annotations.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.capability.GTCapabilityHelper.getEnergyContainer;
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
+@DataGenScanned
 public class CreativeEnergyCover extends CoverBehavior {
 
+    @Accent(SKY)
+    @RegisterLanguage("Supplies energy at the attached machine's voltage")
+    private static final String OUTPUT = "item.sftcore.creative_energy_cover.tooltip.output";
+
+    @Accent(SAND)
+    @RegisterLanguage("Install one per power-consuming single-block machine")
+    private static final String INSTALLATION = "item.sftcore.creative_energy_cover.tooltip.installation";
+
     public static SFTTooltipsBuilder getTooltips() {
-        return SFTTooltipsBuilder.of().creativeOnly();
+        return SFTTooltipsBuilder.of().component(OUTPUT).component(INSTALLATION).creativeOnly();
     }
 
     private static final int BUFFER_TICKS = 64;

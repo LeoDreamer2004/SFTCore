@@ -9,6 +9,7 @@ public final class SFTStartupConfig {
     public static final ModConfigSpec SPEC;
     public static final Map<String, String> LANG;
     public static final ModConfigSpec.BooleanValue DISABLE_INFERRED_RECYCLING;
+    public static final ModConfigSpec.BooleanValue SKIP_GT_RECIPE_SERIALIZATION;
     public static final ModConfigSpec.BooleanValue ENABLE_RECHISELED_STAIRS_AND_SLABS;
     public static final ModConfigSpec.BooleanValue SIMPLIFY_COLLISION_SHAPES;
 
@@ -22,6 +23,13 @@ public final class SFTStartupConfig {
             "Recycling recipes inferred from crafting and machine inputs are disabled by default due to frequent " +
                 "bugs and poor performance. Basic material processing and durability-based recycling for tools " +
                 "and rotors are unaffected. " + RESTART
+        );
+        builder.gameRestart();
+        SKIP_GT_RECIPE_SERIALIZATION = builder.define(
+            "skipGTRecipeSerialization", true, "Skip dynamic GTRecipe serialization (experimental)",
+            "Experimental: load supported dynamic GregTech recipes without a JSON round trip. " +
+                "Disable this if recipes are missing or incorrect. KubeJS and recipe dumps always use JSON. " +
+                RESTART
         );
         builder.gameRestart();
         ENABLE_RECHISELED_STAIRS_AND_SLABS = builder.define(

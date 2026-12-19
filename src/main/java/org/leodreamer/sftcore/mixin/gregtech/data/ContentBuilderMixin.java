@@ -21,12 +21,14 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @Mixin(value = { MachineBuilder.class, TagPrefixBuilder.class, GTRecipeTypeBuilder.class }, remap = false)
 public abstract class ContentBuilderMixin {
 
+    // Each builder has a different covariant return type. Only the implementation dispatches the event.
     @WrapWithCondition(
-        method = "register",
+        method = "createEntry*",
+        allow = 1,
         at = @At(value = "INVOKE", target = "Lnet/neoforged/fml/ModLoader;postEvent(Lnet/neoforged/bus/api/Event;)V")
     )
-    private static boolean sftcore$dispatchContentEvent(Event event) {
-        return !(event instanceof ContentModificationEvent<?> modification) ||
+    private static boolean sftcore$dispatchContentEvent(Event e) {
+        return !(e instanceof ContentModificationEvent<?> modification) ||
             !ContentEventDispatcher.tryPost(modification);
     }
 }

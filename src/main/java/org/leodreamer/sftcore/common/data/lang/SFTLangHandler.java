@@ -7,6 +7,7 @@ import org.leodreamer.sftcore.common.advancement.SFTAdvancementBuilder;
 import org.leodreamer.sftcore.common.config.SFTClientConfig;
 import org.leodreamer.sftcore.common.config.SFTServerConfig;
 import org.leodreamer.sftcore.common.config.SFTStartupConfig;
+import org.leodreamer.sftcore.common.data.recipe.GTMRecipeTitles;
 import org.leodreamer.sftcore.integration.ponder.SFTPonderPlugin;
 import org.leodreamer.sftcore.util.ReflectUtils;
 
@@ -30,6 +31,7 @@ public class SFTLangHandler extends LangHandler {
 
         SFTTooltipsBuilder.LANG.forEach(provider::add);
         SFTAdvancementBuilder.LANG.forEach(provider::add);
+        GTMRecipeTitles.LANG.forEach(provider::add);
 
         for (var clazz : ReflectUtils.getClassesWithAnnotation(DataGenScanned.class)) {
             var languageFields = ReflectUtils

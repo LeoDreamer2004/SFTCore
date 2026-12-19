@@ -41,6 +41,8 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
@@ -49,20 +51,25 @@ public class WirelessTransferCover extends CoverBehavior {
     public static final int TRANSFER_ITEM = 1;
     public static final int TRANSFER_FLUID = 2;
 
-    @RegisterLanguage(
-        "§7Right click the container with shift to bind container.Right click the air with shift to unbind."
-    )
-    private static final String TOOLTIP_2 = "item.sftcore.wireless_transfer.tooltip.2";
+    @Accent(SAND)
+    @RegisterLanguage("Sneak-right-click a container: Bind the selected face")
+    private static final String BIND = "item.sftcore.wireless_transfer.tooltip.2";
 
-    @RegisterLanguage("§bTransfer Item§7 to§e bound container§7 from the machine as §fCover§7")
+    @Accent(ROSE)
+    @RegisterLanguage("Sneak-right-click in the air: Clear the link")
+    private static final String UNBIND = "item.sftcore.wireless_transfer.tooltip.unbind";
+
+    @RegisterLanguage("Wirelessly sends items from the machine to a linked container")
     private static final String ITEM_TOOLTIP = "item.sftcore.wireless_transfer.item.tooltip.1";
 
-    @RegisterLanguage("§bTransfer Fluid§7 to§e bound container§7 from the machine as §fCover§7")
+    @RegisterLanguage("Wirelessly sends fluids from the machine to a linked tank")
     private static final String FLUID_TOOLTIP = "item.sftcore.wireless_transfer.fluid.tooltip.1";
 
     public static SFTTooltipsBuilder getTooltips(int transferType) {
-        return SFTTooltipsBuilder.of().component(transferType == TRANSFER_ITEM ? ITEM_TOOLTIP : FLUID_TOOLTIP)
-            .component(TOOLTIP_2);
+        return SFTTooltipsBuilder.of()
+            .description(transferType == TRANSFER_ITEM ? ITEM_TOOLTIP : FLUID_TOOLTIP)
+            .component(BIND)
+            .component(UNBIND);
     }
 
     protected final int transferType;

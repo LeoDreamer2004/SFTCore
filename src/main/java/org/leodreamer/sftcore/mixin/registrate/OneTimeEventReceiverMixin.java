@@ -38,36 +38,37 @@ public abstract class OneTimeEventReceiverMixin {
         method = "addModListener(Lcom/tterrag/registrate/AbstractRegistrate;Ljava/lang/Class;Ljava/util/function/Consumer;)V"
     )
     private static <T extends Event & IModBusEvent> void sftcore$batchClientHandlers(
-        AbstractRegistrate<?> owner, Class<T> type, Consumer<T> listener, Operation<Void> original
+        AbstractRegistrate<?> owner, Class<T> evtClass, Consumer<T> listener, Operation<Void> original
     ) {
         if (
             !(owner instanceof GTRegistrate registrate) || owner.getModEventBus() == null ||
-                (type != RegisterColorHandlersEvent.Item.class && type != RegisterColorHandlersEvent.Block.class &&
-                    type != RegisterClientExtensionsEvent.class && type != FMLClientSetupEvent.class)
+                (evtClass != RegisterColorHandlersEvent.Item.class &&
+                    evtClass != RegisterColorHandlersEvent.Block.class &&
+                    evtClass != RegisterClientExtensionsEvent.class && evtClass != FMLClientSetupEvent.class)
         ) {
-            original.call(owner, type, listener);
+            original.call(owner, evtClass, listener);
             return;
         }
 
         synchronized (sftcore$batches) {
             // Each column contains only handlers registered for this exact event class.
             @SuppressWarnings("unchecked")
-            var batch = (List<Consumer<T>>) sftcore$batches.get(registrate, type);
+            var batch = (List<Consumer<T>>) sftcore$batches.get(registrate, evtClass);
             if (batch != null) {
                 batch.add(listener);
                 return;
             }
             var handlers = new ArrayList<Consumer<T>>();
             handlers.add(listener);
-            sftcore$batches.put(registrate, type, handlers);
+            sftcore$batches.put(registrate, evtClass, handlers);
             Consumer<T> dispatch = event -> {
                 synchronized (sftcore$batches) {
-                    sftcore$batches.remove(registrate, type);
+                    sftcore$batches.remove(registrate, evtClass);
                 }
                 handlers.forEach(handler -> handler.accept(event));
                 handlers.clear();
             };
-            original.call(owner, type, dispatch);
+            original.call(owner, evtClass, dispatch);
         }
     }
 }

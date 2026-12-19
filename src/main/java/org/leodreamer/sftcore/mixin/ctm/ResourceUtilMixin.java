@@ -25,9 +25,9 @@ public abstract class ResourceUtilMixin {
             target = "Lteam/chisel/ctm/client/util/ResourceUtil;getResource(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/server/packs/resources/Resource;"
         )
     )
-    private static Resource sftcore$findTexture(ResourceLocation id, Operation<Resource> original)
+    private static Resource sftcore$findTexture(ResourceLocation res, Operation<Resource> original)
         throws FileNotFoundException {
         var cache = ModelTextureCache.current();
-        return cache == null ? original.call(id) : cache.getResourceOrThrow(id);
+        return cache == null ? original.call(res) : cache.getResourceOrThrow(res);
     }
 }

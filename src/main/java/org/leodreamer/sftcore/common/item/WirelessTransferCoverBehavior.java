@@ -29,14 +29,17 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
 public record WirelessTransferCoverBehavior(int transferType)
     implements IInteractionItem, IAddInformation {
 
-    @RegisterLanguage("§7Bind to: §f%1$s (%2$s)")
-    public static final String TOOLTIP_1 = "item.sftcore.wireless_transfer.tooltip.1";
+    @Accent(TEAL)
+    @RegisterLanguage("Linked target: %1$s (%2$s)")
+    private static final String TARGET = "item.sftcore.wireless_transfer.tooltip.1";
 
     @RegisterLanguage("Success bind to: %1$s (%2$s)")
     public static final String TOOLTIP_BIND_1 = "item.sftcore.wireless_transfer.tooltip.bind.1";
@@ -88,7 +91,7 @@ public record WirelessTransferCoverBehavior(int transferType)
         if (target != null) {
             lines.add(
                 Component.translatable(
-                    TOOLTIP_1, Component.translatable(target.blockName()), target.pos().pos().toShortString()
+                    TARGET, Component.translatable(target.blockName()), target.pos().pos().toShortString()
                 )
             );
         }

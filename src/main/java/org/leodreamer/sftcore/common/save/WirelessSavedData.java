@@ -16,6 +16,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.ReferenceLinkedOpenHashSet;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -49,7 +50,8 @@ public final class WirelessSavedData extends SavedData {
 
     private final Map<UUID, Network> networks = new HashMap<>();
     // Never persist positions or machine references. Removing the last endpoint must not retire the name.
-    private final Map<UUID, Set<GTWirelessControllerMachine>> loaded = new HashMap<>();
+    // Preserve the first live endpoint and untrack only the exact machine instance that unloaded.
+    private final Map<UUID, ReferenceLinkedOpenHashSet<GTWirelessControllerMachine>> loaded = new HashMap<>();
 
     public static WirelessSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY, "sftcore_me_networks");
@@ -110,7 +112,7 @@ public final class WirelessSavedData extends SavedData {
     public void track(GTWirelessControllerMachine controller) {
         var id = controller.getNetworkId();
         if (id != null && networks.containsKey(id)) {
-            loaded.computeIfAbsent(id, key -> new LinkedHashSet<>()).add(controller);
+            loaded.computeIfAbsent(id, key -> new ReferenceLinkedOpenHashSet<>()).add(controller);
         }
     }
 
@@ -127,7 +129,7 @@ public final class WirelessSavedData extends SavedData {
         if (endpoints == null) {
             return State.MISSING;
         }
-        var first = endpoints.iterator().next();
+        var first = endpoints.first();
         var grid = first.getMainNode().getGrid();
         if (grid == null) {
             return State.MISSING;
@@ -147,6 +149,6 @@ public final class WirelessSavedData extends SavedData {
     }
 
     public @Nullable GTWirelessControllerMachine resolve(UUID id, MetaMachine port) {
-        return owns(id, port) && state(id) == State.AVAILABLE ? loaded.get(id).iterator().next() : null;
+        return owns(id, port) && state(id) == State.AVAILABLE ? loaded.get(id).first() : null;
     }
 }

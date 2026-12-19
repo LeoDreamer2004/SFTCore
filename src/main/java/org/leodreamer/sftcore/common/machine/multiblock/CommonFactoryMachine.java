@@ -48,6 +48,7 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 @DataGenScanned
 public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine {
 
+    // Single-block modes of LARGE_GCYM_MACHINES. The empty controller must default to DUMMY_RECIPES.
     public static final GTRecipeTypeEntry[] AVAILABLE_RECIPES = {
         DUMMY_RECIPES,
         ARC_FURNACE_RECIPES,
@@ -59,6 +60,7 @@ public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine 
         CENTRIFUGE_RECIPES,
         THERMAL_CENTRIFUGE_RECIPES,
         CHEMICAL_BATH_RECIPES,
+        ORE_WASHER_RECIPES,
         CIRCUIT_ASSEMBLER_RECIPES,
         CUTTER_RECIPES,
         LATHE_RECIPES,
@@ -79,6 +81,8 @@ public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine 
         PACKER_RECIPES,
         SIFTER_RECIPES,
         FLUID_SOLIDFICATION_RECIPES,
+        SPOOLING_RECIPES,
+        WELDER_RECIPES,
         WIREMILL_RECIPES,
     };
 

@@ -67,10 +67,10 @@ public final class WirelessEnergyContainer {
         return accepted;
     }
 
-    public long transferTo(long amount, MetaMachine machine, LongUnaryOperator receive) {
+    public void transferTo(long amount, MetaMachine machine, LongUnaryOperator receive) {
         long offered = available(amount);
         if (offered <= 0) {
-            return 0;
+            return;
         }
         // Reserve before calling the capability: it may re-enter the same network.
         storage = storage.subtract(BigInteger.valueOf(offered));
@@ -86,7 +86,6 @@ public final class WirelessEnergyContainer {
             stats.record(BigInteger.valueOf(-accepted), machine);
             markDirty.run();
         }
-        return accepted;
     }
 
     public boolean tryConsume(long amount) {

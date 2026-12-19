@@ -15,16 +15,19 @@ import net.minecraft.core.Direction;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
 public final class ProgrammableCover extends CoverBehavior {
 
-    @RegisterLanguage("Accepts virtual catalysts in the circuit slot")
-    private static final String TOOLTIP = "item.sftcore.programmable_cover.tooltip";
+    @Accent(SAND)
+    @RegisterLanguage("Install one per single-block processing machine")
+    private static final String INSTALLATION = "item.sftcore.programmable_cover.tooltip";
 
     public static SFTTooltipsBuilder getTooltips() {
-        return SFTTooltipsBuilder.of().component(TOOLTIP);
+        return SFTTooltipsBuilder.of().virtualCatalysts().component(INSTALLATION);
     }
 
     public ProgrammableCover(CoverDefinition definition, ICoverable coverHolder, Direction attachedSide) {
@@ -34,15 +37,15 @@ public final class ProgrammableCover extends CoverBehavior {
     @Override
     public boolean canAttach() {
         var machine = MetaMachine.getMachine(coverHolder.getLevel(), coverHolder.getBlockPos());
-        return super.canAttach() && machine instanceof SimpleTieredMachine tiered && !isInstalled(tiered);
+        return super.canAttach() && machine instanceof SimpleTieredMachine tiered && isMissing(tiered);
     }
 
-    public static boolean isInstalled(SimpleTieredMachine machine) {
+    public static boolean isMissing(SimpleTieredMachine machine) {
         for (var cover : machine.getCoverContainer().getCovers()) {
             if (cover instanceof ProgrammableCover) {
-                return true;
+                return false;
             }
         }
-        return false;
+        return true;
     }
 }

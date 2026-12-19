@@ -46,10 +46,10 @@ public abstract class CraftingCpuLogicMixin {
             shift = At.Shift.AFTER
         )
     )
-    private void sftcore$onIntermediate(AEKey key, long amount, Actionable mode, CallbackInfoReturnable<Long> cir) {
+    private void sftcore$onIntermediate(AEKey what, long amount, Actionable type, CallbackInfoReturnable<Long> cir) {
         var receipts = CraftingReceipts.find(cluster.getGrid());
         if (receipts != null) {
-            receipts.record(key, getStored(key));
+            receipts.record(what, getStored(what));
         }
     }
 

@@ -6,6 +6,7 @@ import org.leodreamer.sftcore.common.data.SFTTools;
 import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
+import org.leodreamer.sftcore.common.data.recipe.GTMRecipeTitles;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
 import org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
@@ -83,7 +84,8 @@ public final class CustomGTRecipes {
         }
 
         SFTRecipeBuilder.of("fishbig", FISHBIG_MAKER_RECIPES)
-            .outputItems(EAESingletons.FISHBIG.asItem())
+            .title(GTMRecipeTitles.FISHBIG)
+            .outputItems(EAESingletons.FISHBIG)
             .inputItems(MekanismItems.SUPERMASSIVE_QIO_DRIVE)
             .inputItems(Items.LIGHT_BLUE_WOOL, 64)
             .inputItems(AllItems.PRECISION_MECHANISM.get(), 64)
@@ -98,7 +100,7 @@ public final class CustomGTRecipes {
             .save(provider);
 
         SFTRecipeBuilder.of("ore_generator", FISHBIG_MAKER_RECIPES)
-            .outputItems(SFTSingleMachines.ORE_REPLICATOR.asStack())
+            .outputItems(SFTSingleMachines.ORE_REPLICATOR)
             .notConsumable(EAESingletons.FISHBIG.asItem())
             .inputItems(MekanismItems.ULTIMATE_CONTROL_CIRCUIT, 4)
             .inputItems(Items.SMOOTH_STONE)
@@ -235,8 +237,8 @@ public final class CustomGTRecipes {
             .output(SFTTools.getVajra())
             .save(provider);
 
-        SFTRecipeTypes.SEMICONDUCTOR_BLAST_RECIPES
-            .recipeBuilder(SFTCore.id("semiconductor/boule"))
+        SFTRecipeBuilder.of("semiconductor/boule", SFTRecipeTypes.SEMICONDUCTOR_BLAST_RECIPES)
+            .title(GTMRecipeTitles.SILICON_BOULE)
             .inputItems(dust, Silicon, 56)
             .inputItems(dustSmall, GalliumArsenide)
             .outputItems(SILICON_BOULE, 2)
@@ -246,8 +248,8 @@ public final class CustomGTRecipes {
             .EUt(VA[MV])
             .save(provider);
 
-        SFTRecipeTypes.SEMICONDUCTOR_BLAST_RECIPES
-            .recipeBuilder(SFTCore.id("semiconductor/phosphorus_boule"))
+        SFTRecipeBuilder.of("semiconductor/phosphorus_boule", SFTRecipeTypes.SEMICONDUCTOR_BLAST_RECIPES)
+            .title(GTMRecipeTitles.PHOSPHORUS_BOULE)
             .inputItems(block, Silicon, 14)
             .inputItems(dust, Phosphorus, 8)
             .inputItems(dustSmall, GalliumArsenide, 2)
@@ -258,8 +260,8 @@ public final class CustomGTRecipes {
             .EUt(VA[HV])
             .save(provider);
 
-        SFTRecipeTypes.SEMICONDUCTOR_BLAST_RECIPES
-            .recipeBuilder(SFTCore.id("semiconductor/naquadah_boule"))
+        SFTRecipeBuilder.of("semiconductor/naquadah_boule", SFTRecipeTypes.SEMICONDUCTOR_BLAST_RECIPES)
+            .title(GTMRecipeTitles.NAQUADAH_BOULE)
             .inputItems(block, Silicon, 28)
             .inputItems(ingot, Naquadah)
             .inputItems(dust, GalliumArsenide)
@@ -270,8 +272,8 @@ public final class CustomGTRecipes {
             .EUt(VA[EV])
             .save(provider);
 
-        SFTRecipeTypes.SEMICONDUCTOR_BLAST_RECIPES
-            .recipeBuilder(SFTCore.id("semiconductor/neutronium_boule"))
+        SFTRecipeBuilder.of("semiconductor/neutronium_boule", SFTRecipeTypes.SEMICONDUCTOR_BLAST_RECIPES)
+            .title(GTMRecipeTitles.NEUTRONIUM_BOULE)
             .inputItems(block, Silicon, 56)
             .inputItems(ingot, Neutronium, 4)
             .inputItems(dust, GalliumArsenide, 2)

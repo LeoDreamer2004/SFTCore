@@ -1,7 +1,9 @@
 package org.leodreamer.sftcore.api.gui.chemical;
 
 import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
+import org.leodreamer.sftcore.integration.jei.gui.ChemicalJeiSlot;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.gui.CapabilityContentBuilder;
@@ -17,6 +19,7 @@ import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
 import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
 import brachy.modularui.integration.recipeviewer.entry.EntryList;
+import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.SlotGroupWidget;
 import mekanism.api.chemical.ChemicalStack;
 
@@ -57,6 +60,8 @@ public final class ChemicalRecipeUI {
         }
     };
 
+    // GTM supplies ModularUI's experimental recipe slots for custom ingredients.
+    @SuppressWarnings("UnstableApiUsage")
     private static final CapabilityContentBuilder CONTENT = (
         widget, content, io, perTick,
         recipeType, recipe, chanceTier, recipeTier
@@ -86,9 +91,11 @@ public final class ChemicalRecipeUI {
         }
     };
 
-    private static RecipeViewerSlotWidget<ChemicalStack, ?> createSlot(GTRecipeTypeUILayout layout, IO io, int index) {
-        return RecipeViewerSlotWidget.create(ChemicalStack.class)
-            .value(new ChemicalEntryList(ChemicalStack.EMPTY))
+    @SuppressWarnings("UnstableApiUsage")
+    private static Widget<?> createSlot(GTRecipeTypeUILayout layout, IO io, int index) {
+        var slot = GTCEu.Mods.isJEILoaded() ? ChemicalJeiSlot.create() :
+            RecipeViewerSlotWidget.create(ChemicalStack.class);
+        return slot.value(new ChemicalEntryList(ChemicalStack.EMPTY))
             .size(18)
             .recipeSlotRole(io == IO.IN ? RecipeSlotRole.INPUT : RecipeSlotRole.OUTPUT)
             .background(

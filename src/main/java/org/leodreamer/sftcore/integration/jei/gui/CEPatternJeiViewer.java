@@ -16,28 +16,34 @@ public final class CEPatternJeiViewer {
 
     private CEPatternJeiViewer() {}
 
-    public static boolean openRecipe(ResourceLocation id) {
+    public static void openRecipe(ResourceLocation id) {
         var runtime = SFTJeiPlugin.getRuntime();
         var level = Minecraft.getInstance().level;
         if (runtime == null || level == null) {
-            return false;
+            return;
         }
         var holder = level.getRecipeManager().byKey(id).orElse(null);
         if (holder == null) {
-            return false;
+            return;
         }
         var typeId = BuiltInRegistries.RECIPE_TYPE.getKey(holder.value().getType());
         var manager = runtime.getRecipeManager();
-        if (typeId != null && manager.getRecipeType(typeId).map(type -> openRecipe(runtime, id, type)).orElse(false)) {
-            return true;
+        var direct = typeId == null ? null : manager.getRecipeType(typeId).orElse(null);
+        if (direct != null && tryOpenRecipe(runtime, id, direct)) {
+            return;
         }
         // Some Create categories use a different ID than the underlying recipe type.
-        return manager.createRecipeCategoryLookup().includeHidden().get()
-            .filter(CreateRecipeCategory.class::isInstance)
-            .anyMatch(category -> openRecipe(runtime, id, category.getRecipeType()));
+        var categories = manager.createRecipeCategoryLookup().includeHidden().get()
+            .filter(CreateRecipeCategory.class::isInstance).iterator();
+        while (categories.hasNext()) {
+            var type = categories.next().getRecipeType();
+            if (!type.equals(direct) && tryOpenRecipe(runtime, id, type)) {
+                return;
+            }
+        }
     }
 
-    private static <T> boolean openRecipe(IJeiRuntime runtime, ResourceLocation id, RecipeType<T> type) {
+    private static <T> boolean tryOpenRecipe(IJeiRuntime runtime, ResourceLocation id, RecipeType<T> type) {
         var manager = runtime.getRecipeManager();
         var category = manager.getRecipeCategory(type);
         var recipe = manager.createRecipeLookup(type).includeHidden().get()

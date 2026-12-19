@@ -15,6 +15,7 @@ import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.TieredEnergyMachine;
 import com.gregtechceu.gtceu.common.machine.electric.BatteryBufferMachine;
 import com.gregtechceu.gtceu.common.machine.electric.HullMachine;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
@@ -28,25 +29,34 @@ import java.util.UUID;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.capability.GTCapabilityHelper.getEnergyContainer;
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
 public class WirelessEnergyReceiveCover extends CoverBehavior implements IWirelessEnergyContainerHolder {
 
-    @RegisterLanguage("§bPull Energy§7 from EU network to the machine as §fCover§7")
-    private static final String TOOLTIP_1 = "item.sftcore.wireless_energy_receive_cover.tooltip.1";
+    @RegisterLanguage("Powers the attached machine from the wireless grid")
+    private static final String DESCRIPTION = "item.sftcore.wireless_energy_receive_cover.tooltip.1";
 
-    @RegisterLanguage("§7Can only used for§e single block machine§7.Can't put on the machine blow the cover's voltage")
-    private static final String TOOLTIP_2 = "item.sftcore.wireless_energy_receive_cover.tooltip.2";
+    @Accent(TEAL)
+    @RegisterLanguage("Fits: Power-consuming single-block machines, battery buffers and machine hulls")
+    private static final String TARGETS = "item.sftcore.wireless_energy_receive_cover.tooltip.2";
 
-    @RegisterLanguage("§bEnergy transfer speed: §f%s §7EU/t")
-    private static final String TOOLTIP_3 = "item.sftcore.wireless_energy_receive_cover.tooltip.3";
+    @Accent(SKY)
+    @RegisterLanguage("Minimum machine tier: %s")
+    private static final String MIN_TIER = "item.sftcore.wireless_energy_receive_cover.tooltip.tier";
+
+    @Accent(MINT)
+    @RegisterLanguage("Transfer limit: %1$s EU/t (%2$s A)")
+    private static final String TRANSFER_LIMIT = "item.sftcore.wireless_energy_receive_cover.tooltip.3";
 
     public static SFTTooltipsBuilder getTooltips(int tier, int amperage) {
-        return SFTTooltipsBuilder.of().component(TOOLTIP_1)
-            .component(TOOLTIP_2)
-            .component(TOOLTIP_3, GTValues.VEX[tier] * amperage);
+        return SFTTooltipsBuilder.of()
+            .description(DESCRIPTION)
+            .component(TARGETS)
+            .component(MIN_TIER, GTValues.VN[tier])
+            .component(TRANSFER_LIMIT, FormattingUtil.formatNumbers(GTValues.VEX[tier] * amperage), amperage);
     }
 
     private TickableSubscription subscription;

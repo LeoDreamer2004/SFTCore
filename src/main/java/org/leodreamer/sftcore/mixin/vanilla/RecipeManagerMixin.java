@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.mixin.vanilla;
 
 import org.leodreamer.sftcore.api.recipe.cache.RecipeSearchCache;
+import org.leodreamer.sftcore.common.config.SFTStartupConfig;
 import org.leodreamer.sftcore.common.recipe.loading.DirectRecipeMap;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -47,9 +48,9 @@ public abstract class RecipeManagerMixin {
         Operation<Void> original
     ) {
         // Script integrations and the developer dump require the complete JSON representation.
-        var recipes = GTCEu.Mods.isKubeJSLoaded() || ConfigHolder.INSTANCE.dev.dumpRecipes ?
-            object : new DirectRecipeMap(object);
-        original.call(recipes, resourceManager, profiler);
+        boolean direct = SFTStartupConfig.SKIP_GT_RECIPE_SERIALIZATION.getAsBoolean() &&
+            !GTCEu.Mods.isKubeJSLoaded() && !ConfigHolder.INSTANCE.dev.dumpRecipes;
+        original.call(direct ? new DirectRecipeMap(object) : object, resourceManager, profiler);
     }
 
     @WrapOperation(

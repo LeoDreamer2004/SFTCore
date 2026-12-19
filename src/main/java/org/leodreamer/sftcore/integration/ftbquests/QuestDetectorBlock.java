@@ -27,6 +27,8 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @DataGenScanned
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -34,14 +36,26 @@ public final class QuestDetectorBlock extends Block implements EntityBlock {
 
     @RegisterLanguage("ME Quest Detector")
     private static final String NAME = "block.sftcore.me_quest_detector";
-    @RegisterLanguage("Checks ME storage and intermediate crafting results for your team.")
+
+    @RegisterLanguage("Checks ME storage and intermediate crafting results for your team")
     private static final String DETECTION = NAME + ".detection";
-    @RegisterLanguage("Any amount of the matching fluid satisfies a filled bucket task.")
-    private static final String BUCKETS = NAME + ".buckets";
-    @RegisterLanguage("Only unlocked, non-consuming tasks count. Quantities do not accumulate.")
+
+    @Accent(TEAL)
+    @RegisterLanguage("Only unlocked, non-consuming tasks count, and amounts do not accumulate")
     private static final String RULES = NAME + ".rules";
-    @RegisterLanguage("One detector per ME network. Right-click to check the bound team.")
+
+    @Accent(SKY)
+    @RegisterLanguage("Any amount of the matching fluid counts for bucket tasks")
+    private static final String BUCKETS = NAME + ".buckets";
+
+    @Accent(ROSE)
+    @RegisterLanguage("Only one detector can be installed per ME network")
     private static final String LIMIT = NAME + ".limit";
+
+    @Accent(SAND)
+    @RegisterLanguage("Right-click with an empty hand: Check the bound team")
+    private static final String CHECK_TEAM = NAME + ".check_team";
+
     @RegisterLanguage("Only one quest detector is allowed per ME network.")
     static final String CONFLICT = NAME + ".conflict";
     @RegisterLanguage("Bound team: %s")
@@ -56,10 +70,11 @@ public final class QuestDetectorBlock extends Block implements EntityBlock {
 
     public static Component[] tooltips() {
         return SFTTooltipsBuilder.of()
-            .insert(SFTTooltipsBuilder.bullet(Component.translatable(DETECTION)))
-            .insert(SFTTooltipsBuilder.bullet(Component.translatable(BUCKETS)))
-            .insert(SFTTooltipsBuilder.bullet(Component.translatable(RULES)))
-            .insert(SFTTooltipsBuilder.bullet(Component.translatable(LIMIT)))
+            .description(DETECTION)
+            .component(RULES)
+            .component(BUCKETS)
+            .component(LIMIT)
+            .component(CHECK_TEAM)
             .textureComeFrom("AE2 Ftbquest Detector Neo")
             .array();
     }

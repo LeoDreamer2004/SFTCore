@@ -32,6 +32,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public class MechanicalPatternHatchPartMachine extends TieredIOPartMachine implements IMuiMachine {
 
+    public static final int SLOT_COUNT = 9;
+
     @SaveField
     @Getter
     private final NotifiableItemStackHandler inventory;
@@ -39,7 +41,7 @@ public class MechanicalPatternHatchPartMachine extends TieredIOPartMachine imple
     public MechanicalPatternHatchPartMachine(BlockEntityCreationInfo info) {
         super(info, GTValues.LV, IO.NONE);
         this.inventory = attachTrait(
-            new NotifiableItemStackHandler(9, IO.NONE, IO.NONE, SingleItemStackHandler::new)
+            new NotifiableItemStackHandler(SLOT_COUNT, IO.NONE, IO.NONE, SingleItemStackHandler::new)
                 .setFilter(stack -> stack.is(SFTItems.CREATE_ENCAPSULATION_PATTERN.asItem()))
                 .shouldSearchContent(false)
         );
