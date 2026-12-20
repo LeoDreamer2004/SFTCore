@@ -4,11 +4,11 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
 import org.leodreamer.sftcore.client.gui.FittedText;
-import org.leodreamer.sftcore.client.gui.recipe.RecipeGraphics.Icon;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.CWURecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
@@ -61,25 +61,24 @@ final class RecipeStats extends ParentWidget<RecipeStats> {
     private static final String POWER_TOOLTIP = "sftcore.recipe.panel.power_tooltip";
 
     private static final int ROW_HEIGHT = 12;
-    private static final int ICON_SPACING = 13;
 
     private final List<Line> lines = new ArrayList<>(4);
+    private final IO energyIO;
     private final boolean kinetic;
-    private final boolean powered;
-    private final boolean generator;
     private final int buttonTop;
     private RecipePalette colors;
     private FittedText voltage;
 
     RecipeStats(GTRecipe recipe, int tier) {
         var energy = RecipeHelper.getRealEUtWithIO(recipe);
-        powered = !energy.isEmpty();
-        generator = energy.isOutput();
-        kinetic = !powered && KineticRecipeHelper.getRequiredStress(recipe) > 0;
-        update(recipe, tier);
+        float stress = KineticRecipeHelper.getRequiredStress(recipe);
+        energyIO = energy.io();
+        kinetic = energy.isEmpty() && stress > 0;
+        buildLines(recipe, tier, energy.getTotalEU(), stress);
 
-        int gap = powered || kinetic ? BUTTON_WIDTH + 9 : 0;
-        int height = Math.max(lines.size() * ROW_HEIGHT - 3, powered ? BUTTON_HEIGHT : kinetic ? 18 : 0);
+        int controlHeight = kinetic ? 18 : energy.isEmpty() ? 0 : BUTTON_HEIGHT;
+        int gap = controlHeight > 0 ? BUTTON_WIDTH + 9 : 0;
+        int height = Math.max(lines.size() * ROW_HEIGHT - 3, controlHeight);
         buttonTop = (height - BUTTON_HEIGHT) / 2;
         widthRel(1f).height(height);
         for (int i = 0; i < lines.size(); i++) {
@@ -95,7 +94,7 @@ final class RecipeStats extends ParentWidget<RecipeStats> {
                 GTRecipePanel.displaySlot(ItemStackList.of(AllBlocks.SHAFT.asStack()))
                     .background(IDrawable.NONE).right(4).top((height - 18) / 2)
             );
-        } else if (generator) {
+        } else if (energyIO == IO.OUT) {
             child(
                 new Widget<>().size(BUTTON_WIDTH, BUTTON_HEIGHT).right(0).top(buttonTop)
                     .background(
@@ -112,7 +111,7 @@ final class RecipeStats extends ParentWidget<RecipeStats> {
     }
 
     void attachButton(ButtonWidget<?> button) {
-        if (powered && !generator) {
+        if (energyIO == IO.IN) {
             child(
                 button.size(BUTTON_WIDTH, BUTTON_HEIGHT).right(0).top(buttonTop)
                     .overlay(IDrawable.NONE)
@@ -127,10 +126,20 @@ final class RecipeStats extends ParentWidget<RecipeStats> {
 
     /** GTM keeps the slot and condition layout fixed while applying an overclock. */
     void update(GTRecipe recipe, int tier) {
+        lines.clear();
+        long eu = RecipeHelper.getRealEUt(recipe).getTotalEU();
+        buildLines(recipe, tier, eu, KineticRecipeHelper.getRequiredStress(recipe));
+        // ModularUI caches rich tooltips. Refresh them on the next hover.
+        for (var child : getChildren()) {
+            if (child instanceof Widget<?> widget) {
+                widget.markTooltipDirty();
+            }
+        }
+    }
+
+    private void buildLines(GTRecipe recipe, int tier, long eu, float requiredStress) {
         int displayTier = Math.clamp(tier, GTValues.ULV, GTValues.MAX);
         colors = kinetic ? RecipePalette.KINETIC : RecipePalette.forTier(displayTier);
-        voltage = FittedText.of(GTValues.VN[displayTier]);
-        lines.clear();
 
         int cwu = 0;
         for (var content : recipe.getTickInputContents(CWURecipeCapability.CAP)) {
@@ -139,80 +148,62 @@ final class RecipeStats extends ParentWidget<RecipeStats> {
         boolean totalComputation = cwu > 0 && recipe.data.getBoolean("duration_is_total_cwu");
         if (!recipe.data.getBoolean("hide_duration") && !totalComputation) {
             String seconds = FormattingUtil.formatNumbers(recipe.duration / 20.0);
-            add(
-                Icon.TIME, TIME, seconds, "s", Component.translatable(
-                    DURATION_TOOLTIP, seconds, FormattingUtil.formatNumbers(recipe.duration)
-                )
-            );
+            String ticks = FormattingUtil.formatNumbers(recipe.duration);
+            add(TIME, seconds, "s", Component.translatable(DURATION_TOOLTIP, seconds, ticks));
         }
-        if (powered) {
-            long eu = RecipeHelper.getRealEUt(recipe).getTotalEU();
+        if (energyIO != IO.NONE) {
+            String tierName = GTValues.VN[displayTier];
+            voltage = FittedText.of(tierName);
             if (totalComputation) {
                 // Research consumes EU per tick and advances by the supplied CWU, not one tick at a time.
-                add(Icon.ENERGY, MAX_COST, eu / cwu, "EU/CWU");
+                add(MAX_COST, eu / cwu, "EU/CWU");
             } else {
-                add(Icon.ENERGY, generator ? GENERATED : ENERGY, eu * recipe.duration, "EU");
+                add(energyIO == IO.OUT ? GENERATED : ENERGY, eu * recipe.duration, "EU");
             }
             String amps = FormattingUtil.formatNumber2Places((double) eu / GTValues.V[displayTier]);
-            add(
-                Icon.POWER, CURRENT, amps, "A", Component.translatable(
-                    POWER_TOOLTIP, FormattingUtil.formatNumbers(eu), amps, GTValues.VN[displayTier]
-                )
-            );
+            var power = Component.translatable(POWER_TOOLTIP, FormattingUtil.formatNumbers(eu), amps, tierName);
+            add(CURRENT, amps, "A", power);
         }
         if (cwu > 0) {
-            add(Icon.COMPUTE, COMPUTATION, cwu, "CWU/t");
+            add(COMPUTATION, cwu, "CWU/t");
         }
         if (totalComputation) {
-            add(Icon.COMPUTE, TOTAL_CWU, recipe.duration, "CWU");
+            add(TOTAL_CWU, recipe.duration, "CWU");
         }
         for (var condition : recipe.conditions) {
             if (condition instanceof RPMCondition speed) {
                 String value = KineticRecipeHelper.format(speed.getRpm());
-                String limit = speed.isReverse() ? "< " : "";
-                add(
-                    Icon.SPEED, SPEED, limit + value, "RPM", Component.literal(
-                        (speed.isReverse() ? "< " : "≥ ") + value + " RPM"
-                    )
-                );
+                String limit = speed.isReverse() ? "< " + value : value;
+                String tooltip = speed.isReverse() ? limit : "≥ " + value;
+                add(SPEED, limit, "RPM", Component.literal(tooltip + " RPM"));
             }
         }
-        float requiredStress = KineticRecipeHelper.getRequiredStress(recipe);
         if (requiredStress > 0) {
             String stress = KineticRecipeHelper.format(requiredStress);
-            add(Icon.STRESS, STRESS, stress, "su", Component.literal(stress + " su"));
-        }
-        // ModularUI caches rich tooltips. Rebuild only after an overclock, on the next hover.
-        for (var child : getChildren()) {
-            if (child instanceof Widget<?> widget) {
-                widget.markTooltipDirty();
-            }
+            add(STRESS, stress, "su", Component.literal(stress + " su"));
         }
     }
 
-    private void add(Icon icon, String key, long amount, String unit) {
+    private void add(String key, long amount, String unit) {
         String full = FormattingUtil.formatNumbers(amount);
         String number = full.length() > 9 ? FormattingUtil.formatNumberReadable2F(amount, false) : full;
-        add(icon, key, number, unit, Component.translatable(key).append("  " + full + " " + unit));
+        add(key, number, unit, Component.translatable(key).append("  " + full + " " + unit));
     }
 
-    private void add(Icon icon, String key, String value, String unit, Component tooltip) {
-        lines.add(
-            new Line(
-                icon, FittedText.of(Component.translatable(key)), FittedText.of(value), FittedText.of(unit), tooltip
-            )
-        );
+    private void add(String key, String value, String unit, Component tooltip) {
+        var name = FittedText.of(Component.translatable(key));
+        lines.add(new Line(name, FittedText.of(value), FittedText.of(unit), tooltip));
     }
 
-    private record Line(Icon icon, FittedText name, FittedText number, FittedText unit, Component tooltip) {
+    private record Line(FittedText name, FittedText number, FittedText unit, Component tooltip) {
 
         void draw(GuiGraphics graphics, int width) {
-            icon.draw(graphics, 0);
             int unitX = width - unit.width() + 1;
-            int labelWidth = Math.min(name.width(), (width - ICON_SPACING - unit.width()) / 2);
-            int numberX = Math.max(ICON_SPACING + labelWidth + 4, unitX - number.width() - 2);
-            name.draw(graphics, ICON_SPACING, 1, RecipePalette.LABEL, labelWidth);
-            RecipeGraphics.dots(graphics, ICON_SPACING + labelWidth + 4, numberX - 3);
+            int labelWidth = Math.min(name.width(), (width - unit.width()) / 2);
+            int dotsX = labelWidth + 4;
+            int numberX = Math.max(dotsX, unitX - number.width() - 2);
+            name.draw(graphics, 0, 1, RecipePalette.LABEL, labelWidth);
+            RecipeGraphics.dots(graphics, dotsX, numberX - 3);
             number.draw(graphics, numberX, 1, RecipePalette.VALUE, unitX - 2 - numberX);
             unit.draw(graphics, unitX, 1, RecipePalette.UNIT, unit.width());
         }

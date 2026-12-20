@@ -36,6 +36,7 @@ import com.gregtechceu.gtceu.integration.ae2.machine.MEBusPartMachine;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -561,6 +562,17 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
 
     @Override
     public void setDistinct(boolean ignored) {}
+
+    @Override
+    protected boolean shouldSubscribe() {
+        return false;
+    }
+
+    @Override
+    protected void updateInventorySubscription(Direction newFacing) {
+        // ItemBusPartMachine calls this overload on rotation, bypassing the ME bus subscription check.
+        updateInventorySubscription();
+    }
 
     @Override
     public void onMainNodeStateChanged(IGridNodeListener.State reason) {

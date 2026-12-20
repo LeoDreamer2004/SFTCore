@@ -5,6 +5,7 @@ import org.leodreamer.sftcore.common.machine.multiblock.part.TeamCWUHatchPartMac
 import org.leodreamer.sftcore.common.machine.multiblock.part.WildcardMEPatternBufferPartMachine;
 import org.leodreamer.sftcore.integration.jade.provider.ChemicalRecipeOutputProvider;
 import org.leodreamer.sftcore.integration.jade.provider.ConfigurableMaintenanceHatchProvider;
+import org.leodreamer.sftcore.integration.jade.provider.MachineTickTimeProvider;
 import org.leodreamer.sftcore.integration.jade.provider.MultiblockErrorProvider;
 import org.leodreamer.sftcore.integration.jade.provider.PatternContainerProvider;
 import org.leodreamer.sftcore.integration.jade.provider.WirelessCWUProvider;
@@ -30,6 +31,7 @@ public class SFTJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(MultiblockErrorProvider.INSTANCE, MultiblockControllerMachine.class);
+        registration.registerBlockDataProvider(MachineTickTimeProvider.INSTANCE, MetaMachine.class);
         // Energy covers may be attached to any GTM machine.
         registration.registerBlockDataProvider(WirelessEnergyProvider.INSTANCE, MetaMachine.class);
         registration.registerBlockDataProvider(WirelessCWUProvider.INSTANCE, TeamCWUHatchPartMachine.class);
@@ -50,6 +52,7 @@ public class SFTJadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(MultiblockErrorProvider.INSTANCE, MetaMachineBlock.class);
+        registration.registerBlockComponent(MachineTickTimeProvider.INSTANCE, MetaMachineBlock.class);
         registration.registerBlockComponent(WirelessEnergyProvider.INSTANCE, MetaMachineBlock.class);
         registration.registerBlockComponent(WirelessCWUProvider.INSTANCE, MetaMachineBlock.class);
         registration.registerBlockComponent(WirelessOpticalComputationHatchProvider.INSTANCE, MetaMachineBlock.class);

@@ -37,10 +37,9 @@ import static org.leodreamer.sftcore.client.gui.recipe.RecipeGraphics.*;
 public final class GTRecipePanel {
 
     static final int CONTENT_WIDTH = 150;
-    private static final int PADDING = 8;
-    private static final int BOTTOM = 7 + DEPTH;
-    private static final int TITLE_X = INSET + 18;
-    private static final int TITLE_RIGHT = INSET + 23;
+    private static final int PADDING = 4;
+    private static final int TITLE_X = 18;
+    private static final int TITLE_RIGHT = 23;
     private static final Set<String> STAT_WIDGETS = Set.of(
         GTRecipeViewerWidget.capabilityWidgetName(EURecipeCapability.CAP, IO.IN, 0),
         GTRecipeViewerWidget.capabilityWidgetName(EURecipeCapability.CAP, IO.OUT, 0),
@@ -63,9 +62,9 @@ public final class GTRecipePanel {
             Component.translatable(title.translationKey()), width - TITLE_X - TITLE_RIGHT
         );
         headerHeight = lines.isEmpty() ? 0 : 14 + (lines.size() - 1) * 10;
-        widget.margin(0).padding(PADDING, PADDING, PADDING + headerHeight, BOTTOM)
+        widget.margin(0).padding(PADDING, PADDING, PADDING + headerHeight, PADDING)
             .coverChildrenWidth(width)
-            .background((context, x, y, w, h, theme) -> draw(context.getGraphics(), w, h));
+            .background((context, x, y, w, h, theme) -> draw(context.getGraphics(), w));
         widget.recipeContentRow.marginTop(0).marginBottom(9);
         if (recipe.getType().getUiLayout().getCustomUIBuilder() == GTRecipeTypeUIs.RESEARCH_STATION) {
             // GTM sizes the row to its backdrop, but the output slot extends below it.
@@ -110,22 +109,21 @@ public final class GTRecipePanel {
         // Keep GTM's development-only copy-ID action clear of the controls and condition slots.
         for (var child : widget.getChildren()) {
             if (child instanceof ButtonWidget<?> debug) {
-                widget.paddingBottom(BOTTOM + 16);
-                debug.right(PADDING).bottom(6).height(13);
+                widget.paddingBottom(PADDING + 16);
+                debug.right(PADDING).bottom(PADDING).height(13);
             }
         }
     }
 
-    private void draw(GuiGraphics graphics, int width, int height) {
+    private void draw(GuiGraphics graphics, int width) {
         var colors = stats.colors();
-        frame(graphics, width, height);
         if (title != null && headerHeight > 0) {
             header(graphics, width, headerHeight, title.category(), colors);
             var font = Minecraft.getInstance().font;
             for (int i = 0; i < lines.size(); i++) {
-                graphics.drawString(font, lines.get(i), TITLE_X, INSET + 3 + i * 10, colors.ink, false);
+                graphics.drawString(font, lines.get(i), TITLE_X, 3 + i * 10, colors.ink, false);
             }
         }
-        tray(graphics, INSET + headerHeight, width, widget.recipeContentRow.getArea().height + 2 * INSET, colors);
+        tray(graphics, headerHeight, width, widget.recipeContentRow.getArea().height + 2 * PADDING, colors);
     }
 }

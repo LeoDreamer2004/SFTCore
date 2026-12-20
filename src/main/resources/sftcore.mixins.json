@@ -171,7 +171,6 @@
     "ponder.SceneTransformMixin",
     "ponder.TextWindowElementMixin",
     "ponder.WorldSectionElementMixin",
-    "gregtech.xei.GTRecipeJEICategoryMixin",
     "gregtech.xei.GTRecipeViewerWidgetMixin",
     "gregtech.xei.MultiblockInfoJeiCategoryMixin",
     "ae2.screen.PatternEncodingTermScreenMixin",

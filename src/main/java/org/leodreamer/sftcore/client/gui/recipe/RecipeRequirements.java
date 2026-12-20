@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.client.gui.recipe;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.client.gui.FittedText;
-import org.leodreamer.sftcore.client.gui.recipe.RecipeGraphics.Icon;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 
 import com.gregtechceu.gtceu.api.GTCEuAPI;
@@ -48,7 +47,6 @@ final class RecipeRequirements {
     private static final String STARTUP = "sftcore.recipe.panel.startup";
 
     private static final int NOTE_COLOR = 0xff364e66;
-    private static final int ICON_GAP = 13;
     private static final int SLOT_SIZE = 18;
     private static final int SLOT_PITCH = SLOT_SIZE + 2;
 
@@ -67,12 +65,12 @@ final class RecipeRequirements {
                         var text = room.isReverse() ? Component.translatable(
                             EXCLUDES, Component.translatable(room.getCleanroom().getTranslationKey())
                         ) : room.getTooltips();
-                        column.child(note(Icon.CLEAN, text));
+                        column.child(note(text));
                     }
                 }
                 case EnvironmentalHazardCondition hazard -> {
                     String text = ChatFormatting.stripFormatting(hazard.getTooltips().getString());
-                    column.child(note(Icon.INFO, Component.literal(text)));
+                    column.child(note(Component.literal(text)));
                 }
                 case DimensionCondition dimension -> {
                     dimension.modifyUI().buildRecipeUI(recipe, widget);
@@ -95,26 +93,30 @@ final class RecipeRequirements {
                 modifier.buildRecipeUI(recipe, widget);
             }
         }
-        // Preserve third-party widgets and GTM's interactive dimension, block and fluid slots.
-        var children = column.getChildren();
-        if (children.size() > first) {
-            for (int i = children.size() - 1; i >= first; i--) {
-                var child = children.get(i);
-                if (child instanceof TextWidget<?> text) {
-                    style(text, GTRecipePanel.CONTENT_WIDTH);
-                } else if (
-                    child instanceof Flow row && !row.getChildren().isEmpty() &&
-                        row.getChildren().getFirst() instanceof TextWidget<?> label
-                ) {
-                    styleSlotRow(column, i, row, label);
-                }
-            }
-            column.addChild(
-                new Widget<>().widthRel(1f).height(7)
-                    .background((context, x, y, w, h, theme) -> RecipeGraphics.divider(context.getGraphics(), w)),
-                first
-            );
+        if (column.getChildren().size() > first) {
+            layout(column, first);
         }
+    }
+
+    // Preserve third-party widgets and GTM's interactive dimension, block and fluid slots.
+    private static void layout(Flow column, int first) {
+        var children = column.getChildren();
+        for (int i = children.size() - 1; i >= first; i--) {
+            var child = children.get(i);
+            if (child instanceof TextWidget<?> text) {
+                style(text, GTRecipePanel.CONTENT_WIDTH);
+            } else if (
+                child instanceof Flow row && !row.getChildren().isEmpty() &&
+                    row.getChildren().getFirst() instanceof TextWidget<?> label
+            ) {
+                styleSlotRow(column, i, row, label);
+            }
+        }
+        column.addChild(
+            new Widget<>().widthRel(1f).height(7)
+                .background((context, x, y, w, h, theme) -> RecipeGraphics.divider(context.getGraphics(), w)),
+            first
+        );
     }
 
     @SuppressWarnings("UnstableApiUsage")
@@ -141,18 +143,13 @@ final class RecipeRequirements {
                 text.value(Component.literal(ChatFormatting.stripFormatting(text.getKey().getString())));
             }
         }
-        text.color(NOTE_COLOR).shadow(false).maxWidth(width - ICON_GAP).paddingLeft(ICON_GAP).margin(0, 1)
-            .background((context, x, y, w, h, theme) -> Icon.INFO.draw(context.getGraphics(), (h - 9) / 2));
+        text.color(NOTE_COLOR).shadow(false).maxWidth(width).margin(0, 1);
     }
 
-    private static Widget<?> note(Icon icon, Component text) {
+    private static Widget<?> note(Component text) {
         var label = FittedText.of(text);
         return new Widget<>().widthRel(1f).height(10)
-            .background((context, x, y, w, h, theme) -> {
-                var graphics = context.getGraphics();
-                icon.draw(graphics, 1);
-                label.draw(graphics, ICON_GAP, 2, NOTE_COLOR, w - ICON_GAP);
-            })
+            .background((context, x, y, w, h, theme) -> label.draw(context.getGraphics(), 0, 2, NOTE_COLOR, w))
             .tooltip(tooltip -> tooltip.addLine(text));
     }
 
@@ -175,13 +172,12 @@ final class RecipeRequirements {
         String temperature = FormattingUtil.formatTemperature(kelvin).replace(" K", "K");
         var value = choices.isEmpty() ? FittedText.of(temperature) :
             FittedText.of(Component.translatable(TEMPERATURE_WITH_COIL, temperature, material));
-        int valueX = ICON_GAP + heat.width() + 4;
+        int valueX = heat.width() + 4;
         int slotSpace = choices.isEmpty() ? 0 : SLOT_PITCH;
         var row = new ParentWidget<>().widthRel(1f).height(SLOT_SIZE)
             .background((context, x, y, w, h, theme) -> {
                 var graphics = context.getGraphics();
-                Icon.HEAT.draw(graphics, 4);
-                heat.draw(graphics, ICON_GAP, 5, LABEL, heat.width());
+                heat.draw(graphics, 0, 5, LABEL, heat.width());
                 value.draw(graphics, valueX, 5, VALUE, w - valueX - slotSpace);
             });
         if (!choices.isEmpty()) {

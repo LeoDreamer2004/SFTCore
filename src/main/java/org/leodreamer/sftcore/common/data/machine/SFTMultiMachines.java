@@ -151,7 +151,9 @@ public final class SFTMultiMachines {
             SFTMachineBuilders.tooltips(
                 tips -> tips
                     .tip("Runs several Create processing steps in a single operation")
-                    .entry(TooltipEntry.LILAC, "Insert a Create Encapsulation Pattern into the Mechanical Pattern Hatch")
+                    .entry(
+                        TooltipEntry.LILAC, "Insert a Create Encapsulation Pattern into the Mechanical Pattern Hatch"
+                    )
                     .minimumSpeed(CECompiledRecipe.REQUIRED_RPM)
                     .entry(
                         TooltipEntry.PEACH, "Required stress: %s SU × sum of step multipliers",
@@ -355,7 +357,9 @@ public final class SFTMultiMachines {
         .transform(
             SFTMachineBuilders.tooltips(
                 builder -> builder
-                    .entry(TooltipEntry.LILAC, "The machine in the controller slot sets the recipe type and voltage tier")
+                    .entry(
+                        TooltipEntry.LILAC, "The machine in the controller slot sets the recipe type and voltage tier"
+                    )
                     .entry(TooltipEntry.SKY, "Use 1 or 2 energy hatches of the same tier as the machine")
                     .entry(TooltipEntry.ROSE, "Parallel limit: 4 with Cupronickel, plus 4 per higher coil tier")
                     .energyMultiplier(0.9)

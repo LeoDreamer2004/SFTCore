@@ -720,7 +720,9 @@ final class MachineUtilities {
                             transmitter ? "Sends computation to one paired receiver" :
                                 "Draws computation from one paired transmitter"
                         )
-                        .entry(TooltipEntry.SAND, "Sneak-right-click either hatch with a data stick to save its position")
+                        .entry(
+                            TooltipEntry.SAND, "Sneak-right-click either hatch with a data stick to save its position"
+                        )
                         .entry(TooltipEntry.TEAL, "Right-click the other hatch in the same dimension to pair them")
                         .disableSharing()
                 )

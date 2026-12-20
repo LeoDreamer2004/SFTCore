@@ -20,64 +20,33 @@ final class RecipeGraphics {
 
     private static final ResourceLocation SHEET = SFTCore.id("textures/gui/recipe_panel.png");
     private static final int SHEET_WIDTH = 128;
-    private static final int SHEET_HEIGHT = 32;
-    static final int INSET = 4;
-    static final int DEPTH = 3;
+    private static final int SHEET_HEIGHT = 16;
     static final int BUTTON_WIDTH = 27;
     static final int BUTTON_HEIGHT = 15;
 
     private RecipeGraphics() {}
 
-    enum Icon {
-
-        TIME(0),
-        ENERGY(10),
-        POWER(20),
-        HEAT(30),
-        CLEAN(40),
-        SPEED(50),
-        STRESS(60),
-        COMPUTE(70),
-        INFO(80);
-
-        private final int u;
-
-        Icon(int u) {
-            this.u = u;
-        }
-
-        void draw(GuiGraphics graphics, int y) {
-            graphics.blit(SHEET, 0, y, u, 0, 9, 9, SHEET_WIDTH, SHEET_HEIGHT);
-        }
-    }
-
-    static void frame(GuiGraphics graphics, int width, int height) {
-        graphics.fill(0, 0, width, height, OUTLINE);
-        graphics.fill(1, height - 1 - DEPTH, width - 1, height - 1, 0xff878fa5);
-        bevel(graphics, 1, 1, width - 2, height - DEPTH - 2, 0xffd6d7df, 0xfff2f2f2, 0xffa0a5bb);
-    }
-
     static void tray(GuiGraphics graphics, int top, int width, int height, RecipePalette colors) {
-        bevel(graphics, INSET, top, width - INSET * 2, height, colors.tray, 0xff696d88, 0xfff4f4f7);
-        graphics.fill(INSET + 1, top + 1, width - INSET - 1, top + 2, colors.trayShade);
+        bevel(graphics, 0, top, width, height, colors.tray, 0xff696d88, 0xfff4f4f7);
+        graphics.fill(1, top + 1, width - 1, top + 2, colors.trayShade);
     }
 
     static void header(
         GuiGraphics graphics, int width, int height, RecipeTitle.Category category, RecipePalette colors
     ) {
-        bevel(graphics, INSET, INSET, width - INSET * 2, height, colors.header, 0xff696d88, colors.highlight);
-        graphics.fill(INSET + 1, INSET + 1, width - INSET - 1, INSET + 2, colors.shadow);
+        bevel(graphics, 0, 0, width, height, colors.header, 0xff696d88, colors.highlight);
+        graphics.fill(1, 1, width - 1, 2, colors.shadow);
         int u = switch (category) {
             case CIRCUIT -> 0;
             case CHEMISTRY -> 10;
             case PROCESSING -> 20;
             case HEATING -> 30;
         };
-        int center = INSET + height / 2 - 1;
+        int center = height / 2 - 1;
         tint(graphics, colors.ink);
-        graphics.blit(SHEET, INSET + 5, center - 4, u, 10, 9, 9, SHEET_WIDTH, SHEET_HEIGHT);
+        graphics.blit(SHEET, 5, center - 4, u, 0, 9, 9, SHEET_WIDTH, SHEET_HEIGHT);
         tint(graphics, colors.stripes);
-        graphics.blit(SHEET, width - INSET - 19, center - 3, 40, 10, 14, 6, SHEET_WIDTH, SHEET_HEIGHT);
+        graphics.blit(SHEET, width - 19, center - 3, 40, 0, 14, 6, SHEET_WIDTH, SHEET_HEIGHT);
         graphics.setColor(1, 1, 1, 1);
     }
 
@@ -106,7 +75,7 @@ final class RecipeGraphics {
     static void dots(GuiGraphics graphics, int start, int end) {
         int width = Math.min(SHEET_WIDTH, end - start);
         if (width > 0) {
-            graphics.blit(SHEET, end - width, 6, SHEET_WIDTH - width, 20, width, 1, SHEET_WIDTH, SHEET_HEIGHT);
+            graphics.blit(SHEET, end - width, 6, SHEET_WIDTH - width, 10, width, 1, SHEET_WIDTH, SHEET_HEIGHT);
         }
     }
 

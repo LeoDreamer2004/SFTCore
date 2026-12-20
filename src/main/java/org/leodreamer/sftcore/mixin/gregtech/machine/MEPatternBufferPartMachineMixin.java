@@ -22,6 +22,7 @@ import com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -113,6 +114,17 @@ public abstract class MEPatternBufferPartMachineMixin extends MEBusPartMachine
 
     public MEPatternBufferPartMachineMixin(BlockEntityCreationInfo info, IO io) {
         super(info, io, new NotifiableItemStackHandler(0, IO.NONE));
+    }
+
+    @Override
+    protected boolean shouldSubscribe() {
+        return false;
+    }
+
+    @Override
+    protected void updateInventorySubscription(Direction newFacing) {
+        // ItemBusPartMachine calls this overload on rotation, bypassing the ME bus subscription check.
+        updateInventorySubscription();
     }
 
     /* --- Prompt Support --- */
