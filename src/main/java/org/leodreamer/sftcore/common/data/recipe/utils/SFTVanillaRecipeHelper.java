@@ -6,6 +6,8 @@ import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
 import com.gregtechceu.gtceu.data.recipe.CraftingComponent;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
@@ -54,8 +56,8 @@ public class SFTVanillaRecipeHelper {
             return arg(sign, (Object) item);
         }
 
-        public ShapedRecipeBuilder arg(char sign, MaterialEntry entry) {
-            return arg(sign, (Object) entry);
+        public ShapedRecipeBuilder arg(char sign, TagPrefixEntry prefix, MaterialRegistryEntry material) {
+            return arg(sign, new MaterialEntry(prefix, material));
         }
 
         public ShapedRecipeBuilder arg(char sign, TagKey<Item> tag) {

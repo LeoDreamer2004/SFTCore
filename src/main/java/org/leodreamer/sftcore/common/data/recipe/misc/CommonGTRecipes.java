@@ -10,7 +10,6 @@ import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
@@ -74,7 +73,7 @@ public final class CommonGTRecipes {
     private static void transitionStageRecipes(RecipeOutput provider) {
         SFTVanillaRecipeHelper.addShapedRecipe("ulv_input_bus")
             .pattern("ABA", "ACA", "AAA")
-            .arg('A', new MaterialEntry(block, Lead))
+            .arg('A', block, Lead)
             .arg('B', MekanismBlocks.ULTIMATE_BIN)
             .arg('C', MekanismItems.ULTIMATE_CONTROL_CIRCUIT)
             .output(ITEM_IMPORT_BUS[ULV].asStack())
@@ -82,7 +81,7 @@ public final class CommonGTRecipes {
 
         SFTVanillaRecipeHelper.addShapedRecipe("ulv_output_bus")
             .pattern("AAA", "ACA", "ABA")
-            .arg('A', new MaterialEntry(block, Lead))
+            .arg('A', block, Lead)
             .arg('B', MekanismBlocks.ULTIMATE_BIN)
             .arg('C', MekanismItems.ULTIMATE_CONTROL_CIRCUIT)
             .output(ITEM_EXPORT_BUS[ULV].asStack())
@@ -90,7 +89,7 @@ public final class CommonGTRecipes {
 
         SFTVanillaRecipeHelper.addShapedRecipe("ulv_input_hatch")
             .pattern("ABA", "ACA", "AAA")
-            .arg('A', new MaterialEntry(block, Lead))
+            .arg('A', block, Lead)
             .arg('B', MekanismBlocks.ULTIMATE_FLUID_TANK)
             .arg('C', MekanismItems.ULTIMATE_CONTROL_CIRCUIT)
             .output(FLUID_IMPORT_HATCH[ULV].asStack())
@@ -98,7 +97,7 @@ public final class CommonGTRecipes {
 
         SFTVanillaRecipeHelper.addShapedRecipe("ulv_output_hatch")
             .pattern("AAA", "ACA", "ABA")
-            .arg('A', new MaterialEntry(block, Lead))
+            .arg('A', block, Lead)
             .arg('B', MekanismBlocks.ULTIMATE_FLUID_TANK)
             .arg('C', MekanismItems.ULTIMATE_CONTROL_CIRCUIT)
             .output(FLUID_EXPORT_HATCH[ULV].asStack())
@@ -106,9 +105,9 @@ public final class CommonGTRecipes {
 
         SFTVanillaRecipeHelper.addShapedRecipe("lv_machine_hull")
             .pattern("   ", "ABA", "CDC")
-            .arg('A', new MaterialEntry(plate, Nickel))
-            .arg('B', new MaterialEntry(plate, Steel))
-            .arg('C', new MaterialEntry(cableGtSingle, Tin))
+            .arg('A', plate, Nickel)
+            .arg('B', plate, Steel)
+            .arg('C', cableGtSingle, Tin)
             .arg('D', GTBlocks.MACHINE_CASING_LV)
             .output((ItemStack) HULL.get(LV))
             .save(provider);
@@ -130,21 +129,19 @@ public final class CommonGTRecipes {
             .save(provider);
 
         SFTVanillaRecipeHelper.addShapedRecipe("advanced_terminal")
-            .pattern("AAA", "CBC", "AAA")
-            .arg('A', DIAMOND_BLOCK)
+            .pattern("AAD", "CBC", "AAD")
+            .arg('A', DIAMOND)
             .arg('B', GTItems.TERMINAL)
-            .arg('C', CustomTags.MV_CIRCUITS)
+            .arg('C', CustomTags.ULV_CIRCUITS)
+            .arg('D', plate, Steel)
             .output(SFTItems.ADVANCED_TERMINAL.asStack())
             .save(provider);
     }
 
     private static void desulfurizeRecipes(RecipeOutput provider) {
         desulfurize(provider, "heavy_fuel", SulfuricHeavyFuel, HeavyFuel);
-
         desulfurize(provider, "light_fuel", SulfuricLightFuel, LightFuel);
-
         desulfurize(provider, "naphtha", SulfuricNaphtha, Naphtha);
-
         desulfurize(provider, "gas", SulfuricGas, RefineryGas);
     }
 

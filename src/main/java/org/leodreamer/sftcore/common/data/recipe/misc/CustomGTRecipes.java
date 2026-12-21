@@ -15,7 +15,6 @@ import org.leodreamer.sftcore.integration.IntegrateMods;
 import org.leodreamer.sftcore.util.RLUtils;
 
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
-import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
@@ -158,7 +157,7 @@ public final class CustomGTRecipes {
         SFTVanillaRecipeHelper.addShapedRecipe("configurable_cleaning_maintenance_hatch")
             .pattern("ABA", "CDC", "ABA")
             .arg('A', CLEANING_MAINTENANCE_HATCH)
-            .arg('B', new MaterialEntry(plateDouble, RhodiumPlatedPalladium))
+            .arg('B', plateDouble, RhodiumPlatedPalladium)
             .arg('C', CustomTags.LuV_CIRCUITS)
             .arg('D', SFTPartMachines.CONFIGURABLE_AUTO_MAINTENANCE_HATCH)
             .output(SFTPartMachines.CONFIGURABLE_CLEANING_MAINTENANCE_HATCH.asStack())
@@ -221,7 +220,7 @@ public final class CustomGTRecipes {
 
         SFTVanillaRecipeHelper.addShapedRecipe("order")
             .pattern(" A ", " B ", " C ")
-            .arg('A', new MaterialEntry(ingot, Aluminium))
+            .arg('A', ingot, Aluminium)
             .arg('B', Items.PAPER)
             .arg('C', ItemTags.PLANKS)
             .output(SFTItems.ORDER)
@@ -231,8 +230,8 @@ public final class CustomGTRecipes {
             .pattern("PEP", "CFC", "RCR")
             .arg('E', EMITTER_HV)
             .arg('F', FIELD_GENERATOR_HV)
-            .arg('P', new MaterialEntry(plate, BlackSteel))
-            .arg('R', new MaterialEntry(plateDouble, Steel))
+            .arg('P', plate, BlackSteel)
+            .arg('R', plateDouble, Steel)
             .arg('C', CARBON_FIBER_PLATE)
             .output(SFTTools.getVajra())
             .save(provider);

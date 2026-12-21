@@ -4,8 +4,6 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
-import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
-
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 
@@ -36,8 +34,8 @@ public final class BlockRecipes {
 
         SFTVanillaRecipeHelper.addShapedRecipe("multi_functional_casing_crafting")
             .pattern("BhB", "BAB", "BCB")
-            .arg('A', new MaterialEntry(frameGt, Aluminium))
-            .arg('B', new MaterialEntry(plateDouble, Aluminium))
+            .arg('A', frameGt, Aluminium)
+            .arg('B', plateDouble, Aluminium)
             .arg('C', ROBOT_ARM_MV)
             .output(MULTI_FUNCTIONAL_CASING.asStack(3))
             .save(provider);

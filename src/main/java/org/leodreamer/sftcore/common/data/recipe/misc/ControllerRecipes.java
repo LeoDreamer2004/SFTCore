@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
-import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 
@@ -38,44 +37,44 @@ public final class ControllerRecipes {
     public static void init(RecipeOutput provider) {
         SFTVanillaRecipeHelper.addShapedRecipe("mega_blast_furnace")
             .pattern("ABA", "CDC", "EFE")
-            .arg('A', new MaterialEntry(spring, Naquadah))
+            .arg('A', spring, Naquadah)
             .arg('B', CustomTags.ZPM_CIRCUITS)
             .arg('C', FIELD_GENERATOR_ZPM)
             .arg('D', ELECTRIC_BLAST_FURNACE)
-            .arg('E', new MaterialEntry(plateDense, NaquadahAlloy))
-            .arg('F', new MaterialEntry(wireGtQuadruple, UraniumRhodiumDinaquadide))
+            .arg('E', plateDense, NaquadahAlloy)
+            .arg('F', wireGtQuadruple, UraniumRhodiumDinaquadide)
             .output(ROTARY_HEARTH_FURNACE.asStack())
             .save(provider);
 
         SFTVanillaRecipeHelper.addShapedRecipe("mega_vacuum_freezer")
             .pattern("ABA", "CDC", "EFE")
-            .arg('A', new MaterialEntry(pipeNormalFluid, NiobiumTitanium))
+            .arg('A', pipeNormalFluid, NiobiumTitanium)
             .arg('B', CustomTags.ZPM_CIRCUITS)
             .arg('C', FIELD_GENERATOR_ZPM)
             .arg('D', VACUUM_FREEZER)
-            .arg('E', new MaterialEntry(plateDense, RhodiumPlatedPalladium))
-            .arg('F', new MaterialEntry(wireGtQuadruple, UraniumRhodiumDinaquadide))
+            .arg('E', plateDense, RhodiumPlatedPalladium)
+            .arg('F', wireGtQuadruple, UraniumRhodiumDinaquadide)
             .output(MEGA_VACUUM_FREEZER.asStack())
             .save(provider);
 
         SFTVanillaRecipeHelper.addShapedRecipe("chemical_factory")
             .pattern("ABA", "CDC", "EFE")
             .arg('A', CustomTags.LuV_CIRCUITS)
-            .arg('B', new MaterialEntry(rotor, RhodiumPlatedPalladium))
-            .arg('C', new MaterialEntry(pipeLargeFluid, Polybenzimidazole))
+            .arg('B', rotor, RhodiumPlatedPalladium)
+            .arg('C', pipeLargeFluid, Polybenzimidazole)
             .arg('D', LARGE_CHEMICAL_REACTOR)
-            .arg('E', new MaterialEntry(cableGtOctal, NiobiumTitanium))
-            .arg('F', new MaterialEntry(plateDouble, RhodiumPlatedPalladium))
+            .arg('E', cableGtOctal, NiobiumTitanium)
+            .arg('F', plateDouble, RhodiumPlatedPalladium)
             .output(CHEMICAL_FACTORY.asStack())
             .save(provider);
 
         SFTVanillaRecipeHelper.addShapedRecipe("mega_alloy_blast_smelter")
             .pattern("ABA", "CDC", "ECE")
-            .arg('A', new MaterialEntry(rotor, HSSS))
+            .arg('A', rotor, HSSS)
             .arg('B', CustomTags.ZPM_CIRCUITS)
             .arg('C', FIELD_GENERATOR_ZPM)
             .arg('D', BLAST_ALLOY_SMELTER)
-            .arg('E', new MaterialEntry(wireGtQuadruple, UraniumRhodiumDinaquadide))
+            .arg('E', wireGtQuadruple, UraniumRhodiumDinaquadide)
             .output(MEGA_ALLOY_BLAST_SMELTER.asStack())
             .save(provider);
 
@@ -84,7 +83,7 @@ public final class ControllerRecipes {
             .arg('A', AEBlocks.QUARTZ_BLOCK)
             .arg('B', ELECTRIC_PISTON_HV)
             .arg('C', CustomTags.HV_CIRCUITS)
-            .arg('W', new MaterialEntry(cableGtSingle, Copper))
+            .arg('W', cableGtSingle, Copper)
             .arg('S', HULL[HV])
             .output(CRYSTAL_REACTOR.asStack())
             .save(provider);
@@ -123,7 +122,7 @@ public final class ControllerRecipes {
 
         SFTVanillaRecipeHelper.addShapedRecipe("oil_drilling_rig")
             .pattern("CBC", "EDE", "CAC")
-            .arg('A', new MaterialEntry(pipeHugeFluid, StainlessSteel))
+            .arg('A', pipeHugeFluid, StainlessSteel)
             .arg('B', ROBOT_ARM_HV)
             .arg('C', CustomTags.EV_CIRCUITS)
             .arg('D', HULL[HV])
@@ -138,14 +137,14 @@ public final class ControllerRecipes {
             .arg('C', ELECTRIC_MOTOR_EV)
             .arg('D', HULL[EV])
             .arg('E', ROBOT_ARM_EV)
-            .arg('F', new MaterialEntry(cableGtOctal, Aluminium))
+            .arg('F', cableGtOctal, Aluminium)
             .output(SEMICONDUCTOR_BLAST_FURNACE.asStack())
             .save(provider);
 
         SFTVanillaRecipeHelper.addShapedRecipe("greenhouse")
             .pattern("ACA", "CSC", "WHW")
-            .arg('A', new MaterialEntry(rotor, Steel))
-            .arg('W', new MaterialEntry(cableGtSingle, Copper))
+            .arg('A', rotor, Steel)
+            .arg('W', cableGtSingle, Copper)
             .arg('C', CustomTags.MV_CIRCUITS)
             .arg('S', HULL[MV])
             .arg('H', MekanismBlocks.SUPERHEATING_ELEMENT)
@@ -154,8 +153,8 @@ public final class ControllerRecipes {
 
         SFTVanillaRecipeHelper.addShapedRecipe("large_greenhouse")
             .pattern("ACA", "CSC", "WHW")
-            .arg('A', new MaterialEntry(rotor, TungstenSteel))
-            .arg('W', new MaterialEntry(cableGtQuadruple, Platinum))
+            .arg('A', rotor, TungstenSteel)
+            .arg('W', cableGtQuadruple, Platinum)
             .arg('C', CustomTags.LuV_CIRCUITS)
             .arg('S', GREENHOUSE.asStack())
             .arg('H', FILTER_CASING.asStack())
@@ -177,7 +176,7 @@ public final class ControllerRecipes {
             .arg('B', ROBOT_ARM_HV)
             .arg('C', CustomTags.HV_CIRCUITS)
             .arg('D', HULL[HV])
-            .arg('W', new MaterialEntry(cableGtSingle, Gold))
+            .arg('W', cableGtSingle, Gold)
             .output(LARGE_INSCRIBER.asStack())
             .save(provider);
 
@@ -192,12 +191,12 @@ public final class ControllerRecipes {
 
         SFTVanillaRecipeHelper.addShapedRecipe("large_cracker")
             .pattern("ABA", "CDC", "EFE")
-            .arg('A', new MaterialEntry(plate, Tungsten))
-            .arg('B', new MaterialEntry(pipeHugeFluid, Tungsten))
+            .arg('A', plate, Tungsten)
+            .arg('B', pipeHugeFluid, Tungsten)
             .arg('C', CustomTags.IV_CIRCUITS)
             .arg('D', CRACKER)
             .arg('E', ELECTRIC_PISTON_IV)
-            .arg('F', new MaterialEntry(cableGtSingle, Platinum))
+            .arg('F', cableGtSingle, Platinum)
             .output(LARGE_CRACKER.asStack())
             .save(provider);
 
@@ -220,7 +219,7 @@ public final class ControllerRecipes {
 
         SFTVanillaRecipeHelper.addShapedRecipe("common_factory")
             .pattern("ABA", "CDC", "AEA")
-            .arg('A', new MaterialEntry(plateDouble, Aluminium))
+            .arg('A', plateDouble, Aluminium)
             .arg('B', ROBOT_ARM_MV)
             .arg('C', CustomTags.MV_CIRCUITS)
             .arg('D', MULTI_FUNCTIONAL_CASING)
