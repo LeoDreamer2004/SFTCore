@@ -44,6 +44,7 @@ import static com.gregtechceu.gtceu.common.data.GCYMBlocks.*;
 import static com.gregtechceu.gtceu.common.data.GTBlocks.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.*;
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
+import static org.leodreamer.sftcore.api.pattern.RelativeBlockInfo.orientedBlock;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.MULTI_FUNCTIONAL_CASING;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers.*;
 
@@ -82,11 +83,20 @@ public final class SFTMultiMachines {
                 .where('B', controller(definition))
                 .where(
                     'A', blocks(AllBlocks.BRASS_CASING.get())
-                        .or(abilities(PartAbility.EXPORT_ITEMS).setMinGlobalLimited(1))
                         .or(abilities(SFTPartAbility.INPUT_KINETIC).setMinGlobalLimited(1))
+                        .or(abilities(PartAbility.EXPORT_ITEMS).setMinGlobalLimited(1))
                 )
-                .where('C', blocks(EAESingletons.ASSEMBLER_MATRIX_GLASS))
+                .where('C', blocks(AllPaletteBlocks.FRAMED_GLASS.get()))
                 .where('D', blocks(EAESingletons.FISHBIG))
+                .where('E', blocks(MekanismBlocks.STEEL_CASING.get()))
+                .where('F', orientedBlock(AllBlocks.GEARBOX.get(), RelativeDirection.RIGHT))
+                .where('I', blocks(AllBlocks.RAILWAY_CASING.get()))
+                .where('J', orientedBlock(AllBlocks.SHAFT.get(), RelativeDirection.UP))
+                .where('K', orientedBlock(AllBlocks.LARGE_COGWHEEL.get(), RelativeDirection.FRONT))
+                .where('L', orientedBlock(AllBlocks.MECHANICAL_DRILL.get(), RelativeDirection.DOWN))
+                .where('O', blocks(AllBlocks.BRASS_CASING.get()))
+                .where('Q', orientedBlock(AllBlocks.COGWHEEL.get(), RelativeDirection.FRONT))
+                .where('T', orientedBlock(AllBlocks.SHAFT.get(), RelativeDirection.FRONT))
                 .build()
         )
         .workableCasingModel(
@@ -218,8 +228,8 @@ public final class SFTMultiMachines {
         .pattern(
             definition -> MultiblockFileReader.start(definition)
                 .where('K', controller(definition))
-                .where('X', blocks(AEBlocks.QUARTZ_VIBRANT_GLASS.block()))
                 .where('S', blocks(AEBlocks.CHARGER.block()))
+                .where('R', blocks(CASING_STEEL_SOLID.get()))
                 .where(
                     'C',
                     blocks(CASING_STEEL_SOLID.get())
@@ -228,6 +238,9 @@ public final class SFTMultiMachines {
                         .or(autoAbilities(true, false, true))
                 )
                 .where('O', abilities(PartAbility.MUFFLER))
+                .where('A', blocks(AEBlocks.QUARTZ_VIBRANT_GLASS.block()))
+                .where('B', blocks(AEBlocks.QUARTZ_CLUSTER.block()))
+                .where('H', blocks(CASING_ALUMINIUM_FROSTPROOF.get()))
                 .build()
         )
         .workableCasingModel(
@@ -578,17 +591,18 @@ public final class SFTMultiMachines {
             definition -> MultiblockFileReader.start(definition)
                 .where('H', controller(definition))
                 .where('A', blocks(CASING_STRESS_PROOF.get()))
-                .where('B', blocks(CASING_CORROSION_PROOF.get()))
-                .where('C', frames(GTMaterials.StainlessSteel))
-                .where('D', blocks(HERMETIC_CASING_IV.get()))
                 .where('E', blocks(CASING_STEEL_PIPE.get()))
-                .where('F', blocks(CASING_GRATE.get()))
+                .where('I', blocks(CASING_EXTREME_ENGINE_INTAKE.get()))
+                .where('J', blocks(FILTER_CASING.get()))
                 .where(
                     'G',
                     blocks(CASING_STRESS_PROOF.get())
                         .or(autoAbilities(definition.getRecipeTypes()))
                         .or(abilities(PartAbility.MAINTENANCE).setExactLimit(1))
                 )
+                .where('K', blocks(CASING_ALUMINIUM_FROSTPROOF.get()))
+                .where('L', blocks(CASING_STAINLESS_CLEAN.get()))
+                .where('M', blocks(CASING_LAMINATED_GLASS.get()))
                 .build()
         )
         .workableCasingModel(
@@ -621,10 +635,12 @@ public final class SFTMultiMachines {
                         .or(autoAbilities(true, false, true))
                 )
                 .where('B', blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()))
-                .where('C', blocks(HEAT_VENT.get()))
                 .where('D', heatingCoils())
-                .where('E', blocks(CASING_TITANIUM_PIPE.get()))
                 .where('F', abilities(PartAbility.MUFFLER))
+                .where('J', blocks(CASING_LASER_SAFE_ENGRAVING.get()))
+                .where('K', blocks(CLEANROOM_GLASS.get()))
+                .where('L', blocks(FILTER_CASING.get()))
+                .where('N', blocks(COMPUTER_HEAT_VENT.get()))
                 .build()
         )
         .transform(SFTMachineBuilders.recoverAsh())
@@ -715,9 +731,12 @@ public final class SFTMultiMachines {
                         .or(autoAbilities(true, false, true))
                         .or(abilities(PartAbility.INPUT_LASER).setMaxGlobalLimited(1))
                 )
-                .where('C', blocks(CASING_LAMINATED_GLASS.get()))
                 .where('B', blocks(CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
+                .where('C', blocks(CASING_LAMINATED_GLASS.get()))
                 .where('D', heatingCoils())
+                .where('F', blocks(CASING_REACTION_SAFE.get()))
+                .where('G', blocks(CASING_STAINLESS_CLEAN.get()))
+                .where('H', blocks(CASING_PTFE_INERT.get()))
                 .build()
         )
         .additionalDisplay(SFTMachineDisplays.simpleCoilDisplay)
@@ -808,18 +827,17 @@ public final class SFTMultiMachines {
                         .or(abilities(PartAbility.INPUT_LASER).setMaxGlobalLimited(1))
                 )
                 .where('C', blocks(CASING_NONCONDUCTING.get()))
-                .where('D', blocks(CASING_TEMPERED_GLASS.get()))
+                .where('D', blocks(CASING_SECURE_MACERATION.get()))
                 .where('E', blocks(CASING_TUNGSTENSTEEL_GEARBOX.get()))
-                .where('F', frames(GTMaterials.TungstenCarbide))
-                .where('G', blocks(FIREBOX_TUNGSTENSTEEL.get()))
                 .where('H', blocks(CRUSHING_WHEELS.get()))
-                .where('I', blocks(CASING_TUNGSTENSTEEL_PIPE.get()))
                 .where('J', blocks(CASING_VIBRATION_SAFE.get()))
-                .where('K', blocks(HEAT_VENT.get()))
-                .where('L', blocks(CASING_STEEL_PIPE.get()))
+                .where('L', blocks(CASING_STAINLESS_TURBINE.get()))
                 .where('M', abilities(PartAbility.MUFFLER))
-                .where('N', blocks(HERMETIC_CASING_IV.get()))
                 .where('O', blocks(CASING_WATERTIGHT.get()))
+                .where('Q', blocks(CASING_SHOCK_PROOF.get()))
+                .where('T', blocks(CASING_STEEL_PIPE.get()))
+                .where('U', blocks(COMPUTER_HEAT_VENT.get()))
+                .where('W', fluids(Fluids.WATER))
                 .build()
         )
         .workableCasingModel(

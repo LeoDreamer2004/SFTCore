@@ -98,13 +98,14 @@ public class ParallelScenes {
 
         scene.addKeyframe();
         demo.clear();
-        var factory = new BlockPos(3, 1, 3);
+        var factory = new BlockPos(4, 1, 4);
         var smelter = factory.west(2);
         var collector = factory.east(2);
         placeMachine(scene, smelter, GTMultiMachines.MULTI_SMELTER.getBlock(), Direction.NORTH);
         placeMachine(scene, factory, SFTMultiMachines.COMMON_FACTORY.getBlock(), Direction.NORTH);
         placeMachine(scene, collector, SFTMultiMachines.LARGE_GAS_COLLECTOR.getBlock(), Direction.NORTH);
         scene.world().showSection(util.select().fromTo(smelter, collector), Direction.DOWN);
+        scene.focus(Vec3.atCenterOf(factory), 1.35f);
         scene.idle(20);
         scene.text(85, "Some machines have built-in parallel processing and need no Parallel Control Hatch.");
         scene.idle(95);

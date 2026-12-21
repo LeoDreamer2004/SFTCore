@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.common.item.advterminal;
 
 import org.leodreamer.sftcore.common.item.advterminal.AdvTerminalSettings.Option;
+import org.leodreamer.sftcore.common.item.advterminal.BlockSelector.Candidate;
 
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.data.RotationState;
@@ -16,6 +17,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BlockItem;
@@ -64,14 +66,14 @@ public final class AdvTerminalMultiblockBuilder {
         this.controller = controller;
         level = controller.getLevel();
         settings = AdvTerminalSettings.read(terminal);
-        selector = new BlockSelector(settings);
-        collectLayout(pattern);
-    }
-
-    private void collectLayout(BlockPattern pattern) {
         var front = controller.getFrontFacing();
         var up = controller.getUpwardsFacing();
         boolean flipped = settings.enabled(Option.FLIP) != controller.isFlipped();
+        selector = new BlockSelector(settings, front, up, flipped);
+        collectLayout(pattern, front, up, flipped);
+    }
+
+    private void collectLayout(BlockPattern pattern, Direction front, Direction up, boolean flipped) {
         var start = controller.getBlockPos().mutable();
         pattern.getOffset().apply(start, front, up, flipped);
         var directions = pattern.getDirections();
@@ -108,11 +110,11 @@ public final class AdvTerminalMultiblockBuilder {
             dismantle(player, materials);
             return;
         }
-        populate((cell, state) -> place(player, materials, cell, state));
+        populate((cell, candidate) -> place(player, materials, cell, candidate));
         controller.checkAndFormStructure();
     }
 
-    private void populate(BiPredicate<Cell, BlockState> place) {
+    private void populate(BiPredicate<Cell, Candidate> place) {
         structure.put(controller.getBlockPos(), controller.getBlockState());
         var pending = new ArrayList<Cell>();
         // Count existing parts first, even when they appear at the end of a repeated layer.
@@ -133,7 +135,7 @@ public final class AdvTerminalMultiblockBuilder {
             }
         }
         for (var cell : pending) {
-            cell.layer().place(cell.predicate(), state -> placeAndRecord(cell, state, place));
+            cell.layer().place(cell.predicate(), candidate -> placeAndRecord(cell, candidate, place));
         }
         var directions = new ArrayList<>(List.of(AbstractStructureHelper.DIRECTIONS_IN_ORDER));
         directions.remove(controller.getFrontFacing());
@@ -141,10 +143,11 @@ public final class AdvTerminalMultiblockBuilder {
         placedParts.forEach(pos -> faceOutwards(pos, directions));
     }
 
-    private boolean placeAndRecord(Cell cell, BlockState target, BiPredicate<Cell, BlockState> place) {
-        if (!place.test(cell, target)) {
+    private boolean placeAndRecord(Cell cell, Candidate candidate, BiPredicate<Cell, Candidate> place) {
+        if (!place.test(cell, candidate)) {
             return false;
         }
+        var target = candidate.state();
         structure.put(cell.pos(), target);
         if (target.getBlock() instanceof MetaMachineBlock) {
             placedParts.add(cell.pos());
@@ -174,7 +177,8 @@ public final class AdvTerminalMultiblockBuilder {
         }
     }
 
-    private boolean place(ServerPlayer player, MaterialSource materials, Cell cell, BlockState target) {
+    private boolean place(ServerPlayer player, MaterialSource materials, Cell cell, Candidate candidate) {
+        var target = candidate.state();
         var pos = cell.pos();
         var current = level.getBlockState(pos);
         if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, player.getMainHandItem())) {
@@ -186,7 +190,7 @@ public final class AdvTerminalMultiblockBuilder {
         if (!(target.getBlock().asItem() instanceof BlockItem item)) {
             return false;
         }
-        if (!current.isAir() && selector.replacement(cell.predicate(), current.getBlock()) != target) {
+        if (!current.isAir() && selector.replacement(cell.predicate(), current.getBlock()) != candidate) {
             return false;
         }
         return materials.useItem(item, stack -> {
@@ -194,6 +198,9 @@ public final class AdvTerminalMultiblockBuilder {
                 return false;
             }
             var drops = drops(player, pos, current);
+            if (!candidate.orientation().isEmpty()) {
+                stack.set(DataComponents.BLOCK_STATE, candidate.orientation());
+            }
             var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
             // Only replace the validated target. Never clear the old block before BlockItem accepts placement.
             var context = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hit) {
@@ -257,7 +264,7 @@ public final class AdvTerminalMultiblockBuilder {
 
     @OnlyIn(Dist.CLIENT)
     public void preview() {
-        populate((cell, state) -> true);
+        populate((cell, candidate) -> true);
         var blocks = new Long2ReferenceOpenHashMap<BlockState>();
         var min = controller.getBlockPos().mutable();
         for (var pos : structure.keySet()) {

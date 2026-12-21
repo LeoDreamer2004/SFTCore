@@ -199,28 +199,30 @@ public class GTMechanicalScenes {
         var input = controller.below();
         var output = controller.west().above();
         var select = util.select();
-        scene.setSceneOffsetY(-1.5f);
-        scene.scaleSceneView(0.68f);
-        scene.showBasePlate(9, 5);
+        scene.setSceneOffsetY(-3.5f);
+        scene.scaleSceneView(0.49f);
+        scene.showBasePlate(11, 10);
         miner.placeController(scene, util);
-        scene.focus(Vec3.atCenterOf(controller), 1.55f);
+        scene.focus(Vec3.atCenterOf(controller), 2.2f);
         scene.idle(15);
         scene.world().setBlock(core, EAESingletons.FISHBIG.defaultBlockState());
         scene.world().showSection(select.position(core), Direction.DOWN);
         scene.idle(15);
         scene.overlay().showControls(Vec3.atCenterOf(core), Pointing.DOWN, 55)
             .withItem(new ItemStack(EAESingletons.FISHBIG.asItem()));
-        scene.text(65, "Place FishBig at the center of the 3×3×3 miner.");
+        scene.text(65, "Place FishBig directly behind the controller of the 7×7×10 miner.");
         scene.idle(75);
-        miner.build(scene, util, 12, core);
-        scene.idle(15);
+        scene.resetFocus();
+        miner.build(scene, util, 7, core);
+        scene.idle(30);
 
         scene.addKeyframe();
+        miner.focus(scene, select.fromTo(input, output));
         miner.install(scene, select.position(input), SFTPartMachines.KINETIC_INPUT_BOX[GTValues.HV].getBlock());
         miner.install(scene, select.position(output), GTMachines.ITEM_EXPORT_BUS[GTValues.ULV].getBlock());
         scene.overlay().showOutline(PonderPalette.OUTPUT, output, select.position(output), 75);
         scene.overlay().showOutlineWithText(select.position(input), 75).colored(PonderPalette.INPUT)
-            .text("Replace two brass casings with a kinetic input box and an output bus.");
+            .text("Replace two brass casings with a kinetic input box and a ULV output bus.");
         scene.idle(80);
         miner.form(scene);
         scene.effects().indicateSuccess(controller);
@@ -252,7 +254,7 @@ public class GTMechanicalScenes {
         scene.addKeyframe();
         scene.world().setMachineWorking(controller, false);
         var start = output.north().below();
-        var end = start.west(2).above(2);
+        var end = start.west(3).above(3);
         var extractor = start.above();
         var receiver = end.above();
         var hand = receiver.south();
@@ -260,7 +262,7 @@ public class GTMechanicalScenes {
         var machine = sample.below();
         var chute = machine.below();
         var diamond = batch.copyWithCount(1);
-        scene.resetFocus();
+        scene.focus(Vec3.atCenterOf(start.west().above()), 1.45f);
         scene.world().setBlock(machine, SFTSingleMachines.ORE_REPLICATOR.getBlock().defaultBlockState());
         scene.world().showSection(select.position(machine), Direction.DOWN);
         scene.text(65, "Pick one of the ores and place it on top of the Ore Replicator.")
