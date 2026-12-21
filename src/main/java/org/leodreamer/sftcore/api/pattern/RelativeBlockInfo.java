@@ -22,8 +22,10 @@ public final class RelativeBlockInfo extends BlockInfo {
     private final RelativeDirection direction;
 
     private RelativeBlockInfo(Block block, RelativeDirection direction) {
-        super(orientation(block, direction.getRelativeFacing(Direction.NORTH, Direction.UP))
-            .apply(block.defaultBlockState()));
+        super(
+            orientation(block, direction.getRelativeFacing(Direction.NORTH, Direction.UP))
+                .apply(block.defaultBlockState())
+        );
         this.direction = direction;
     }
 
