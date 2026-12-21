@@ -7,9 +7,9 @@
 
 ## Credit
 
-- [GTMoreMachine](https://github.com/QiuYe-QAQ/GregTech-MoreMachine)（QiuYe-123 及贡献者）：移植并改编了无线电网、巨型输入总成等功能的代码和资源
-- [GTMThings](https://github.com/liansishen/GTMThings)（liansishen）是 GTMoreMachine 部分代码的来源
-- [Advancement Plaques](https://github.com/AHilyard/AdvancementPlaques)（AHilyard）提供了成就横幅纹理 [`plaques.png`](https://github.com/AHilyard/AdvancementPlaques/blob/0968907d79320d400761c7c3a9cbebab5b3a8064/common/src/main/resources/assets/advancementplaques/textures/gui/plaques.png)
+- [GTMoreMachine](https://github.com/QiuYe-QAQ/GregTech-MoreMachine)：移植并改编了无线电网、巨型输入总成等功能的代码和资源
+- [GTMThings](https://github.com/liansishen/GTMThings)：GTMoreMachine 部分代码的来源
+- [Advancement Plaques](https://github.com/AHilyard/AdvancementPlaques)：成就横幅纹理 [`plaques.png`](https://github.com/AHilyard/AdvancementPlaques/blob/0968907d79320d400761c7c3a9cbebab5b3a8064/common/src/main/resources/assets/advancementplaques/textures/gui/plaques.png)
 - [ExtendedAE Plus](https://github.com/GaLicn/ExtendedAE_Plus)：一些优化代码设计
 - [GregTech Odyssey](https://github.com/GregTech-Odyssey/GregTech-Odyssey)：AE 自动化灵感
 - [GregTech Molecule Drawings](https://github.com/RubenVerg/gregtech-molecule-drawings)：Tooltip 的分子结构式展示
