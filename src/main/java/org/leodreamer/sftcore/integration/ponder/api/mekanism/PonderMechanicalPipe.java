@@ -26,6 +26,11 @@ public record PonderMechanicalPipe(BlockPos start, Direction direction, int leng
     public void place(SFTSceneBuilder scene, SceneBuildingUtil util) {
         var pipes = util.select().fromTo(start, start.relative(direction, length - 1));
         scene.world().setBlocks(pipes, MekanismBlocks.BASIC_MECHANICAL_PIPE.get().defaultBlockState());
+        connect(scene);
+        scene.world().showSection(pipes, Direction.DOWN);
+    }
+
+    public void connect(SFTSceneBuilder scene) {
         scene.addInstruction(ponder -> {
             // Connection masks and the rendered fluid belong to the client network, not the saved pipe.
             var network = new FluidNetwork(UUID.randomUUID());
@@ -44,7 +49,6 @@ public record PonderMechanicalPipe(BlockPos start, Direction direction, int leng
                 }
             }
         });
-        scene.world().showSection(pipes, Direction.DOWN);
     }
 
     public void inlet(SFTSceneBuilder scene, ConnectionType mode) {

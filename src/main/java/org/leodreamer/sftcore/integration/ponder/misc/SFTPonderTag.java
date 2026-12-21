@@ -22,7 +22,6 @@ import appeng.api.util.AEColor;
 import appeng.core.definitions.*;
 import lombok.Getter;
 import mekanism.common.registries.MekanismBlocks;
-import mekanism.generators.common.registries.GeneratorsBlocks;
 import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -84,15 +83,12 @@ public enum SFTPonderTag {
             .description("Store massive amounts of items and fluids with ease")
             .register();
 
-        iHelper
-            .addToTag(AE_STORAGE.rl)
+        var storage = iHelper.addToTag(AE_STORAGE.rl);
+        storage
             .add(AEBlocks.DRIVE)
             .add(AEItems.ITEM_CELL_1K)
-            .add(AEItems.FLUID_CELL_1K)
-            .add(AEParts.IMPORT_BUS)
-            .add(AEParts.EXPORT_BUS)
-            .add(AEParts.STORAGE_BUS)
-            .add(AEBlocks.IO_PORT);
+            .add(AEItems.FLUID_CELL_1K);
+        SFTPonderGroup.AE_STORAGE_PORTS.representatives().forEach(storage::add);
 
         helper
             .registerTag(AE_AUTOMATION.rl)
@@ -123,29 +119,18 @@ public enum SFTPonderTag {
             .description("To master AE2 automation")
             .register();
 
-        iHelper.addToTag(AE_AUTOMATION_EXAMPLES.rl)
-            .add(MekanismBlocks.METALLURGIC_INFUSER)
-            .add(SFTItems.ORDER)
-            .add(SFTItems.WILDCARD_PATTERN)
-            .add(SFTMultiMachines.MECHANICAL_BOX);
+        SFTPonderGroup.AE_AUTOMATION_EXAMPLES.representatives()
+            .forEach(iHelper.addToTag(AE_AUTOMATION_EXAMPLES.rl)::add);
 
         helper
             .registerTag(MEK_MULTIBLOCK.rl)
             .addToIndex()
             .item(MekanismBlocks.THERMAL_EVAPORATION_CONTROLLER, true, false)
             .title("Mekanism Multiblock Structures")
-            .description("Build and play with multiblock structures!")
+            .description("Build the structures, fit their internal parts and connect the ports")
             .register();
 
-        iHelper
-            .addToTag(MEK_MULTIBLOCK.rl)
-            .add(MekanismBlocks.THERMAL_EVAPORATION_CONTROLLER)
-            .add(MekanismBlocks.BOILER_CASING)
-            .add(MekanismBlocks.INDUCTION_CASING)
-            .add(GeneratorsBlocks.TURBINE_CASING)
-            .add(GeneratorsBlocks.FISSION_REACTOR_CASING)
-            .add(GeneratorsBlocks.FUSION_REACTOR_CONTROLLER)
-            .add(MekanismBlocks.SPS_CASING);
+        SFTPonderGroup.MEK_MULTIBLOCKS.representatives().forEach(iHelper.addToTag(MEK_MULTIBLOCK.rl)::add);
 
         helper
             .registerTag(GT_MACHINES.rl)
@@ -155,8 +140,8 @@ public enum SFTPonderTag {
             .description("Build machines, supply power and start production")
             .register();
 
-        iHelper
-            .addToTag(GT_MACHINES.rl)
+        var machines = iHelper.addToTag(GT_MACHINES.rl);
+        machines
             .add(GTMachines.STEAM_SOLID_BOILER.left())
             .add(GTMachines.STEAM_EXTRACTOR.left())
             .add(GTMachines.STEAM_TURBINE[GTValues.LV])
@@ -170,22 +155,18 @@ public enum SFTPonderTag {
             .add(GTMultiMachines.DISTILLATION_TOWER)
             .add(GTMultiMachines.LARGE_CHEMICAL_REACTOR)
             .add(GTMultiMachines.ASSEMBLY_LINE)
-            .add(SFTPonderGroup.DATA_BANK.representative())
-            .add(SFTPonderGroup.FUSION_REACTORS.representative())
-            .add(SFTPonderGroup.HPCA.representative())
-            .add(SFTPonderGroup.RESEARCH_STATION.representative())
-            .add(SFTPonderGroup.NETWORK_SWITCH.representative())
+            .add(SFTPonderGroup.FUSION_REACTORS.representative());
+        SFTPonderGroup.GT_RESEARCH.representatives().forEach(machines::add);
+        machines
             .add(SFTPonderGroup.WIRELESS_POWER.representative())
             .add(SFTSingleMachines.WIRELESS_ENERGY_MONITOR)
             .add(SFTItems.WIRELESS_ENERGY_TERMINAL)
             .add(GTMultiMachines.POWER_SUBSTATION)
             .add(GTMultiMachines.ACTIVE_TRANSFORMER)
             .add(SFTPonderGroup.LASER_POWER.representative())
-            .add(SFTPonderGroup.PARALLEL_HATCHES.representative())
-            .add(SFTPonderGroup.ME_INPUTS.representative())
-            .add(SFTPonderGroup.ME_STOCKING_INPUTS.representative())
-            .add(SFTPonderGroup.ME_OUTPUTS.representative())
-            .add(SFTPonderGroup.CHEMICAL_HATCHES.representative())
+            .add(SFTPonderGroup.PARALLEL_HATCHES.representative());
+        SFTPonderGroup.ME_PORTS.representatives().forEach(machines::add);
+        machines
             .add(SFTMultiMachines.COMMON_FACTORY)
             .add(GTMachines.TRANSFORMER[GTValues.LV])
             .add(GTMachines.BATTERY_BUFFER_4[GTValues.LV])
@@ -201,10 +182,10 @@ public enum SFTPonderTag {
             .add(SFTItems.WILDCARD_PATTERN)
             .add(SFTMultiMachines.MECHANICAL_BOX)
             .add(SFTSingleMachines.ORE_REPLICATOR);
-        SFTPonderGroup.MAINTENANCE_HATCHES.representatives().forEach(iHelper.addToTag(GT_MACHINES.rl)::add);
+        SFTPonderGroup.MAINTENANCE_HATCHES.representatives().forEach(machines::add);
         for (var buffer : SFTPonderGroup.PATTERN_BUFFERS.getComponents()) {
             iHelper.addToTag(AE_AUTOMATION.rl).add(buffer);
-            iHelper.addToTag(GT_MACHINES.rl).add(buffer);
+            machines.add(buffer);
         }
 
         helper.registerTag(GT_TOOLS.rl)

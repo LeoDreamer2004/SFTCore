@@ -25,35 +25,41 @@ type = "required"
 versionRange = "[${neo_version},)"
 ordering = "NONE"
 side = "BOTH"
+
 [[dependencies."${mod_id}"]]
 modId = "minecraft"
 type = "required"
 versionRange = "${minecraft_version}"
 ordering = "NONE"
 side = "BOTH"
+
 [[dependencies."${mod_id}"]]
 modId = "gtceu"
 type = "required"
 versionRange = "[8.0.0-SNAPSHOT,)"
 ordering = "AFTER"
 side = "BOTH"
+
 [[dependencies."${mod_id}"]]
 modId = "ae2"
 type = "required"
 versionRange = "[19.2.20,)"
 ordering = "AFTER"
 side = "BOTH"
+
 [[dependencies."${mod_id}"]]
 modId = "create"
 type = "required"
 versionRange = "[6.0.6,6.1.0)"
 ordering = "AFTER"
 side = "BOTH"
+
 [[dependencies."${mod_id}"]]
 modId = "extendedae"
 type = "required"
 ordering = "AFTER"
 side = "BOTH"
+
 [[dependencies."${mod_id}"]]
 modId = "mekanism"
 type = "required"

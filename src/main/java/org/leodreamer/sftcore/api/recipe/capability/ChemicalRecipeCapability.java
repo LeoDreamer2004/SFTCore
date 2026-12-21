@@ -19,8 +19,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public class ChemicalRecipeCapability extends RecipeCapability<ChemicalStack> {
 
-    @RegisterLanguage("chemical")
-    private static final String NAME = "recipe.capability.chemical.name";
+    @RegisterLanguage("Chemical")
+    private static final String NAME = "recipe_capability.sftcore.chemical";
 
     public static final ChemicalRecipeCapability CAP = new ChemicalRecipeCapability();
 

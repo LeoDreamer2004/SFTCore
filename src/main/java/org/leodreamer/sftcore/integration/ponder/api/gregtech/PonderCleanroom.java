@@ -132,7 +132,7 @@ public final class PonderCleanroom {
             column
                 .child(
                     new TextWidget<>(
-                        () -> Component.translatable("gtceu.multiblock.cleanroom.clean_amount", amount.getAsInt())
+                        () -> Component.translatable("gui.gtceu.machine.cleanroom.clean_amount", amount.getAsInt())
                     )
                         .size(106, 12).textAlign(Alignment.Center)
                 )

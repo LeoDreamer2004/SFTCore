@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.common.data;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.cover.*;
-import org.leodreamer.sftcore.common.data.lang.SFTItemTooltips;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.item.*;
 import org.leodreamer.sftcore.common.item.cepattern.CEPatternBehavior;
@@ -20,6 +19,7 @@ import com.gregtechceu.gtceu.common.item.behavior.CoverPlaceBehavior;
 import com.gregtechceu.gtceu.common.item.behavior.ItemFluidContainer;
 import com.gregtechceu.gtceu.common.item.behavior.TooltipBehavior;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
@@ -27,7 +27,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.material.Fluids;
 
 import appeng.api.stacks.AEFluidKey;
@@ -79,7 +78,6 @@ public final class SFTItems {
         .lang("Select Stick")
         .model(generatedModel(ResourceLocation.withDefaultNamespace("item/stick")))
         .onRegister(attach(new SelectStickBehavior()))
-        .onRegister(tooltip(SFTItemTooltips.selectStick()))
         .register();
 
     public static final ItemEntry<ComponentItem> TIME_BOTTLE = REGISTRATE
@@ -139,20 +137,24 @@ public final class SFTItems {
         .register();
 
     public static final ItemEntry<SequencedAssemblyItem> INCOMPLETE_CREATE_ENCAPSULATION_PATTERN = REGISTRATE
-        .item("incomplete_create_encapsulation_pattern", ItemUtilities::incompletePattern)
+        .item("incomplete_create_encapsulation_pattern", SequencedAssemblyItem::new)
         .lang("Incomplete Create Encapsulation Pattern")
         .model(generatedModel(SFTCore.id("item/create_encapsulation_pattern")))
         .register();
 
+    private static final SFTTooltipsBuilder UU_MATTER_TEXTURE_CREDIT = SFTTooltipsBuilder.of()
+        .textureComeFrom("Industrial Craft 2");
+
     public static final ItemEntry<ComponentItem> UU_MATTER = REGISTRATE.item("uu_matter", ComponentItem::new)
         .lang("UU Matter")
-        .onRegister(tooltip(SFTItemTooltips.uuMatter()))
+        .onRegister(tooltip(UU_MATTER_TEXTURE_CREDIT))
         .register();
 
     public static final ItemEntry<ComponentItem> INCOMPLETE_UU_MATTER = REGISTRATE
         .item("incomplete_uu_matter", ComponentItem::new)
-        .onRegister(tooltip(SFTItemTooltips.intermediate(UU_MATTER.getId()).textureComeFrom("Industrial Craft 2")))
-        .lang("Incomplete UU Matter").register();
+        .lang("Incomplete UU Matter")
+        .onRegister(tooltip(UU_MATTER_TEXTURE_CREDIT))
+        .register();
 
     public static final ItemEntry<ComponentItem>[] COVER_ACCELERATES = registerAccelerateCovers();
 
@@ -167,7 +169,6 @@ public final class SFTItems {
         .model(generatedModel(SFTCore.id("item/mek_terminal")))
         .properties(p -> p.stacksTo(1))
         .onRegister(attach(new MekTerminalBehavior()))
-        .onRegister(tooltip(SFTItemTooltips.mekTerminal()))
         .register();
 
     public static final ItemEntry<ComponentItem> WIRELESS_ITEM_TRANSFER_COVER = REGISTRATE
@@ -207,22 +208,18 @@ public final class SFTItems {
         .lang("§bAdvanced Terminal")
         .properties(p -> p.stacksTo(1))
         .onRegister(attach(new AdvancedTerminalBehavior()))
-        .onRegister(tooltip(SFTItemTooltips.advancedTerminal()))
         .register();
 
     public static final ItemEntry<ComponentItem> WIRELESS_ENERGY_TERMINAL = REGISTRATE
         .item("wireless_energy_terminal", ComponentItem::new)
         .lang("Wireless Energy Terminal")
         .properties(p -> p.stacksTo(1))
-        .onRegister(attach(new WirelessEnergyTerminalBehavior()))
-        .onRegister(tooltip(SFTItemTooltips.wirelessTerminal()))
-        .onRegister(attach(new WirelessEnergyBindingToolBehavior()))
+        .onRegister(attach(new WirelessEnergyTerminalBehavior(), new WirelessEnergyBindingToolBehavior()))
         .register();
 
     public static final ItemEntry<ComponentItem> WIRELESS_ENERGY_BINDING_TOOL = REGISTRATE
         .item("wireless_energy_binding_tool", ComponentItem::new)
         .lang("Wireless Energy Binding Tool")
-        .onRegister(tooltip(SFTItemTooltips.bindingTool()))
         .properties(p -> p.stacksTo(1))
         .onRegister(attach(new WirelessEnergyBindingToolBehavior()))
         .register();
@@ -275,21 +272,7 @@ final class ItemUtilities {
     private ItemUtilities() {}
 
     static <T extends IComponentItem> NonNullConsumer<T> tooltip(SFTTooltipsBuilder tooltips) {
-        return attach(new TooltipBehavior(tooltips::addTo));
-    }
-
-    static SequencedAssemblyItem incompletePattern(Item.Properties properties) {
-        var tooltips = SFTItemTooltips.intermediate(SFTItems.CREATE_ENCAPSULATION_PATTERN.getId());
-        return new SequencedAssemblyItem(properties) {
-
-            @Override
-            public void appendHoverText(
-                ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag
-            ) {
-                super.appendHoverText(stack, context, lines, flag);
-                tooltips.addTo(lines);
-            }
-        };
+        return attach(new TooltipBehavior(tooltips.array()));
     }
 
     static <
@@ -370,7 +353,7 @@ final class ItemUtilities {
             @Override
             public Component getItemName(ItemStack stack) {
                 var prefix = FluidUtil.getFluidContained(stack).map(FluidStack::getHoverName)
-                    .orElse(Component.translatable("gtceu.fluid.empty"));
+                    .orElse(GTCommonComponents.EMPTY);
                 return Component.translatable(stack.getDescriptionId(), prefix);
             }
         };

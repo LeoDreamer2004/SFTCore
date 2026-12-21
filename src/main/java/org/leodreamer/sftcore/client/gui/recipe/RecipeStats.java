@@ -11,7 +11,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.CWURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.GuiGraphics;
@@ -38,27 +38,27 @@ import static org.leodreamer.sftcore.client.gui.recipe.RecipeGraphics.BUTTON_WID
 final class RecipeStats extends ParentWidget<RecipeStats> {
 
     @RegisterLanguage("Time")
-    private static final String TIME = "sftcore.recipe.panel.time";
+    private static final String TIME = "gui.sftcore.recipe.time";
     @RegisterLanguage("Energy")
-    private static final String ENERGY = "sftcore.recipe.panel.energy";
+    private static final String ENERGY = "gui.sftcore.recipe.energy";
     @RegisterLanguage("Generated")
-    private static final String GENERATED = "sftcore.recipe.panel.generated";
+    private static final String GENERATED = "gui.sftcore.recipe.generated";
     @RegisterLanguage("Current")
-    private static final String CURRENT = "sftcore.recipe.panel.current";
+    private static final String CURRENT = "gui.sftcore.recipe.current";
     @RegisterLanguage("Max.")
-    private static final String MAX_COST = "sftcore.recipe.panel.max_cost";
+    private static final String MAX_COST = "gui.sftcore.recipe.max_cost";
     @RegisterLanguage("Min. rate")
-    private static final String COMPUTATION = "sftcore.recipe.panel.computation";
+    private static final String COMPUTATION = "gui.sftcore.recipe.computation";
     @RegisterLanguage("Total")
-    private static final String TOTAL_CWU = "sftcore.recipe.panel.total_cwu";
+    private static final String TOTAL_CWU = "gui.sftcore.recipe.total_cwu";
     @RegisterLanguage("Speed")
-    private static final String SPEED = "sftcore.recipe.panel.speed";
+    private static final String SPEED = "gui.sftcore.recipe.speed";
     @RegisterLanguage("Stress")
-    private static final String STRESS = "sftcore.recipe.panel.stress";
+    private static final String STRESS = "gui.sftcore.recipe.stress";
     @RegisterLanguage("%s s (%s ticks)")
-    private static final String DURATION_TOOLTIP = "sftcore.recipe.panel.duration_tooltip";
+    private static final String DURATION_TOOLTIP = "gui.sftcore.recipe.duration_tooltip";
     @RegisterLanguage("%s EU/t (%s A @ %s)")
-    private static final String POWER_TOOLTIP = "sftcore.recipe.panel.power_tooltip";
+    private static final String POWER_TOOLTIP = "gui.sftcore.recipe.power_tooltip";
 
     private static final int ROW_HEIGHT = 12;
 

@@ -1,8 +1,11 @@
 package org.leodreamer.sftcore.common.machine.multiblock;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
 import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
+import org.leodreamer.sftcore.common.item.cepattern.CECompiledRecipe;
 import org.leodreamer.sftcore.common.item.cepattern.CEPatternData;
 import org.leodreamer.sftcore.common.machine.multiblock.part.MechanicalPatternHatchPartMachine;
 
@@ -14,6 +17,7 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import org.jetbrains.annotations.Nullable;
@@ -26,7 +30,15 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
+@DataGenScanned
 public class MechanicalBoxMachine extends WorkableKineticMultiblockMachine {
+
+    @RegisterLanguage("%s SU × sum of step multipliers")
+    private static final String STRESS_FORMULA = "machine.sftcore.mechanical_box.stress_formula";
+
+    public static final Component REQUIRED_STRESS = Component.translatable(
+        STRESS_FORMULA, KineticRecipeHelper.format(CECompiledRecipe.STRESS_PER_STEP)
+    );
 
     public MechanicalBoxMachine(BlockEntityCreationInfo info) {
         super(info, new MechanicalBoxRecipeLogic());

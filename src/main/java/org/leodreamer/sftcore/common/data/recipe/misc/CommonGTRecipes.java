@@ -65,6 +65,7 @@ public final class CommonGTRecipes {
         kineticInputRecipes(provider);
         chemicalHatchRecipes(provider);
         wirelessUtilityRecipes(provider);
+        wirelessEnergyReceiverRecipes(provider);
         wirelessHatchRecipes(provider);
         wirelessLaserHatchRecipes(provider);
         wirelessComputationRecipes(provider);
@@ -651,231 +652,35 @@ public final class CommonGTRecipes {
             .save(provider);
     }
 
+    private static void wirelessEnergyReceiverRecipes(RecipeOutput provider) {
+        for (int tier : tiersBetween(LV, UV)) {
+            String id = "wireless_energy_receive_cover_" + VNL[tier];
+            var receiver = SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[tier];
+
+            ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id(id))
+                .inputItems(SENSOR.get(tier))
+                .inputItems(VOLTAGE_COIL.get(tier))
+                .inputItems(CustomTags.CIRCUITS_ARRAY[tier], 2)
+                .inputItems(ENDER_PEARL, 2)
+                .inputFluids(SolderingAlloy.getFluid(L))
+                .outputItems(receiver)
+                .duration(200)
+                .EUt(VA[tier])
+                .save(provider);
+
+            ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id(id + "_4a"))
+                .inputItems(receiver, 2)
+                .inputItems(VOLTAGE_COIL.get(tier), 2)
+                .inputItems(CABLE_QUAD.get(tier))
+                .inputFluids(SolderingAlloy.getFluid(L))
+                .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[tier])
+                .duration(200)
+                .EUt(VA[tier])
+                .save(provider);
+        }
+    }
+
     private static void wirelessHatchRecipes(RecipeOutput provider) {
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_lv"))
-            .inputItems(GTItems.SENSOR_LV.asStack())
-            .inputItems(GTItems.EMITTER_LV.asStack())
-            .inputItems(TagPrefix.plate, GTMaterials.EnderPearl, 4)
-            .inputItems(CustomTags.LV_CIRCUITS, 2)
-            .inputItems(GTItems.VOLTAGE_COIL_LV.asStack())
-            .inputItems(TagPrefix.spring, GTMaterials.Tin, 1)
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.Tin, 2)
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.RedAlloy, 2)
-            .inputItems(TagPrefix.plate, GTMaterials.Steel, 4)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.LV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.LV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_lv_4a"))
-            .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.LV].asStack(2))
-            .inputItems(GTItems.INDUCTOR.asStack(4))
-            .inputItems(TagPrefix.cableGtQuadruple, GTMaterials.Tin, 4)
-            .inputItems(GTItems.VOLTAGE_COIL_LV.asStack(2))
-            .inputItems(TagPrefix.plateDouble, GTMaterials.BatteryAlloy, 2)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[GTValues.LV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.LV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_mv"))
-            .inputItems(GTItems.SENSOR_MV.asStack())
-            .inputItems(GTItems.EMITTER_MV.asStack())
-            .inputItems(TagPrefix.plate, GTMaterials.EnderPearl, 4)
-            .inputItems(CustomTags.MV_CIRCUITS, 2)
-            .inputItems(GTItems.VOLTAGE_COIL_MV.asStack())
-            .inputItems(GTItems.ULTRA_LOW_POWER_INTEGRATED_CIRCUIT.asStack())
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.Copper, 2)
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.RedAlloy, 2)
-            .inputItems(TagPrefix.plate, GTMaterials.Aluminium, 4)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.MV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.MV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_mv_4a"))
-            .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.MV].asStack(2))
-            .inputItems(GTItems.INDUCTOR.asStack(8))
-            .inputItems(TagPrefix.cableGtQuadruple, GTMaterials.Copper, 4)
-            .inputItems(GTItems.VOLTAGE_COIL_MV.asStack(2))
-            .inputItems(TagPrefix.plateDouble, GTMaterials.BatteryAlloy, 2)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[GTValues.MV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.MV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_hv"))
-            .inputItems(GTItems.SENSOR_HV.asStack())
-            .inputItems(GTItems.EMITTER_HV.asStack())
-            .inputItems(TagPrefix.plate, GTMaterials.EnderPearl, 4)
-            .inputItems(CustomTags.HV_CIRCUITS, 2)
-            .inputItems(GTItems.VOLTAGE_COIL_HV.asStack())
-            .inputItems(GTItems.LOW_POWER_INTEGRATED_CIRCUIT.asStack())
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.Gold, 2)
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.RedAlloy, 2)
-            .inputItems(TagPrefix.plate, GTMaterials.StainlessSteel, 4)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.HV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.HV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_hv_4a"))
-            .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.HV].asStack(2))
-            .inputItems(GTItems.SMD_INDUCTOR.asStack(4))
-            .inputItems(TagPrefix.cableGtQuadruple, GTMaterials.Gold, 4)
-            .inputItems(GTItems.VOLTAGE_COIL_HV.asStack(2))
-            .inputItems(TagPrefix.plateDouble, GTMaterials.BatteryAlloy, 2)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[GTValues.HV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.HV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_ev"))
-            .inputItems(GTItems.SENSOR_EV.asStack())
-            .inputItems(GTItems.EMITTER_EV.asStack())
-            .inputItems(TagPrefix.plate, GTMaterials.EnderPearl, 4)
-            .inputItems(CustomTags.EV_CIRCUITS, 2)
-            .inputItems(GTItems.VOLTAGE_COIL_EV.asStack())
-            .inputItems(GTItems.POWER_INTEGRATED_CIRCUIT.asStack())
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.Aluminium, 2)
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.RedAlloy, 2)
-            .inputItems(TagPrefix.plate, GTMaterials.Titanium, 4)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.EV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.EV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_ev_4a"))
-            .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.EV].asStack(2))
-            .inputItems(GTItems.SMD_INDUCTOR.asStack(8))
-            .inputItems(TagPrefix.cableGtQuadruple, GTMaterials.Aluminium, 4)
-            .inputItems(GTItems.VOLTAGE_COIL_EV.asStack(2))
-            .inputItems(TagPrefix.plateDouble, GTMaterials.BatteryAlloy, 2)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[GTValues.EV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.EV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_iv"))
-            .inputItems(GTItems.SENSOR_IV.asStack())
-            .inputItems(GTItems.EMITTER_IV.asStack())
-            .inputItems(TagPrefix.plate, GTMaterials.EnderPearl, 4)
-            .inputItems(CustomTags.IV_CIRCUITS, 2)
-            .inputItems(GTItems.VOLTAGE_COIL_IV.asStack())
-            .inputItems(GTItems.HIGH_POWER_INTEGRATED_CIRCUIT.asStack())
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.Platinum, 2)
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.RedAlloy, 2)
-            .inputItems(TagPrefix.plate, GTMaterials.TungstenSteel, 4)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.IV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.IV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_iv_4a"))
-            .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.IV].asStack(2))
-            .inputItems(GTItems.ADVANCED_SMD_INDUCTOR.asStack(4))
-            .inputItems(TagPrefix.cableGtQuadruple, GTMaterials.Platinum, 4)
-            .inputItems(GTItems.VOLTAGE_COIL_IV.asStack(2))
-            .inputItems(TagPrefix.plateDouble, GTMaterials.BatteryAlloy, 2)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[GTValues.IV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.IV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_luv"))
-            .inputItems(GTItems.SENSOR_LuV.asStack())
-            .inputItems(GTItems.EMITTER_LuV.asStack())
-            .inputItems(TagPrefix.plate, GTMaterials.EnderPearl, 4)
-            .inputItems(CustomTags.LuV_CIRCUITS, 2)
-            .inputItems(GTItems.VOLTAGE_COIL_LuV.asStack())
-            .inputItems(GTItems.HIGH_POWER_INTEGRATED_CIRCUIT.asStack(2))
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.NiobiumTitanium, 2)
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.RedAlloy, 2)
-            .inputItems(TagPrefix.plate, GTMaterials.RhodiumPlatedPalladium, 4)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.LuV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.LuV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_luv_4a"))
-            .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.LuV].asStack(2))
-            .inputItems(GTItems.ADVANCED_SMD_INDUCTOR.asStack(8))
-            .inputItems(TagPrefix.cableGtQuadruple, GTMaterials.NiobiumTitanium, 4)
-            .inputItems(GTItems.VOLTAGE_COIL_LuV.asStack(2))
-            .inputItems(TagPrefix.plateDouble, GTMaterials.BatteryAlloy, 2)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[GTValues.LuV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.LuV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_zpm"))
-            .inputItems(GTItems.SENSOR_ZPM.asStack())
-            .inputItems(GTItems.EMITTER_ZPM.asStack())
-            .inputItems(TagPrefix.plate, GTMaterials.EnderPearl, 4)
-            .inputItems(CustomTags.ZPM_CIRCUITS, 2)
-            .inputItems(GTItems.VOLTAGE_COIL_ZPM.asStack())
-            .inputItems(GTItems.ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT.asStack())
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.VanadiumGallium, 2)
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.RedAlloy, 2)
-            .inputItems(TagPrefix.plate, GTMaterials.NaquadahAlloy, 4)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.ZPM].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.ZPM])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_zpm_4a"))
-            .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.ZPM].asStack(2))
-            .inputItems(GTItems.ADVANCED_SMD_INDUCTOR.asStack(16))
-            .inputItems(TagPrefix.cableGtQuadruple, GTMaterials.VanadiumGallium, 4)
-            .inputItems(GTItems.VOLTAGE_COIL_ZPM.asStack(2))
-            .inputItems(TagPrefix.plateDouble, GTMaterials.BatteryAlloy, 2)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[GTValues.ZPM].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.ZPM])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_uv"))
-            .inputItems(GTItems.SENSOR_UV.asStack())
-            .inputItems(GTItems.EMITTER_UV.asStack())
-            .inputItems(TagPrefix.plate, GTMaterials.EnderPearl, 4)
-            .inputItems(CustomTags.UV_CIRCUITS, 2)
-            .inputItems(GTItems.VOLTAGE_COIL_UV.asStack())
-            .inputItems(GTItems.ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT.asStack(2))
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.YttriumBariumCuprate, 2)
-            .inputItems(TagPrefix.cableGtSingle, GTMaterials.RedAlloy, 2)
-            .inputItems(TagPrefix.plate, GTMaterials.Darmstadtium, 4)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.UV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.UV])
-            .save(provider);
-
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("wireless_energy_receive_cover_uv_4a"))
-            .inputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS[GTValues.UV].asStack(2))
-            .inputItems(GTItems.ADVANCED_SMD_INDUCTOR.asStack(32))
-            .inputItems(TagPrefix.cableGtQuadruple, GTMaterials.YttriumBariumCuprate, 4)
-            .inputItems(GTItems.VOLTAGE_COIL_UV.asStack(2))
-            .inputItems(TagPrefix.plateDouble, GTMaterials.BatteryAlloy, 2)
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTItems.WIRELESS_ENERGY_RECEIVE_COVERS_4A[GTValues.UV].asStack())
-            .duration(200)
-            .EUt(GTValues.VA[GTValues.UV])
-            .save(provider);
-
         for (int tier : GTValues.tiersBetween(GTValues.LV, GTValues.UV)) {
             GTRecipeTypes.ASSEMBLER_RECIPES
                 .recipeBuilder(

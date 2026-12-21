@@ -69,11 +69,11 @@ public class ChemicalHatchPartMachine extends TieredIOPartMachine implements IMu
 
     @Accent(SKY)
     @RegisterLanguage("Supplies a multiblock with chemicals")
-    public static final String IMPORT_TOOLTIP = "sftcore.machine.chemical_hatch.import.tooltip";
+    public static final String IMPORT_TOOLTIP = "machine.sftcore.chemical_hatch.import.tooltip";
 
     @Accent(MINT)
     @RegisterLanguage("Collects chemicals from a multiblock")
-    public static final String EXPORT_TOOLTIP = "sftcore.machine.chemical_hatch.export.tooltip";
+    public static final String EXPORT_TOOLTIP = "machine.sftcore.chemical_hatch.export.tooltip";
 
     public ChemicalHatchPartMachine(BlockEntityCreationInfo info, int tier, IO io, long initialCapacity, int slots) {
         super(info, tier, io);

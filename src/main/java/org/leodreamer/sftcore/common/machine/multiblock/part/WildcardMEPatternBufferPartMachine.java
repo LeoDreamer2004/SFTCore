@@ -90,7 +90,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     implements ICraftingProvider, PatternContainer, IDataStickInteractable, IMEPatternBufferCache {
 
     @RegisterLanguage("Cached recipes: %1$s / %2$s")
-    private static final String CACHED_RECIPES = "sftcore.machine.wildcard_me_pattern_buffer_hatch.cached_recipes";
+    private static final String CACHED_RECIPES = "machine.sftcore.wildcard_me_pattern_buffer_hatch.cached_recipes";
 
     private final InternalInventory internalPatternInventory = new InternalInventory() {
 
@@ -609,7 +609,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
             (panelSyncManager, handler) -> {
                 var sharedItemSlotGroup = new SlotGroup("wildcard_shared_item_slots", 3, false);
                 return PopupPanel.createPopupPanel("wildcard_shared_items_panel", 80, 86)
-                    .child(Text.lang("gui.gtceu.share_inventory.title").asWidget().margin(4))
+                    .child(Text.lang("gui.gtceu.machine.pattern_buffer.shared_inventory.title").asWidget().margin(4))
                     .child(
                         new Grid()
                             .name("wildcard_shared_item_grid")
@@ -634,7 +634,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
         var sharedFluidsPanelHandler = syncManager.syncedPanel(
             "wildcard_shared_fluids", true,
             (panelSyncManager, handler) -> PopupPanel.createPopupPanel("wildcard_shared_fluids_panel", 85, 86)
-                .child(Text.lang("gui.gtceu.share_tank.title").asWidget().margin(4))
+                .child(Text.lang("gui.gtceu.machine.pattern_buffer.shared_tank.title").asWidget().margin(4))
                 .child(
                     GTMuiMachineUtil.createSlotGroupFromInventory(
                         panelSyncManager,
@@ -667,8 +667,8 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                     .overlay(GTGuiTextures.BUTTON_ITEM_OUTPUT)
                     .tooltip(
                         new RichTooltip()
-                            .addLine(Text.lang("gui.gtceu.share_inventory.desc.0"))
-                            .addLine(Text.lang("gui.gtceu.share_inventory.desc.1"))
+                            .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.shared_inventory.desc.0"))
+                            .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.shared_inventory.desc.1"))
                     )
             );
             configurators.child(
@@ -684,8 +684,8 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                     .overlay(GTGuiTextures.BUTTON_FLUID_OUTPUT)
                     .tooltip(
                         new RichTooltip()
-                            .addLine(Text.lang("gui.gtceu.share_tank.desc.0"))
-                            .addLine(Text.lang("gui.gtceu.share_inventory.desc.1"))
+                            .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.shared_tank.desc.0"))
+                            .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.shared_inventory.desc.1"))
                     )
             );
             configurators.child(
@@ -705,7 +705,7 @@ public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
                                 new ItemDrawable(ItemStack.EMPTY).asIcon().size(16)
                         )
                     )
-                    .tooltip(new RichTooltip().addLine(Text.lang("gui.gtceu.refund_all.desc")))
+                    .tooltip(new RichTooltip().addLine(Text.lang("gui.gtceu.machine.pattern_buffer.refund")))
             );
         });
     }

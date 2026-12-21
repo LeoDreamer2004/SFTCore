@@ -13,7 +13,7 @@ import com.gregtechceu.gtceu.common.recipe.condition.CleanroomCondition;
 import com.gregtechceu.gtceu.common.recipe.condition.DimensionCondition;
 import com.gregtechceu.gtceu.common.recipe.condition.EnvironmentalHazardCondition;
 import com.gregtechceu.gtceu.common.recipe.gui.GTRecipeUIModifiers;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -38,13 +38,13 @@ import static org.leodreamer.sftcore.client.gui.recipe.RecipePalette.*;
 final class RecipeRequirements {
 
     @RegisterLanguage("Heat")
-    private static final String TEMPERATURE = "sftcore.recipe.panel.temperature";
+    private static final String TEMPERATURE = "gui.sftcore.recipe.temperature";
     @RegisterLanguage("%1$s (%2$s)")
-    private static final String TEMPERATURE_WITH_COIL = "sftcore.recipe.panel.temperature_with_coil";
+    private static final String TEMPERATURE_WITH_COIL = "gui.sftcore.recipe.temperature_with_coil";
     @RegisterLanguage("Excludes %s")
-    private static final String EXCLUDES = "sftcore.recipe.panel.excludes";
+    private static final String EXCLUDES = "gui.sftcore.recipe.excludes";
     @RegisterLanguage("Startup: %s EU · %s")
-    private static final String STARTUP = "sftcore.recipe.panel.startup";
+    private static final String STARTUP = "gui.sftcore.recipe.startup";
 
     private static final int NOTE_COLOR = 0xff364e66;
     private static final int SLOT_SIZE = 18;
@@ -136,9 +136,9 @@ final class RecipeRequirements {
 
     private static void style(TextWidget<?> text, int width) {
         if (text.getKey().getContents() instanceof TranslatableContents line) {
-            if ("gtceu.recipe.eu_to_start".equals(line.getKey())) {
+            if ("recipe_condition.gtceu.eu_to_start".equals(line.getKey())) {
                 text.value(Component.translatable(STARTUP, line.getArgs()));
-            } else if ("gtceu.recipe.byproduct_tier".equals(line.getKey())) {
+            } else if ("gui.gtceu.recipe.byproduct_tier".equals(line.getKey())) {
                 // The inline LV color is too light against the panel.
                 text.value(Component.literal(ChatFormatting.stripFormatting(text.getKey().getString())));
             }

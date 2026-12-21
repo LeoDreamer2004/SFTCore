@@ -439,7 +439,7 @@ public final class GTMRecipeTitles {
     }
 
     private static RecipeTitle title(RecipeTitle.Category category, String id, String english) {
-        String key = SFTCore.MOD_ID + ".recipe.title." + id;
+        String key = SFTCore.id(id).toLanguageKey("recipe_title");
         LANG.put(key, english);
         return new RecipeTitle(category, key);
     }

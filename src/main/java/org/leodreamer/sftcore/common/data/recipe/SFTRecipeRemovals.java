@@ -21,6 +21,9 @@ public final class SFTRecipeRemovals {
         remove(
             consumer, GTM,
             "assembler/hull_lv",
+            "shaped/plate_copper",
+            "shaped/plate_gold",
+            "shaped/plate_iron",
             "shaped/lv_machine_hull",
             "shaped/basic_terminal",
             "shapeless/terminal_nbt",

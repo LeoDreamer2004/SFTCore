@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
 import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanel;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
@@ -93,7 +93,9 @@ public class ConfigurableAutoMaintenanceHatchPartMachine extends MaintenanceHatc
                         .padding(5).paddingLeft(0).marginLeft(5)
                         .child(
                             Flow.row().coverChildren().childPadding(5)
-                                .child(Text.lang("gtceu.maintenance.configurable_duration.modify").asWidget())
+                                .child(
+                                    Text.lang("gui.gtceu.machine.maintenance.configurable_duration.modify").asWidget()
+                                )
                                 .child(
                                     new TextFieldWidget()
                                         .setNumbersDouble(() -> MIN_DURATION_MULTIPLIER, () -> MAX_DURATION_MULTIPLIER)
@@ -120,15 +122,16 @@ public class ConfigurableAutoMaintenanceHatchPartMachine extends MaintenanceHatc
     private Component getTimeWidget(float durationMultiplier) {
         Component tooltip;
         if (durationMultiplier == 1.0) {
-            tooltip = Component.translatable("gtceu.maintenance.configurable_duration.unchanged_description");
+            tooltip = Component
+                .translatable("gui.gtceu.machine.maintenance.configurable_duration.unchanged_description");
         } else {
             tooltip = Component.translatable(
-                "gtceu.maintenance.configurable_duration.changed_description",
+                "gui.gtceu.machine.maintenance.configurable_duration.changed_description",
                 FormattingUtil.formatNumber2Places(durationMultiplier)
             );
         }
         return Component.translatable(
-            "gtceu.maintenance.configurable_duration",
+            "gui.gtceu.machine.maintenance.configurable_duration",
             FormattingUtil.formatNumber2Places(durationMultiplier)
         )
             .setStyle(Style.EMPTY.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, tooltip)));

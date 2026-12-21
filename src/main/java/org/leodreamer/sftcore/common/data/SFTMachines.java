@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.common.data;
 
+import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.api.registry.SFTRegistrate;
 import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
@@ -12,6 +14,8 @@ import java.util.List;
 import static com.gregtechceu.gtceu.common.data.machines.GCYMMachines.*;
 
 public final class SFTMachines {
+
+    public static final SFTRegistrate REGISTRATE = new SFTRegistrate(SFTCore.REGISTRATE);
 
     public static final List<MachineEntry<MultiblockMachineDefinition>> LARGE_GCYM_MACHINES = List.of(
         LARGE_ARC_SMELTER, LARGE_ASSEMBLER, LARGE_AUTOCLAVE, LARGE_BREWER, LARGE_CENTRIFUGE, LARGE_CHEMICAL_BATH,

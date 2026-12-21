@@ -34,6 +34,8 @@ public class AEAutomationScenes {
     @PonderScene(groups = CPU, file = "ponder_crafting_processing_unit")
     public static void craftingCPU(SFTSceneBuilder scene, SceneBuildingUtil util) {
         scene.title("crafting_cpu", "Constructing a Crafting CPU");
+        scene.scaleSceneView(0.6f);
+        scene.setSceneOffsetY(0.5f);
         var sel = util.select();
         var vec = util.vector();
 
@@ -176,7 +178,7 @@ public class AEAutomationScenes {
         scene.idle(60);
     }
 
-    @PonderScene(groups = ANNIHILATION_PLANE, file = "ponder_annihilation_plane_filter")
+    @PonderScene(groups = ANNIHILATION_PLANE, file = "ponder_annihilation_plane_filter", order = 1)
     public static void annihilationPlaneFilter(SFTSceneBuilder scene, SceneBuildingUtil util) {
         scene.title(
             "annihilation_plane_filter", "Break or Collect Special Items with Annihilation Plane"
@@ -431,7 +433,8 @@ public class AEAutomationScenes {
 
     @PonderScene(
         groups = { PATTERN_PROVIDER, CPU, MOLECULAR_ASSEMBLER },
-        file = "ponder_ae_crafting_system"
+        file = "ponder_ae_crafting_system",
+        order = 1
     )
     public static void craftingSystem(SFTSceneBuilder scene, SceneBuildingUtil util) {
         scene.title("ae_crafting_system", "The Crafting System in AE2");
@@ -472,10 +475,13 @@ public class AEAutomationScenes {
 
     @PonderScene(
         groups = { PATTERN, PATTERN_PROVIDER },
-        file = "ponder_ae_crafting_parallel"
+        file = "ponder_ae_crafting_parallel",
+        order = 2
     )
     public static void craftingParallel(SFTSceneBuilder scene, SceneBuildingUtil util) {
         scene.title("crafting_parallel", "Crafting Parallel");
+        scene.scaleSceneView(0.6f);
+        scene.setSceneOffsetY(0.5f);
         var sel = util.select();
         var vec = util.vector();
         var pos = util.grid();
@@ -548,10 +554,25 @@ public class AEAutomationScenes {
         scene.idle(10);
         scene.world().showSection(sel.position(0, 1, 5), Direction.DOWN);
         scene.world().showSection(sel.fromTo(0, 1, 6, 8, 1, 6), Direction.DOWN);
-        scene.world().showSection(sel.fromTo(8, 1, 0, 8, 1, 6), Direction.DOWN);
+        scene.world().showSection(sel.fromTo(8, 1, 3, 8, 1, 6), Direction.DOWN);
         scene.world().showSection(sel.fromTo(6, 2, 6, 8, 2, 8), Direction.DOWN);
 
-        scene.idle(10);
+        scene.idle(30);
+        scene.overlay()
+            .showOutlineWithText(sel.position(1, 1, 2), 100)
+            .colored(PonderPalette.BLUE)
+            .text("The seven Pattern Providers and the ME Interface use all 8 channels on this cable.")
+            .pointAt(vec.centerOf(1, 1, 2))
+            .attachKeyFrame()
+            .placeNearTarget();
+        scene.idle(110);
+        scene.overlay()
+            .showOutlineWithText(sel.position(2, 1, 1), 100)
+            .colored(PonderPalette.GREEN)
+            .text("Connect the Crafting CPU to another face of the ME Controller. The whole CPU needs just 1 channel.")
+            .pointAt(vec.centerOf(2, 1, 1))
+            .placeNearTarget();
+        scene.idle(110);
         scene.rotateCameraY(90);
         scene.idle(40);
         scene.rotateCameraY(90);
@@ -560,7 +581,8 @@ public class AEAutomationScenes {
 
     @PonderScene(
         groups = { PATTERN_PROVIDER, INTERFACE },
-        file = "ponder_pattern_provider_interaction"
+        file = "ponder_pattern_provider_interaction",
+        order = 3
     )
     public static void providerSubnetwork(SFTSceneBuilder scene, SceneBuildingUtil util) {
         scene.title("pattern_provider_interaction", "Subnetwork Assigning");

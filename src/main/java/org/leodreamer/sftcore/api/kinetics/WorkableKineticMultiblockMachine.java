@@ -45,10 +45,10 @@ public class WorkableKineticMultiblockMachine extends WorkableMultiblockMachine 
     }
 
     @RegisterLanguage("Input RPM: %s RPM")
-    static final String INPUT_RPM = "sftcore.multiblock.kinetic.input_rpm";
+    static final String INPUT_RPM = "multiblock.sftcore.kinetic.input_rpm";
 
     @RegisterLanguage("Available Stress: %ssu")
-    static final String AVAILABLE_STRESS = "sftcore.multiblock.kinetic.available_stress";
+    static final String AVAILABLE_STRESS = "multiblock.sftcore.kinetic.available_stress";
 
     @Override
     public void buildMainUI(

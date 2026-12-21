@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.item.mekterminal.MekBuilderRegistry;
 import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildContext;
@@ -10,6 +11,7 @@ import org.leodreamer.sftcore.common.item.mekterminal.gui.MekTerminalUI;
 
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
+import com.gregtechceu.gtceu.common.item.behavior.TooltipBehavior;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -30,16 +32,39 @@ import brachy.modularui.value.sync.PanelSyncManager;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
-public class MekTerminalBehavior implements IInteractionItem, IItemUIHolder {
+public class MekTerminalBehavior extends TooltipBehavior implements IInteractionItem, IItemUIHolder {
+
+    @RegisterLanguage("Builds Mekanism multiblocks")
+    private static final String DESCRIPTION = "item.sftcore.mek_terminal.tooltip.description";
+
+    @Accent(SKY)
+    @RegisterLanguage("Right-click: Choose a structure and configure its dimensions")
+    private static final String SELECT = "item.sftcore.mek_terminal.tooltip.select";
+
+    @Accent(MINT)
+    @RegisterLanguage("Sneak-right-click the required starting block: Build the structure")
+    private static final String ASSEMBLE = "item.sftcore.mek_terminal.tooltip.assemble";
 
     @RegisterLanguage("Right-click the %s with Shift to start building")
     public static final String INVALID_START = "item.sftcore.mek_terminal.invalid_start";
 
     @RegisterLanguage("Successfully place %s blocks")
     public static final String REPORT = "item.sftcore.mek_terminal.report";
+
+    public MekTerminalBehavior() {
+        super(
+            SFTTooltipsBuilder.of()
+                .description(DESCRIPTION)
+                .component(SELECT)
+                .component(ASSEMBLE)
+                .array()
+        );
+    }
 
     @Override
     public InteractionResult useOn(UseOnContext context) {

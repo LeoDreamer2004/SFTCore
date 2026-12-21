@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.data.machine;
 import org.leodreamer.sftcore.common.data.lang.GTMRewriteTooltips;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
@@ -50,7 +51,7 @@ public final class GTMultimachineTweaks {
         );
 
         var large = processing(
-            of().gcymReduce().halfPerfectOverlock().modifiedBySFT(),
+            of().gcymReduce().halfPerfectOverlock(),
             GTRecipeModifiers.PARALLEL_HATCH, OC_HALF_PERFECT_SUBTICK, GCYM_MACHINE_REDUCE
         );
         LARGE_GCYM_MACHINES.forEach(machine -> register(large, machine));
@@ -58,7 +59,7 @@ public final class GTMultimachineTweaks {
 
         register(
             processing(
-                of().gcymReduce().megaReduceWithCoil().modifiedBySFT(),
+                of().gcymReduce().megaReduceWithCoil(),
                 GTRecipeModifiers.PARALLEL_HATCH, GTRecipeModifiers::ebfOverclock,
                 GCYM_MACHINE_REDUCE, MEGA_COIL_MACHINE_REDUCE
             ),
@@ -81,6 +82,7 @@ public final class GTMultimachineTweaks {
         var pipeline = new RecipeModifierList(
             spoilageEnabled() ? addAll(modifiers, BATCH_MODE, SPOILAGE_TRANSFER) : add(modifiers, BATCH_MODE)
         );
+        tooltips.modifiedBySFT();
         return properties -> {
             properties.recipeModifier(pipeline);
             tooltips.addTo(properties);
@@ -88,6 +90,9 @@ public final class GTMultimachineTweaks {
     }
 
     public static void apply(ResourceLocation id, Properties properties) {
+        if (properties instanceof MultiblockMachineDefinition.Properties) {
+            GTMRewriteTooltips.recipeTypes(properties);
+        }
         var tweak = TWEAKS.get(id);
         if (tweak != null) {
             tweak.accept(properties);

@@ -1,10 +1,13 @@
 package org.leodreamer.sftcore.common.item;
 
+import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
 import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
 
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.common.item.behavior.TooltipBehavior;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.GlobalPos;
@@ -16,9 +19,24 @@ import net.minecraft.world.item.context.UseOnContext;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class WirelessEnergyBindingToolBehavior implements IInteractionItem {
+@DataGenScanned
+public class WirelessEnergyBindingToolBehavior extends TooltipBehavior implements IInteractionItem {
+
+    @Accent(SAND)
+    @RegisterLanguage("Right-click a battery buffer containing batteries or a formed power substation to link it")
+    private static final String BIND = "item.sftcore.wireless_energy_binding_tool.tooltip.bind";
+
+    @Accent(TEAL)
+    @RegisterLanguage("With wireless limits enabled, the linked storage sets the limit per transfer")
+    private static final String LIMIT = "item.sftcore.wireless_energy_binding_tool.tooltip.limit";
+
+    public WirelessEnergyBindingToolBehavior() {
+        super(Component.translatable(BIND), Component.translatable(LIMIT));
+    }
 
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {

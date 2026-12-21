@@ -27,10 +27,10 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public interface IBindable {
 
     @RegisterLanguage("Bind to: %s")
-    String TOOLTIP_BIND = "sftcore.machine.wireless_energy_hatch.tooltip.bind";
+    String TOOLTIP_BIND = "machine.sftcore.wireless_energy_hatch.tooltip.bind";
 
     @RegisterLanguage("Unbind!")
-    String TOOLTIP_UNBIND = "sftcore.machine.wireless_energy_hatch.tooltip.unbind";
+    String TOOLTIP_UNBIND = "machine.sftcore.wireless_energy_hatch.tooltip.unbind";
 
     @Nullable
     UUID getOwnerUUID();

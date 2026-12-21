@@ -1,13 +1,17 @@
 package org.leodreamer.sftcore.common.item;
 
+import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorSettings;
 import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorUI;
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
 
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
+import com.gregtechceu.gtceu.common.item.behavior.TooltipBehavior;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -25,9 +29,20 @@ import java.util.function.Function;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class WirelessEnergyTerminalBehavior implements IItemUIHolder {
+@DataGenScanned
+public class WirelessEnergyTerminalBehavior extends TooltipBehavior implements IItemUIHolder {
+
+    @Accent(SKY)
+    @RegisterLanguage("Right-click in the air: View stored energy and power flow on the wireless grid")
+    private static final String MONITOR = "item.sftcore.wireless_energy_terminal.tooltip.monitor";
+
+    public WirelessEnergyTerminalBehavior() {
+        super(Component.translatable(MONITOR));
+    }
 
     @Override
     public InteractionResult useOn(UseOnContext context) {

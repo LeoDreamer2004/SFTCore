@@ -172,8 +172,8 @@ public class MEChemicalStockingInputHatchPartMachine extends MEChemicalInputHatc
 
             context.getPlayer().sendSystemMessage(
                 Component.translatable(
-                    autoPull ? "gtceu.machine.me.stocking_auto_pull_enabled" :
-                        "gtceu.machine.me.stocking_auto_pull_disabled"
+                    autoPull ? "gui.gtceu.machine.me_stocking.auto_pull.enabled" :
+                        "gui.gtceu.machine.me_stocking.auto_pull.disabled"
                 )
             );
         }

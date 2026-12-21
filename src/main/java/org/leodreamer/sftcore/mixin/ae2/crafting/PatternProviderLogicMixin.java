@@ -4,7 +4,11 @@ import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternLogic;
 import org.leodreamer.sftcore.integration.ae2.feature.IPatternClear;
 import org.leodreamer.sftcore.integration.ae2.logic.MemoryCardPatternInventoryProxy;
+import org.leodreamer.sftcore.integration.ae2.progress.ProcessingTracker;
 
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
+
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.entity.player.Player;
 
@@ -13,17 +17,19 @@ import appeng.api.stacks.AEKey;
 import appeng.helpers.patternprovider.PatternProviderLogic;
 import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import appeng.util.inv.AppEngInternalInventory;
+import com.llamalad7.mixinextras.sugar.Local;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 import java.util.Set;
 
 @Mixin(value = PatternProviderLogic.class, remap = false)
-public abstract class PatternProviderLogicMixin implements IPatternClear {
+public abstract class PatternProviderLogicMixin implements IPatternClear, ProcessingTracker.Provider {
 
     @Shadow
     @Final
@@ -43,6 +49,34 @@ public abstract class PatternProviderLogicMixin implements IPatternClear {
 
     @Shadow
     protected abstract void clearPatternInventory(Player player);
+
+    @Unique
+    private @Nullable Direction sftcore$deliverySide;
+
+    // Both the crafting-machine and inventory paths have selected their final side here.
+    @Inject(
+        method = "pushPattern",
+        at = @At(
+            value = "INVOKE",
+            target = "Lappeng/helpers/patternprovider/PatternProviderLogic;onPushPatternSuccess(Lappeng/api/crafting/IPatternDetails;)V"
+        )
+    )
+    private void sftcore$recordSide(CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 0) Direction direction) {
+        sftcore$deliverySide = direction;
+    }
+
+    @Override
+    public @Nullable MetaMachine sftcore$deliveryTarget() {
+        var side = sftcore$deliverySide;
+        sftcore$deliverySide = null;
+        var source = host.getBlockEntity();
+        var level = source.getLevel();
+        if (level == null || side == null) {
+            return null;
+        }
+        var pos = source.getBlockPos().relative(side);
+        return level.hasChunkAt(pos) ? MetaMachine.getMachine(level, pos) : null;
+    }
 
     @Inject(
         method = "updatePatterns",

@@ -4,19 +4,21 @@ import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderScene;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScanned;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.WithPonderTags;
+import org.leodreamer.sftcore.integration.ponder.api.mekanism.PonderMechanicalPipe;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.nbt.CompoundTag;
 
-import mekanism.common.block.attribute.Attribute;
+import mekanism.api.SerializationConstants;
+import mekanism.api.text.EnumColor;
+import mekanism.common.lib.transmitter.ConnectionType;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.registries.MekanismItems;
-import mekanism.generators.common.block.attribute.AttributeStateFissionPortMode;
+import mekanism.common.tile.TileEntityTeleporter;
+import mekanism.common.util.NBTUtils;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import mekanism.generators.common.registries.GeneratorsItems;
-import mekanism.generators.common.tile.turbine.TileEntityTurbineRotor;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
@@ -30,381 +32,283 @@ import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.MEK_MU
 @MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags(MEK_MULTIBLOCK)
-public class MEKMultiblockScenes {
+public final class MEKMultiblockScenes {
 
-    @PonderScene(groups = TURBINE, file = "ponder_turbine")
+    private MEKMultiblockScenes() {}
+
+    @PonderScene(groups = DYNAMIC_TANK, file = "ponder_dynamic_tank", order = 1)
+    public static void dynamicTank(SFTSceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("dynamic_tank", "Storing Fluids and Chemicals in a Dynamic Tank");
+        var tank = new MekStructure(scene, util);
+        var sel = util.select();
+
+        tank.show(MekanismBlocks.DYNAMIC_TANK.get());
+        tank.explain("Build all twelve edges with Dynamic Tanks. Each outside dimension can be 3 to 18 blocks.");
+        tank.highlight(
+            sel.fromTo(2, 2, 2, 4, 3, 4), PonderPalette.BLUE,
+            "Leave the inside empty. Increasing the outer volume adds capacity."
+        );
+
+        scene.addKeyframe();
+        tank.shell(MekanismBlocks.DYNAMIC_TANK.get(), MekanismBlocks.STRUCTURAL_GLASS.get());
+        tank.explain("Close the faces with more Dynamic Tanks or Structural Glass. Leave two openings for valves.");
+        var valves = tank.show(MekanismBlocks.DYNAMIC_VALVE.get());
+        tank.highlight(
+            valves, PonderPalette.INPUT,
+            "Both Dynamic Valves access the same tank. Use Mechanical Pipes for fluids or Pressurized Tubes for chemicals."
+        );
+
+        scene.addKeyframe();
+        var pipe = new PonderMechanicalPipe(util.grid().at(4, 2, 0), Direction.NORTH, 1);
+        pipe.connect(scene);
+        tank.show(MekanismBlocks.BASIC_MECHANICAL_PIPE.get());
+        tank.configure(pipe.start());
+        pipe.inlet(scene, ConnectionType.PULL);
+        pipe.waterLevel(scene, 1);
+        tank.explain("Set the pipe or tube connection to Pull to drain the tank. Empty it before changing contents.");
+        scene.markAsFinished();
+    }
+
+    @PonderScene(groups = THERMAL_EVAPORATION, file = "ponder_thermal_evaporation", order = 2)
+    public static void evaporation(SFTSceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("thermal_evaporation", "Evaporating Water into Brine and Lithium");
+        var tower = new MekStructure(scene, util);
+        var sel = util.select();
+
+        tower.show(MekanismBlocks.THERMAL_EVAPORATION_BLOCK.get());
+        tower.explain("Build a 4 by 4 base and raise the corner posts. The entire plant must be 3 to 18 blocks tall.");
+        tower.shell(MekanismBlocks.THERMAL_EVAPORATION_BLOCK.get(), MekanismBlocks.STRUCTURAL_GLASS.get());
+        tower.highlight(
+            sel.fromTo(2, 5, 2, 3, 5, 3), PonderPalette.BLUE,
+            "Fill the walls but leave the central 2 by 2 shaft open through the top."
+        );
+
+        scene.addKeyframe();
+        var controller = tower.show(MekanismBlocks.THERMAL_EVAPORATION_CONTROLLER.get());
+        tower.highlight(
+            controller, PonderPalette.GREEN,
+            "Fit exactly one Thermal Evaporation Controller in a wall. Check the temperature and production rate here."
+        );
+        tower.show(MekanismBlocks.THERMAL_EVAPORATION_VALVE.get());
+        tower.highlight(
+            sel.fromTo(2, 2, 1, 3, 2, 1), PonderPalette.INPUT,
+            "Feed water through one valve and extract brine through another. A second plant turns brine into liquid lithium."
+        );
+
+        scene.addKeyframe();
+        var heater = tower.show(MekanismBlocks.RESISTIVE_HEATER.get());
+        tower.highlight(
+            heater, PonderPalette.OUTPUT,
+            "Place a Resistive Heater against a third valve. Power it from the side and set its energy usage."
+        );
+        scene.overlay().showControls(util.vector().topOf(1, 5, 1), Pointing.DOWN, 55)
+            .withItem(GeneratorsBlocks.ADVANCED_SOLAR_GENERATOR.asItem().getDefaultInstance());
+        tower.explain(
+            "For solar heating, replace the four top corners with Advanced Solar Generators exposed to sunlight."
+        );
+        scene.markAsFinished();
+    }
+
+    @PonderScene(groups = INDUCTION_MATRIX, file = "ponder_induction_matrix", order = 3)
+    public static void inductionMatrix(SFTSceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("induction_matrix", "Induction Matrix Capacity and Transfer Rate");
+        var matrix = new MekStructure(scene, util);
+        var sel = util.select();
+
+        matrix.show(sel.layer(1));
+        matrix.explain(
+            "Start with Induction Casing. Each side can be 3 to 18 blocks long. Leave room for two internal parts."
+        );
+        var cells = matrix.show(sel.fromTo(2, 2, 2, 4, 2, 4));
+        matrix.highlight(
+            cells, PonderPalette.GREEN,
+            "Induction Cells store energy. Their capacities add up, even when you mix tiers."
+        );
+
+        scene.addKeyframe();
+        var providers = matrix.show(MekanismBlocks.BASIC_INDUCTION_PROVIDER.get());
+        matrix.highlight(
+            providers, PonderPalette.OUTPUT,
+            "Induction Providers set the transfer limit per tick. Add providers if the matrix fills or drains too slowly."
+        );
+        matrix.shell(MekanismBlocks.INDUCTION_CASING.get(), MekanismBlocks.STRUCTURAL_GLASS.get());
+        matrix.explain(
+            "Keep the edges solid. Use casing or Structural Glass on the faces and leave unused space inside empty."
+        );
+
+        scene.addKeyframe();
+        matrix.show(MekanismBlocks.INDUCTION_PORT.get());
+        matrix.configure(util.grid().at(4, 2, 1));
+        matrix.ports(
+            sel.position(2, 2, 1), sel.position(4, 2, 1),
+            "Induction Ports start in input mode. Sneak and right-click one with a Configurator to output energy."
+        );
+        scene.markAsFinished();
+    }
+
+    @PonderScene(groups = THERMOELECTRIC_BOILER, file = "ponder_thermoelectric_boiler", order = 4)
+    public static void boiler(SFTSceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("thermoelectric_boiler", "Boiling Water with Heat or Superheated Sodium");
+        var boiler = new MekStructure(scene, util);
+        var sel = util.select();
+
+        boiler.show(sel.layer(1));
+        boiler.explain(
+            "Start with Boiler Casing. This 5 by 5 boiler is six blocks tall, with separate water and steam chambers."
+        );
+        var heaters = boiler.show(MekanismBlocks.SUPERHEATING_ELEMENT.get());
+        boiler.highlight(
+            heaters, PonderPalette.OUTPUT,
+            "Connect all Superheating Elements face to face in the lower chamber. More elements raise the boiling limit."
+        );
+        scene.addKeyframe();
+        var divider = boiler.show(MekanismBlocks.PRESSURE_DISPERSER.get());
+        boiler.highlight(
+            divider, PonderPalette.BLUE,
+            "Cover one entire interior layer with Pressure Dispersers. Keep the space above them clear for steam."
+        );
+        boiler.shell(MekanismBlocks.BOILER_CASING.get(), MekanismBlocks.STRUCTURAL_GLASS.get());
+        boiler.explain(
+            "Use casing on the edges and Structural Glass or casing on the faces. The divider separates water and steam."
+        );
+
+        scene.addKeyframe();
+        boiler.show(MekanismBlocks.BOILER_VALVE.get());
+        boiler.highlight(
+            sel.position(2, 2, 1).add(sel.position(4, 2, 1)), PonderPalette.INPUT,
+            "Feed water into a Boiler Valve. Use a second valve for external heat or superheated sodium from a fission reactor."
+        );
+        boiler.configure(util.grid().at(2, 5, 1));
+        boiler.highlight(
+            sel.position(2, 5, 1), PonderPalette.OUTPUT,
+            "Sneak and right-click with a Configurator to select steam output. Route steam to an Industrial Turbine."
+        );
+        boiler.highlight(
+            sel.position(4, 5, 1), PonderPalette.GREEN,
+            "When using sodium, set a separate valve to coolant output and return the cooled sodium to the reactor."
+        );
+        scene.markAsFinished();
+    }
+
+    @PonderScene(groups = TURBINE, file = "ponder_turbine", order = 5)
     public static void turbine(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("turbine", "Build a Steam Turbine");
+        scene.title("turbine", "Industrial Turbine and Water Recovery");
+        var turbine = new MekStructure(scene, util);
         var sel = util.select();
-        var vec = util.vector();
 
-        scene.setSceneOffsetY(-1.5F);
-        scene.scaleSceneView(0.5F);
-        scene.showBasePlate();
-        scene.text(30, "To build a Steam Turbine...");
-        scene.idle(50);
-
-        scene.world().showSection(sel.layer(1), Direction.DOWN);
-        scene.text(80, "First, build a base with Turbine Casing with an odd length, up to 17");
-        scene.idle(80);
-
-        for (int h = 2; h <= 6; h++) {
-            scene.world().showSection(sel.position(4, h, 4), Direction.DOWN);
-            scene.idle(10);
-        }
-
-        scene.idle(40);
-        scene.overlay()
-            .showOutlineWithText(sel.fromTo(4, 2, 4, 4, 6, 4), 60)
-            .colored(PonderPalette.BLUE)
-            .text("Place Turbine Rotors vertically in the center")
-            .pointAt(vec.of(4, 4.5, 4))
-            .placeNearTarget();
-        scene.idle(60);
-
-        scene.text(
-            60,
-            "Hold a Turbine Blade and right-click the Turbine Rotor to install blades, two blades are required for each rotor"
+        turbine.show(sel.layer(1));
+        turbine.explain(
+            "Use odd base dimensions from 5 to 17 blocks and a height of up to 18. This turbine is 5 by 5 by 7."
         );
-        scene.idle(30);
-        scene.overlay()
-            .showControls(vec.of(4, 2.5, 4), Pointing.RIGHT, 60)
-            .rightClick()
-            .withItem(GeneratorsItems.TURBINE_BLADE.asStack());
-        scene.idle(30);
-
-        for (int h = 2; h <= 6; h++) {
-            scene.world()
-                .modifyBlockEntityNBT(
-                    sel.position(4, h, 4),
-                    TileEntityTurbineRotor.class,
-                    (nbt) -> nbt.putInt("blades", 1)
-                );
-            scene.idle(20 / h);
-            scene.world()
-                .modifyBlockEntityNBT(
-                    sel.position(4, h, 4),
-                    TileEntityTurbineRotor.class,
-                    (nbt) -> nbt.putInt("blades", 2)
-                );
-            scene.idle(20 / h);
-        }
-
-        var complex = sel.position(4, 7, 4);
-        scene.world().showSection(complex, Direction.DOWN);
-        scene.idle(20);
-
-        scene.overlay()
-            .showOutlineWithText(complex, 60)
-            .colored(PonderPalette.GREEN)
-            .text("Place a Rotation Complex on top of the rotors")
-            .pointAt(vec.of(4, 7.5, 4))
-            .placeNearTarget()
-            .attachKeyFrame();
-        scene.idle(80);
-
-        scene.world().showSection(sel.fromTo(1, 2, 1, 1, 6, 7), Direction.EAST);
-        scene.idle(10);
-        scene.world().showSection(sel.fromTo(7, 2, 1, 7, 6, 7), Direction.WEST);
-        scene.idle(10);
-        scene.world().showSection(sel.fromTo(2, 2, 1, 6, 6, 1), Direction.SOUTH);
-        scene.idle(10);
-        scene.world().showSection(sel.fromTo(2, 2, 7, 6, 6, 7), Direction.NORTH);
-        scene.idle(10);
-
-        scene.idle(20);
-        for (int i = 2; i <= 6; i++) {
-            for (int j = 2; j <= 6; j++) {
-                if (i == 4 && j == 4) {
-                    continue;
-                }
-                scene.world().showSection(sel.position(i, 7, j), Direction.DOWN);
-                scene.idle(2);
-            }
-        }
-        scene.overlay()
-            .showOutlineWithText(sel.fromTo(2, 7, 2, 6, 7, 6), 60)
-            .colored(PonderPalette.BLUE)
-            .text("Fill the layer of the Rotation Complex with Pressure Dispersers")
-            .placeNearTarget();
-        scene.idle(60);
-
-        scene.world().showSection(sel.fromTo(4, 8, 3, 4, 8, 5), Direction.DOWN);
-        scene.idle(20);
-        scene.overlay()
-            .showOutlineWithText(sel.fromTo(4, 8, 3, 4, 8, 5), 100)
-            .colored(PonderPalette.BLUE)
-            .text(
-                "Place Electromagnetic Coils directly above the Rotation Complex, connected and at least half the number of rotors"
-            )
-            .pointAt(vec.of(4, 8.5, 4))
-            .placeNearTarget()
-            .attachKeyFrame();
-        scene.idle(100);
-
-        scene.world().showSection(sel.fromTo(1, 7, 1, 1, 8, 7), Direction.EAST);
-        scene.idle(10);
-        scene.world().showSection(sel.fromTo(7, 7, 1, 7, 8, 7), Direction.WEST);
-        scene.idle(10);
-        scene.world().showSection(sel.fromTo(2, 7, 1, 6, 8, 1), Direction.SOUTH);
-        scene.idle(10);
-        scene.world().showSection(sel.fromTo(2, 7, 7, 6, 8, 7), Direction.NORTH);
-        scene.idle(10);
-
-        scene.overlay()
-            .showOutlineWithText(sel.fromTo(1, 7, 1, 7, 8, 7), 80)
-            .colored(PonderPalette.GREEN)
-            .text(
-                "Replace Turbine Casing around and above the Pressure Dispersers with as many Turbine Vanes as possible"
-            )
-            .pointAt(vec.of(3, 7.5, 3));
-        scene.idle(80);
-
-        for (int i = 2; i <= 6; i++) {
-            for (int j = 2; j <= 6; j++) {
-                if (i == 4 && j >= 3 && j <= 5) {
-                    continue;
-                }
-                scene.world().showSection(sel.position(i, 8, j), Direction.DOWN);
-                scene.idle(2);
-            }
-        }
-        scene.text(
-            60,
-            "If needed, you can also place several Saturated Condensers in the upper layer to recycle water"
+        var shaft = turbine.show(GeneratorsBlocks.TURBINE_ROTOR.get());
+        turbine.use(util.grid().at(3, 3, 3), GeneratorsItems.TURBINE_BLADE.asStack());
+        turbine.highlight(
+            shaft, PonderPalette.GREEN,
+            "Stack rotors in the center. Right-click to fit up to two blades per rotor. This shaft carries six."
         );
-        scene.idle(60);
 
-        scene.world().setBlocks(sel.fromTo(2, 8, 2, 3, 8, 6), Blocks.AIR.defaultBlockState(), true);
-        scene.idle(10);
-        scene.world().setBlocks(sel.fromTo(5, 8, 2, 6, 8, 6), Blocks.AIR.defaultBlockState(), true);
-        scene.idle(40);
+        scene.addKeyframe();
+        var hub = turbine.show(GeneratorsBlocks.ROTATIONAL_COMPLEX.get());
+        turbine.highlight(
+            hub, PonderPalette.OUTPUT,
+            "Cap the uninterrupted shaft with a single Rotational Complex."
+        );
+        var divider = turbine.show(MekanismBlocks.PRESSURE_DISPERSER.get());
+        turbine.highlight(
+            divider, PonderPalette.BLUE,
+            "Fill every other space in the same interior layer with Pressure Dispersers."
+        );
+        var coils = turbine.show(GeneratorsBlocks.ELECTROMAGNETIC_COIL.get());
+        turbine.highlight(
+            coils, PonderPalette.OUTPUT,
+            "Start the connected coils directly above the hub. Each supports four blades by default, so use two here."
+        );
 
-        scene.world().showSection(sel.layer(9), Direction.DOWN);
-        scene.idle(20);
-        scene.text(40, "Finally, cap it off with Turbine Casing and Structure Glass").attachKeyFrame();
-        scene.idle(80);
+        scene.addKeyframe();
+        var condensers = turbine.show(GeneratorsBlocks.SATURATING_CONDENSER.get());
+        turbine.highlight(
+            condensers, PonderPalette.INPUT,
+            "Saturating Condensers turn spent steam back into water. More condensers raise the recovery limit, not power output."
+        );
+        turbine.explain(
+            "If an infinite water source keeps up at full load, skip the condensers and return pipes. Unused interior space above the divider can stay empty."
+        );
+        turbine.shell(GeneratorsBlocks.TURBINE_CASING.get(), MekanismBlocks.STRUCTURAL_GLASS.get());
+        turbine.explain(
+            "Build the edges with Turbine Casing. Seal the faces with casing or Structural Glass, leaving spaces for vents and valves."
+        );
+        var vents = turbine.show(GeneratorsBlocks.TURBINE_VENT.get());
+        turbine.highlight(
+            sel.fromTo(1, 7, 1, 5, 7, 5), PonderPalette.BLUE,
+            "Seal the entire roof. Here, 20 casing blocks and five vents cover all 25 spaces."
+        );
+        turbine.highlight(
+            vents, PonderPalette.GREEN,
+            "Even without water recovery, at least one Turbine Vent must sit at or above the Rotational Complex."
+        );
 
-        scene.world()
-            .setBlocks(
-                sel.fromTo(3, 2, 1, 5, 2, 1),
-                GeneratorsBlocks.TURBINE_VALVE.get().defaultBlockState(),
-                true
-            );
-        scene.idle(10);
-        scene.text(
-            60,
-            "Replace Turbine Casing and Structure Glass with Turbine Valves for input and output"
-        )
-            .pointAt(vec.of(4, 2.5, 1))
-            .placeNearTarget();
-        scene.idle(60);
-        scene.text(60, "Input steam, and you will get a large amount of power!");
-        scene.idle(80);
+        scene.addKeyframe();
+        turbine.highlight(
+            vents, PonderPalette.INPUT,
+            "To reuse the water, run Mechanical Pipes from the vents back to the boiler or water-cooled reactor."
+        );
+        var valves = turbine.show(GeneratorsBlocks.TURBINE_VALVE.get());
+        turbine.highlight(
+            valves, PonderPalette.INPUT,
+            "Feed steam to a Turbine Valve with Pressurized Tubes. Connect a Universal Cable to a valve to take out power."
+        );
+        scene.markAsFinished();
     }
 
-    @PonderScene(groups = FISSION_FACTOR, file = "ponder_fission_reactor")
-    public static void fissionReactor(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("fission_reactor", "Fission Reactor");
+    @PonderScene(groups = MEK_TELEPORTER, file = "ponder_mek_teleporter", order = 10)
+    public static void teleporter(SFTSceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("mek_teleporter", "Linking Two Teleporters");
+        var gates = new MekStructure(scene, util);
         var sel = util.select();
-        var vec = util.vector();
-        var pos = util.grid();
+        var source = util.grid().at(6, 1, 3);
+        var destination = util.grid().at(2, 1, 5);
 
-        scene.setSceneOffsetY(-1);
-        scene.scaleSceneView(0.7F);
-        scene.showBasePlate();
-        scene.idle(25);
-        var sec = scene.world().showIndependentSection(sel.fromTo(2, 2, 2, 5, 5, 5), Direction.DOWN);
-        scene.world().showSection(sel.fromTo(1, 1, 1, 5, 1, 5), Direction.DOWN);
-        scene.world().showSection(sel.fromTo(1, 1, 1, 1, 5, 5), Direction.DOWN);
-        scene.world().showSection(sel.fromTo(1, 1, 1, 5, 5, 1), Direction.DOWN);
-        scene.idle(15);
-        scene.text(
-            70,
-            "Use Fission Reactor Casing to build a cuboid frame with length 3~18 blocks, width 3~18 blocks, and height 4~18 blocks"
+        gates.show(sel.position(source));
+        gates.explain("Place a Teleporter at the bottom center of the doorway. Leave room for power underneath.");
+        gates.show(sel.fromTo(5, 1, 3, 7, 4, 3));
+        gates.highlight(
+            sel.fromTo(source.above(), source.above(2)), PonderPalette.BLUE,
+            "Use nine Teleporter Frames to complete a 3 by 4 rectangle. Leave the two spaces above the machine clear."
         );
-        scene.idle(80);
-        var sec1 = scene.world().showIndependentSection(sel.fromTo(1, 6, 1, 5, 10, 5), Direction.DOWN);
-        scene.world().moveSection(sec1, vec.of(0, -5, 0), 0);
+
         scene.addKeyframe();
-        scene.text(
-            70, "Then fill all faces of the cuboid with Reactor Glass or Fission Reactor Casing"
+        gates.show(sel.fromTo(1, 1, 5, 3, 4, 5));
+        gates.explain(
+            "Build another gate at the destination. Keep both ends loaded and power both machines for a round trip."
         );
-        scene.idle(85);
-        scene.addKeyframe();
-        var sec2 = scene.world().showIndependentSection(sel.fromTo(1, 11, 1, 5, 12, 5), Direction.DOWN);
-        scene.world().moveSection(sec2, vec.of(0, -9, 0), 0);
-        scene.text(70, "Replace some of the casing on the faces with Fission Reactor Ports");
-        scene.idle(85);
-        scene.addKeyframe();
-        scene.overlay()
-            .showControls(vec.of(2, 3, 1), Pointing.LEFT, 50)
-            .rightClick()
-            .withItem(MekanismItems.CONFIGURATOR.asStack())
-            .whileSneaking();
-        scene.text(
-            50, "Shift right-click the port with a Configurator to change its input/output mode"
+        var terminals = sel.position(source).add(sel.position(destination));
+        gates.highlight(
+            terminals, PonderPalette.INPUT,
+            "Create a frequency on the first Teleporter and select that same frequency on the second."
         );
-        scene.idle(65);
-        scene.world().modifyBlock(
-            pos.at(2, 11, 1),
-            (state) -> state.setValue(
-                AttributeStateFissionPortMode.modeProperty,
-                AttributeStateFissionPortMode.FissionPortMode.OUTPUT_WASTE
-            )
+
+        scene.addKeyframe();
+        scene.addInstruction(ponder -> {
+            // Only sync the visible field. The schematic must not register a real frequency.
+            var level = ponder.getWorld();
+            var update = new CompoundTag();
+            update.putBoolean(SerializationConstants.RENDERING, true);
+            NBTUtils.writeEnum(update, SerializationConstants.COLOR, EnumColor.AQUA);
+            for (var pos : terminals) {
+                if (level.getBlockEntity(pos) instanceof TileEntityTeleporter tile) {
+                    tile.handleUpdateTag(update, level.registryAccess());
+                }
+            }
+            ponder.getBaseWorldSection().queueRedraw();
+        });
+        gates.explain(
+            "Walk into the active field to travel. Use a separate frequency for each pair to keep routes predictable."
         );
-        scene.world().modifyBlock(
-            pos.at(2, 12, 1),
-            (state) -> state.setValue(
-                AttributeStateFissionPortMode.modeProperty,
-                AttributeStateFissionPortMode.FissionPortMode.OUTPUT_COOLANT
-            )
+        scene.overlay().showControls(util.vector().topOf(destination), Pointing.DOWN, 55)
+            .withItem(MekanismItems.PORTABLE_TELEPORTER.asStack());
+        gates.explain(
+            "A charged Portable Teleporter on the same frequency can take you to a gate without a local frame."
         );
-        scene.idle(17);
-        scene.rotateCameraY(180);
-        scene.idle(20);
-        scene.world().hideIndependentSection(sec, Direction.UP);
-        scene.world().moveSection(sec1, vec.of(0, 35, 0), 35);
-        scene.addKeyframe();
-        scene.world().setBlocks(
-            sel.fromTo(3, 2, 3, 3, 3, 3),
-            GeneratorsBlocks.FISSION_FUEL_ASSEMBLY.get().defaultBlockState()
-        );
-        scene.world().setBlock(
-            pos.at(3, 4, 3), GeneratorsBlocks.CONTROL_ROD_ASSEMBLY.get().defaultBlockState()
-        );
-        scene.idle(20);
-        scene.text(40, "Place Fission Fuel Assemblies vertically inside the reactor");
-        scene.world().showSection(sel.position(3, 2, 3), Direction.DOWN);
-        scene.world().showSection(sel.position(3, 3, 3), Direction.DOWN);
-        scene.idle(50);
-        scene.text(40, "Place Control Rod Assemblies on top of the Fuel Assemblies");
-        scene.world().showSection(sel.position(3, 4, 3), Direction.DOWN);
-        scene.idle(50);
-        scene.rotateCameraY(180);
-        scene.world().showSection(sel.fromTo(2, 2, 2, 5, 5, 5), Direction.DOWN);
-        scene.world().moveSection(sec1, vec.of(0, -35, 0), 35);
-        scene.idle(40);
-        scene.addKeyframe();
-        scene.text(40, "You can also automate the reactor using the Fission Reactor Logic Adapter");
-        scene.world().setBlock(
-            pos.at(3, 5, 3), GeneratorsBlocks.REACTOR_GLASS.get().defaultBlockState(), true
-        );
-        scene.world().setBlock(
-            pos.at(3, 5, 3),
-            GeneratorsBlocks.FISSION_REACTOR_LOGIC_ADAPTER.get().defaultBlockState(),
-            true
-        );
-        scene.idle(40);
-    }
-
-    @PonderScene(groups = SPS, file = "ponder_sps")
-    public static void sps(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("sps", "Supercritical Phase Shifter");
-        var sel = util.select();
-        var vec = util.vector();
-        var pos = util.grid();
-
-        scene.setSceneOffsetY(-1);
-        scene.scaleSceneView(0.6F);
-        scene.showBasePlate();
-        scene.idle(25);
-
-        scene.world().showSection(sel.fromTo(0, 2, 0, 8, 2, 8), Direction.DOWN);
-        scene.idle(15);
-        scene.overlay()
-            .showOutlineWithText(sel.fromTo(1, 2, 1, 7, 2, 7), 60)
-            .colored(PonderPalette.BLUE)
-            .text(
-                "Use Supercritical Phase Shifter Casing and Structure Glass to build the shape like this..."
-            )
-            .pointAt(vec.of(1.5, 3.5, 1));
-        scene.idle(75);
-        scene.addKeyframe();
-
-        scene.text(40, "And fill all 6 sides with the same shape, edge to edge");
-        scene.idle(55);
-        scene.rotateCameraY(180);
-        scene.addKeyframe();
-        scene.idle(30);
-
-        scene.world().showSection(sel.fromTo(1, 3, 1, 7, 8, 1), Direction.DOWN);
-        scene.idle(30);
-        scene.world().showSection(sel.fromTo(1, 3, 2, 1, 8, 7), Direction.DOWN);
-        scene.idle(30);
-        var rem1 = scene.world().showIndependentSection(sel.fromTo(7, 3, 2, 7, 8, 7), Direction.DOWN);
-        scene.idle(30);
-        var rem2 = scene.world().showIndependentSection(sel.fromTo(2, 3, 7, 6, 8, 7), Direction.DOWN);
-        scene.idle(30);
-        var rem3 = scene.world().showIndependentSection(sel.fromTo(2, 8, 6, 6, 8, 2), Direction.DOWN);
-        scene.idle(30);
-        scene.addKeyframe();
-        scene.idle(55);
-
-        scene.world().hideIndependentSection(rem1, Direction.UP);
-        scene.world().hideIndependentSection(rem2, Direction.UP);
-        scene.world().hideIndependentSection(rem3, Direction.UP);
-        scene.idle(30);
-        var spsPort = MekanismBlocks.SPS_PORT.get().defaultBlockState();
-        scene.world().setBlock(pos.at(4, 2, 4), spsPort);
-        scene.idle(20);
-        scene.addKeyframe();
-
-        scene.overlay()
-            .showOutlineWithText(sel.fromTo(4, 2, 4, 4, 2, 4), 60)
-            .colored(PonderPalette.BLUE)
-            .text(
-                "Place the Supercritical Phase Shifter Port here and supply it with a large amount of power"
-            )
-            .pointAt(vec.of(4.5, 2.5, 4));
-        scene.idle(70);
-        scene.world()
-            .setBlock(pos.at(4, 3, 4), MekanismBlocks.SUPERCHARGED_COIL.get().defaultBlockState());
-        scene.world().showSection(sel.position(4, 3, 4), Direction.DOWN);
-        scene.world().modifyBlock(
-            pos.at(4, 3, 4), (state) -> state.setValue(BlockStateProperties.FACING, Direction.UP)
-        );
-        scene.idle(20);
-        scene.addKeyframe();
-
-        scene.overlay()
-            .showOutlineWithText(sel.fromTo(4, 3, 4, 4, 3, 4), 60)
-            .colored(PonderPalette.BLUE)
-            .text("And place a Supercharged Coil here")
-            .pointAt(vec.of(4.5, 3.5, 4));
-        scene.idle(70);
-        scene.world().showSection(sel.fromTo(7, 3, 2, 7, 8, 7), Direction.DOWN);
-        scene.world().showSection(sel.fromTo(2, 3, 7, 6, 8, 7), Direction.DOWN);
-        scene.world().showSection(sel.fromTo(2, 8, 6, 6, 8, 2), Direction.DOWN);
-        scene.idle(20);
-        scene.world().setBlock(pos.at(7, 5, 3), spsPort);
-        scene.world().setBlock(pos.at(7, 5, 5), spsPort);
-        scene.idle(10);
-        scene.addKeyframe();
-
-        scene.overlay()
-            .showOutlineWithText(sel.fromTo(7, 5, 3, 7, 5, 5), 60)
-            .colored(PonderPalette.BLUE)
-            .text(
-                "Replace several structure glass on other sides with Supercritical Phase Shifter Ports"
-            )
-            .pointAt(vec.of(7, 5, 5));
-        scene.idle(70);
-        scene.overlay()
-            .showControls(vec.of(6.5, 5, 5), Pointing.RIGHT, 60)
-            .rightClick()
-            .withItem(MekanismItems.CONFIGURATOR.asStack())
-            .whileSneaking();
-        scene.addKeyframe();
-
-        scene.text(60, "Shift right-click to configure the port to output mode");
-        scene.world().modifyBlock(pos.at(7, 5, 5), state -> Attribute.setActive(state, true));
-        scene.idle(70);
-        scene.text(
-            60,
-            "Now use Pressurized Tubes to input Polonium into the input port to produce Antimatter!"
-        )
-            .pointAt(vec.of(7, 3.5, 5));
-        scene.idle(70);
+        scene.markAsFinished();
     }
 }

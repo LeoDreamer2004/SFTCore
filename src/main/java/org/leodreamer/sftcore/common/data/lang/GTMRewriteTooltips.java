@@ -5,8 +5,11 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.DualHatchPartMachine;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
+import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
@@ -30,8 +33,17 @@ public final class GTMRewriteTooltips {
 
     private GTMRewriteTooltips() {}
 
+    public static void recipeTypes(MachineDefinition.Properties properties) {
+        // Let the translation supply the spacing after the colon, keeping GTM's styled recipe names.
+        replace(properties, RECIPE_TYPES, line -> {
+            var copy = line.copy();
+            copy.getSiblings().remove(CommonComponents.SPACE);
+            return copy;
+        });
+    }
+
     public static void parallelHatch(MachineDefinition.Properties properties) {
-        replace(properties, DISABLE_SHARING, ignored -> Component.translatable(ENABLE_SHARING));
+        replace(properties, DISABLE_SHARING, ignored -> GTCommonComponents.PART_SHARING_ENABLED);
         SFTTooltipsBuilder.of().modifiedBySFT().addTo(properties);
     }
 
@@ -40,10 +52,10 @@ public final class GTMRewriteTooltips {
         int slots = DualHatchPartMachine.getDualHatchInventorySize(tier);
         int tanks = (int) Math.sqrt(slots);
         int capacity = DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier);
-        replace(properties, ITEM_SLOTS, ignored -> Component.translatable(ITEM_SLOTS, slots));
+        replace(properties, ITEM_SLOTS, ignored -> GTCommonComponents.Tooltips.itemSlots(slots));
         replace(
-            properties, FLUID_STORAGE_MULTIPLE,
-            ignored -> Component.translatable(FLUID_STORAGE_MULTIPLE, tanks, capacity)
+            properties, MachineRatings.FLUID_STORAGE_CAPACITY,
+            ignored -> GTCommonComponents.Tooltips.fluidStorageCapacity(capacity, tanks)
         );
         SFTTooltipsBuilder.of().modifiedBySFT().addTo(properties);
     }
@@ -66,410 +78,328 @@ public final class GTMRewriteTooltips {
 
     // GTM registers these lines as static components. Replace them once, keeping the original order.
     private static void replace(MachineDefinition.Properties properties, String key, UnaryOperator<Component> update) {
-        for (var it = properties.tooltips().listIterator(); it.hasNext();) {
-            var line = it.next().get();
-            if (line != null && line.getContents() instanceof TranslatableContents text && key.equals(text.getKey())) {
-                var replacement = update.apply(line);
-                it.set(() -> replacement);
+        var lines = properties.tooltip().getTooltipEntries().get(GTCustomTooltip.DisplayType.NORMAL);
+        if (lines == null) {
+            return;
+        }
+        for (var it = lines.listIterator(); it.hasNext();) {
+            var entry = it.next();
+            // GTM may register a null static line. Either.left() would wrap it in Optional.of.
+            var line = entry.component().map(component -> component, ignored -> null);
+            if (line == null) {
+                continue;
+            }
+            // GT's capacity helpers wrap the label and its value in an empty parent.
+            var label = line.getContents() instanceof TranslatableContents || line.getSiblings().isEmpty() ?
+                line : line.getSiblings().getFirst();
+            if (label.getContents() instanceof TranslatableContents text && key.equals(text.getKey())) {
+                it.set(new GTCustomTooltip.TooltipEntry<>(update.apply(line), entry.condition()));
                 return;
             }
         }
     }
 
-    static String recipeTypes(int count) {
-        return switch (count) {
-            case 1 -> RECIPE_TYPES_1;
-            case 2 -> RECIPE_TYPES_2;
-            case 3 -> RECIPE_TYPES_3;
-            case 4 -> RECIPE_TYPES_4;
-            default -> throw new IllegalArgumentException("Unsupported recipe type count: " + count);
-        };
-    }
-
     @Accent(MINT)
     @RegisterLanguage("Blast furnace coils: Each voltage tier above MV adds 100 K")
-    static final String EBF_TEMPERATURE = "gtceu.machine.electric_blast_furnace.tooltip.0";
+    static final String EBF_TEMPERATURE = "machine.gtceu.electric_blast_furnace.tooltip.3";
 
     @Accent(NOTE)
     @RegisterLanguage("For recipes requiring at least 900 K, each extra 900 K multiplies power by 0.95")
-    static final String EBF_DISCOUNT = "gtceu.machine.electric_blast_furnace.tooltip.1";
+    static final String EBF_DISCOUNT = "machine.gtceu.electric_blast_furnace.tooltip.1";
 
     @Accent(NOTE)
     @RegisterLanguage("Every 1,800 K of excess heat makes one overclock lossless")
-    static final String EBF_OVERCLOCK = "gtceu.machine.electric_blast_furnace.tooltip.2";
+    static final String EBF_OVERCLOCK = "machine.gtceu.electric_blast_furnace.tooltip.2";
 
     @Accent(ROSE)
     @RegisterLanguage("Parallel processing")
-    static final String PARALLELIZABLE = "gtceu.multiblock.parallelizable.tooltip";
+    private static final String PARALLELIZABLE = "gui.gtceu.supports_parallel";
 
     @Accent(SAND)
     @RegisterLanguage("Shareable: ✔")
-    static final String ENABLE_SHARING = "gtceu.part_sharing.enabled";
+    private static final String ENABLE_SHARING = "multiblock.gtceu.part_sharing.enabled";
 
     @Accent(SAND)
     @RegisterLanguage("Shareable: ✘")
-    static final String DISABLE_SHARING = "gtceu.part_sharing.disabled";
+    static final String DISABLE_SHARING = "multiblock.gtceu.part_sharing.disabled";
 
     @Accent(PEACH)
     @RegisterLanguage("Perfect overclock")
-    static final String PERFECT_OVERCLOCK = "sftcore.multiblock.perfect_overclock.tooltip";
+    static final String PERFECT_OVERCLOCK = "multiblock.sftcore.perfect_overclock.tooltip";
 
     @Accent(NOTE)
     @RegisterLanguage("4× power for 4× speed, with no extra energy per recipe")
-    static final String PERFECT_OVERCLOCK_DETAILS = "sftcore.multiblock.perfect_overclock.tooltip.1";
+    static final String PERFECT_OVERCLOCK_DETAILS = "multiblock.sftcore.perfect_overclock.tooltip.1";
 
     @Accent(MAUVE)
     @RegisterLanguage("Low-loss overclock")
-    static final String HALF_PERFECT_OVERCLOCK = "sftcore.multiblock.half_perfect_overclock.tooltip";
+    static final String HALF_PERFECT_OVERCLOCK = "multiblock.sftcore.half_perfect_overclock.tooltip";
 
     @Accent(NOTE)
     @RegisterLanguage("4× power for about 3× speed")
-    static final String HALF_PERFECT_OVERCLOCK_DETAILS = "sftcore.multiblock.half_perfect_overclock.tooltip.1";
+    static final String HALF_PERFECT_OVERCLOCK_DETAILS = "multiblock.sftcore.half_perfect_overclock.tooltip.1";
 
     @Accent(SAND)
     @RegisterLanguage("Laser hatch: ✔")
-    static final String ALLOW_LASER = "sftcore.multiblock.allow_laser";
+    static final String ALLOW_LASER = "multiblock.sftcore.allow_laser";
 
     @Accent(NOTE)
     @RegisterLanguage("Pair a laser hatch with a standard energy hatch for more power")
-    static final String ALLOW_LASER_DETAILS = "sftcore.multiblock.allow_laser.1";
-
-    @Accent(SKY)
-    @RegisterLanguage("Fluid capacity: %1$s tanks of %2$s mB")
-    private static final String FLUID_STORAGE_MULTIPLE = "gtceu.universal.tooltip.fluid_storage_capacity_mult";
+    static final String ALLOW_LASER_DETAILS = "multiblock.sftcore.allow_laser.1";
 
     @Accent(PEACH)
-    @RegisterLanguage("Item slots: %d")
-    private static final String ITEM_SLOTS = "gtceu.universal.tooltip.item_storage_capacity";
+    @RegisterLanguage("Item slots: ")
+    private static final String ITEM_SLOTS = "common.gtceu.item_slots";
 
-    @RegisterLanguage("Null")
-    private static final String DUMMY = "gtceu.dummy";
-
-    @Accent(LILAC)
-    @RegisterLanguage("Recipe types: %s")
-    private static final String RECIPE_TYPES_1 = "gtceu.machine.available_recipe_map_1.tooltip";
+    @RegisterLanguage("None")
+    private static final String DUMMY = "recipe_type.gtceu.dummy";
 
     @Accent(LILAC)
-    @RegisterLanguage("Recipe types: %1$s, %2$s")
-    private static final String RECIPE_TYPES_2 = "gtceu.machine.available_recipe_map_2.tooltip";
-
-    @Accent(LILAC)
-    @RegisterLanguage("Recipe types: %1$s, %2$s, %3$s")
-    private static final String RECIPE_TYPES_3 = "gtceu.machine.available_recipe_map_3.tooltip";
-
-    @Accent(LILAC)
-    @RegisterLanguage("Recipe types: %1$s, %2$s, %3$s, %4$s")
-    private static final String RECIPE_TYPES_4 = "gtceu.machine.available_recipe_map_4.tooltip";
+    @RegisterLanguage("Recipe types: ")
+    private static final String RECIPE_TYPES = "gui.gtceu.machine.available_recipe_types";
 
     @DataGenScanned
     private static final class MachineRatings {
 
         @Accent(SAND)
-        @RegisterLanguage("Input current: %d A")
-        private static final String AMPERAGE_IN = "gtceu.universal.tooltip.amperage_in";
+        @RegisterLanguage("Input current: ")
+        private static final String AMPERAGE_IN = "common.gtceu.tooltip.amperage_in";
 
         @Accent(SAND)
-        @RegisterLanguage("Input / output current: %d A")
-        private static final String AMPERAGE_IN_OUT = "gtceu.universal.tooltip.amperage_in_out";
+        @RegisterLanguage("Input / output current: ")
+        private static final String AMPERAGE_IN_OUT = "common.gtceu.tooltip.amperage_both";
 
         @Accent(SAND)
-        @RegisterLanguage("Max input / output current: %d A")
-        private static final String AMPERAGE_IN_OUT_TILL = "gtceu.universal.tooltip.amperage_in_out_till";
+        @RegisterLanguage("Max input / output current: ")
+        private static final String AMPERAGE_IN_OUT_TILL = "common.gtceu.tooltip.amperage_up_to_both";
 
         @Accent(SAND)
-        @RegisterLanguage("Max input current: %d A")
-        private static final String AMPERAGE_IN_TILL = "gtceu.universal.tooltip.amperage_in_till";
+        @RegisterLanguage("Max input current: ")
+        private static final String AMPERAGE_IN_TILL = "common.gtceu.tooltip.amperage_up_to_in";
 
         @Accent(SAND)
-        @RegisterLanguage("Output current: %d A")
-        private static final String AMPERAGE_OUT = "gtceu.universal.tooltip.amperage_out";
+        @RegisterLanguage("Output current: ")
+        private static final String AMPERAGE_OUT = "common.gtceu.tooltip.amperage_out";
 
         @Accent(SAND)
-        @RegisterLanguage("Max output current: %d A")
-        private static final String AMPERAGE_OUT_TILL = "gtceu.universal.tooltip.amperage_out_till";
+        @RegisterLanguage("Max output current: ")
+        private static final String AMPERAGE_OUT_TILL = "common.gtceu.tooltip.amperage_up_to_out";
 
         @Accent(SAND)
-        @RegisterLanguage("Base output: %d EU/t")
-        private static final String BASE_PRODUCTION_EUT = "gtceu.universal.tooltip.base_production_eut";
+        @RegisterLanguage("Base output: %s")
+        private static final String BASE_PRODUCTION_EUT = "common.gtceu.tooltip.base_production";
 
         @Accent(TEAL)
-        @RegisterLanguage("Base output: %d mB/t")
-        private static final String BASE_PRODUCTION_FLUID = "gtceu.universal.tooltip.base_production_fluid";
-
-        @Accent(TEAL)
-        @RegisterLanguage("Chunk mode: ")
-        private static final String CHUNK_MODE = "gtceu.universal.tooltip.chunk_mode";
+        @RegisterLanguage("Base output: %s mB/t")
+        private static final String BASE_PRODUCTION_FLUID = "common.gtceu.tooltip.base_production_fluid";
 
         @Accent(ROSE)
-        @RegisterLanguage("Deprecated · Scheduled for removal")
-        private static final String DEPRECATED = "gtceu.universal.tooltip.deprecated";
-
-        @Accent(ROSE)
-        @RegisterLanguage("Energy buffer: %d EU")
-        private static final String ENERGY_STORAGE_CAPACITY = "gtceu.universal.tooltip.energy_storage_capacity";
+        @RegisterLanguage("Energy buffer: ")
+        private static final String ENERGY_STORAGE_CAPACITY = "common.gtceu.energy_capacity";
 
         @Accent(MINT)
         @RegisterLanguage("Voltage range: %1$s – %2$s")
-        private static final String ENERGY_TIER_RANGE = "gtceu.universal.tooltip.energy_tier_range";
+        private static final String ENERGY_TIER_RANGE = "common.gtceu.tooltip.energy_tier_range";
 
         @Accent(SKY)
-        @RegisterLanguage("Fluid capacity: %d mB")
-        private static final String FLUID_STORAGE_CAPACITY = "gtceu.universal.tooltip.fluid_storage_capacity";
+        @RegisterLanguage("Fluid capacity: ")
+        private static final String FLUID_STORAGE_CAPACITY = "common.gtceu.fluid_capacity";
 
         @Accent(TEAL)
-        @RegisterLanguage("Stored fluid: %1$s × %2$s mB")
-        private static final String FLUID_STORED = "gtceu.universal.tooltip.fluid_stored";
+        @RegisterLanguage("Stored fluid: ")
+        private static final String FLUID_STORED = "common.gtceu.fluid_stored";
 
         @Accent(TEAL)
-        @RegisterLanguage("Flow rate: %d mB/t")
-        private static final String FLUID_TRANSFER_RATE = "gtceu.universal.tooltip.fluid_transfer_rate";
+        @RegisterLanguage("Transfer rate: ")
+        private static final String TRANSFER_RATE = "common.gtceu.transfer_rate";
 
         @Accent(PEACH)
-        @RegisterLanguage("Item capacity: %d items")
-        private static final String ITEM_STORAGE_TOTAL = "gtceu.universal.tooltip.item_storage_total";
+        @RegisterLanguage("Item capacity: ")
+        private static final String ITEM_STORAGE_TOTAL = "common.gtceu.item_capacity";
 
         @Accent(MAUVE)
-        @RegisterLanguage("Stored item: %1$s × %2$s")
-        private static final String ITEM_STORED = "gtceu.universal.tooltip.item_stored";
+        @RegisterLanguage("Stored item: ")
+        private static final String ITEM_STORED = "common.gtceu.item_stored";
 
         @Accent(TEAL)
-        @RegisterLanguage("Transfer rate: %d items/s")
-        private static final String ITEM_TRANSFER_RATE = "gtceu.universal.tooltip.item_transfer_rate";
+        @RegisterLanguage("Transfer rate: %s items/s")
+        private static final String ITEM_TRANSFER_RATE = "common.gtceu.tooltip.item_transfer_rate";
 
         @Accent(TEAL)
-        @RegisterLanguage("Transfer rate: %d stacks/s")
-        private static final String ITEM_TRANSFER_RATE_STACKS = "gtceu.universal.tooltip.item_transfer_rate_stacks";
-
-        @Accent(MAUVE)
-        @RegisterLanguage("Max parallel: %d")
-        private static final String PARALLEL = "gtceu.universal.tooltip.parallel";
+        @RegisterLanguage("Transfer rate: %s stacks/s")
+        private static final String ITEM_TRANSFER_RATE_STACKS = "common.gtceu.tooltip.item_transfer_rate_stacks";
 
         @Accent(TEAL)
-        @RegisterLanguage("Production: %d mB/t")
-        private static final String PRODUCES_FLUID = "gtceu.universal.tooltip.produces_fluid";
-
-        @Accent(ROSE)
-        @RegisterLanguage("Requires a redstone signal")
-        private static final String REQUIRES_REDSTONE = "gtceu.universal.tooltip.requires_redstone";
-
-        @Accent(TEAL)
-        @RegisterLanguage("Silk Touch: ")
-        private static final String SILK_TOUCH = "gtceu.universal.tooltip.silk_touch";
+        @RegisterLanguage("Production: %s mB/t")
+        private static final String PRODUCES_FLUID = "common.gtceu.tooltip.produces_fluid";
 
         @RegisterLanguage(POINT + "Safe to operate outdoors in bad weather")
-        private static final String TERRAIN_RESIST = "gtceu.universal.tooltip.terrain_resist";
+        private static final String TERRAIN_RESIST = "gui.gtceu.machine.terrain_resist";
 
         @Accent(PEACH)
-        @RegisterLanguage("Lubricant: %d mB/h while running")
-        private static final String USES_PER_HOUR_LUBRICANT = "gtceu.universal.tooltip.uses_per_hour_lubricant";
+        @RegisterLanguage("Lubricant: %s while running")
+        private static final String USES_PER_HOUR_LUBRICANT = "machine.gtceu.large_combustion_engine.tooltip.lubricant_use";
 
         @Accent(SAND)
-        @RegisterLanguage("Energy per operation: %d EU")
-        private static final String USES_PER_OP = "gtceu.universal.tooltip.uses_per_op";
-
-        @Accent(SAND)
-        @RegisterLanguage("Running cost: %d EU/s")
-        private static final String USES_PER_SECOND = "gtceu.universal.tooltip.uses_per_second";
-
-        @Accent(SAND)
-        @RegisterLanguage("Power draw: %d EU/t")
-        private static final String USES_PER_TICK = "gtceu.universal.tooltip.uses_per_tick";
+        @RegisterLanguage("Power draw: %s EU/t")
+        private static final String USES_PER_TICK = "common.gtceu.tooltip.uses_per_tick";
 
         @Accent(TEAL)
-        @RegisterLanguage("Steam use: %d mB/t")
-        private static final String USES_PER_TICK_STEAM = "gtceu.universal.tooltip.uses_per_tick_steam";
+        @RegisterLanguage("Steam use: %s mB/t")
+        private static final String USES_PER_TICK_STEAM = "common.gtceu.tooltip.uses_per_tick_steam";
 
         @Accent(TEAL)
         @RegisterLanguage("Work area: %1$s × %2$s blocks")
-        private static final String WORKING_AREA = "gtceu.universal.tooltip.working_area";
+        private static final String WORKING_AREA = "machine.gtceu.miner.working_area";
 
         @Accent(TEAL)
         @RegisterLanguage("Work area: %1$s × %2$s chunks")
-        private static final String WORKING_AREA_CHUNKS = "gtceu.universal.tooltip.working_area_chunks";
+        private static final String WORKING_AREA_CHUNKS = "machine.gtceu.miner.working_area_chunks";
 
         @Accent(TEAL)
         @RegisterLanguage("Max work area: %1$s × %2$s chunks")
-        private static final String WORKING_AREA_CHUNKS_MAX = "gtceu.universal.tooltip.working_area_chunks_max";
+        private static final String WORKING_AREA_CHUNKS_MAX = "machine.gtceu.miner.working_area_chunks_max";
 
         @Accent(TEAL)
         @RegisterLanguage("Max work area: %1$s × %2$s blocks")
-        private static final String WORKING_AREA_MAX = "gtceu.universal.tooltip.working_area_max";
+        private static final String WORKING_AREA_MAX = "machine.gtceu.miner.working_area_max";
 
         @Accent(MINT)
-        @RegisterLanguage("Max input voltage: %1$s EU/t (%2$s)")
-        private static final String MAX_VOLTAGE_IN = "gtceu.universal.tooltip.max_voltage_in";
+        @RegisterLanguage("Max input voltage: ")
+        private static final String MAX_VOLTAGE_IN = "common.gtceu.tooltip.max_voltage_in";
 
         @Accent(MINT)
-        @RegisterLanguage("Input voltage: %1$s EU/t (%2$s)")
-        private static final String VOLTAGE_IN = "gtceu.universal.tooltip.voltage_in";
+        @RegisterLanguage("Input voltage: ")
+        private static final String VOLTAGE_IN = "common.gtceu.tooltip.voltage_in";
 
         @Accent(MINT)
-        @RegisterLanguage("Max input / output voltage: %1$s EU/t (%2$s)")
-        private static final String MAX_VOLTAGE_IN_OUT = "gtceu.universal.tooltip.max_voltage_in_out";
+        @RegisterLanguage("Max input / output voltage: ")
+        private static final String MAX_VOLTAGE_IN_OUT = "common.gtceu.tooltip.max_voltage_both";
 
         @Accent(MINT)
-        @RegisterLanguage("Input / output voltage: %1$s EU/t (%2$s)")
-        private static final String VOLTAGE_IN_OUT = "gtceu.universal.tooltip.voltage_in_out";
+        @RegisterLanguage("Input / output voltage: ")
+        private static final String VOLTAGE_IN_OUT = "common.gtceu.tooltip.voltage_both";
 
         @Accent(MINT)
-        @RegisterLanguage("Max output voltage: %1$s EU/t (%2$s)")
-        private static final String MAX_VOLTAGE_OUT = "gtceu.universal.tooltip.max_voltage_out";
+        @RegisterLanguage("Max output voltage: ")
+        private static final String MAX_VOLTAGE_OUT = "common.gtceu.tooltip.max_voltage_out";
 
         @Accent(MINT)
-        @RegisterLanguage("Output voltage: %1$s EU/t (%2$s)")
-        private static final String VOLTAGE_OUT = "gtceu.universal.tooltip.voltage_out";
+        @RegisterLanguage("Output voltage: ")
+        private static final String VOLTAGE_OUT = "common.gtceu.tooltip.voltage_out";
     }
 
     @DataGenScanned
     private static final class Processing {
 
-        // These controllers use unprefixed names instead of the recipe_type keys.
-        @RegisterLanguage("Assembler")
-        private static final String ASSEMBLER = "gtceu.assembler";
-
-        @RegisterLanguage("Packer")
-        private static final String PACKER = "gtceu.packer";
-
-        @RegisterLanguage("Electric Furnace")
-        private static final String ELECTRIC_FURNACE = "gtceu.electric_furnace";
-
-        @RegisterLanguage("Alloy Smelter")
-        private static final String ALLOY_SMELTER = "gtceu.alloy_smelter";
-
         @RegisterLanguage(POINT + "Ignite the logs beneath the controller to make §acharcoal")
-        private static final String CHARCOAL_PILE_0 = "gtceu.machine.charcoal_pile.tooltip.0";
+        private static final String CHARCOAL_PILE_0 = "machine.gtceu.charcoal_pile_igniter.tooltip.0";
 
         @RegisterLanguage(POINT + "Right-click the controller with a fire starter")
-        private static final String CHARCOAL_PILE_1 = "gtceu.machine.charcoal_pile.tooltip.1";
+        private static final String CHARCOAL_PILE_1 = "machine.gtceu.charcoal_pile_igniter.tooltip.1";
 
         @Accent(TEAL)
         @RegisterLanguage("Pit size: Up to 9 × 4 × 9 blocks")
-        private static final String CHARCOAL_PILE_2 = "gtceu.machine.charcoal_pile.tooltip.2";
+        private static final String CHARCOAL_PILE_2 = "machine.gtceu.charcoal_pile_igniter.tooltip.2";
 
         @RegisterLanguage(POINT + "Seal every exposed side of the logs before starting")
-        private static final String CHARCOAL_PILE_3 = "gtceu.machine.charcoal_pile.tooltip.3";
+        private static final String CHARCOAL_PILE_3 = "machine.gtceu.charcoal_pile_igniter.tooltip.3";
 
         @RegisterLanguage(POINT + "Connect pipes here to automate the coke oven")
-        private static final String COKE_OVEN_HATCH = "gtceu.machine.coke_oven_hatch.tooltip";
+        private static final String COKE_OVEN_HATCH = "machine.gtceu.coke_oven_hatch.tooltip";
 
         @RegisterLanguage(POINT + "Each coil tier above §6Cupronickel §7saves §f10%% §7of base power")
-        private static final String CRACKER_1 = "gtceu.machine.cracker.tooltip.1";
+        private static final String CRACKER_1 = "machine.gtceu.cracker.tooltip.1";
 
         @RegisterLanguage(
             POINT + "§6Cupronickel§7 runs at §f75%%§7 speed, §bKanthal§7 at §f100%%§7, then §f+50%% §7per tier"
         )
-        private static final String PYROLYSE_OVEN_1 = "gtceu.machine.pyrolyse_oven.tooltip.1";
+        private static final String PYROLYSE_OVEN_1 = "machine.gtceu.pyrolyse_oven.tooltip.1";
 
         @RegisterLanguage(POINT + "Install exactly §f1 §7energy hatch")
-        private static final String EXACT_HATCH_1 = "gtceu.multiblock.exact_hatch_1.tooltip";
+        private static final String EXACT_HATCH_1 = "gui.gtceu.machine.single_energy_hatch_only.tooltip";
 
         @RegisterLanguage(POINT + "Open the controller in §fJEI §7to view the structure")
-        private static final String INVALID_STRUCTURE = "gtceu.multiblock.invalid_structure.tooltip";
+        private static final String INVALID_STRUCTURE = "gui.gtceu.machine.invalid_structure.tooltip";
 
         @RegisterLanguage(POINT + "Right-click the controller with a §fscrewdriver §7to switch recipe types")
-        private static final String MULTIPLE_RECIPEMAPS = "gtceu.multiblock.multiple_recipemaps.tooltip";
-
-        @Accent(LILAC)
-        @RegisterLanguage("Machine mode: %s")
-        private static final String MULTIPLE_RECIPEMAPS_RECIPES = "gtceu.multiblock.multiple_recipemaps_recipes.tooltip";
+        private static final String MULTIPLE_RECIPEMAPS = "gui.gtceu.machine.machine_mode.tooltip";
 
         @RegisterLanguage(POINT + "Leave §f1 block §7of air in front of the muffler")
-        private static final String UNIVERSAL_MUFFLER_OBSTRUCTED = "gtceu.multiblock.universal.muffler_obstructed.tooltip";
-
-        @Accent(MAUVE)
-        @RegisterLanguage("Max parallel: %d")
-        private static final String PARALLEL_LIMIT = "gtceu.machine.parallel_limit";
+        private static final String UNIVERSAL_MUFFLER_OBSTRUCTED = "gui.gtceu.machine.muffler_obstructed.tooltip";
 
         @Accent(PEACH)
         @RegisterLanguage("Perfect overclock")
-        private static final String PERFECT_OC = "gtceu.machine.perfect_oc";
+        private static final String PERFECT_OC = "machine.gtceu.perfect_oc";
     }
 
     @DataGenScanned
     private static final class Cleanrooms {
 
         @RegisterLanguage(POINT + "Place machines inside and match the filter to the recipe")
-        private static final String CLEANROOM_0 = "gtceu.machine.cleanroom.tooltip.0";
+        private static final String CLEANROOM_0 = "machine.gtceu.cleanroom.tooltip.0";
 
         @Accent(SAND)
         @RegisterLanguage("Power draw: 30 EU/t while cleaning, 4 EU/t once clean")
-        private static final String CLEANROOM_1 = "gtceu.machine.cleanroom.tooltip.1";
+        private static final String CLEANROOM_1 = "machine.gtceu.cleanroom.tooltip.1";
 
         @RegisterLanguage(POINT + "Overclocking removes more dust per cycle")
-        private static final String CLEANROOM_2 = "gtceu.machine.cleanroom.tooltip.2";
+        private static final String CLEANROOM_2 = "machine.gtceu.cleanroom.tooltip.2";
 
         @Accent(TEAL)
         @RegisterLanguage("Room size: 5 × 4 × 5 to 15 × 15 × 15 (W × H × D)")
-        private static final String CLEANROOM_3 = "gtceu.machine.cleanroom.tooltip.3";
+        private static final String CLEANROOM_3 = "machine.gtceu.cleanroom.tooltip.3";
 
         @RegisterLanguage(POINT + "Fill the ceiling inside the rim with §ffilter casings")
-        private static final String CLEANROOM_4 = "gtceu.machine.cleanroom.tooltip.4";
+        private static final String CLEANROOM_4 = "machine.gtceu.cleanroom.tooltip.4";
 
         @RegisterLanguage(POINT + "Install up to §f4 doors §7without affecting cleanliness when open")
-        private static final String CLEANROOM_5 = "gtceu.machine.cleanroom.tooltip.5";
+        private static final String CLEANROOM_5 = "machine.gtceu.cleanroom.tooltip.5";
 
         @RegisterLanguage(POINT + "Keep generators, mufflers, miners and primitive machines outside")
-        private static final String CLEANROOM_6 = "gtceu.machine.cleanroom.tooltip.6";
+        private static final String CLEANROOM_6 = "machine.gtceu.cleanroom.tooltip.6";
 
         @RegisterLanguage(POINT + "Route power through §fhulls §7or §fdiodes §7in the walls")
-        private static final String CLEANROOM_7 = "gtceu.machine.cleanroom.tooltip.7";
+        private static final String CLEANROOM_7 = "machine.gtceu.cleanroom.tooltip.7";
 
         @RegisterLanguage(POINT + "A wall-mounted hull carries up to §f8 ME channels")
-        private static final String CLEANROOM_AE2_CHANNELS = "gtceu.machine.cleanroom.tooltip.ae2.channels";
+        private static final String CLEANROOM_AE2_CHANNELS = "machine.gtceu.cleanroom.tooltip.ae2.channels";
 
         @RegisterLanguage(POINT + "Route an §fME network §7through a hull in the wall")
-        private static final String CLEANROOM_AE2_NO_CHANNELS = "gtceu.machine.cleanroom.tooltip.ae2.no_channels";
+        private static final String CLEANROOM_AE2_NO_CHANNELS = "machine.gtceu.cleanroom.tooltip.ae2.no_channels";
 
         @RegisterLanguage(POINT + "Hold §eCtrl §7for construction details")
-        private static final String CLEANROOM_HOLD_CTRL = "gtceu.machine.cleanroom.tooltip.hold_ctrl";
-
-        @RegisterLanguage(POINT + "Provides a §acleanroom §7environment")
-        private static final String BLOCK_FILTER_CASING = "block.gtceu.filter_casing.tooltip";
-
-        @RegisterLanguage(POINT + "Provides only a §bsterile §7environment")
-        private static final String BLOCK_STERILIZING_FILTER_CASING = "block.gtceu.sterilizing_filter_casing.tooltip";
+        private static final String CLEANROOM_HOLD_CTRL = "machine.gtceu.cleanroom.tooltip.hold_ctrl";
     }
 
     @DataGenScanned
     private static final class ParallelHatches {
 
         @Accent(MAUVE)
-        @RegisterLanguage("Max parallel: 16")
-        private static final String PARALLEL_HATCH_MK5 = "gtceu.machine.parallel_hatch_mk5.tooltip";
-
-        @Accent(MAUVE)
-        @RegisterLanguage("Max parallel: 64")
-        private static final String PARALLEL_HATCH_MK6 = "gtceu.machine.parallel_hatch_mk6.tooltip";
-
-        @Accent(MAUVE)
-        @RegisterLanguage("Max parallel: 256")
-        private static final String PARALLEL_HATCH_MK7 = "gtceu.machine.parallel_hatch_mk7.tooltip";
-
-        @Accent(MAUVE)
-        @RegisterLanguage("Max parallel: 1024")
-        private static final String PARALLEL_HATCH_MK8 = "gtceu.machine.parallel_hatch_mk8.tooltip";
+        @RegisterLanguage("Max parallel: %s")
+        private static final String PARALLEL_HATCH = "machine.gtceu.parallel_hatch.tooltip";
     }
 
     @DataGenScanned
     private static final class PatternBuffers {
 
         @RegisterLanguage(POINT + "Provide §6ME patterns §7directly to a multiblock")
-        private static final String BLOCK_PATTERN_BUFFER_DESC_0 = "block.gtceu.pattern_buffer.desc.0";
+        private static final String BLOCK_PATTERN_BUFFER_DESC_0 = "machine.gtceu.me_pattern_buffer.tooltip.0";
 
         @RegisterLanguage(POINT + "Slots keep ingredients separate and draw catalysts from §eshared storage")
-        private static final String BLOCK_PATTERN_BUFFER_DESC_1 = "block.gtceu.pattern_buffer.desc.1";
+        private static final String BLOCK_PATTERN_BUFFER_DESC_1 = "machine.gtceu.me_pattern_buffer.tooltip.1";
 
         @RegisterLanguage(POINT + "Use a §bdata stick §7to link a pattern buffer proxy")
-        private static final String BLOCK_PATTERN_BUFFER_DESC_2 = "block.gtceu.pattern_buffer.desc.2";
+        private static final String BLOCK_PATTERN_BUFFER_DESC_2 = "machine.gtceu.me_pattern_buffer.tooltip.2";
 
         @RegisterLanguage(POINT + "Connect another multiblock to the same §6ME pattern buffer")
-        private static final String BLOCK_PATTERN_BUFFER_PROXY_DESC_0 = "block.gtceu.pattern_buffer_proxy.desc.0";
+        private static final String BLOCK_PATTERN_BUFFER_PROXY_DESC_0 = "machine.gtceu.me_pattern_buffer_proxy.tooltip.0";
 
         @RegisterLanguage(POINT + "Linked machines can process the same set of patterns")
-        private static final String BLOCK_PATTERN_BUFFER_PROXY_DESC_1 = "block.gtceu.pattern_buffer_proxy.desc.1";
+        private static final String BLOCK_PATTERN_BUFFER_PROXY_DESC_1 = "machine.gtceu.me_pattern_buffer_proxy.tooltip.1";
 
         @RegisterLanguage(POINT + "Use a §bdata stick §7to copy the link from the original buffer")
-        private static final String BLOCK_PATTERN_BUFFER_PROXY_DESC_2 = "block.gtceu.pattern_buffer_proxy.desc.2";
+        private static final String BLOCK_PATTERN_BUFFER_PROXY_DESC_2 = "machine.gtceu.me_pattern_buffer_proxy.tooltip.2";
 
         @RegisterLanguage(POINT + "Automatically batch repeated crafts")
         private static final String AUTO_BATCH = "sftcore.mixin.ae2.pattern_buffer.tooltip.0";
@@ -485,102 +415,98 @@ public final class GTMRewriteTooltips {
     private static final class Power {
 
         @RegisterLanguage(POINT + "Combine several energy inputs and distribute power across output hatches")
-        private static final String ACTIVE_TRANSFORMER_1 = "gtceu.machine.active_transformer.tooltip.1";
+        private static final String ACTIVE_TRANSFORMER_1 = "machine.gtceu.active_transformer.tooltip.1";
 
         @RegisterLanguage(POINT + "Send power over long distances with")
-        private static final String ACTIVE_TRANSFORMER_2 = "gtceu.machine.active_transformer.tooltip.2";
+        private static final String ACTIVE_TRANSFORMER_2 = "machine.gtceu.active_transformer.tooltip.2";
 
         @RegisterLanguage(" laser hatches")
-        private static final String ACTIVE_TRANSFORMER_3 = "gtceu.machine.active_transformer.tooltip.3",
-            POWER_SUBSTATION_6 = "gtceu.machine.power_substation.tooltip.6";
+        private static final String ACTIVE_TRANSFORMER_3 = "machine.gtceu.active_transformer.tooltip.3",
+            POWER_SUBSTATION_6 = "machine.gtceu.power_substation.tooltip.6";
 
         @RegisterLanguage(POINT + "Starts at §f1 A§7, right-click with a §fsoft mallet §7to change it")
-        private static final String DIODE_STARTS_AT = "gtceu.machine.diode.tooltip_starts_at";
+        private static final String DIODE_STARTS_AT = "machine.gtceu.diode.tooltip_starts_at";
 
         @RegisterLanguage(POINT + "Right-click with a §fsoft mallet §7to set the current limit")
-        private static final String DIODE_TOOL_USAGE = "gtceu.machine.diode.tooltip_tool_usage";
+        private static final String DIODE_TOOL_USAGE = "machine.gtceu.diode.tooltip_tool_usage";
 
         @Accent(MINT)
-        @RegisterLanguage("EU to FE: %1$s A × %2$s EU (%3$s) → %4$s FE")
-        private static final String ENERGY_CONVERTER_CONVERSION_EU = "gtceu.machine.energy_converter.tooltip_conversion_eu";
+        @RegisterLanguage("EU to FE: %1$s (%2$s) → %3$s FE")
+        private static final String ENERGY_CONVERTER_CONVERSION_EU = "machine.gtceu.energy_converter.tooltip_conversion_eu";
 
         @Accent(ROSE)
-        @RegisterLanguage("FE to EU: %1$s FE → %2$s A × %3$s EU (%4$s)")
-        private static final String ENERGY_CONVERTER_CONVERSION_NATIVE = "gtceu.machine.energy_converter.tooltip_conversion_native";
+        @RegisterLanguage("FE to EU: %1$s FE → %2$s (%3$s)")
+        private static final String ENERGY_CONVERTER_CONVERSION_NATIVE = "machine.gtceu.energy_converter.tooltip_conversion_native";
 
         @RegisterLanguage(POINT + "Outputs §cFE §7by default, right-click with a §fsoft mallet §7to reverse")
-        private static final String ENERGY_CONVERTER_TOOL_USAGE = "gtceu.machine.energy_converter.tooltip_tool_usage";
+        private static final String ENERGY_CONVERTER_TOOL_USAGE = "machine.gtceu.energy_converter.tooltip_tool_usage";
 
         @RegisterLanguage(POINT + "Supply power to a multiblock")
-        private static final String ENERGY_HATCH_INPUT = "gtceu.machine.energy_hatch.input.tooltip";
+        private static final String ENERGY_HATCH_INPUT = "machine.gtceu.energy_hatch.input.tooltip";
 
         @RegisterLanguage(POINT + "Supply high current to a multiblock")
-        private static final String ENERGY_HATCH_INPUT_HI_AMP = "gtceu.machine.energy_hatch.input_hi_amp.tooltip";
+        private static final String ENERGY_HATCH_INPUT_HI_AMP = "machine.gtceu.energy_hatch.input_hi_amp.tooltip";
 
         @RegisterLanguage(POINT + "Extract power from a multiblock")
-        private static final String ENERGY_HATCH_OUTPUT = "gtceu.machine.energy_hatch.output.tooltip";
+        private static final String ENERGY_HATCH_OUTPUT = "machine.gtceu.energy_hatch.output.tooltip";
 
         @RegisterLanguage(POINT + "Extract high current from a multiblock")
-        private static final String ENERGY_HATCH_OUTPUT_HI_AMP = "gtceu.machine.energy_hatch.output_hi_amp.tooltip";
+        private static final String ENERGY_HATCH_OUTPUT_HI_AMP = "machine.gtceu.energy_hatch.output_hi_amp.tooltip";
 
         @Accent(ROSE)
         @RegisterLanguage("Run laser cables in a straight line")
-        private static final String LASER_HATCH_BOTH = "gtceu.machine.laser_hatch.both.tooltip",
-            LASER_SOURCE_HATCH_1 = "gtceu.machine.laser_source_hatch.tooltip.1",
-            LASER_TARGET_HATCH_1 = "gtceu.machine.laser_target_hatch.tooltip.1";
+        private static final String LASER_HATCH_BOTH = "machine.gtceu.laser_hatch.both.tooltip";
 
         @RegisterLanguage(POINT + "Send power to a distant §flaser target hatch")
-        private static final String LASER_HATCH_SOURCE = "gtceu.machine.laser_hatch.source.tooltip",
-            LASER_SOURCE_HATCH_0 = "gtceu.machine.laser_source_hatch.tooltip.0";
+        private static final String LASER_HATCH_SOURCE = "machine.gtceu.laser_hatch.source.tooltip";
 
         @RegisterLanguage(POINT + "Receive power from a distant §flaser source hatch")
-        private static final String LASER_HATCH_TARGET = "gtceu.machine.laser_hatch.target.tooltip",
-            LASER_TARGET_HATCH_0 = "gtceu.machine.laser_target_hatch.tooltip.0";
+        private static final String LASER_HATCH_TARGET = "machine.gtceu.laser_hatch.target.tooltip";
 
         @RegisterLanguage(POINT + "Mix capacitor tiers in the same substation")
-        private static final String POWER_SUBSTATION_1 = "gtceu.machine.power_substation.tooltip.1";
+        private static final String POWER_SUBSTATION_1 = "machine.gtceu.power_substation.tooltip.1";
 
         @Accent(TEAL)
-        @RegisterLanguage("Capacitor layers: Up to %d")
-        private static final String POWER_SUBSTATION_2 = "gtceu.machine.power_substation.tooltip.2";
+        @RegisterLanguage("Capacitor layers: Up to %s")
+        private static final String POWER_SUBSTATION_2 = "machine.gtceu.power_substation.tooltip.2";
 
         @Accent(ROSE)
         @RegisterLanguage("Passive loss: 1%% of total capacity every 24 h")
-        private static final String POWER_SUBSTATION_3 = "gtceu.machine.power_substation.tooltip.3";
+        private static final String POWER_SUBSTATION_3 = "machine.gtceu.power_substation.tooltip.3";
 
-        @RegisterLanguage(DETAIL + "Capped at §f%d kEU/t §7per capacitor block")
-        private static final String POWER_SUBSTATION_4 = "gtceu.machine.power_substation.tooltip.4";
+        @RegisterLanguage(DETAIL + "Capped at §f%s kEU/t §7per capacitor block")
+        private static final String POWER_SUBSTATION_4 = "machine.gtceu.power_substation.tooltip.4";
 
         @RegisterLanguage(POINT + "Transfer power through")
-        private static final String POWER_SUBSTATION_5 = "gtceu.machine.power_substation.tooltip.5";
+        private static final String POWER_SUBSTATION_5 = "machine.gtceu.power_substation.tooltip.5";
 
         @RegisterLanguage(POINT + "Charge a power substation")
-        private static final String SUBSTATION_HATCH_INPUT = "gtceu.machine.substation_hatch.input.tooltip";
+        private static final String SUBSTATION_HATCH_INPUT = "machine.gtceu.substation_hatch.input.tooltip";
 
         @RegisterLanguage(POINT + "Draw power from a power substation")
-        private static final String SUBSTATION_HATCH_OUTPUT = "gtceu.machine.substation_hatch.output.tooltip";
+        private static final String SUBSTATION_HATCH_OUTPUT = "machine.gtceu.substation_hatch.output.tooltip";
 
         @RegisterLanguage(POINT + "Steps down by default, right-click with a §fscrewdriver §7to reverse")
-        private static final String TRANSFORMER_TOOL_USAGE = "gtceu.machine.transformer.tooltip_tool_usage";
+        private static final String TRANSFORMER_TOOL_USAGE = "machine.gtceu.transformer.tooltip_tool_usage";
 
         @Accent(MINT)
-        @RegisterLanguage("Step down: %1$s A × %2$s EU (%3$s) → %4$s A × %5$s EU (%6$s)")
-        private static final String TRANSFORMER_TRANSFORM_DOWN = "gtceu.machine.transformer.tooltip_transform_down";
+        @RegisterLanguage("Step down: %1$s (%2$s) → %3$s (%4$s)")
+        private static final String TRANSFORMER_TRANSFORM_DOWN = "machine.gtceu.transformer.tooltip_transform_down";
 
         @Accent(ROSE)
-        @RegisterLanguage("Step up: %1$s A × %2$s EU (%3$s) → %4$s A × %5$s EU (%6$s)")
-        private static final String TRANSFORMER_TRANSFORM_UP = "gtceu.machine.transformer.tooltip_transform_up";
+        @RegisterLanguage("Step up: %1$s (%2$s) → %3$s (%4$s)")
+        private static final String TRANSFORMER_TRANSFORM_UP = "machine.gtceu.transformer.tooltip_transform_up";
 
         @Accent(TEAL)
         @RegisterLanguage("Standard: %s blocks · 1 A · each item once per second")
-        private static final String WIRELESS_CHARGER_RANGE_STANDARD = "gtceu.machine.wireless_charger.range.standard";
+        private static final String WIRELESS_CHARGER_RANGE_STANDARD = "machine.gtceu.wireless_charger.tooltip.range.standard";
 
         @Accent(PEACH)
         @RegisterLanguage("Turbo: %s blocks · 4 A · each item every 4 ticks")
-        private static final String WIRELESS_CHARGER_RANGE_TURBO = "gtceu.machine.wireless_charger.range.turbo";
+        private static final String WIRELESS_CHARGER_RANGE_TURBO = "machine.gtceu.wireless_charger.tooltip.range.turbo";
 
         @RegisterLanguage(POINT + "Right-click with a §fscrewdriver §7to switch charging modes")
-        private static final String WIRELESS_CHARGER_TOGGLE = "gtceu.machine.wireless_charger.toggle";
+        private static final String WIRELESS_CHARGER_TOGGLE = "machine.gtceu.wireless_charger.tooltip.toggle";
     }
 
     @DataGenScanned
@@ -588,52 +514,48 @@ public final class GTMRewriteTooltips {
 
         @Accent(TEAL)
         @RegisterLanguage("Liquid oxygen boost: 80 mB/s and 2× fuel for %s EU/t")
-        private static final String LARGE_COMBUSTION_ENGINE_BOOST_EXTREME = "gtceu.machine.large_combustion_engine.tooltip.boost_extreme";
+        private static final String LARGE_COMBUSTION_ENGINE_BOOST_EXTREME = "machine.gtceu.large_combustion_engine.tooltip.boost_extreme";
 
         @Accent(TEAL)
         @RegisterLanguage("Oxygen boost: 20 mB/s and 2× fuel for %s EU/t")
-        private static final String LARGE_COMBUSTION_ENGINE_BOOST_REGULAR = "gtceu.machine.large_combustion_engine.tooltip.boost_regular";
+        private static final String LARGE_COMBUSTION_ENGINE_BOOST_REGULAR = "machine.gtceu.large_combustion_engine.tooltip.boost_regular";
 
         @Accent(PEACH)
-        @RegisterLanguage("At full heat: %1$s K → %2$s mB/t of steam")
-        private static final String LARGE_BOILER_MAX_TEMPERATURE = "gtceu.multiblock.large_boiler.max_temperature";
+        @RegisterLanguage("At full heat: %1$s → %2$s of steam")
+        private static final String LARGE_BOILER_MAX_TEMPERATURE = "machine.gtceu.large_boiler.info_tooltip";
 
         @Accent(ROSE)
         @RegisterLanguage("Supply water before fuel to avoid an explosion")
-        private static final String LARGE_BOILER_EXPLOSION_TOOLTIP = "gtceu.multiblock.large_boiler.explosion_tooltip";
+        private static final String LARGE_BOILER_EXPLOSION_TOOLTIP = "gui.gtceu.machine.large_boiler.explosion_tooltip";
 
         @Accent(SAND)
-        @RegisterLanguage("Warm-up time: %d s")
-        private static final String LARGE_BOILER_HEAT_TIME_TOOLTIP = "gtceu.multiblock.large_boiler.heat_time_tooltip";
-
-        @Accent(TEAL)
-        @RegisterLanguage("Steam per coal: %d L")
-        private static final String LARGE_BOILER_RATE_TOOLTIP = "gtceu.multiblock.large_boiler.rate_tooltip";
+        @RegisterLanguage("Warm-up time: %s")
+        private static final String LARGE_BOILER_HEAT_TIME_TOOLTIP = "gui.gtceu.machine.large_boiler.heat_time_tooltip";
 
         @RegisterLanguage(POINT + "Throttling cuts fuel use and steam output equally, with the same warm-up time")
-        private static final String LARGE_BOILER_THROTTLE = "gtceu.multiblock.large_boiler.throttle.tooltip";
+        private static final String LARGE_BOILER_THROTTLE = "gui.gtceu.machine.large_boiler.throttle.tooltip";
 
         @RegisterLanguage(POINT + "Each rotor holder tier above %s§7 adds §f10%% §7efficiency and doubles output")
-        private static final String TURBINE_EFFICIENCY_TOOLTIP = "gtceu.multiblock.turbine.efficiency_tooltip";
+        private static final String TURBINE_EFFICIENCY_TOOLTIP = "gui.gtceu.machine.large_turbine.efficiency_tooltip";
 
         @Accent(SAND)
         @RegisterLanguage("Max energy buffer: %s MEU")
-        private static final String FUSION_REACTOR_CAPACITY = "gtceu.machine.fusion_reactor.capacity";
+        private static final String FUSION_REACTOR_CAPACITY = "machine.gtceu.fusion_reactor.capacity";
 
         @RegisterLanguage(POINT + "Each overclock doubles power and halves processing time")
-        private static final String FUSION_REACTOR_OVERCLOCKING = "gtceu.machine.fusion_reactor.overclocking";
+        private static final String FUSION_REACTOR_OVERCLOCKING = "machine.gtceu.fusion_reactor.overclocking";
 
         @Accent(TEAL)
         @RegisterLanguage("Energy hatches: LuV / ZPM / UV · +10 MEU each")
-        private static final String LUV_FUSION_REACTOR_DESCRIPTION = "gtceu.multiblock.luv_fusion_reactor.description";
+        private static final String LUV_FUSION_REACTOR_DESCRIPTION = "machine.gtceu.luv_fusion_reactor.description";
 
         @Accent(TEAL)
         @RegisterLanguage("Energy hatches: ZPM / UV · +20 MEU each")
-        private static final String ZPM_FUSION_REACTOR_DESCRIPTION = "gtceu.multiblock.zpm_fusion_reactor.description";
+        private static final String ZPM_FUSION_REACTOR_DESCRIPTION = "machine.gtceu.zpm_fusion_reactor.description";
 
         @Accent(TEAL)
         @RegisterLanguage("Energy hatches: UV · +40 MEU each")
-        private static final String UV_FUSION_REACTOR_DESCRIPTION = "gtceu.multiblock.uv_fusion_reactor.description";
+        private static final String UV_FUSION_REACTOR_DESCRIPTION = "machine.gtceu.uv_fusion_reactor.description";
     }
 
     @DataGenScanned
@@ -641,139 +563,102 @@ public final class GTMRewriteTooltips {
 
         @Accent(MINT)
         @RegisterLanguage("Outputs both items and fluids")
-        private static final String DUAL_HATCH_EXPORT = "gtceu.machine.dual_hatch.export.tooltip";
+        private static final String DUAL_HATCH_EXPORT = "machine.gtceu.dual_hatch.export.tooltip";
 
         @Accent(SKY)
         @RegisterLanguage("Accepts both items and fluids")
-        private static final String DUAL_HATCH_IMPORT = "gtceu.machine.dual_hatch.import.tooltip";
+        private static final String DUAL_HATCH_IMPORT = "machine.gtceu.dual_hatch.import.tooltip";
 
         @RegisterLanguage(POINT + "Link the two endpoints with matching §flong-distance pipes")
-        private static final String ENDPOINT_0 = "gtceu.machine.endpoint.tooltip.0",
-            BLOCK_LONG_DISTANCE_ITEM_PIPELINE_ENDPOINT_0 = "block.gtceu.long_distance_item_pipeline_endpoint.tooltip.0";
+        private static final String ENDPOINT_0 = "machine.gtceu.long_distance_pipe.tooltip.0";
 
         @RegisterLanguage(POINT + "Use exactly §f1 input §7and §f1 output §7per pipeline")
-        private static final String ENDPOINT_1 = "gtceu.machine.endpoint.tooltip.1",
-            BLOCK_LONG_DISTANCE_ITEM_PIPELINE_ENDPOINT_1 = "block.gtceu.long_distance_item_pipeline_endpoint.tooltip.1";
+        private static final String ENDPOINT_1 = "machine.gtceu.long_distance_pipe.tooltip.1";
 
         @RegisterLanguage(POINT + "Only the chunks at the two endpoints need to stay loaded")
-        private static final String ENDPOINT_2 = "gtceu.machine.endpoint.tooltip.2",
-            BLOCK_LONG_DISTANCE_ITEM_PIPELINE_ENDPOINT_2 = "block.gtceu.long_distance_item_pipeline_endpoint.tooltip.2";
+        private static final String ENDPOINT_2 = "machine.gtceu.long_distance_pipe.tooltip.2";
 
         @Accent(TEAL)
-        @RegisterLanguage("Min distance: %d blocks")
-        private static final String ENDPOINT_MIN_LENGTH = "gtceu.machine.endpoint.tooltip.min_length";
+        @RegisterLanguage("Min distance: %s blocks")
+        private static final String ENDPOINT_MIN_LENGTH = "machine.gtceu.long_distance_pipe.tooltip.min_length";
 
         @RegisterLanguage(POINT + "Extract fluids from a multiblock")
-        private static final String FLUID_HATCH_EXPORT = "gtceu.machine.fluid_hatch.export.tooltip";
+        private static final String FLUID_HATCH_EXPORT = "machine.gtceu.fluid_hatch.export.tooltip";
 
         @RegisterLanguage(POINT + "Supply fluids to a multiblock")
-        private static final String FLUID_HATCH_IMPORT = "gtceu.machine.fluid_hatch.import.tooltip";
+        private static final String FLUID_HATCH_IMPORT = "machine.gtceu.fluid_hatch.import.tooltip";
 
         @Accent(MINT)
         @RegisterLanguage("Collects products from a multiblock")
-        private static final String ITEM_BUS_EXPORT = "gtceu.machine.item_bus.export.tooltip";
+        private static final String ITEM_BUS_EXPORT = "machine.gtceu.item_bus.export.tooltip";
 
         @Accent(SKY)
         @RegisterLanguage("Supplies ingredients to a multiblock")
-        private static final String ITEM_BUS_IMPORT = "gtceu.machine.item_bus.import.tooltip";
+        private static final String ITEM_BUS_IMPORT = "machine.gtceu.item_bus.import.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Collection area: %1$s × %2$s blocks")
-        private static final String ITEM_COLLECTOR_GUI_COLLECT_RANGE = "gtceu.machine.item_collector.gui.collect_range";
+        private static final String ITEM_COLLECTOR_GUI_COLLECT_RANGE = "machine.gtceu.item_collector.gui.collect_range";
 
         @RegisterLanguage(POINT + "Fill or drain through the controller or a §ftank valve")
-        private static final String MULTIBLOCK_TANK = "gtceu.machine.multiblock.tank.tooltip";
+        private static final String MULTIBLOCK_TANK = "machine.gtceu.multiblock.tank.tooltip";
 
         @RegisterLanguage(POINT + "Pass fluids through the wall to the opposite side")
-        private static final String PASSTHROUGH_HATCH_FLUID = "gtceu.machine.passthrough_hatch_fluid.tooltip",
-            LV_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.lv_fluid_passthrough_hatch.tooltip",
-            MV_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.mv_fluid_passthrough_hatch.tooltip",
-            HV_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.hv_fluid_passthrough_hatch.tooltip",
-            EV_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.ev_fluid_passthrough_hatch.tooltip",
-            IV_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.iv_fluid_passthrough_hatch.tooltip",
-            LUV_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.luv_fluid_passthrough_hatch.tooltip",
-            ZPM_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.zpm_fluid_passthrough_hatch.tooltip",
-            UV_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.uv_fluid_passthrough_hatch.tooltip",
-            UHV_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.uhv_fluid_passthrough_hatch.tooltip",
-            UEV_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.uev_fluid_passthrough_hatch.tooltip",
-            UIV_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.uiv_fluid_passthrough_hatch.tooltip",
-            UXV_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.uxv_fluid_passthrough_hatch.tooltip",
-            OPV_FLUID_PASSTHROUGH_HATCH = "gtceu.machine.opv_fluid_passthrough_hatch.tooltip";
+        private static final String PASSTHROUGH_HATCH_FLUID = "machine.gtceu.passthrough_hatch_fluid.tooltip";
 
         @RegisterLanguage(POINT + "Pass items through the wall to the opposite side")
-        private static final String PASSTHROUGH_HATCH_ITEM = "gtceu.machine.passthrough_hatch_item.tooltip",
-            LV_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.lv_item_passthrough_hatch.tooltip",
-            MV_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.mv_item_passthrough_hatch.tooltip",
-            HV_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.hv_item_passthrough_hatch.tooltip",
-            EV_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.ev_item_passthrough_hatch.tooltip",
-            IV_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.iv_item_passthrough_hatch.tooltip",
-            LUV_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.luv_item_passthrough_hatch.tooltip",
-            ZPM_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.zpm_item_passthrough_hatch.tooltip",
-            UV_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.uv_item_passthrough_hatch.tooltip",
-            UHV_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.uhv_item_passthrough_hatch.tooltip",
-            UEV_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.uev_item_passthrough_hatch.tooltip",
-            UIV_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.uiv_item_passthrough_hatch.tooltip",
-            UXV_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.uxv_item_passthrough_hatch.tooltip",
-            OPV_ITEM_PASSTHROUGH_HATCH = "gtceu.machine.opv_item_passthrough_hatch.tooltip";
+        private static final String PASSTHROUGH_HATCH_ITEM = "machine.gtceu.passthrough_hatch_item.tooltip";
 
         @Accent(SAND)
         @RegisterLanguage("Accepted fluid: Steam")
-        private static final String STEAM_STEAM_HATCH = "gtceu.machine.steam.steam_hatch.tooltip";
+        private static final String STEAM_STEAM_HATCH = "machine.gtceu.steam.steam_hatch.tooltip";
 
         @RegisterLanguage(POINT + "Fits §fsteam-powered multiblocks §7only")
-        private static final String STEAM_BUS = "gtceu.machine.steam_bus.tooltip";
+        private static final String STEAM_BUS = "machine.gtceu.steam_bus.tooltip";
 
         @RegisterLanguage(POINT + "Access the tank through this valve, or face it down to drain automatically")
-        private static final String TANK_VALVE = "gtceu.machine.tank_valve.tooltip";
+        private static final String TANK_VALVE = "machine.gtceu.tank_valve.tooltip";
     }
 
     @DataGenScanned
     private static final class Maintenance {
 
-        @RegisterLanguage(POINT + "Holds the machines installed in a processing array")
-        private static final String MACHINE_HATCH = "gtceu.machine.machine_hatch.tooltip";
-
-        @RegisterLanguage(POINT + "Accepts only machine types supported by the §eprocessing array")
-        private static final String MACHINE_HATCH_PROCESSING_ARRAY = "gtceu.machine.machine_hatch.processing_array";
-
         @RegisterLanguage(POINT + "Use tools or duct tape here to repair a multiblock")
-        private static final String MAINTENANCE_HATCH = "gtceu.machine.maintenance_hatch.tooltip";
+        private static final String MAINTENANCE_HATCH = "machine.gtceu.maintenance_hatch.tooltip";
 
         @RegisterLanguage(POINT + "Automatically repair the machine and maintain a clean environment")
-        private static final String MAINTENANCE_HATCH_CLEANROOM_AUTO_0 = "gtceu.machine.maintenance_hatch_cleanroom_auto.tooltip.0";
+        private static final String MAINTENANCE_HATCH_CLEANROOM_AUTO_0 = "machine.gtceu.maintenance_hatch_cleanroom_auto.tooltip.0";
 
         @Accent(TEAL)
         @RegisterLanguage("Cleanroom type")
-        private static final String MAINTENANCE_HATCH_CLEANROOM_AUTO_1 = "gtceu.machine.maintenance_hatch_cleanroom_auto.tooltip.1";
+        private static final String MAINTENANCE_HATCH_CLEANROOM_AUTO_1 = "machine.gtceu.maintenance_hatch_cleanroom_auto.tooltip.1";
 
         @RegisterLanguage(POINT + "Adjust the trade-off between maintenance intervals and recipe duration")
-        private static final String MAINTENANCE_HATCH_CONFIGURABLE_0 = "gtceu.machine.maintenance_hatch_configurable.tooltip.0",
-            CONFIGURABLE_MAINTENANCE_HATCH = "gtceu.machine.configurable_maintenance_hatch.tooltip";
+        private static final String MAINTENANCE_HATCH_CONFIGURABLE_0 = "machine.gtceu.maintenance_hatch_configurable.tooltip.0";
 
         @RegisterLanguage(POINT + "Starts fully maintained")
-        private static final String MAINTENANCE_HATCH_CONFIGURABLE_1 = "gtceu.machine.maintenance_hatch_configurable.tooltip.1";
+        private static final String MAINTENANCE_HATCH_CONFIGURABLE_1 = "machine.gtceu.maintenance_hatch_configurable.tooltip.1";
 
         @Accent(MINT)
         @RegisterLanguage("Automatically repairs machine faults")
-        private static final String MAINTENANCE_HATCH_FULL_AUTO = "gtceu.machine.maintenance_hatch_full_auto.tooltip",
-            AUTO_MAINTENANCE_HATCH = "gtceu.machine.auto_maintenance_hatch.tooltip";
+        private static final String MAINTENANCE_HATCH_FULL_AUTO = "machine.gtceu.maintenance_hatch_full_auto.tooltip";
 
         @RegisterLanguage(POINT + "Stock duct tape here to prevent maintenance problems")
-        private static final String MAINTENANCE_HATCH_TAPE_SLOT = "gtceu.machine.maintenance_hatch_tape_slot.tooltip";
+        private static final String MAINTENANCE_HATCH_TAPE_SLOT = "machine.gtceu.maintenance_hatch_tape_slot.tooltip";
 
         @RegisterLanguage(POINT + "Keep the tools in your inventory and click this slot with an empty hand")
-        private static final String MAINTENANCE_HATCH_TOOL_SLOT = "gtceu.machine.maintenance_hatch_tool_slot.tooltip";
+        private static final String MAINTENANCE_HATCH_TOOL_SLOT = "machine.gtceu.maintenance_hatch_tool_slot.tooltip";
 
         @RegisterLanguage(POINT + "Recover scrap from the machine's exhaust")
-        private static final String MUFFLER_HATCH_0 = "gtceu.machine.muffler_hatch.tooltip.0";
+        private static final String MUFFLER_HATCH_0 = "machine.gtceu.muffler_hatch.tooltip.0";
 
         @Accent(TEAL)
-        @RegisterLanguage("Recovery chance: %d%%")
-        private static final String MUFFLER_RECOVERY_TOOLTIP = "gtceu.muffler.recovery_tooltip";
+        @RegisterLanguage("Recovery chance: %s%%")
+        private static final String MUFFLER_RECOVERY_TOOLTIP = "gui.gtceu.machine.muffler.recovery_chance";
 
         @Accent(ROSE)
         @RegisterLanguage("Keep the exhaust clear")
-        private static final String MUFFLER_HATCH_1 = "gtceu.machine.muffler_hatch.tooltip.1";
+        private static final String MUFFLER_HATCH_1 = "machine.gtceu.muffler_hatch.tooltip.1";
     }
 
     @DataGenScanned
@@ -782,271 +667,220 @@ public final class GTMRewriteTooltips {
         @RegisterLanguage(
             POINT + "§eShift + right-click §7with a data stick to copy settings, §eright-click §7to apply"
         )
-        private static final String ME_COPY_PASTE = "gtceu.machine.me.copy_paste.tooltip";
+        private static final String ME_COPY_PASTE = "machine.gtceu.me.copy_paste.tooltip";
 
         @RegisterLanguage(POINT + "Buffers outputs locally until the §bME network §7can accept them")
-        private static final String ME_EXPORT = "gtceu.machine.me.export.tooltip";
+        private static final String ME_EXPORT = "machine.gtceu.me.export.tooltip";
 
         @RegisterLanguage(POINT + "Send fluid outputs directly to §bME storage")
-        private static final String ME_FLUID_EXPORT = "gtceu.machine.me.fluid_export.tooltip";
+        private static final String ME_FLUID_EXPORT = "machine.gtceu.me.fluid_export.tooltip";
 
         @RegisterLanguage(POINT + "Keep selected fluids stocked from the §bME network")
-        private static final String ME_FLUID_IMPORT = "gtceu.machine.me.fluid_import.tooltip";
+        private static final String ME_FLUID_IMPORT = "machine.gtceu.me.fluid_import.tooltip";
 
         @RegisterLanguage(POINT + "Send item outputs directly to §bME storage")
-        private static final String ME_ITEM_EXPORT = "gtceu.machine.me.item_export.tooltip";
+        private static final String ME_ITEM_EXPORT = "machine.gtceu.me.item_export.tooltip";
 
         @RegisterLanguage(POINT + "Keep selected items stocked from the §bME network")
-        private static final String ME_ITEM_IMPORT = "gtceu.machine.me.item_import.tooltip";
+        private static final String ME_ITEM_IMPORT = "machine.gtceu.me.item_import.tooltip";
 
         @RegisterLanguage(POINT + "Draw fluids directly from §bME storage §7as recipes need them")
-        private static final String ME_STOCKING_FLUID_0 = "gtceu.machine.me.stocking_fluid.tooltip.0";
+        private static final String ME_STOCKING_FLUID_0 = "machine.gtceu.me.stocking_fluid.tooltip.0";
+
+        @Accent(SKY)
+        @RegisterLanguage("Fluid filters: 16 types")
+        private static final String ME_STOCKING_FLUID_1 = "machine.gtceu.me.stocking_fluid.tooltip.1";
 
         @RegisterLanguage(POINT + "Auto-pull periodically selects the first §f16 §7fluid types in storage")
-        private static final String ME_STOCKING_FLUID_1 = "gtceu.machine.me.stocking_fluid.tooltip.1";
+        private static final String ME_STOCKING_FLUID_2 = "machine.gtceu.me.stocking_fluid.tooltip.2";
 
         @RegisterLanguage(POINT + "Draw items directly from §bME storage §7as recipes need them")
-        private static final String ME_STOCKING_ITEM_0 = "gtceu.machine.me.stocking_item.tooltip.0";
+        private static final String ME_STOCKING_ITEM_0 = "machine.gtceu.me.stocking_item.tooltip.0";
+
+        @Accent(PEACH)
+        @RegisterLanguage("Item filters: 16 types")
+        private static final String ME_STOCKING_ITEM_1 = "machine.gtceu.me.stocking_item.tooltip.1";
 
         @RegisterLanguage(POINT + "Auto-pull periodically selects the first §f16 §7item types in storage")
-        private static final String ME_STOCKING_ITEM_1 = "gtceu.machine.me.stocking_item.tooltip.1";
-
-        @Accent(TEAL)
-        @RegisterLanguage("Fluid filters: 16 types")
-        private static final String ME_IMPORT_FLUID_HATCH_CONFIGS = "gtceu.machine.me_import_fluid_hatch.configs.tooltip";
-
-        @Accent(TEAL)
-        @RegisterLanguage("Item filters: 16 types")
-        private static final String ME_IMPORT_ITEM_HATCH_CONFIGS = "gtceu.machine.me_import_item_hatch.configs.tooltip";
+        private static final String ME_STOCKING_ITEM_2 = "machine.gtceu.me.stocking_item.tooltip.2";
     }
 
     @DataGenScanned
     private static final class FieldMachines {
 
         @Accent(MINT)
-        @RegisterLanguage("Speed bonus: +%d%%")
-        private static final String BLOCK_BREAKER_SPEED_BONUS = "gtceu.machine.block_breaker.speed_bonus";
+        @RegisterLanguage("Speed bonus: +%s%%")
+        private static final String BLOCK_BREAKER_SPEED_BONUS = "machine.gtceu.block_breaker.speed_bonus";
 
         @Accent(TEAL)
         @RegisterLanguage("Water source area: %1$s × %2$s centered below the fisher")
-        private static final String FISHER_REQUIREMENT = "gtceu.machine.fisher.requirement";
+        private static final String FISHER_REQUIREMENT = "machine.gtceu.fisher.requirement";
 
         @Accent(PEACH)
-        @RegisterLanguage("Fishing interval: %d ticks")
-        private static final String FISHER_SPEED = "gtceu.machine.fisher.speed";
+        @RegisterLanguage("Fishing interval: %s ticks")
+        private static final String FISHER_SPEED = "machine.gtceu.fisher.speed";
 
         @RegisterLanguage(POINT + "Mine ores below the machine and keep the §etop vent §7clear")
-        private static final String STEAM_MINER = "gtceu.machine.steam_miner.tooltip";
+        private static final String LP_STEAM_MINER = "machine.gtceu.lp_steam_miner.tooltip",
+            HP_STEAM_MINER = "machine.gtceu.hp_steam_miner.tooltip";
 
         @RegisterLanguage(POINT + "Mine ores below the machine in a starting area of §f%1$s × %2$s §7blocks")
-        private static final String MINER = "gtceu.machine.miner.tooltip";
+        private static final String MINER = "machine.gtceu.miner.tooltip";
 
         @Accent(PEACH)
         @RegisterLanguage("Time per block: %d s")
-        private static final String MINING_INTERVAL = "sftcore.machine.steam_miner.interval";
+        private static final String MINING_INTERVAL = "machine.sftcore.steam_miner.interval";
 
-        @RegisterLanguage("§f%d s §7per block")
-        private static final String MINER_PER_BLOCK = "gtceu.machine.miner.per_block";
+        @RegisterLanguage("§f%s s §7per block")
+        private static final String MINER_PER_BLOCK = "machine.gtceu.miner.per_block";
 
         @Accent(TEAL)
         @RegisterLanguage("Fluid use: %1$s mB/t of %2$s, doubled per overclock")
-        private static final String MINER_FLUID_USAGE = "gtceu.machine.miner.fluid_usage";
+        private static final String MINER_FLUID_USAGE = "gui.gtceu.machine.miner.fluid_usage";
 
         @RegisterLanguage(POINT + "Toggle §eSilk Touch §7and §echunk alignment §7in the controller")
-        private static final String MINER_MULTI_MODES = "gtceu.machine.miner.multi.modes";
+        private static final String MINER_MULTI_MODES = "gui.gtceu.machine.miner.multi.modes";
 
         @RegisterLanguage(POINT + "Crushing yields §f3× §7as much crushed ore as a macerator")
-        private static final String MINER_MULTI_PRODUCTION = "gtceu.machine.miner.multi.production";
+        private static final String MINER_MULTI_PRODUCTION = "gui.gtceu.machine.miner.multi.production";
 
         @Accent(ROSE)
         @RegisterLanguage("Depletion rate: %s%%")
-        private static final String BEDROCK_ORE_MINER_DEPLETION = "gtceu.machine.bedrock_ore_miner.depletion",
-            FLUID_DRILLING_RIG_DEPLETION = "gtceu.machine.fluid_drilling_rig.depletion";
+        private static final String BEDROCK_ORE_MINER_DEPLETION = "machine.gtceu.bedrock_ore_miner.depletion",
+            FLUID_DRILLING_RIG_DEPLETION = "machine.gtceu.fluid_drilling_rig.depletion";
 
         @Accent(MINT)
         @RegisterLanguage("Yield: %1$s× normally, %2$s× when overclocked")
-        private static final String BEDROCK_ORE_MINER_PRODUCTION = "gtceu.machine.bedrock_ore_miner.production",
-            FLUID_DRILLING_RIG_PRODUCTION = "gtceu.machine.fluid_drilling_rig.production";
+        private static final String BEDROCK_ORE_MINER_PRODUCTION = "machine.gtceu.bedrock_ore_miner.production",
+            FLUID_DRILLING_RIG_PRODUCTION = "machine.gtceu.fluid_drilling_rig.production";
 
         @Accent(TEAL)
-        @RegisterLanguage("Pumping interval: %d ticks per bucket")
-        private static final String PUMP_BUCKETS = "gtceu.machine.pump.tooltip_buckets";
+        @RegisterLanguage("Pumping interval: %s ticks per bucket")
+        private static final String PUMP_BUCKETS = "machine.gtceu.pump.tooltip_buckets";
 
         @RegisterLanguage(POINT + "Extract water from a primitive water pump")
-        private static final String PUMP_HATCH = "gtceu.machine.pump_hatch.tooltip";
-
-        @RegisterLanguage(POINT + "Supply an unlimited stream of §bwater §7to a multiblock")
-        private static final String RESERVOIR_HATCH = "gtceu.machine.reservoir_hatch.tooltip";
+        private static final String PUMP_HATCH = "machine.gtceu.pump_hatch.tooltip";
 
         @RegisterLanguage(POINT + "Right-click with a §fscrewdriver §7to switch between block entity and random ticks")
-        private static final String WORLD_ACCELERATOR_DESCRIPTION = "gtceu.machine.world_accelerator.description";
+        private static final String WORLD_ACCELERATOR_DESCRIPTION = "machine.gtceu.world_accelerator.description";
 
         @Accent(TEAL)
         @RegisterLanguage("Acceleration area")
-        private static final String WORLD_ACCELERATOR_WORKING_AREA = "gtceu.machine.world_accelerator.working_area";
+        private static final String WORLD_ACCELERATOR_WORKING_AREA = "machine.gtceu.world_accelerator.working_area";
 
-        @RegisterLanguage(DETAIL + "Random ticks: §f%d × %d §7blocks")
-        private static final String WORLD_ACCELERATOR_WORKING_AREA_RANDOM = "gtceu.machine.world_accelerator.working_area_random";
+        @RegisterLanguage(DETAIL + "Random ticks: §f%s × %s §7blocks")
+        private static final String WORLD_ACCELERATOR_WORKING_AREA_RANDOM = "machine.gtceu.world_accelerator.working_area_random";
 
         @RegisterLanguage(DETAIL + "Block entities: §fall adjacent blocks")
-        private static final String WORLD_ACCELERATOR_WORKING_AREA_TILE = "gtceu.machine.world_accelerator.working_area_tile";
-
-        @RegisterLanguage(POINT + "Store tools and materials here or pull items from adjacent inventories")
-        private static final String WORKBENCH_1 = "gtceu.machine.workbench.tooltip.1";
+        private static final String WORLD_ACCELERATOR_WORKING_AREA_TILE = "machine.gtceu.world_accelerator.working_area_tile";
     }
 
     @DataGenScanned
     private static final class Research {
 
         @RegisterLanguage(POINT + "Receive computation through an optical cable")
-        private static final String COMPUTATION_RECEIVER_HATCH = "gtceu.machine.computation_receiver_hatch.tooltip";
+        private static final String COMPUTATION_RECEIVER_HATCH = "machine.gtceu.computation_receiver_hatch.tooltip";
 
         @RegisterLanguage(POINT + "Send computation through an optical cable")
-        private static final String COMPUTATION_TRANSMITTER_HATCH = "gtceu.machine.computation_transmitter_hatch.tooltip";
+        private static final String COMPUTATION_TRANSMITTER_HATCH = "machine.gtceu.computation_transmitter_hatch.tooltip";
 
         @RegisterLanguage(POINT + "Read stored research data for a multiblock")
-        private static final String DATA_ACCESS_HATCH_0 = "gtceu.machine.data_access_hatch.tooltip.0";
+        private static final String DATA_ACCESS_HATCH_0 = "machine.gtceu.data_access_hatch.tooltip.0";
 
         @Accent(TEAL)
         @RegisterLanguage("Data storage slots: %s")
-        private static final String DATA_ACCESS_HATCH_1 = "gtceu.machine.data_access_hatch.tooltip.1";
+        private static final String DATA_ACCESS_HATCH_1 = "machine.gtceu.data_access_hatch.tooltip.1";
 
         @RegisterLanguage(POINT + "Send the stored data to receivers over §boptical cables")
-        private static final String DATA_BANK_1 = "gtceu.machine.data_bank.tooltip.1";
+        private static final String DATA_BANK_1 = "machine.gtceu.data_bank.tooltip.1";
 
         @RegisterLanguage(POINT + "Chain data banks together to share their contents")
-        private static final String DATA_BANK_2 = "gtceu.machine.data_bank.tooltip.2";
+        private static final String DATA_BANK_2 = "machine.gtceu.data_bank.tooltip.2";
 
         @Accent(SAND)
-        @RegisterLanguage("Per data or optical hatch: %s EU/t")
-        private static final String DATA_BANK_3 = "gtceu.machine.data_bank.tooltip.3";
+        @RegisterLanguage("Per data or optical hatch: %s")
+        private static final String DATA_BANK_3 = "machine.gtceu.data_bank.tooltip.3";
 
-        @RegisterLanguage(DETAIL + "When chained: §f%s EU/t §7per hatch")
-        private static final String DATA_BANK_4 = "gtceu.machine.data_bank.tooltip.4";
+        @RegisterLanguage(DETAIL + "When chained: §f%s §7per hatch")
+        private static final String DATA_BANK_4 = "machine.gtceu.data_bank.tooltip.4";
 
         @RegisterLanguage(POINT + "Receive research data from a data bank")
-        private static final String DATA_RECEIVER_HATCH = "gtceu.machine.data_receiver_hatch.tooltip";
+        private static final String DATA_RECEIVER_HATCH = "machine.gtceu.data_receiver_hatch.tooltip";
 
         @RegisterLanguage(POINT + "Transmit stored research data over an optical cable")
-        private static final String DATA_TRANSMITTER_HATCH = "gtceu.machine.data_transmitter_hatch.tooltip";
-
-        @RegisterLanguage("Just your average Supercomputer")
-        private static final String HIGH_PERFORMANCE_COMPUTATION_ARRAY_INTRO = "block.gtceu.high_performance_computation_array.tooltip.0";
+        private static final String DATA_TRANSMITTER_HATCH = "machine.gtceu.data_transmitter_hatch.tooltip";
 
         @RegisterLanguage(POINT + "Computing generates heat, so balance processors with cooling")
-        private static final String HIGH_PERFORMANCE_COMPUTATION_ARRAY_1 = "gtceu.machine.high_performance_computation_array.tooltip.1",
-            BLOCK_HIGH_PERFORMANCE_COMPUTATION_ARRAY_1 = "block.gtceu.high_performance_computation_array.tooltip.1";
+        private static final String HIGH_PERFORMANCE_COMPUTATION_ARRAY_1 = "machine.gtceu.high_performance_computation_array.tooltip.1";
 
         @RegisterLanguage(POINT + "Install computation components to supply §fCWU/t")
-        private static final String HIGH_PERFORMANCE_COMPUTATION_ARRAY_2 = "gtceu.machine.high_performance_computation_array.tooltip.2",
-            BLOCK_HIGH_PERFORMANCE_COMPUTATION_ARRAY_2 = "block.gtceu.high_performance_computation_array.tooltip.2";
+        private static final String HIGH_PERFORMANCE_COMPUTATION_ARRAY_2 = "machine.gtceu.high_performance_computation_array.tooltip.2";
 
         @Accent(PEACH)
-        @RegisterLanguage("Peak power: %d EU/t")
-        private static final String HPCA_PART_COMPONENT_GENERAL_MAX_EUT = "gtceu.machine.hpca.component_general.max_eut";
+        @RegisterLanguage("Peak power: %s")
+        private static final String HPCA_PART_COMPONENT_GENERAL_MAX_EUT = "machine.gtceu.hpca_component.tooltip.max_eut";
 
         @Accent(SAND)
-        @RegisterLanguage("Idle power: %d EU/t")
-        private static final String HPCA_PART_COMPONENT_GENERAL_UPKEEP_EUT = "gtceu.machine.hpca.component_general.upkeep_eut";
+        @RegisterLanguage("Idle power: %s")
+        private static final String HPCA_PART_COMPONENT_GENERAL_UPKEEP_EUT = "machine.gtceu.hpca_component.tooltip.upkeep_eut";
 
         @RegisterLanguage(POINT + "Lets a §bnetwork switch §7share computation from this array")
-        private static final String HPCA_PART_COMPONENT_TYPE_BRIDGE = "gtceu.machine.hpca.component_type.bridge";
+        private static final String HPCA_PART_COMPONENT_TYPE_BRIDGE = "machine.gtceu.hpca_component.tooltip.bridge";
 
         @Accent(ROSE)
-        @RegisterLanguage("Max cooling demand: %d")
-        private static final String HPCA_PART_COMPONENT_TYPE_COMPUTATION_COOLING = "gtceu.machine.hpca.component_type.computation_cooling";
+        @RegisterLanguage("Max cooling demand: %s")
+        private static final String HPCA_PART_COMPONENT_TYPE_COMPUTATION_COOLING = "machine.gtceu.hpca_component.tooltip.computation_cooling";
 
         @Accent(SKY)
-        @RegisterLanguage("Computation: %d CWU/t")
-        private static final String HPCA_PART_COMPONENT_TYPE_COMPUTATION_CWUT = "gtceu.machine.hpca.component_type.computation_cwut";
+        @RegisterLanguage("Computation: %s")
+        private static final String HPCA_PART_COMPONENT_TYPE_COMPUTATION_CWUT = "machine.gtceu.hpca_component.tooltip.computation_cwut";
 
         @Accent(TEAL)
         @RegisterLanguage("Cooling: Active")
-        private static final String HPCA_PART_COMPONENT_TYPE_COOLER_ACTIVE = "gtceu.machine.hpca.component_type.cooler_active";
+        private static final String HPCA_PART_COMPONENT_TYPE_COOLER_ACTIVE = "machine.gtceu.hpca_component.tooltip.cooler_active";
 
         @Accent(ROSE)
-        @RegisterLanguage("Max coolant use: %1$s mB/t of %2$s")
-        private static final String HPCA_PART_COMPONENT_TYPE_COOLER_ACTIVE_COOLANT = "gtceu.machine.hpca.component_type.cooler_active_coolant";
+        @RegisterLanguage("Max coolant use: %1$s of %2$s")
+        private static final String HPCA_PART_COMPONENT_TYPE_COOLER_ACTIVE_COOLANT = "machine.gtceu.hpca_component.tooltip.cooler_active_coolant";
 
         @Accent(MINT)
-        @RegisterLanguage("Cooling provided: %d")
-        private static final String HPCA_PART_COMPONENT_TYPE_COOLER_COOLING = "gtceu.machine.hpca.component_type.cooler_cooling";
+        @RegisterLanguage("Cooling provided: %s")
+        private static final String HPCA_PART_COMPONENT_TYPE_COOLER_COOLING = "machine.gtceu.hpca_component.tooltip.cooler_cooling";
 
         @Accent(TEAL)
         @RegisterLanguage("Cooling: Passive")
-        private static final String HPCA_PART_COMPONENT_TYPE_COOLER_PASSIVE = "gtceu.machine.hpca.component_type.cooler_passive";
+        private static final String HPCA_PART_COMPONENT_TYPE_COOLER_PASSIVE = "machine.gtceu.hpca_component.tooltip.cooler_passive";
 
         @Accent(ROSE)
         @RegisterLanguage("Overheating can damage this component")
-        private static final String HPCA_PART_COMPONENT_TYPE_DAMAGED = "gtceu.machine.hpca.component_type.damaged";
+        private static final String HPCA_PART_COMPONENT_TYPE_DAMAGED = "machine.gtceu.hpca_component.tooltip.damaged";
 
         @RegisterLanguage(POINT + "Distribute §bcomputation §7from several arrays")
-        private static final String NETWORK_SWITCH_1 = "gtceu.machine.network_switch.tooltip.1";
+        private static final String NETWORK_SWITCH_1 = "machine.gtceu.network_switch.tooltip.1";
 
         @RegisterLanguage(POINT + "Use receiver hatches for inputs and transmitter hatches for outputs")
-        private static final String NETWORK_SWITCH_2 = "gtceu.machine.network_switch.tooltip.2";
+        private static final String NETWORK_SWITCH_2 = "machine.gtceu.network_switch.tooltip.2";
 
         @Accent(SAND)
-        @RegisterLanguage("Per computation hatch: %s EU/t")
-        private static final String NETWORK_SWITCH_3 = "gtceu.machine.network_switch.tooltip.3";
-
-        @RegisterLanguage("More than just a Multiblock Scanner")
-        private static final String RESEARCH_STATION_INTRO = "block.gtceu.research_station.tooltip.0";
+        @RegisterLanguage("Per computation hatch: %s")
+        private static final String NETWORK_SWITCH_3 = "machine.gtceu.network_switch.tooltip.3";
 
         @RegisterLanguage(POINT + "Scan the sample and save the result to a §fdata orb §7or §fdata module")
-        private static final String RESEARCH_STATION_1 = "gtceu.machine.research_station.tooltip.1",
-            BLOCK_RESEARCH_STATION_1 = "block.gtceu.research_station.tooltip.1";
+        private static final String RESEARCH_STATION_1 = "machine.gtceu.research_station.tooltip.1";
 
         @RegisterLanguage(POINT + "Supply computation through a §bcomputation receiver hatch")
-        private static final String RESEARCH_STATION_2 = "gtceu.machine.research_station.tooltip.2",
-            BLOCK_RESEARCH_STATION_2 = "block.gtceu.research_station.tooltip.2";
+        private static final String RESEARCH_STATION_2 = "machine.gtceu.research_station.tooltip.2";
 
         @RegisterLanguage(POINT + "More available computation speeds up research")
-        private static final String RESEARCH_STATION_3 = "gtceu.machine.research_station.tooltip.3",
-            BLOCK_RESEARCH_STATION_3 = "block.gtceu.research_station.tooltip.3";
+        private static final String RESEARCH_STATION_3 = "machine.gtceu.research_station.tooltip.3";
     }
 
     @DataGenScanned
     private static final class Monitors {
 
-        @RegisterLanguage(POINT + "Join display panels into a group on the §fcentral monitor")
-        private static final String MONITOR = "gtceu.machine.monitor.tooltip";
-
-        @RegisterLanguage(POINT + "The front face accepts clicks for interactive §fmonitor modules")
-        private static final String ADVANCED_MONITOR = "gtceu.machine.advanced_monitor.tooltip";
-
-        @RegisterLanguage(POINT + "Show the target machine's interface on a monitor group")
-        private static final String GUI_MODULE = "item.gtceu.gui_module.tooltip";
-
-        @RegisterLanguage(POINT + "Display custom text on a monitor group")
-        private static final String TEXT_MODULE = "item.gtceu.text_module.tooltip";
-
         @Accent(TEAL)
         @RegisterLanguage("Image URL: %s")
-        private static final String ITEM_IMAGE_URL = "gtceu.item.tooltip.image_url";
-
-        @RegisterLanguage(POINT + "Use monitor modules to display the status of connected machines")
-        private static final String CENTRAL_MONITOR_0 = "gtceu.multiblock.central_monitor.tooltip.0";
-
-        @Accent(TEAL)
-        @RegisterLanguage("Screen size: 3 × 2 to %1$s × %2$s (W × H)")
-        private static final String CENTRAL_MONITOR_1 = "gtceu.multiblock.central_monitor.tooltip.1";
-
-        @RegisterLanguage(POINT + "Set the height before forming the structure, starting at §f3 §7blocks")
-        private static final String CENTRAL_MONITOR_2 = "gtceu.multiblock.central_monitor.tooltip.2";
-
-        @Accent(SAND)
-        @RegisterLanguage("Per screen: %d EU/s")
-        private static final String CENTRAL_MONITOR_3 = "gtceu.multiblock.central_monitor.tooltip.3";
-
-        @RegisterLanguage(POINT + "Right-click with a §fscrewdriver §7to configure the screen")
-        private static final String MONITOR_SCREEN_0 = "gtceu.multiblock.monitor_screen.tooltip.0";
-
-        @RegisterLanguage(POINT + "In proxy mode, use the machine interface or connect pipes at the screen")
-        private static final String MONITOR_SCREEN_1 = "gtceu.multiblock.monitor_screen.tooltip.1";
-
-        @RegisterLanguage(POINT + "Install a plugin to add display functions")
-        private static final String MONITOR_SCREEN_2 = "gtceu.multiblock.monitor_screen.tooltip.2";
+        private static final String ITEM_IMAGE_URL = "gui.gtceu.machine.central_monitor.image_url_tooltip";
     }
 
     @DataGenScanned
@@ -1273,26 +1107,20 @@ public final class GTMRewriteTooltips {
     @DataGenScanned
     private static final class Covers {
 
-        @RegisterLanguage(POINT + "Add §f18 item slots§7, limited to one cover per machine")
-        private static final String STORAGE_COVER = "item.gtceu.storage_cover.tooltip";
-
-        @RegisterLanguage(POINT + "Right-click with a §fdata stick §7to link this face to a central monitor")
-        private static final String WIRELESS_TRANSMITTER_COVER = "item.gtceu.wireless_transmitter_cover.tooltip";
-
         @RegisterLanguage(POINT + "Display machine data on the covered face")
         private static final String COMPUTER_MONITOR_COVER = "item.gtceu.computer_monitor_cover.tooltip";
 
         @RegisterLanguage(POINT + "As a cover, transfer §6items §7at the configured rate")
-        private static final String CONVEYOR_MODULE = "item.gtceu.conveyor.module.tooltip";
+        private static final String CONVEYOR_MODULE = "item.gtceu.conveyor_module.tooltip";
 
         @RegisterLanguage(POINT + "As a cover, transfer §bfluids §7at the configured rate")
-        private static final String ELECTRIC_PUMP = "item.gtceu.electric.pump.tooltip";
+        private static final String ELECTRIC_PUMP = "item.gtceu.electric_pump.tooltip";
 
         @RegisterLanguage(POINT + "As a cover, control the exact amount of §bfluid §7transferred")
-        private static final String FLUID_REGULATOR = "item.gtceu.fluid.regulator.tooltip";
+        private static final String FLUID_REGULATOR = "item.gtceu.fluid_regulator.tooltip";
 
         @RegisterLanguage(POINT + "As a cover, transfer exact batches or keep §6items §7in stock")
-        private static final String ROBOT_ARM = "item.gtceu.robot.arm.tooltip";
+        private static final String ROBOT_ARM = "item.gtceu.robot_arm.tooltip";
 
         @RegisterLanguage(POINT + "Transfer §bfluids §7wirelessly over a shared §dEnder frequency")
         private static final String ENDER_FLUID_LINK_COVER = "item.gtceu.ender_fluid_link_cover.tooltip";
@@ -1307,8 +1135,7 @@ public final class GTMRewriteTooltips {
         private static final String INFINITE_WATER_COVER = "item.gtceu.infinite_water_cover.tooltip";
 
         @RegisterLanguage(POINT + "Use a §credstone signal §7to control the machine or another cover")
-        private static final String MACHINE_CONTROLLER = "item.gtceu.machine_controller.tooltip",
-            MACHINE_CONTROLLER_COVER = "item.gtceu.machine_controller_cover.tooltip";
+        private static final String MACHINE_CONTROLLER = "item.gtceu.machine_controller_cover.tooltip";
 
         @RegisterLanguage(POINT + "Block transfers through the covered face")
         private static final String SHUTTER_MODULE_COVER = "item.gtceu.shutter_module_cover.tooltip";
@@ -1358,8 +1185,7 @@ public final class GTMRewriteTooltips {
         private static final String ITEM_FILTER_0 = "item.gtceu.item_filter.tooltip.0";
 
         @RegisterLanguage(POINT + "Filter transfers by §6item tag")
-        private static final String ITEM_TAG_FILTER_0 = "item.gtceu.item_tag_filter.tooltip.0",
-            TAG_FILTER_0 = "item.gtceu.tag_filter.tooltip.0";
+        private static final String ITEM_TAG_FILTER_0 = "item.gtceu.item_tag_filter.tooltip.0";
 
         @RegisterLanguage(POINT + "Filter §6items §7by the selected §fmachine recipe type")
         private static final String SMART_ITEM_FILTER_0 = "item.gtceu.smart_item_filter.tooltip.0";
@@ -1367,27 +1193,22 @@ public final class GTMRewriteTooltips {
         @RegisterLanguage(POINT + "Also fits §fconveyor modules §7and §frobot arms")
         private static final String ITEM_FILTER_1 = "item.gtceu.item_filter.tooltip.1",
             ITEM_TAG_FILTER_1 = "item.gtceu.item_tag_filter.tooltip.1",
-            SMART_ITEM_FILTER_1 = "item.gtceu.smart_item_filter.tooltip.1",
-            TAG_FILTER_1 = "item.gtceu.tag_filter.tooltip.1";
+            SMART_ITEM_FILTER_1 = "item.gtceu.smart_item_filter.tooltip.1";
     }
 
     @DataGenScanned
     private static final class ElectricItems {
 
         @Accent(SAND)
-        @RegisterLanguage("Charge: %1$s / %2$s EU (%3$s) · %4$s / %5$s %6$s of power")
-        private static final String BATTERY_CHARGE_DETAILED = "item.gtceu.battery.charge_detailed";
-
-        @Accent(MINT)
-        @RegisterLanguage("Runtime: %1$s %2$s (%3$s)")
-        private static final String BATTERY_CHARGE_TIME = "item.gtceu.battery.charge_time";
+        @RegisterLanguage("Charge: %1$s / %2$s EU (%3$s) · %4$s / %5$s remaining")
+        private static final String BATTERY_CHARGE_DETAILED = "item.gtceu.electric.charge_detailed";
 
         @Accent(SAND)
         @RegisterLanguage("Charge: %1$s / %2$s EU (%3$s)")
-        private static final String METAITEM_GENERIC_ELECTRIC_ITEM = "metaitem.generic.electric_item.tooltip";
+        private static final String GENERIC_ELECTRIC_ITEM = "item.gtceu.electric.tooltip";
 
         @RegisterLanguage(POINT + "§eShift + right-click §7to toggle discharge mode")
-        private static final String METAITEM_ELECTRIC_DISCHARGE_MODE = "metaitem.electric.discharge_mode.tooltip";
+        private static final String ELECTRIC_DISCHARGE_MODE = "item.gtceu.electric.discharge_mode.tooltip";
 
         @RegisterLanguage(POINT + "Recharge in a §fcharger §7or §fbattery buffer")
         private static final String ENERGY_CLUSTER = "item.gtceu.energy_cluster.tooltip",
@@ -1408,7 +1229,6 @@ public final class GTMRewriteTooltips {
             MV_CADMIUM_BATTERY = "item.gtceu.mv_cadmium_battery.tooltip",
             MV_LITHIUM_BATTERY = "item.gtceu.mv_lithium_battery.tooltip",
             MV_SODIUM_BATTERY = "item.gtceu.mv_sodium_battery.tooltip",
-            ULV_TANTALUM_BATTERY = "item.gtceu.ulv_tantalum_battery.tooltip",
             UV_NAQUADRIA_BATTERY = "item.gtceu.uv_naquadria_battery.tooltip",
             ZPM_NAQUADRIA_BATTERY = "item.gtceu.zpm_naquadria_battery.tooltip";
 
@@ -1417,92 +1237,40 @@ public final class GTMRewriteTooltips {
         private static final String ULV_VOLTAGE_COIL = "item.gtceu.ulv_voltage_coil.tooltip";
 
         @Accent(TEAL)
-        @RegisterLanguage("Battery casing tier: LV")
-        private static final String LV_BATTERY_HULL = "item.gtceu.lv_battery_hull.tooltip";
+        @RegisterLanguage("Battery casing tier: %s")
+        private static final String BATTERY_HULL = "item.gtceu.battery_hull.tooltip";
 
         @Accent(SAND)
         @RegisterLanguage("Coil voltage: LV")
         private static final String LV_VOLTAGE_COIL = "item.gtceu.lv_voltage_coil.tooltip";
 
-        @Accent(TEAL)
-        @RegisterLanguage("Battery casing tier: MV")
-        private static final String MV_BATTERY_HULL = "item.gtceu.mv_battery_hull.tooltip";
-
         @Accent(SAND)
         @RegisterLanguage("Coil voltage: MV")
         private static final String MV_VOLTAGE_COIL = "item.gtceu.mv_voltage_coil.tooltip";
-
-        @Accent(TEAL)
-        @RegisterLanguage("Battery casing tier: HV")
-        private static final String HV_BATTERY_HULL = "item.gtceu.hv_battery_hull.tooltip";
 
         @Accent(SAND)
         @RegisterLanguage("Coil voltage: HV")
         private static final String HV_VOLTAGE_COIL = "item.gtceu.hv_voltage_coil.tooltip";
 
-        @Accent(TEAL)
-        @RegisterLanguage("Battery casing tier: EV")
-        private static final String EV_BATTERY_HULL = "item.gtceu.ev_battery_hull.tooltip";
-
         @Accent(SAND)
         @RegisterLanguage("Coil voltage: EV")
         private static final String EV_VOLTAGE_COIL = "item.gtceu.ev_voltage_coil.tooltip";
-
-        @Accent(TEAL)
-        @RegisterLanguage("Battery casing tier: IV")
-        private static final String IV_BATTERY_HULL = "item.gtceu.iv_battery_hull.tooltip";
 
         @Accent(SAND)
         @RegisterLanguage("Coil voltage: IV")
         private static final String IV_VOLTAGE_COIL = "item.gtceu.iv_voltage_coil.tooltip";
 
-        @Accent(TEAL)
-        @RegisterLanguage("Battery casing tier: LuV")
-        private static final String LUV_BATTERY_HULL = "item.gtceu.luv_battery_hull.tooltip";
-
         @Accent(SAND)
         @RegisterLanguage("Coil voltage: LuV")
         private static final String LUV_VOLTAGE_COIL = "item.gtceu.luv_voltage_coil.tooltip";
-
-        @Accent(TEAL)
-        @RegisterLanguage("Battery casing tier: ZPM")
-        private static final String ZPM_BATTERY_HULL = "item.gtceu.zpm_battery_hull.tooltip";
 
         @Accent(SAND)
         @RegisterLanguage("Coil voltage: ZPM")
         private static final String ZPM_VOLTAGE_COIL = "item.gtceu.zpm_voltage_coil.tooltip";
 
-        @Accent(TEAL)
-        @RegisterLanguage("Battery casing tier: UV")
-        private static final String UV_BATTERY_HULL = "item.gtceu.uv_battery_hull.tooltip";
-
         @Accent(SAND)
         @RegisterLanguage("Coil voltage: UV")
         private static final String UV_VOLTAGE_COIL = "item.gtceu.uv_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: UHV")
-        private static final String UHV_VOLTAGE_COIL = "item.gtceu.uhv_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: UEV")
-        private static final String UEV_VOLTAGE_COIL = "item.gtceu.uev_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: UIV")
-        private static final String UIV_VOLTAGE_COIL = "item.gtceu.uiv_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: UXV")
-        private static final String UXV_VOLTAGE_COIL = "item.gtceu.uxv_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: OpV")
-        private static final String OPV_VOLTAGE_COIL = "item.gtceu.opv_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: MAX")
-        private static final String MAX_VOLTAGE_COIL = "item.gtceu.max_voltage_coil.tooltip";
     }
 
     @DataGenScanned
@@ -1510,61 +1278,49 @@ public final class GTMRewriteTooltips {
 
         @Accent(ROSE)
         @RegisterLanguage("Attack damage: %s")
-        private static final String TOOL_ATTACK_DAMAGE = "item.gtceu.tool.tooltip.attack_damage";
+        private static final String TOOL_ATTACK_DAMAGE = "tool.gtceu.tooltip.attack_damage";
 
         @Accent(SKY)
         @RegisterLanguage("Attack speed: %s")
-        private static final String TOOL_ATTACK_SPEED = "item.gtceu.tool.tooltip.attack_speed";
+        private static final String TOOL_ATTACK_SPEED = "tool.gtceu.tooltip.attack_speed";
 
         @Accent(MINT)
         @RegisterLanguage("Crafting uses left: %s")
-        private static final String TOOL_CRAFTING_USES = "item.gtceu.tool.tooltip.crafting_uses";
+        private static final String TOOL_CRAFTING_USES = "tool.gtceu.tooltip.crafting_uses";
 
         @Accent(TEAL)
-        @RegisterLanguage("Uses left: %s")
-        private static final String TOOL_GENERAL_USES = "item.gtceu.tool.tooltip.general_uses";
+        @RegisterLanguage("Durability: %1$s / %2$s")
+        private static final String TOOL_GENERAL_USES = "tool.gtceu.tooltip.general_uses";
 
         @Accent(SAND)
         @RegisterLanguage("Harvest level: %s")
-        private static final String TOOL_HARVEST_LEVEL = "item.gtceu.tool.tooltip.harvest_level";
-
-        @Accent(SAND)
-        @RegisterLanguage("Harvest level: %1$s (%2$s)")
-        private static final String TOOL_HARVEST_LEVEL_EXTRA = "item.gtceu.tool.tooltip.harvest_level_extra";
+        private static final String TOOL_HARVEST_LEVEL = "tool.gtceu.tooltip.harvest_level";
 
         @Accent(LILAC)
         @RegisterLanguage("Innate enchantments")
-        private static final String TOOL_INNATE_ENCHANTMENTS = "item.gtceu.tool.tooltip.innate_enchantments";
-
-        @Accent(SAND)
-        @RegisterLanguage("Max durability: %s")
-        private static final String TOOL_MAX_USES = "item.gtceu.tool.tooltip.max_uses";
+        private static final String TOOL_INNATE_ENCHANTMENTS = "tool.gtceu.tooltip.innate_enchantments";
 
         @Accent(MAUVE)
         @RegisterLanguage("Mining speed: %s")
-        private static final String TOOL_MINING_SPEED = "item.gtceu.tool.tooltip.mining_speed";
+        private static final String TOOL_MINING_SPEED = "tool.gtceu.tooltip.mining_speed";
 
         @RegisterLanguage(POINT + "Hold §eShift §7to view repair materials")
-        private static final String TOOL_REPAIR_INFO = "item.gtceu.tool.tooltip.repair_info";
+        private static final String TOOL_REPAIR_INFO = "tool.gtceu.tooltip.show_repair_info";
 
         @Accent(MINT)
         @RegisterLanguage("Repair with: %s")
-        private static final String TOOL_REPAIR_MATERIAL = "item.gtceu.tool.tooltip.repair_material";
+        private static final String TOOL_REPAIR_MATERIAL = "tool.gtceu.tooltip.repair_material";
 
         @RegisterLanguage(POINT + "Craft with a new §ftool head §7to replace the current one")
-        private static final String TOOL_REPLACE_TOOL_HEAD = "item.gtceu.tool.replace_tool_head";
+        private static final String TOOL_REPLACE_TOOL_HEAD = "tool.gtceu.tooltip.replace_tool_head";
 
         @Accent(TEAL)
         @RegisterLanguage("Usable as: %s")
-        private static final String TOOL_USABLE_AS = "item.gtceu.tool.usable_as";
+        private static final String TOOL_USABLE_AS = "tool.gtceu.tooltip.usable_as";
 
         @Accent(TEAL)
-        @RegisterLanguage("Circuit number: %d")
-        private static final String METAITEM_INT_CIRCUIT_CONFIGURATION = "metaitem.int_circuit.configuration";
-
-        @Accent(MINT)
-        @RegisterLanguage("Configuration mode: %s")
-        private static final String METAITEM_MACHINE_CONFIGURATION_MODE = "metaitem.machine_configuration.mode";
+        @RegisterLanguage("Circuit number: %s")
+        private static final String INT_CIRCUIT_CONFIGURATION = "item.gtceu.int_circuit.configuration";
     }
 
     @DataGenScanned
@@ -1609,59 +1365,59 @@ public final class GTMRewriteTooltips {
 
         @Accent(LILAC)
         @RegisterLanguage("Mining area: %1$s × %2$s × %3$s")
-        private static final String TOOL_BEHAVIOR_AOE_MINING = "item.gtceu.tool.behavior.aoe_mining";
+        private static final String TOOL_BEHAVIOR_AOE_MINING = "tool_behavior.gtceu.aoe_mining";
 
         @RegisterLanguage(POINT + "Rotate blocks")
-        private static final String TOOL_BEHAVIOR_BLOCK_ROTATION = "item.gtceu.tool.behavior.block_rotation";
+        private static final String TOOL_BEHAVIOR_BLOCK_ROTATION = "tool_behavior.gtceu.block_rotation";
 
         @RegisterLanguage(POINT + "Harvest mature crops")
-        private static final String TOOL_BEHAVIOR_CROP_HARVESTING = "item.gtceu.tool.behavior.crop_harvesting";
+        private static final String TOOL_BEHAVIOR_CROP_HARVESTING = "tool_behavior.gtceu.crop_harvesting";
 
         @Accent(ROSE)
         @RegisterLanguage("Bonus damage against: %s")
-        private static final String TOOL_BEHAVIOR_DAMAGE_BOOST = "item.gtceu.tool.behavior.damage_boost";
+        private static final String TOOL_BEHAVIOR_DAMAGE_BOOST = "tool_behavior.gtceu.damage_boost";
 
         @RegisterLanguage(POINT + "Extinguish campfires")
-        private static final String TOOL_BEHAVIOR_DOWSE_CAMPFIRE = "item.gtceu.tool.behavior.dowse_campfire";
+        private static final String TOOL_BEHAVIOR_DOWSE_CAMPFIRE = "tool_behavior.gtceu.dowse_campfire";
 
         @RegisterLanguage(POINT + "Flatten grass blocks into paths")
-        private static final String TOOL_BEHAVIOR_GRASS_PATH = "item.gtceu.tool.behavior.grass_path";
+        private static final String TOOL_BEHAVIOR_GRASS_PATH = "tool_behavior.gtceu.grass_path";
 
         @RegisterLanguage(POINT + "Till soil into farmland")
-        private static final String TOOL_BEHAVIOR_GROUND_TILLING = "item.gtceu.tool.behavior.ground_tilling";
+        private static final String TOOL_BEHAVIOR_GROUND_TILLING = "tool_behavior.gtceu.ground_tilling";
 
         @RegisterLanguage(POINT + "Drain stored fluids")
-        private static final String TOOL_BEHAVIOR_PLUNGER = "item.gtceu.tool.behavior.plunger";
+        private static final String TOOL_BEHAVIOR_PLUNGER = "tool_behavior.gtceu.plunger";
 
         @RegisterLanguage(POINT + "Rotate rails")
-        private static final String TOOL_BEHAVIOR_RAIL_ROTATION = "item.gtceu.tool.behavior.rail_rotation";
+        private static final String TOOL_BEHAVIOR_RAIL_ROTATION = "tool_behavior.gtceu.rail_rotation";
 
         @RegisterLanguage(POINT + "Collect mined blocks and mob drops directly into your inventory")
-        private static final String TOOL_BEHAVIOR_RELOCATE_MINING = "item.gtceu.tool.behavior.relocate_mining";
+        private static final String TOOL_BEHAVIOR_RELOCATE_MINING = "tool_behavior.gtceu.relocate_mining";
 
         @RegisterLanguage(POINT + "Remove wax from copper blocks")
-        private static final String TOOL_BEHAVIOR_REMOVE_WAX = "item.gtceu.tool.behavior.remove_wax";
+        private static final String TOOL_BEHAVIOR_REMOVE_WAX = "tool_behavior.gtceu.remove_wax";
 
         @RegisterLanguage(POINT + "Scrape oxidation off copper blocks")
-        private static final String TOOL_BEHAVIOR_SCRAPE = "item.gtceu.tool.behavior.scrape";
+        private static final String TOOL_BEHAVIOR_SCRAPE = "tool_behavior.gtceu.scrape";
 
         @RegisterLanguage(POINT + "Shear blocks and mobs")
-        private static final String TOOL_BEHAVIOR_SHEARS = "item.gtceu.tool.behavior.shears";
+        private static final String TOOL_BEHAVIOR_SHEARS = "tool_behavior.gtceu.shears";
 
         @RegisterLanguage(POINT + "Temporarily disable shields")
-        private static final String TOOL_BEHAVIOR_SHIELD_DISABLE = "item.gtceu.tool.behavior.shield_disable";
+        private static final String TOOL_BEHAVIOR_SHIELD_DISABLE = "tool_behavior.gtceu.shield_disable";
 
         @RegisterLanguage(POINT + "Collect ice blocks intact")
-        private static final String TOOL_BEHAVIOR_SILK_ICE = "item.gtceu.tool.behavior.silk_ice";
+        private static final String TOOL_BEHAVIOR_SILK_ICE = "tool_behavior.gtceu.silk_ice";
 
         @RegisterLanguage(POINT + "Strip bark from logs")
-        private static final String TOOL_BEHAVIOR_STRIP_LOG = "item.gtceu.tool.behavior.strip_log";
+        private static final String TOOL_BEHAVIOR_STRIP_LOG = "tool_behavior.gtceu.strip_log";
 
         @RegisterLanguage(POINT + "Right-click to place a torch")
-        private static final String TOOL_BEHAVIOR_TORCH_PLACE = "item.gtceu.tool.behavior.torch_place";
+        private static final String TOOL_BEHAVIOR_TORCH_PLACE = "tool_behavior.gtceu.torch_place";
 
         @RegisterLanguage(POINT + "Fell connected logs together")
-        private static final String TOOL_BEHAVIOR_TREE_FELLING = "item.gtceu.tool.behavior.tree_felling";
+        private static final String TOOL_BEHAVIOR_TREE_FELLING = "tool_behavior.gtceu.tree_felling";
     }
 
     @DataGenScanned
@@ -1669,27 +1425,23 @@ public final class GTMRewriteTooltips {
 
         @Accent(MINT)
         @RegisterLanguage("Durability: %1$s / %2$s")
-        private static final String METAITEM_TOOL_DURABILITY = "metaitem.tool.tooltip.durability";
+        private static final String TOOL_DURABILITY = "item.gtceu.turbine_rotor.tooltip.durability";
 
         @Accent(SAND)
         @RegisterLanguage("Material: %s")
-        private static final String METAITEM_TOOL_PRIMARY_MATERIAL = "metaitem.tool.tooltip.primary_material";
+        private static final String TOOL_PRIMARY_MATERIAL = "item.gtceu.turbine_rotor.tooltip.primary_material";
 
         @Accent(TEAL)
-        @RegisterLanguage("Turbine efficiency: %d%%")
-        private static final String METAITEM_TOOL_ROTOR_EFFICIENCY = "metaitem.tool.tooltip.rotor.efficiency";
+        @RegisterLanguage("Turbine efficiency: %s%%")
+        private static final String TOOL_ROTOR_EFFICIENCY = "item.gtceu.turbine_rotor.tooltip.efficiency";
 
         @Accent(SKY)
-        @RegisterLanguage("Turbine power: %d%%")
-        private static final String METAITEM_TOOL_ROTOR_POWER = "metaitem.tool.tooltip.rotor.power";
+        @RegisterLanguage("Turbine power: %s%%")
+        private static final String TOOL_ROTOR_POWER = "item.gtceu.turbine_rotor.tooltip.power";
     }
 
     @DataGenScanned
     private static final class ResearchMedia {
-
-        @RegisterLanguage(POINT + "Store research data from a §bresearch station")
-        private static final String DATA_ORB = "item.gtceu.data_orb.tooltip",
-            DATA_MODULE = "item.gtceu.data_module.tooltip";
 
         @RegisterLanguage(POINT + "Record scanner data or copy settings between machines")
         private static final String DATA_STICK = "item.gtceu.data_stick.tooltip";
@@ -1698,8 +1450,11 @@ public final class GTMRewriteTooltips {
     @DataGenScanned
     private static final class Materials {
 
-        @RegisterLanguage(POINT + "Seal a crate to move it with its contents §8· §cCannot repair machines")
-        private static final String BASIC_TAPE = "item.gtceu.basic_tape.tooltip";
+        @RegisterLanguage(POINT + "Cannot be used for §cmachine maintenance")
+        private static final String BASIC_TAPE_0 = "item.gtceu.basic_tape.tooltip.0";
+
+        @RegisterLanguage(POINT + "Seal crates to move them without dropping their contents")
+        private static final String BASIC_TAPE_1 = "item.gtceu.basic_tape.tooltip.1";
 
         @RegisterLanguage(POINT + "Emits long-wave §dultraviolet light")
         private static final String BLACKLIGHT = "item.gtceu.blacklight.tooltip";
@@ -1709,15 +1464,6 @@ public final class GTMRewriteTooltips {
 
         @RegisterLanguage(POINT + "Use heat-resistant bricks to build a §fprimitive blast furnace")
         private static final String FIREBRICK = "item.gtceu.firebrick.tooltip";
-
-        @RegisterLanguage(POINT + "Apply §fconstruction foam §7to blocks and frames")
-        private static final String FOAM_SPRAYER_0 = "item.gtceu.foam_sprayer.tooltip.0";
-
-        @RegisterLanguage(POINT + "Right-click a frame to coat connected frames")
-        private static final String FOAM_SPRAYER_1 = "item.gtceu.foam_sprayer.tooltip.1";
-
-        @RegisterLanguage(POINT + "Dye the foam to change its color")
-        private static final String FOAM_SPRAYER_2 = "item.gtceu.foam_sprayer.tooltip.2";
 
         @RegisterLanguage(POINT + "Used in explosive crafting recipes")
         private static final String GELLED_TOLUENE = "item.gtceu.gelled_toluene.tooltip";
@@ -1732,11 +1478,11 @@ public final class GTMRewriteTooltips {
         private static final String TURBINE_ROTOR = "item.gtceu.turbine_rotor.tooltip";
 
         @RegisterLanguage(POINT + "Harvest charcoal from the cooled charcoal pile")
-        private static final String TILE_GTCEU_BRITTLE_CHARCOAL_0 = "tile.gtceu.brittle_charcoal.tooltip.0";
+        private static final String TILE_GTCEU_BRITTLE_CHARCOAL_0 = "block.gtceu.brittle_charcoal.tooltip.0";
 
         @Accent(PEACH)
         @RegisterLanguage("Charcoal per block: 1–3")
-        private static final String TILE_GTCEU_BRITTLE_CHARCOAL_1 = "tile.gtceu.brittle_charcoal.tooltip.1";
+        private static final String TILE_GTCEU_BRITTLE_CHARCOAL_1 = "block.gtceu.brittle_charcoal.tooltip.1";
     }
 
     @DataGenScanned
@@ -1751,9 +1497,6 @@ public final class GTMRewriteTooltips {
         @RegisterLanguage(POINT + "Cast §fanvils §7in a fluid solidifier")
         private static final String ANVIL_CASTING_MOLD = "item.gtceu.anvil_casting_mold.tooltip";
 
-        @RegisterLanguage(POINT + "Form §faxe heads §7in an extruder")
-        private static final String AXE_EXTRUDER_MOLD = "item.gtceu.axe_extruder_mold.tooltip";
-
         @RegisterLanguage(POINT + "Cast §fballs §7in a fluid solidifier")
         private static final String BALL_CASTING_MOLD = "item.gtceu.ball_casting_mold.tooltip";
 
@@ -1763,20 +1506,11 @@ public final class GTMRewriteTooltips {
         @RegisterLanguage(POINT + "Form §fblocks §7in an extruder")
         private static final String BLOCK_EXTRUDER_MOLD = "item.gtceu.block_extruder_mold.tooltip";
 
-        @RegisterLanguage(POINT + "Form §fbolts §7in an extruder")
-        private static final String BOLT_EXTRUDER_MOLD = "item.gtceu.bolt_extruder_mold.tooltip";
-
         @RegisterLanguage(POINT + "Cast §fbottles §7in a fluid solidifier")
         private static final String BOTTLE_CASTING_MOLD = "item.gtceu.bottle_casting_mold.tooltip";
 
         @RegisterLanguage(POINT + "Form §fbottles §7in an extruder")
         private static final String BOTTLE_EXTRUDER_MOLD = "item.gtceu.bottle_extruder_mold.tooltip";
-
-        @RegisterLanguage(POINT + "Cast §fitem casings §7in a fluid solidifier")
-        private static final String CASING_CASTING_MOLD = "item.gtceu.casing_casting_mold.tooltip";
-
-        @RegisterLanguage(POINT + "Form §fitem casings §7in an extruder")
-        private static final String CASING_EXTRUDER_MOLD = "item.gtceu.casing_extruder_mold.tooltip";
 
         @RegisterLanguage(POINT + "Form §fcells §7in an extruder")
         private static final String CELL_EXTRUDER_MOLD = "item.gtceu.cell_extruder_mold.tooltip";
@@ -1784,23 +1518,11 @@ public final class GTMRewriteTooltips {
         @RegisterLanguage(POINT + "Cast §fcylinders §7in a fluid solidifier")
         private static final String CYLINDER_CASTING_MOLD = "item.gtceu.cylinder_casting_mold.tooltip";
 
-        @RegisterLanguage(POINT + "Form §ffile heads §7in an extruder")
-        private static final String FILE_EXTRUDER_MOLD = "item.gtceu.file_extruder_mold.tooltip";
-
         @RegisterLanguage(POINT + "Form §fnon-metal foils §7in an extruder")
         private static final String FOIL_EXTRUDER_MOLD = "item.gtceu.foil_extruder_mold.tooltip";
 
         @RegisterLanguage(POINT + "Cast §fgears §7in a fluid solidifier")
         private static final String GEAR_CASTING_MOLD = "item.gtceu.gear_casting_mold.tooltip";
-
-        @RegisterLanguage(POINT + "Form §fgears §7in an extruder")
-        private static final String GEAR_EXTRUDER_MOLD = "item.gtceu.gear_extruder_mold.tooltip";
-
-        @RegisterLanguage(POINT + "Form §fhammer heads §7in an extruder")
-        private static final String HAMMER_EXTRUDER_MOLD = "item.gtceu.hammer_extruder_mold.tooltip";
-
-        @RegisterLanguage(POINT + "Form §fhoe heads §7in an extruder")
-        private static final String HOE_EXTRUDER_MOLD = "item.gtceu.hoe_extruder_mold.tooltip";
 
         @RegisterLanguage(POINT + "Cast §fhuge pipes §7in a fluid solidifier")
         private static final String HUGE_PIPE_CASTING_MOLD = "item.gtceu.huge_pipe_casting_mold.tooltip";
@@ -1817,9 +1539,6 @@ public final class GTMRewriteTooltips {
         @RegisterLanguage(POINT + "Form §flarge pipes §7in an extruder")
         private static final String LARGE_PIPE_EXTRUDER_MOLD = "item.gtceu.large_pipe_extruder_mold.tooltip";
 
-        @RegisterLanguage(POINT + "Form §flong rods §7in an extruder")
-        private static final String LONG_ROD_EXTRUDER_MOLD = "item.gtceu.long_rod_extruder_mold.tooltip";
-
         @RegisterLanguage(POINT + "Cast §fnormal pipes §7in a fluid solidifier")
         private static final String NORMAL_PIPE_CASTING_MOLD = "item.gtceu.normal_pipe_casting_mold.tooltip";
 
@@ -1828,9 +1547,6 @@ public final class GTMRewriteTooltips {
 
         @RegisterLanguage(POINT + "Cast §fnuggets §7in a fluid solidifier")
         private static final String NUGGET_CASTING_MOLD = "item.gtceu.nugget_casting_mold.tooltip";
-
-        @RegisterLanguage(POINT + "Form §fpickaxe heads §7in an extruder")
-        private static final String PICKAXE_EXTRUDER_MOLD = "item.gtceu.pickaxe_extruder_mold.tooltip";
 
         @RegisterLanguage(POINT + "Cast §fplates §7in a fluid solidifier")
         private static final String PLATE_CASTING_MOLD = "item.gtceu.plate_casting_mold.tooltip";
@@ -1841,35 +1557,17 @@ public final class GTMRewriteTooltips {
         @RegisterLanguage(POINT + "Form §frings §7in an extruder")
         private static final String RING_EXTRUDER_MOLD = "item.gtceu.ring_extruder_mold.tooltip";
 
-        @RegisterLanguage(POINT + "Form §frods §7in an extruder")
-        private static final String ROD_EXTRUDER_MOLD = "item.gtceu.rod_extruder_mold.tooltip";
-
         @RegisterLanguage(POINT + "Cast §frotors §7in a fluid solidifier")
         private static final String ROTOR_CASTING_MOLD = "item.gtceu.rotor_casting_mold.tooltip";
 
-        @RegisterLanguage(POINT + "Form §frotors §7in an extruder")
-        private static final String ROTOR_EXTRUDER_MOLD = "item.gtceu.rotor_extruder_mold.tooltip";
-
-        @RegisterLanguage(POINT + "Form §fsaw blades §7in an extruder")
-        private static final String SAW_EXTRUDER_MOLD = "item.gtceu.saw_extruder_mold.tooltip";
-
-        @RegisterLanguage(POINT + "Form §fshovel heads §7in an extruder")
-        private static final String SHOVEL_EXTRUDER_MOLD = "item.gtceu.shovel_extruder_mold.tooltip";
-
         @RegisterLanguage(POINT + "Cast §fsmall gears §7in a fluid solidifier")
         private static final String SMALL_GEAR_CASTING_MOLD = "item.gtceu.small_gear_casting_mold.tooltip";
-
-        @RegisterLanguage(POINT + "Form §fsmall gears §7in an extruder")
-        private static final String SMALL_GEAR_EXTRUDER_MOLD = "item.gtceu.small_gear_extruder_mold.tooltip";
 
         @RegisterLanguage(POINT + "Cast §fsmall pipes §7in a fluid solidifier")
         private static final String SMALL_PIPE_CASTING_MOLD = "item.gtceu.small_pipe_casting_mold.tooltip";
 
         @RegisterLanguage(POINT + "Form §fsmall pipes §7in an extruder")
         private static final String SMALL_PIPE_EXTRUDER_MOLD = "item.gtceu.small_pipe_extruder_mold.tooltip";
-
-        @RegisterLanguage(POINT + "Form §fsword blades §7in an extruder")
-        private static final String SWORD_EXTRUDER_MOLD = "item.gtceu.sword_extruder_mold.tooltip";
 
         @RegisterLanguage(POINT + "Cast §ftiny pipes §7in a fluid solidifier")
         private static final String TINY_PIPE_CASTING_MOLD = "item.gtceu.tiny_pipe_casting_mold.tooltip";
@@ -1886,116 +1584,116 @@ public final class GTMRewriteTooltips {
 
         @Accent(MINT)
         @RegisterLanguage("Magnetic field: On")
-        private static final String BEHAVIOR_ITEM_MAGNET_ENABLED = "behavior.item_magnet.enabled";
+        private static final String BEHAVIOR_ITEM_MAGNET_ENABLED = "item.gtceu.behavior.item_magnet.enabled";
 
         @Accent(TEAL)
         @RegisterLanguage("Display mode: %s")
-        private static final String BEHAVIOR_PORTABLE_SCANNER_MODE_CAPTION = "behavior.portable_scanner.mode.caption";
+        private static final String BEHAVIOR_PORTABLE_SCANNER_MODE_CAPTION = "item.gtceu.behavior.portable_scanner.mode.caption";
 
         @Accent(TEAL)
         @RegisterLanguage("Scan modes")
-        private static final String BEHAVIOR_PROSPECTOR_MODES = "behavior.prospector.tooltip.modes";
+        private static final String BEHAVIOR_PROSPECTOR_MODES = "item.prospector.tooltip.modes";
 
         @Accent(TEAL)
         @RegisterLanguage("Scan radius: %s chunks")
-        private static final String BEHAVIOR_PROSPECTOR_RADIUS = "behavior.prospector.tooltip.radius";
+        private static final String BEHAVIOR_PROSPECTOR_RADIUS = "item.prospector.tooltip.radius";
 
         @RegisterLanguage(POINT + "§eRight-click §7to switch modes")
-        private static final String BEHAVIOR_TOGGLE_ENERGY_CONSUMER = "behavior.toggle_energy_consumer.tooltip";
+        private static final String BEHAVIOR_TOGGLE_ENERGY_CONSUMER = "item.gtceu.behavior.toggle_energy.tooltip";
 
         @RegisterLanguage(POINT + "§eShift + right-click §7to switch modes")
-        private static final String METAITEM_BEHAVIOR_MODE_SWITCH = "metaitem.behavior.mode_switch.tooltip";
+        private static final String BEHAVIOR_MODE_SWITCH = "item.behavior.mode_switch.tooltip";
     }
 
     @DataGenScanned
     private static final class Supplies {
 
         @RegisterLanguage(POINT + "Fuel with §fbutane §7or §fpropane")
-        private static final String BEHAVIOUR_LIGHTER_FLUID = "behaviour.lighter.fluid.tooltip";
+        private static final String BEHAVIOR_LIGHTER_FLUID = "item.gtceu.behavior.lighter.fluid.tooltip";
 
         @RegisterLanguage(POINT + "Right-click to ignite a block")
-        private static final String BEHAVIOUR_LIGHTER_DESCRIPTION = "behaviour.lighter.tooltip.description";
+        private static final String BEHAVIOR_LIGHTER_DESCRIPTION = "item.gtceu.behavior.lighter.tooltip.description";
 
         @RegisterLanguage(POINT + "§eShift + right-click §7to open or close")
-        private static final String BEHAVIOUR_LIGHTER_USAGE = "behaviour.lighter.tooltip.usage";
+        private static final String BEHAVIOR_LIGHTER_USAGE = "item.gtceu.behavior.lighter.tooltip.usage";
 
         @Accent(MINT)
-        @RegisterLanguage("Uses left: %d")
-        private static final String BEHAVIOUR_LIGHTER_USES = "behaviour.lighter.uses",
-            BEHAVIOUR_PAINTSPRAY_USES = "behaviour.paintspray.uses";
+        @RegisterLanguage("Uses left: %s")
+        private static final String BEHAVIOR_LIGHTER_USES = "item.gtceu.behavior.lighter.uses",
+            BEHAVIOR_PAINTSPRAY_USES = "item.gtceu.behavior.spray_paint.uses";
 
         @RegisterLanguage(POINT + "Remove paint from a block")
-        private static final String BEHAVIOUR_PAINTSPRAY_SOLVENT = "behaviour.paintspray.solvent.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_SOLVENT = "item.gtceu.behavior.spray_paint.solvent.tooltip";
 
         @RegisterLanguage(POINT + "Right-click a water cauldron to wash the crushed ore")
-        private static final String METAITEM_CRUSHED_PURIFY = "metaitem.crushed.tooltip.purify";
+        private static final String CRUSHED_PURIFY = "tooltip.gtceu.purify_crushed_ore";
 
         @RegisterLanguage(POINT + "Right-click a water cauldron to purify the dust")
-        private static final String METAITEM_DUST_PURIFY = "metaitem.dust.tooltip.purify";
+        private static final String DUST_PURIFY = "tooltip.gtceu.purify_impure_dust";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Black")
-        private static final String BEHAVIOUR_PAINTSPRAY_BLACK = "behaviour.paintspray.black.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_BLACK = "item.gtceu.behavior.spray_paint.black.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Blue")
-        private static final String BEHAVIOUR_PAINTSPRAY_BLUE = "behaviour.paintspray.blue.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_BLUE = "item.gtceu.behavior.spray_paint.blue.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Brown")
-        private static final String BEHAVIOUR_PAINTSPRAY_BROWN = "behaviour.paintspray.brown.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_BROWN = "item.gtceu.behavior.spray_paint.brown.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Cyan")
-        private static final String BEHAVIOUR_PAINTSPRAY_CYAN = "behaviour.paintspray.cyan.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_CYAN = "item.gtceu.behavior.spray_paint.cyan.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Gray")
-        private static final String BEHAVIOUR_PAINTSPRAY_GRAY = "behaviour.paintspray.gray.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_GRAY = "item.gtceu.behavior.spray_paint.gray.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Green")
-        private static final String BEHAVIOUR_PAINTSPRAY_GREEN = "behaviour.paintspray.green.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_GREEN = "item.gtceu.behavior.spray_paint.green.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Light Blue")
-        private static final String BEHAVIOUR_PAINTSPRAY_LIGHT_BLUE = "behaviour.paintspray.light_blue.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_LIGHT_BLUE = "item.gtceu.behavior.spray_paint.light_blue.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Light Gray")
-        private static final String BEHAVIOUR_PAINTSPRAY_LIGHT_GRAY = "behaviour.paintspray.light_gray.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_LIGHT_GRAY = "item.gtceu.behavior.spray_paint.light_gray.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Lime")
-        private static final String BEHAVIOUR_PAINTSPRAY_LIME = "behaviour.paintspray.lime.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_LIME = "item.gtceu.behavior.spray_paint.lime.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Magenta")
-        private static final String BEHAVIOUR_PAINTSPRAY_MAGENTA = "behaviour.paintspray.magenta.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_MAGENTA = "item.gtceu.behavior.spray_paint.magenta.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Orange")
-        private static final String BEHAVIOUR_PAINTSPRAY_ORANGE = "behaviour.paintspray.orange.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_ORANGE = "item.gtceu.behavior.spray_paint.orange.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Pink")
-        private static final String BEHAVIOUR_PAINTSPRAY_PINK = "behaviour.paintspray.pink.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_PINK = "item.gtceu.behavior.spray_paint.pink.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Purple")
-        private static final String BEHAVIOUR_PAINTSPRAY_PURPLE = "behaviour.paintspray.purple.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_PURPLE = "item.gtceu.behavior.spray_paint.purple.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Red")
-        private static final String BEHAVIOUR_PAINTSPRAY_RED = "behaviour.paintspray.red.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_RED = "item.gtceu.behavior.spray_paint.red.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: White")
-        private static final String BEHAVIOUR_PAINTSPRAY_WHITE = "behaviour.paintspray.white.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_WHITE = "item.gtceu.behavior.spray_paint.white.tooltip";
 
         @Accent(TEAL)
         @RegisterLanguage("Paint color: Yellow")
-        private static final String BEHAVIOUR_PAINTSPRAY_YELLOW = "behaviour.paintspray.yellow.tooltip";
+        private static final String BEHAVIOR_PAINTSPRAY_YELLOW = "item.gtceu.behavior.spray_paint.yellow.tooltip";
     }
 
     @DataGenScanned
@@ -2004,54 +1702,54 @@ public final class GTMRewriteTooltips {
         @RegisterLanguage(
             POINT + "§eShift + right-click §7a machine or pipe to copy settings, or another block to clear"
         )
-        private static final String BEHAVIOUR_MEMORY_CARD_COPY = "behaviour.memory_card.tooltip.copy";
+        private static final String BEHAVIOR_MEMORY_CARD_COPY = "item.gtceu.behavior.memory_card.tooltip.copy";
 
         @Accent(PEACH)
         @RegisterLanguage("Items required to apply settings")
-        private static final String BEHAVIOUR_MEMORY_CARD_ITEMS_TO_PASTE = "behaviour.memory_card.tooltip.items_to_paste";
+        private static final String BEHAVIOR_MEMORY_CARD_ITEMS_TO_PASTE = "item.gtceu.behavior.memory_card.tooltip.items_to_paste";
 
         @RegisterLanguage(POINT + "§eRight-click §7to apply the stored settings")
-        private static final String BEHAVIOUR_MEMORY_CARD_PASTE = "behaviour.memory_card.tooltip.paste";
+        private static final String BEHAVIOR_MEMORY_CARD_PASTE = "item.gtceu.behavior.memory_card.tooltip.paste";
 
         @RegisterLanguage(POINT + "Hold §eShift §7to inspect stored settings")
-        private static final String BEHAVIOUR_MEMORY_CARD_VIEW_STORED = "behaviour.memory_card.tooltip.view_stored";
+        private static final String BEHAVIOR_MEMORY_CARD_VIEW_STORED = "item.gtceu.behavior.memory_card.tooltip.view_stored";
 
         @Accent(TEAL)
         @RegisterLanguage("Copied from: %s")
-        private static final String BEHAVIOUR_MEMORY_CARD_COPY_TARGET = "behaviour.memory_card.copy_target";
+        private static final String BEHAVIOR_MEMORY_CARD_COPY_TARGET = "item.gtceu.behavior.memory_card.copy_target";
 
         @RegisterLanguage("§aInput enabled")
-        private static final String BEHAVIOUR_SETTING_ALLOW_INPUT = "behaviour.setting.tooltip.allow_input";
+        private static final String BEHAVIOR_SETTING_ALLOW_INPUT = "item.gtceu.behavior.memory_card.setting.tooltip.allow_input";
 
         @RegisterLanguage("§aAuto-output")
-        private static final String BEHAVIOUR_SETTING_AUTO_OUTPUT = "behaviour.setting.tooltip.auto_output";
+        private static final String BEHAVIOR_SETTING_AUTO_OUTPUT = "item.gtceu.behavior.memory_card.setting.tooltip.auto_output";
 
         @RegisterLanguage("§aAuto-output and input")
-        private static final String BEHAVIOUR_SETTING_AUTO_OUTPUT_ALLOW_INPUT = "behaviour.setting.tooltip.auto_output_allow_input";
+        private static final String BEHAVIOR_SETTING_AUTO_OUTPUT_ALLOW_INPUT = "item.gtceu.behavior.memory_card.setting.tooltip.auto_output_allow_input";
 
         @Accent(TEAL)
         @RegisterLanguage("Circuit number: ")
-        private static final String BEHAVIOUR_SETTING_CIRCUIT_CONFIG = "behaviour.setting.tooltip.circuit_config";
+        private static final String BEHAVIOR_SETTING_CIRCUIT_CONFIG = "item.gtceu.behavior.memory_card.setting.tooltip.circuit_config";
 
         @Accent(SKY)
         @RegisterLanguage("Fluid output: %1$s (%2$s)")
-        private static final String BEHAVIOUR_SETTING_FLUID_IO = "behaviour.setting.tooltip.fluid_io";
+        private static final String BEHAVIOR_SETTING_FLUID_IO = "item.gtceu.behavior.memory_card.setting.tooltip.fluid_io";
 
         @Accent(PEACH)
         @RegisterLanguage("Item output: %1$s (%2$s)")
-        private static final String BEHAVIOUR_SETTING_ITEM_IO = "behaviour.setting.tooltip.item_io";
+        private static final String BEHAVIOR_SETTING_ITEM_IO = "item.gtceu.behavior.memory_card.setting.tooltip.item_io";
 
         @Accent(TEAL)
         @RegisterLanguage("Muffling: %s")
-        private static final String BEHAVIOUR_SETTING_MUFFLED = "behaviour.setting.tooltip.muffled";
+        private static final String BEHAVIOR_SETTING_MUFFLED = "item.gtceu.behavior.memory_card.setting.tooltip.muffled";
 
         @Accent(ROSE)
         @RegisterLanguage("Blocked pipe faces: %s")
-        private static final String BEHAVIOUR_SETTING_PIPE_BLOCKED_CONNECTIONS = "behaviour.setting.tooltip.pipe_blocked_connections";
+        private static final String BEHAVIOR_SETTING_PIPE_BLOCKED_CONNECTIONS = "item.gtceu.behavior.memory_card.setting.tooltip.pipe_blocked_connections";
 
         @Accent(MINT)
         @RegisterLanguage("Connected pipe faces: %s")
-        private static final String BEHAVIOUR_SETTING_PIPE_CONNECTIONS = "behaviour.setting.tooltip.pipe_connections";
+        private static final String BEHAVIOR_SETTING_PIPE_CONNECTIONS = "item.gtceu.behavior.memory_card.setting.tooltip.pipe_connections";
     }
 
     @DataGenScanned
@@ -2064,10 +1762,10 @@ public final class GTMRewriteTooltips {
         private static final String BLOCK_EXPLOSIVE_LIGHTING_TOOLTIP = "block.gtceu.explosive.lighting_tooltip";
 
         @RegisterLanguage(POINT + "Larger blast area than TNT, with all broken blocks dropped as items")
-        private static final String BLOCK_ITNT_DROPS_TOOLTIP = "block.gtceu.itnt.drops_tooltip";
+        private static final String BLOCK_ITNT_DROPS_TOOLTIP = "block.gtceu.industrial_tnt.tooltip";
 
         @RegisterLanguage(POINT + "Slightly larger blast area than TNT, with all broken blocks dropped as items")
-        private static final String BLOCK_POWDERBARREL_DROPS_TOOLTIP = "block.gtceu.powderbarrel.drops_tooltip";
+        private static final String BLOCK_POWDERBARREL_DROPS_TOOLTIP = "block.gtceu.powderbarrel.tooltip";
 
         @Accent(ROSE)
         @RegisterLanguage("Redstone control: Inverted")
@@ -2082,102 +1780,98 @@ public final class GTMRewriteTooltips {
         private static final String BLOCK_LAMP_NO_LIGHT = "block.gtceu.lamp.tooltip.no_light";
 
         @RegisterLanguage(POINT + "Fill unused capacitor positions in a power substation")
-        private static final String BLOCK_SUBSTATION_CAPACITOR_EMPTY = "block.gtceu.substation_capacitor.tooltip_empty";
+        private static final String BLOCK_SUBSTATION_CAPACITOR_EMPTY = "block.gtceu.substation_capacitor.tooltip.empty";
 
         @Accent(ROSE)
-        @RegisterLanguage("Storage capacity: %d EU")
-        private static final String BLOCK_SUBSTATION_CAPACITOR_FILLED = "block.gtceu.substation_capacitor.tooltip_filled";
+        @RegisterLanguage("Storage capacity: %s")
+        private static final String BLOCK_SUBSTATION_CAPACITOR_FILLED = "block.gtceu.substation_capacitor.tooltip.filled";
     }
 
     @DataGenScanned
     private static final class HeatingCoils {
 
         @RegisterLanguage(POINT + "Hold §eShift §7to see coil bonuses by machine")
-        private static final String BLOCK_WIRE_COIL_EXTENDED_INFO = "block.gtceu.wire_coil.tooltip_extended_info";
+        private static final String BLOCK_WIRE_COIL_EXTENDED_INFO = "block.gtceu.wire_coil.tooltip.extended_info";
 
         @Accent(ROSE)
-        @RegisterLanguage("Base temperature: %d K")
-        private static final String BLOCK_WIRE_COIL_HEAT = "block.gtceu.wire_coil.tooltip_heat";
+        @RegisterLanguage("Base temperature: %s")
+        private static final String BLOCK_WIRE_COIL_HEAT = "block.gtceu.wire_coil.tooltip.heat";
 
         @Accent(PEACH)
         @RegisterLanguage("Multi smelter")
-        private static final String BLOCK_WIRE_COIL_SMELTER = "block.gtceu.wire_coil.tooltip_smelter";
+        private static final String BLOCK_WIRE_COIL_SMELTER = "block.gtceu.wire_coil.tooltip.smelter";
 
         @RegisterLanguage(DETAIL + "Max parallel: §f%s")
-        private static final String BLOCK_WIRE_COIL_PARALLEL_SMELTER = "block.gtceu.wire_coil.tooltip_parallel_smelter";
+        private static final String BLOCK_WIRE_COIL_PARALLEL_SMELTER = "block.gtceu.wire_coil.tooltip.parallel_smelter";
 
-        @RegisterLanguage(DETAIL + "Reference power: §f%s EU/t")
-        private static final String BLOCK_WIRE_COIL_ENERGY_SMELTER = "block.gtceu.wire_coil.tooltip_energy_smelter";
+        @RegisterLanguage(DETAIL + "Reference power: §f%s")
+        private static final String BLOCK_WIRE_COIL_ENERGY_SMELTER = "block.gtceu.wire_coil.tooltip.energy_smelter";
 
         @Accent(SAND)
         @RegisterLanguage("Pyrolyse oven")
-        private static final String BLOCK_WIRE_COIL_PYRO = "block.gtceu.wire_coil.tooltip_pyro";
+        private static final String BLOCK_WIRE_COIL_PYRO = "block.gtceu.wire_coil.tooltip.pyro";
 
         @RegisterLanguage(DETAIL + "Processing speed: §f%s%%")
-        private static final String BLOCK_WIRE_COIL_SPEED_PYRO = "block.gtceu.wire_coil.tooltip_speed_pyro";
+        private static final String BLOCK_WIRE_COIL_SPEED_PYRO = "block.gtceu.wire_coil.tooltip.speed_pyro";
 
         @Accent(TEAL)
         @RegisterLanguage("Cracking unit")
-        private static final String BLOCK_WIRE_COIL_CRACKING = "block.gtceu.wire_coil.tooltip_cracking";
+        private static final String BLOCK_WIRE_COIL_CRACKING = "block.gtceu.wire_coil.tooltip.cracking";
 
         @RegisterLanguage(DETAIL + "Power draw: §f%s%% §7of base power")
-        private static final String BLOCK_WIRE_COIL_ENERGY_CRACKING = "block.gtceu.wire_coil.tooltip_energy_cracking";
+        private static final String BLOCK_WIRE_COIL_ENERGY_CRACKING = "block.gtceu.wire_coil.tooltip.energy_cracking";
     }
 
     @DataGenScanned
     private static final class CablesAndPipes {
 
         @Accent(SAND)
-        @RegisterLanguage("Max current: %d A")
-        private static final String CABLE_AMPERAGE = "gtceu.cable.amperage";
+        @RegisterLanguage("Max current: %s A")
+        private static final String CABLE_AMPERAGE = "tooltip.gtceu.cable.amperage";
 
         @Accent(ROSE)
-        @RegisterLanguage("Loss per block: %d EU per amp")
-        private static final String CABLE_LOSS_PER_BLOCK = "gtceu.cable.loss_per_block";
+        @RegisterLanguage("Loss per block: %s EU per amp")
+        private static final String CABLE_LOSS_PER_BLOCK = "tooltip.gtceu.cable.loss_per_block";
 
         @Accent(MAUVE)
         @RegisterLanguage("Superconductor: %s")
-        private static final String CABLE_SUPERCONDUCTOR = "gtceu.cable.superconductor";
+        private static final String CABLE_SUPERCONDUCTOR = "tooltip.gtceu.cable.superconductor";
 
         @Accent(MINT)
         @RegisterLanguage("Max voltage: %1$s EU/t (%2$s)")
-        private static final String CABLE_VOLTAGE = "gtceu.cable.voltage";
+        private static final String CABLE_VOLTAGE = "tooltip.gtceu.cable.voltage";
 
         @Accent(TEAL)
         @RegisterLanguage("Air transfer rate: %s")
-        private static final String DUCT_PIPE_TRANSFER_RATE = "gtceu.duct_pipe.transfer_rate";
+        private static final String DUCT_PIPE_TRANSFER_RATE = "tooltip.gtceu.duct_pipe.transfer_rate";
 
         @Accent(SKY)
-        @RegisterLanguage("Routing priority: %d")
-        private static final String ITEM_PIPE_PRIORITY = "gtceu.item_pipe.priority";
+        @RegisterLanguage("Routing priority: %s")
+        private static final String ITEM_PIPE_PRIORITY = "tooltip.gtceu.item_pipe.priority";
 
         @RegisterLanguage(POINT + "Can carry §6acidic fluids")
-        private static final String FLUID_PIPE_ACID_PROOF = "gtceu.fluid_pipe.acid_proof";
-
-        @Accent(SKY)
-        @RegisterLanguage("Pipe capacity: %d mB")
-        private static final String FLUID_PIPE_CAPACITY = "gtceu.fluid_pipe.capacity";
+        private static final String FLUID_PIPE_ACID_PROOF = "tooltip.gtceu.fluid_pipe.acid_proof";
 
         @Accent(SAND)
-        @RegisterLanguage("Independent channels: %d")
-        private static final String FLUID_PIPE_CHANNELS = "gtceu.fluid_pipe.channels";
+        @RegisterLanguage("Independent channels: %s")
+        private static final String FLUID_PIPE_CHANNELS = "tooltip.gtceu.fluid_pipe.channels";
 
         @RegisterLanguage(POINT + "Can carry §bcryogenic fluids")
-        private static final String FLUID_PIPE_CRYO_PROOF = "gtceu.fluid_pipe.cryo_proof";
+        private static final String FLUID_PIPE_CRYO_PROOF = "tooltip.gtceu.fluid_pipe.cryo_proof";
 
         @RegisterLanguage(POINT + "Can carry §agases §7without leaks")
-        private static final String FLUID_PIPE_GAS_PROOF = "gtceu.fluid_pipe.gas_proof";
+        private static final String FLUID_PIPE_GAS_PROOF = "tooltip.gtceu.fluid_pipe.gas_proof";
 
         @Accent(ROSE)
         @RegisterLanguage("Max temperature: %s")
-        private static final String FLUID_PIPE_MAX_TEMPERATURE = "gtceu.fluid_pipe.max_temperature";
+        private static final String FLUID_PIPE_MAX_TEMPERATURE = "tooltip.gtceu.fluid_pipe.max_temperature";
 
         @Accent(ROSE)
         @RegisterLanguage("May leak gases")
-        private static final String FLUID_PIPE_NOT_GAS_PROOF = "gtceu.fluid_pipe.not_gas_proof";
+        private static final String FLUID_PIPE_NOT_GAS_PROOF = "tooltip.gtceu.fluid_pipe.not_gas_proof";
 
         @RegisterLanguage(POINT + "Can carry §dplasma")
-        private static final String FLUID_PIPE_PLASMA_PROOF = "gtceu.fluid_pipe.plasma_proof";
+        private static final String FLUID_PIPE_PLASMA_PROOF = "tooltip.gtceu.fluid_pipe.plasma_proof";
 
         @RegisterLanguage(POINT + "Transmit power §awithout loss§7 along a straight line")
         private static final String BLOCK_NORMAL_LASER_PIPE = "block.gtceu.normal_laser_pipe.tooltip";
@@ -2189,97 +1883,54 @@ public final class GTMRewriteTooltips {
     @DataGenScanned
     private static final class ToolActions {
 
-        @RegisterLanguage(POINT + "Hold §eShift §7to see which tools to use")
-        private static final String TOOL_ACTION_SHOW_TOOLTIPS = "gtceu.tool_action.show_tooltips";
-
         @RegisterLanguage(POINT + "Hold §eShift §7to see supported fluid types")
-        private static final String FLUID_PIPE_HOLD_SHIFT = "gtceu.tooltip.fluid_pipe_hold_shift";
+        private static final String FLUID_PIPE_HOLD_SHIFT = "common.gtceu.tooltip.hold_shift.fluid_pipe";
 
         @RegisterLanguage(POINT + "Hold §eCtrl §7for details")
-        private static final String HOLD_CTRL = "gtceu.tooltip.hold_ctrl";
+        private static final String HOLD_CTRL = "common.gtceu.tooltip.hold_ctrl";
 
         @RegisterLanguage(POINT + "Hold §eShift §7for details")
-        private static final String HOLD_SHIFT = "gtceu.tooltip.hold_shift";
+        private static final String HOLD_SHIFT = "common.gtceu.tooltip.hold_shift";
 
         @RegisterLanguage(POINT + "Hold §eShift §7for fluid limits and tool controls")
-        private static final String TOOL_FLUID_HOLD_SHIFT = "gtceu.tooltip.tool_fluid_hold_shift";
-
-        @RegisterLanguage(POINT + "Use a §fcrowbar §7to remove covers")
-        private static final String TOOL_ACTION_CROWBAR = "gtceu.tool_action.crowbar";
-
-        @RegisterLanguage(POINT + "Use a §fhard hammer §7to mute the machine")
-        private static final String TOOL_ACTION_HAMMER = "gtceu.tool_action.hammer";
-
-        @RegisterLanguage(POINT + "Use a §fscrewdriver §7to configure covers")
-        private static final String TOOL_ACTION_SCREWDRIVER_ACCESS_COVERS = "gtceu.tool_action.screwdriver.access_covers";
-
-        @RegisterLanguage(POINT + "Use a §fscrewdriver §7to toggle automatic stack merging")
-        private static final String TOOL_ACTION_SCREWDRIVER_AUTO_COLLAPSE = "gtceu.tool_action.screwdriver.auto_collapse";
-
-        @RegisterLanguage(POINT + "Use a §fscrewdriver §7to toggle auto-output")
-        private static final String TOOL_ACTION_SCREWDRIVER_AUTO_OUTPUT = "gtceu.tool_action.screwdriver.auto_output";
-
-        @RegisterLanguage(POINT + "Use a §fscrewdriver §7to allow input on the output face or configure covers")
-        private static final String TOOL_ACTION_SCREWDRIVER_AUTO_OUTPUT_COVERS = "gtceu.tool_action.screwdriver.auto_output_covers";
-
-        @RegisterLanguage(POINT + "Use a §fscrewdriver §7to switch modes")
-        private static final String TOOL_ACTION_SCREWDRIVER_TOGGLE_MODE = "gtceu.tool_action.screwdriver.toggle_mode";
-
-        @RegisterLanguage(POINT + "Use a §fscrewdriver §7to switch modes or configure covers")
-        private static final String TOOL_ACTION_SCREWDRIVER_TOGGLE_MODE_COVERS = "gtceu.tool_action.screwdriver.toggle_mode_covers";
-
-        @RegisterLanguage(POINT + "Use a §fsoft mallet §7to start or stop the machine")
-        private static final String TOOL_ACTION_SOFT_MALLET_RESET = "gtceu.tool_action.soft_mallet.reset";
-
-        @RegisterLanguage(POINT + "Use a §fsoft mallet §7to switch modes")
-        private static final String TOOL_ACTION_SOFT_MALLET_TOGGLE_MODE = "gtceu.tool_action.soft_mallet.toggle_mode";
-
-        @RegisterLanguage(POINT + "Use §fduct tape §7to fix maintenance problems")
-        private static final String TOOL_ACTION_TAPE = "gtceu.tool_action.tape";
+        private static final String TOOL_FLUID_HOLD_SHIFT = "common.gtceu.tooltip.hold_shift.tool_fluid";
 
         @RegisterLanguage(POINT + "Use §fwire cutters §7to connect or disconnect cables")
-        private static final String TOOL_ACTION_WIRE_CUTTER_CONNECT = "gtceu.tool_action.wire_cutter.connect";
+        private static final String TOOL_ACTION_WIRE_CUTTER_CONNECT = "item.gtceu.wrench.wire_cutter.set_connections";
 
         @RegisterLanguage(POINT + "Use a §fwrench §7to toggle connections, §esneak §7to block input")
-        private static final String TOOL_ACTION_WRENCH_CONNECT = "gtceu.tool_action.wrench.connect";
-
-        @RegisterLanguage(POINT + "Use a §fwrench §7to change the facing")
-        private static final String TOOL_ACTION_WRENCH_SET_FACING = "gtceu.tool_action.wrench.set_facing";
+        private static final String TOOL_ACTION_WRENCH_CONNECT = "item.gtceu.wrench.tooltip.set_connections";
     }
 
     @DataGenScanned
     private static final class Fluids {
 
         @RegisterLanguage(POINT + "Requires metal freezing")
-        private static final String FLUID_REQUIRES_METAL_FREEZING = "gtceu.fluid.requires_metal_freezing";
+        private static final String FLUID_REQUIRES_METAL_FREEZING = "material.gtceu.fluid_requires_metal_freezing";
 
         @Accent(MINT)
         @RegisterLanguage("State: Gas")
-        private static final String FLUID_STATE_GAS = "gtceu.fluid.state_gas";
+        private static final String FLUID_STATE_GAS = "material.gtceu.fluid_state.gas";
 
         @Accent(MINT)
         @RegisterLanguage("State: Liquid")
-        private static final String FLUID_STATE_LIQUID = "gtceu.fluid.state_liquid";
+        private static final String FLUID_STATE_LIQUID = "material.gtceu.fluid_state.liquid";
 
         @Accent(MINT)
         @RegisterLanguage("State: Plasma")
-        private static final String FLUID_STATE_PLASMA = "gtceu.fluid.state_plasma";
+        private static final String FLUID_STATE_PLASMA = "material.gtceu.fluid_state.plasma";
 
         @Accent(ROSE)
         @RegisterLanguage("Temperature: %s")
-        private static final String FLUID_TEMPERATURE = "gtceu.fluid.temperature";
+        private static final String FLUID_TEMPERATURE = "material.gtceu.fluid_property.temperature";
 
         @Accent(TEAL)
         @RegisterLanguage("Cryogenic fluid")
-        private static final String FLUID_TEMPERATURE_CRYOGENIC = "gtceu.fluid.temperature.cryogenic";
+        private static final String FLUID_TEMPERATURE_CRYOGENIC = "material.gtceu.fluid_property.cryogenic";
 
         @Accent(PEACH)
         @RegisterLanguage("Acidic fluid")
-        private static final String FLUID_TYPE_ACID = "gtceu.fluid.type_acid.tooltip";
-
-        @Accent(SKY)
-        @RegisterLanguage("Contents: %1$s / %2$s L · %3$s")
-        private static final String METAITEM_GENERIC_FLUID_CONTAINER = "metaitem.generic.fluid_container.tooltip";
+        private static final String FLUID_TYPE_ACID = "material.gtceu.fluid_property.acid";
 
         @Accent(SKY)
         @RegisterLanguage("Contents: %1$s / %2$s mB · %3$s")
@@ -2290,80 +1941,42 @@ public final class GTMRewriteTooltips {
     private static final class Bindings {
 
         @RegisterLanguage(POINT + "Requires")
-        private static final String CREATIVE_TOOLTIP_1 = "gtceu.creative_tooltip.1";
+        private static final String CREATIVE_TOOLTIP_1 = "gui.gtceu.machine.creative_tooltip.1";
 
         @RegisterLanguage(" Creative Mode")
-        private static final String CREATIVE_TOOLTIP_2 = "gtceu.creative_tooltip.2";
+        private static final String CREATIVE_TOOLTIP_2 = "gui.gtceu.machine.creative_tooltip.2";
 
         @RegisterLanguage("§7 to operate")
-        private static final String CREATIVE_TOOLTIP_3 = "gtceu.creative_tooltip.3";
+        private static final String CREATIVE_TOOLTIP_3 = "gui.gtceu.machine.creative_tooltip.3";
 
         @RegisterLanguage(POINT + "Transfer §6items §7wirelessly over a shared §dEnder frequency")
-        private static final String ENDER_ITEM_LINK_COVER = "gtceu.ender_item_link_cover.tooltip",
-            ITEM_ENDER_ITEM_LINK_COVER = "item.gtceu.ender_item_link_cover.tooltip";
+        private static final String ENDER_ITEM_LINK_COVER = "item.gtceu.ender_item_link_cover.tooltip";
 
         @RegisterLanguage(POINT + "Transmit §credstone signals §7over a shared §dEnder frequency")
-        private static final String ENDER_REDSTONE_LINK_COVER = "gtceu.ender_redstone_link_cover.tooltip",
-            ITEM_ENDER_REDSTONE_LINK_COVER = "item.gtceu.ender_redstone_link_cover.tooltip";
+        private static final String ITEM_ENDER_REDSTONE_LINK_COVER = "item.gtceu.ender_redstone_link_cover.tooltip";
 
         @RegisterLanguage(POINT + "Stores a computer monitor cover configuration")
-        private static final String COMPUTER_MONITOR_CONFIG = "gtceu.tooltip.computer_monitor_config";
+        private static final String COMPUTER_MONITOR_CONFIG = "tooltip.gtceu.computer_monitor_config";
 
         @Accent(TEAL)
         @RegisterLanguage("Stored data: %s")
-        private static final String COMPUTER_MONITOR_DATA = "gtceu.tooltip.computer_monitor_data";
+        private static final String COMPUTER_MONITOR_DATA = "tooltip.gtceu.computer_monitor_data";
 
         @Accent(TEAL)
-        @RegisterLanguage("Created at overworld tick: %d")
-        private static final String CREATION_TICK = "gtceu.tooltip.creation_tick";
+        @RegisterLanguage("Created at overworld tick: %s")
+        private static final String CREATION_TICK = "tooltip.gtceu.spoilage.creation_tick";
 
         @Accent(SAND)
         @RegisterLanguage("Bound player: %s")
-        private static final String PLAYER_BIND = "gtceu.tooltip.player_bind";
+        private static final String PLAYER_BIND = "tooltip.gtceu.player_bind";
 
         @Accent(TEAL)
         @RegisterLanguage("Pattern buffer: %1$s, %2$s, %3$s")
-        private static final String PROXY_BIND = "gtceu.tooltip.proxy_bind";
+        private static final String PROXY_BIND = "gui.gtceu.machine.pattern_buffer.proxy_bind";
 
         @Accent(TEAL)
         @RegisterLanguage("Transmitter: %1$s, %2$s, %3$s · %4$s · %5$s")
-        private static final String WIRELESS_TRANSMITTER_BIND = "gtceu.tooltip.wireless_transmitter_bind";
-
-        @RegisterLanguage(
-            POINT +
-                "Write directly on the clipboard, §eright-click §7a wall to place it and §eShift + right-click §7to remove it"
-        )
-        private static final String METAITEM_CLIPBOARD = "metaitem.clipboard.tooltip";
-
-        @RegisterLanguage(POINT + "Connect the covered machine to a §fcentral monitor §7through power cables")
-        private static final String METAITEM_COVER_DIGITAL = "metaitem.cover.digital.tooltip";
-
-        @RegisterLanguage(POINT + "Link the covered machine wirelessly to a §fcentral monitor")
-        private static final String METAITEM_COVER_DIGITAL_WIRELESS_0 = "metaitem.cover.digital.wireless.tooltip.0";
-
-        @RegisterLanguage(POINT + "§eRight-click §7the central monitor to bind")
-        private static final String METAITEM_COVER_DIGITAL_WIRELESS_1 = "metaitem.cover.digital.wireless.tooltip.1";
-
-        @RegisterLanguage(POINT + "§eShift + right-click §7to remove the link")
-        private static final String METAITEM_COVER_DIGITAL_WIRELESS_2 = "metaitem.cover.digital.wireless.tooltip.2";
-
-        @Accent(MINT)
-        @RegisterLanguage("Linked to: %s")
-        private static final String METAITEM_COVER_DIGITAL_WIRELESS_3 = "metaitem.cover.digital.wireless.tooltip.3";
-
-        @RegisterLanguage(POINT + "Set the screen to §fproxy mode")
-        private static final String METAITEM_PLUGIN_PROXY_S_1 = "metaitem.plugin.proxy.tooltips.1";
-
-        @RegisterLanguage(POINT + "Install on a screen to add functions")
-        private static final String METAITEM_PLUGIN_S_1 = "metaitem.plugin.tooltips.1";
-
-        @Accent(TEAL)
-        @RegisterLanguage("Creative mode")
-        private static final String METAITEM_TERMINAL_CREATIVE = "metaitem.terminal.tooltip.creative";
-
-        @Accent(MINT)
-        @RegisterLanguage("Hardware: %d")
-        private static final String METAITEM_TERMINAL_HARDWARE = "metaitem.terminal.tooltip.hardware";
+        private static final String WIRELESS_TRANSMITTER_BIND = "tooltip.gtceu.wireless_transmitter_bind";
     }
 
     @DataGenScanned
@@ -2371,22 +1984,22 @@ public final class GTMRewriteTooltips {
 
         @Accent(PEACH)
         @RegisterLanguage("Effects on consumption")
-        private static final String POTION_HEADER = "gtceu.tooltip.potion.header";
+        private static final String POTION_HEADER = "potion.gtceu.tooltip.header";
 
         @RegisterLanguage(DETAIL + "§f%s %s §7· §f%s §7ticks · §f%s%% §7chance")
-        private static final String POTION_EACH = "gtceu.tooltip.potion.each";
+        private static final String POTION_EACH = "potion.gtceu.tooltip.each";
 
         @Accent(SAND)
         @RegisterLanguage("Time until spoilage: %s")
-        private static final String SPOIL_TIME_REMAINING = "gtceu.tooltip.spoil_time_remaining";
+        private static final String SPOIL_TIME_REMAINING = "tooltip.gtceu.spoilage.spoil_time_remaining";
 
         @Accent(TEAL)
         @RegisterLanguage("Shelf life: %s")
-        private static final String SPOIL_TIME_TOTAL = "gtceu.tooltip.spoil_time_total";
+        private static final String SPOIL_TIME_TOTAL = "tooltip.gtceu.spoilage.spoil_time_total";
 
         @Accent(PEACH)
         @RegisterLanguage("Spoils into: %s")
-        private static final String SPOILS_INTO = "gtceu.tooltip.spoils_into";
+        private static final String SPOILS_INTO = "tooltip.gtceu.spoilage.spoils_into";
     }
 
     @DataGenScanned
@@ -2429,15 +2042,11 @@ public final class GTMRewriteTooltips {
 
         @Accent(ROSE)
         @RegisterLanguage("Hazardous material · Hold Shift for details")
-        private static final String GTCEU_MEDICAL_CONDITION_DESCRIPTION = "tooltip.gtceu.medical_condition.description";
-
-        @Accent(ROSE)
-        @RegisterLanguage("Hazard")
-        private static final String GTCEU_MEDICAL_CONDITION_DESCRIPTION_SHIFT = "tooltip.gtceu.medical_condition.description_shift";
+        private static final String GTCEU_MEDICAL_CONDITION_DESCRIPTION = "medical_condition.gtceu.tooltip.description";
 
         @Accent(PEACH)
         @RegisterLanguage("Exposure route")
-        private static final String GTCEU_HAZARD_TRIGGER = "tooltip.gtceu.hazard_trigger";
+        private static final String GTCEU_HAZARD_TRIGGER = "tooltip.gtceu.hazard_trigger.caused_by";
 
         @Accent(MINT)
         @RegisterLanguage("Protection against")
@@ -2445,16 +2054,16 @@ public final class GTMRewriteTooltips {
 
         @Accent(MINT)
         @RegisterLanguage("Antidote · Hold Shift for details")
-        private static final String GTCEU_ANTIDOTE_DESCRIPTION = "tooltip.gtceu.antidote.description";
+        private static final String GTCEU_ANTIDOTE_DESCRIPTION = "antidote.gtceu.description";
 
         @Accent(MINT)
         @RegisterLanguage("Treats")
-        private static final String GTCEU_ANTIDOTE_DESCRIPTION_SHIFT = "tooltip.gtceu.antidote.description_shift";
+        private static final String GTCEU_ANTIDOTE_DESCRIPTION_SHIFT = "antidote.gtceu.description_shift";
 
         @RegisterLanguage(POINT + "Reduce the buildup of these conditions by §a%s%%")
-        private static final String GTCEU_ANTIDOTE_DESCRIPTION_EFFECT_REMOVED = "tooltip.gtceu.antidote.description.effect_removed";
+        private static final String GTCEU_ANTIDOTE_DESCRIPTION_EFFECT_REMOVED = "antidote.gtceu.description.effect_removed";
 
         @RegisterLanguage(POINT + "Clear all buildup of these conditions")
-        private static final String GTCEU_ANTIDOTE_DESCRIPTION_EFFECT_REMOVED_ALL = "tooltip.gtceu.antidote.description.effect_removed.all";
+        private static final String GTCEU_ANTIDOTE_DESCRIPTION_EFFECT_REMOVED_ALL = "antidote.gtceu.description.effect_removed.all";
     }
 }

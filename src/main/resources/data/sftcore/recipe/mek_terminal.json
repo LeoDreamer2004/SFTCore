@@ -1,0 +1,7 @@
+{
+  "type": "mekanism:metallurgic_infusing",
+  "item_input": { "item": "minecraft:book", "count": 1 },
+  "chemical_input": { "tag": "mekanism:redstone", "amount": 20 },
+  "per_tick_usage": false,
+  "output": { "id": "sftcore:mek_terminal", "count": 1 }
+}

@@ -9,7 +9,7 @@ import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
 import org.leodreamer.sftcore.util.NumberFormatting;
 import org.leodreamer.sftcore.util.TeamUtils;
 
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -38,57 +38,57 @@ import static org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorUI.label;
 public record WirelessMonitorText(Statistics scope, Format format, Status status, Sorting sorting) {
 
     @RegisterLanguage("Owner: %s")
-    private static final String OWNER = "sftcore.machine.wireless_monitor.tooltip.0";
+    private static final String OWNER = "machine.sftcore.wireless_monitor.tooltip.0";
 
     @RegisterLanguage("Total Energy: %1$s EU (%2$s A %3$s§r)")
-    public static final String ENERGY_TOTAL = "sftcore.machine.wireless_energy_monitor.tooltip.1";
+    public static final String ENERGY_TOTAL = "machine.sftcore.wireless_energy_monitor.tooltip.1";
 
     @RegisterLanguage("Single Transfer Limit: %1$s EU/t (%2$s A %3$s§r)")
-    public static final String ENERGY_LIMIT = "sftcore.machine.wireless_energy_monitor.tooltip.2";
+    public static final String ENERGY_LIMIT = "machine.sftcore.wireless_energy_monitor.tooltip.2";
 
     @RegisterLanguage("Last minute: §a%1$s EU/t (%2$s A %3$s§r)")
-    public static final String ENERGY_LAST_MINUTE = "sftcore.machine.wireless_energy_monitor.tooltip.last_minute";
+    public static final String ENERGY_LAST_MINUTE = "machine.sftcore.wireless_energy_monitor.tooltip.last_minute";
 
     @RegisterLanguage("Last hour: §a%1$s EU/t (%2$s A %3$s§r)")
-    public static final String ENERGY_LAST_HOUR = "sftcore.machine.wireless_energy_monitor.tooltip.last_hour";
+    public static final String ENERGY_LAST_HOUR = "machine.sftcore.wireless_energy_monitor.tooltip.last_hour";
 
     @RegisterLanguage("Last day: §a%1$s EU/t (%2$s A %3$s§r)")
-    public static final String ENERGY_LAST_DAY = "sftcore.machine.wireless_energy_monitor.tooltip.last_day";
+    public static final String ENERGY_LAST_DAY = "machine.sftcore.wireless_energy_monitor.tooltip.last_day";
 
     @RegisterLanguage("Now: §a%1$s EU/t (%2$sA %3$s§r)")
-    public static final String ENERGY_NOW = "sftcore.machine.wireless_energy_monitor.tooltip.now";
+    public static final String ENERGY_NOW = "machine.sftcore.wireless_energy_monitor.tooltip.now";
 
     @RegisterLanguage("You will never be satisfied with this for the rest of your life")
-    public static final String ENERGY_TIME_TO_FILL = "sftcore.machine.wireless_energy_monitor.tooltip.time_to_fill";
+    public static final String ENERGY_TIME_TO_FILL = "machine.sftcore.wireless_energy_monitor.tooltip.time_to_fill";
 
     @RegisterLanguage("Average Net Power: %s")
-    public static final String NET_POWER = "sftcore.machine.wireless_monitor.tooltip.net_power";
+    public static final String NET_POWER = "machine.sftcore.wireless_monitor.tooltip.net_power";
 
     @RegisterLanguage("Average throughput: %s")
-    public static final String CWU_THROUGHPUT = "sftcore.machine.wireless_monitor.tooltip.cwu_throughput";
+    public static final String CWU_THROUGHPUT = "machine.sftcore.wireless_monitor.tooltip.cwu_throughput";
 
     @RegisterLanguage("Available: %s CWU/t")
-    public static final String CWU_TOTAL = "sftcore.machine.wireless_cwu_monitor.tooltip.1";
+    public static final String CWU_TOTAL = "machine.sftcore.wireless_cwu_monitor.tooltip.1";
 
     @RegisterLanguage("Last minute: %s CWU/t")
-    public static final String CWU_LAST_MINUTE = "sftcore.machine.wireless_cwu_monitor.tooltip.last_minute";
+    public static final String CWU_LAST_MINUTE = "machine.sftcore.wireless_cwu_monitor.tooltip.last_minute";
 
     @RegisterLanguage("Last hour: %s CWU/t")
-    public static final String CWU_LAST_HOUR = "sftcore.machine.wireless_cwu_monitor.tooltip.last_hour";
+    public static final String CWU_LAST_HOUR = "machine.sftcore.wireless_cwu_monitor.tooltip.last_hour";
 
     @RegisterLanguage("Last day: %s CWU/t")
-    public static final String CWU_LAST_DAY = "sftcore.machine.wireless_cwu_monitor.tooltip.last_day";
+    public static final String CWU_LAST_DAY = "machine.sftcore.wireless_cwu_monitor.tooltip.last_day";
 
     @RegisterLanguage("Now: %s CWU/t")
-    public static final String CWU_NOW = "sftcore.machine.wireless_cwu_monitor.tooltip.now";
+    public static final String CWU_NOW = "machine.sftcore.wireless_cwu_monitor.tooltip.now";
 
     @RegisterLanguage(
         "Electricity Statistics: %1$s     Display Format: %2$s    Power status: %3$s\nSorting rules: %4$s"
     )
-    public static final String STATISTICS_ENERGY = "sftcore.machine.wireless_monitor.tooltip.statistics.energy";
+    public static final String STATISTICS_ENERGY = "machine.sftcore.wireless_monitor.tooltip.statistics.energy";
 
     @RegisterLanguage("CWU Statistics: %1$s     Display Format: %2$s    CWU status: %3$s")
-    public static final String STATISTICS_CWU = "sftcore.machine.wireless_monitor.tooltip.statistics.cwu";
+    public static final String STATISTICS_CWU = "machine.sftcore.wireless_monitor.tooltip.statistics.cwu";
 
     @RegisterLanguage("Net power: %1$s EU/t (%2$s A %3$s§r)")
     public static final String HUD_1 = "item.sftcore.wireless_energy_terminal.hud.1";
@@ -207,7 +207,7 @@ public record WirelessMonitorText(Statistics scope, Format format, Status status
     }
 
     private static MutableComponent position(GlobalPos pos) {
-        return Component.translatable("recipe.condition.dimension.tooltip", pos.dimension().location().toString())
+        return Component.translatable("recipe_condition.gtceu.dimension", pos.dimension().location().toString())
             .append(" [").append(pos.pos().toShortString()).append("]");
     }
 
@@ -215,16 +215,16 @@ public record WirelessMonitorText(Statistics scope, Format format, Status status
         var net = network.getStats().getSecond().net();
         var duration = switch (net.signum()) {
             case 1 -> Component.translatable(
-                "gtceu.multiblock.power_substation.time_to_fill",
+                "gui.gtceu.machine.power_substation.time_to_fill",
                 Component.translatable(ENERGY_TIME_TO_FILL)
             );
             case -1 -> Component.translatable(
-                "gtceu.multiblock.power_substation.time_to_drain",
+                "gui.gtceu.machine.power_substation.time_to_drain",
                 getTimeToFillDrainText(network.getStorage().divide(net.negate()))
             );
             default -> Component.translatable(
-                "gtceu.multiblock.power_substation.time_to_drain",
-                Component.translatable("gtceu.multiblock.power_substation.time_forever")
+                "gui.gtceu.machine.power_substation.time_to_drain",
+                Component.translatable("gui.gtceu.machine.power_substation.time_forever")
             );
         };
         text.append("\n").append(duration.withStyle(ChatFormatting.GRAY));
@@ -242,22 +242,22 @@ public record WirelessMonitorText(Statistics scope, Format format, Status status
         long fillTime;
         if (duration.getSeconds() <= 180) {
             fillTime = duration.getSeconds();
-            key = "gtceu.multiblock.power_substation.time_seconds";
+            key = "common.gtceu.seconds";
         } else if (duration.toMinutes() <= 180) {
             fillTime = duration.toMinutes();
-            key = "gtceu.multiblock.power_substation.time_minutes";
+            key = "gui.minutes";
         } else if (duration.toHours() <= 72) {
             fillTime = duration.toHours();
-            key = "gtceu.multiblock.power_substation.time_hours";
+            key = "gui.hours";
         } else if (duration.toDays() <= 730) {
             // 2 years
             fillTime = duration.toDays();
-            key = "gtceu.multiblock.power_substation.time_days";
+            key = "gui.days";
         } else if (duration.toDays() / 365 < 1_000_000) {
             fillTime = duration.toDays() / 365;
-            key = "gtceu.multiblock.power_substation.time_years";
+            key = "common.gtceu.years";
         } else {
-            return Component.translatable("gtceu.multiblock.power_substation.time_forever");
+            return Component.translatable("gui.gtceu.machine.power_substation.time_forever");
         }
         return Component.translatable(key, FormattingUtil.formatNumbers(fillTime));
     }

@@ -62,6 +62,7 @@ public class SFTPonderScenes {
             .map(SFTPonderGroup::getComponents)
             .flatMap(Arrays::stream)
             .map(RLUtils::getItemRL)
+            .distinct()
             .toList();
 
         helper.forComponents(components)

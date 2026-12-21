@@ -10,9 +10,9 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.widgets.PopupPanel;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -40,7 +40,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class HugeDualHatchPartMachine extends HugeBusPartMachine {
 
     @RegisterLanguage("Fluid slots: %1$s/%2$s")
-    public static final String HUGE_DUAL_HATCH_TOOLTIP_2 = "sftcore.machine.huge_dual_hatch.tooltip.2";
+    public static final String HUGE_DUAL_HATCH_TOOLTIP_2 = "machine.sftcore.huge_dual_hatch.tooltip.2";
 
     @RegisterLanguage("Catalyst Fluids")
     public static final String SHARE_TANK_TITLE = "gui.sftcore.share_tank.title";
