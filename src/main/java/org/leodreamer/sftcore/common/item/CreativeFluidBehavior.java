@@ -13,7 +13,7 @@ import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -128,7 +128,7 @@ public class CreativeFluidBehavior implements IItemComponent, IComponentCapabili
             Flow.column().margin(7).widthRel(1).heightRel(1)
                 .child(
                     Flow.row().height(22)
-                        .child(Text.lang("gtceu.creative.tank.fluid").asWidget().width(84).verticalCenter())
+                        .child(Text.lang("gui.gtceu.machine.creative_tank.fluid").asWidget().width(84).verticalCenter())
                         .child(new FluidSlot().syncHandler("creative_fluid").background(GTGuiTextures.FLUID_SLOT))
                 )
                 .child(
@@ -153,7 +153,8 @@ public class CreativeFluidBehavior implements IItemComponent, IComponentCapabili
                 )
                 .child(
                     Flow.row().height(20).marginTop(4)
-                        .child(Text.lang("gtceu.creative.tank.mbpc").asWidget().width(68).verticalCenter()).child(
+                        .child(Text.lang("gui.gtceu.machine.creative_tank.mbpc").asWidget().width(68).verticalCenter())
+                        .child(
                             new TextFieldWidget().height(18).expanded()
                                 .value(new StringValue.Dynamic(capacity::getStringValue, capacity::setStringValue))
                                 .setNumbers(1, Integer.MAX_VALUE).setTextAlignment(Alignment.Center)

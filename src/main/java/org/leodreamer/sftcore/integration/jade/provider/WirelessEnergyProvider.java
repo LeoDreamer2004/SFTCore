@@ -49,22 +49,22 @@ public class WirelessEnergyProvider implements IBlockComponentProvider, IServerD
     private static final String TOOLTIP_ENERGY = "config.jade.plugin_sftcore.wireless_energy_hatch_provider.tooltip.1";
 
     @RegisterLanguage("The Wireless Energy Receiver unbind!")
-    private static final String COVER_BIND_1 = "sftcore.machine.wireless_energy_cover.tooltip.1";
+    private static final String COVER_BIND_1 = "machine.sftcore.wireless_energy_cover.tooltip.1";
 
     @RegisterLanguage("The Wireless Energy Receiver bind to: %s")
-    private static final String COVER_BIND_2 = "sftcore.machine.wireless_energy_cover.tooltip.2";
+    private static final String COVER_BIND_2 = "machine.sftcore.wireless_energy_cover.tooltip.2";
 
     @RegisterLanguage("The Wireless Energy Receiver bind to unknown user: %s")
-    private static final String COVER_BIND_3 = "sftcore.machine.wireless_energy_cover.tooltip.3";
+    private static final String COVER_BIND_3 = "machine.sftcore.wireless_energy_cover.tooltip.3";
 
     @RegisterLanguage("No owner")
-    private static final String HATCH_1 = "sftcore.machine.wireless_energy_hatch.tooltip.1";
+    private static final String HATCH_1 = "machine.sftcore.wireless_energy_hatch.tooltip.1";
 
     @RegisterLanguage("Bind to: %s")
-    private static final String HATCH_2 = "sftcore.machine.wireless_energy_hatch.tooltip.2";
+    private static final String HATCH_2 = "machine.sftcore.wireless_energy_hatch.tooltip.2";
 
     @RegisterLanguage("Bind to unknown user: %s")
-    private static final String HATCH_3 = "sftcore.machine.wireless_energy_hatch.tooltip.3";
+    private static final String HATCH_3 = "machine.sftcore.wireless_energy_hatch.tooltip.3";
 
     private WirelessEnergyProvider() {}
 

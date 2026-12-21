@@ -43,7 +43,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class MEChemicalInputHatchPartMachine extends MEChemicalHatchPartMachine implements IDataStickInteractable {
 
     @RegisterLanguage("ME Chemical Hatch Settings")
-    private static final String DATA_STICK_NAME = "sftcore.machine.me.chemical_import.data_stick.name";
+    private static final String DATA_STICK_NAME = "machine.sftcore.me.chemical_import.data_stick.name";
 
     @Getter
     protected ExportOnlyAEChemicalList chemicalHandler;
@@ -172,7 +172,7 @@ public class MEChemicalInputHatchPartMachine extends MEChemicalHatchPartMachine 
             tag.put("MEChemicalInputHatch", writeConfigToTag(player.registryAccess()));
             dataStick.set(GTDataComponents.DATA_COPY_TAG, CustomData.of(tag));
             dataStick.set(DataComponents.ITEM_NAME, Component.translatable(DATA_STICK_NAME));
-            player.sendSystemMessage(Component.translatable("gtceu.machine.me.import_copy_settings"));
+            player.sendSystemMessage(Component.translatable("machine.gtceu.me.import_copy_settings"));
         }
 
         return InteractionResult.SUCCESS;
@@ -189,7 +189,7 @@ public class MEChemicalInputHatchPartMachine extends MEChemicalHatchPartMachine 
         if (!isRemote()) {
             readConfigFromTag(player.registryAccess(), tag.copyTag().getCompound("MEChemicalInputHatch"));
             updateTankSubscription();
-            player.sendSystemMessage(Component.translatable("gtceu.machine.me.import_paste_settings"));
+            player.sendSystemMessage(Component.translatable("machine.gtceu.me.import_paste_settings"));
         }
 
         return InteractionResult.sidedSuccess(isRemote());

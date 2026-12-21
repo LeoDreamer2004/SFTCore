@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.api.gui.chemical;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
@@ -36,16 +36,16 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class ChemicalTankWidget extends Widget<ChemicalTankWidget> implements Interactable {
 
     @RegisterLanguage("Chemical")
-    public static final String CHEMICAL = "sftcore.gui.chemical";
+    public static final String CHEMICAL = "gui.sftcore.chemical";
 
     @RegisterLanguage("Empty")
-    public static final String CHEMICAL_EMPTY = "sftcore.gui.chemical.empty";
+    public static final String CHEMICAL_EMPTY = "gui.sftcore.chemical.empty";
 
     @RegisterLanguage("Stored: %1$s / %2$s mB")
-    public static final String CHEMICAL_STORED = "sftcore.gui.chemical.stored";
+    public static final String CHEMICAL_STORED = "gui.sftcore.chemical.stored";
 
     @RegisterLanguage("Chemical Amount")
-    public static final String CHEMICAL_AMOUNT = "sftcore.gui.chemical.amount";
+    public static final String CHEMICAL_AMOUNT = "gui.sftcore.chemical.amount";
 
     private ChemicalSlotSyncHandler syncHandler;
     @Getter

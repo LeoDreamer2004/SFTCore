@@ -1,10 +1,8 @@
 package org.leodreamer.sftcore.common.data.machine;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
 import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
 import org.leodreamer.sftcore.api.pattern.MultiblockFileReader;
-import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.data.machine.ui.SFTMachineDisplays;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
@@ -15,7 +13,6 @@ import org.leodreamer.sftcore.common.machine.multiblock.MechanicalBoxMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalMinerMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
@@ -43,8 +40,9 @@ import static com.gregtechceu.gtceu.api.multiblock.Predicates.*;
 import static com.gregtechceu.gtceu.common.data.GCYMBlocks.*;
 import static com.gregtechceu.gtceu.common.data.GTBlocks.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.*;
-import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
+import static org.leodreamer.sftcore.api.registry.SFTMultiblockMachineBuilder.*;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.MULTI_FUNCTIONAL_CASING;
+import static org.leodreamer.sftcore.common.data.SFTMachines.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers.*;
 
 @ParametersAreNonnullByDefault
@@ -55,22 +53,16 @@ public final class SFTMultiMachines {
 
     public static final MachineEntry<MultiblockMachineDefinition> MECHANICAL_MINER = REGISTRATE
         .multiblock("mechanical_miner", MechanicalMinerMachine::new)
-        .langValue("Mechanical Miner")
+        .lang("Mechanical Miner")
         .rotationState(RotationState.ALL)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                tips -> tips
-                    .minimumSpeed(MechanicalMinerMachine.REQUIRED_RPM)
-                    .entry(
-                        TooltipEntry.PEACH, "Required stress: %s SU",
-                        KineticRecipeHelper.format(MechanicalMinerMachine.REQUIRED_STRESS)
-                    )
-                    .entry(
-                        TooltipEntry.MINT, "Mines %1$s blocks of a random ore every %2$s s",
-                        MechanicalMinerMachine.ORES_PER_CYCLE, MechanicalMinerMachine.CYCLE_SECONDS
-                    )
-                    .idleStress()
-            )
+        .tooltips(
+            tips -> tips
+                .minimumSpeed(MechanicalMinerMachine.REQUIRED_RPM)
+                .requiredStress(MechanicalMinerMachine.REQUIRED_STRESS)
+                .entry(
+                    TooltipEntry.MINT, "Mines %1$s blocks of a random ore every %2$s s",
+                    MechanicalMinerMachine.ORES_PER_CYCLE, MechanicalMinerMachine.CYCLE_SECONDS
+                )
         )
         .recipeType(SFTRecipeTypes.MECHANICAL_MINER_RECIPES)
         .alwaysTryModifyRecipe(true)
@@ -89,21 +81,15 @@ public final class SFTMultiMachines {
                 .where('D', blocks(EAESingletons.FISHBIG))
                 .build()
         )
-        .workableCasingModel(
-            SFTCore.id("block/casings/solid/create_brass_casing"),
-            SFTCore.id("block/machines/miner")
-        )
+        .workableCasingModel(SFTCore.id("block/casings/solid/create_brass_casing"), MINER_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> FISHBIG_MAKER = REGISTRATE
         .multiblock("fishbig_maker", WorkableKineticMultiblockMachine::new)
         .rotationState(RotationState.ALL)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                tips -> tips
-                    .entry(TooltipEntry.TEAL, "Use 1 or 2 kinetic input boxes to supply the required speed and stress")
-                    .idleStress()
-            )
+        .tooltips(
+            tips -> tips
+                .entry(TooltipEntry.TEAL, "Use 1 or 2 kinetic input boxes to supply the required speed and stress")
         )
         .recipeType(SFTRecipeTypes.FISHBIG_MAKER_RECIPES)
         .appearanceBlock(GeneratorsBlocks.FISSION_REACTOR_CASING)
@@ -138,29 +124,21 @@ public final class SFTMultiMachines {
                 .where('T', blocks(GeneratorsBlocks.FUSION_REACTOR_PORT.get()))
                 .build()
         )
-        .workableCasingModel(
-            SFTCore.id("block/casings/solid/mek_fission_reactor_casing"),
-            GTCEu.id("block/multiblock/gcym/large_mixer")
-        )
+        .workableCasingModel(SFTCore.id("block/casings/solid/mek_fission_reactor_casing"), GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> MECHANICAL_BOX = REGISTRATE
         .multiblock("mechanical_box", MechanicalBoxMachine::new)
         .rotationState(RotationState.ALL)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                tips -> tips
-                    .tip("Runs several Create processing steps in a single operation")
-                    .entry(
-                        TooltipEntry.LILAC, "Insert a Create Encapsulation Pattern into the Mechanical Pattern Hatch"
-                    )
-                    .minimumSpeed(CECompiledRecipe.REQUIRED_RPM)
-                    .entry(
-                        TooltipEntry.PEACH, "Required stress: %s SU × sum of step multipliers",
-                        KineticRecipeHelper.format(CECompiledRecipe.STRESS_PER_STEP)
-                    )
-                    .stressParallel()
-            )
+        .tooltips(
+            tips -> tips
+                .tip("Runs several Create processing steps in a single operation")
+                .entry(
+                    TooltipEntry.LILAC, "Insert a Create Encapsulation Pattern into the Mechanical Pattern Hatch"
+                )
+                .minimumSpeed(CECompiledRecipe.REQUIRED_RPM)
+                .requiredStress(MechanicalBoxMachine.REQUIRED_STRESS)
+                .stressParallel()
         )
         .recipeType(SFTRecipeTypes.MECHANICAL_BOX_RECIPES)
         .alwaysTryModifyRecipe(true)
@@ -196,21 +174,16 @@ public final class SFTMultiMachines {
                 )
                 .build()
         )
-        .workableCasingModel(
-            SFTCore.id("block/casings/solid/create_brass_casing"),
-            GTCEu.id("block/multiblock/gcym/large_mixer")
-        )
+        .workableCasingModel(SFTCore.id("block/casings/solid/create_brass_casing"), GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> CRYSTAL_REACTOR = REGISTRATE
         .multiblock("crystal_reactor", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.NON_Y_AXIS)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .tip("Better than the Reaction Chamber")
-                    .parallelizable()
-            )
+        .tooltips(
+            tips -> tips
+                .tip("Better than the Reaction Chamber")
+                .parallelizable()
         )
         .appearanceBlock(CASING_STEEL_SOLID)
         .recipeType(SFTRecipeTypes.CRYSTAL_REACTION_RECIPES)
@@ -230,21 +203,16 @@ public final class SFTMultiMachines {
                 .where('O', abilities(PartAbility.MUFFLER))
                 .build()
         )
-        .workableCasingModel(
-            GTCEu.id("block/casings/solid/machine_casing_solid_steel"),
-            GTCEu.id("block/multiblock/gcym/large_mixer")
-        )
+        .workableCasingModel(GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_INSCRIBER = REGISTRATE
         .multiblock("large_inscriber", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.NON_Y_AXIS)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .tip("A large inscriber for advanced circuits")
-                    .parallelizable()
-            )
+        .tooltips(
+            tips -> tips
+                .tip("A large inscriber for advanced circuits")
+                .parallelizable()
         )
         .recipeType(SFTRecipeTypes.LARGE_INSCRIBER)
         .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT)
@@ -265,10 +233,7 @@ public final class SFTMultiMachines {
                 .where('O', abilities(PartAbility.MUFFLER))
                 .build()
         )
-        .workableCasingModel(
-            GTCEu.id("block/casings/solid/machine_casing_solid_steel"),
-            GTCEu.id("block/multiblock/gcym/large_mixer")
-        )
+        .workableCasingModel(GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_MEKANISM_NUCLEAR_REACTOR = REGISTRATE
@@ -277,13 +242,11 @@ public final class SFTMultiMachines {
         .generator(true)
         .recipeType(SFTRecipeTypes.MEKANISM_NUCLEAR_REACTION_RECIPES)
         .recipeModifiers(OC_PERFECT_SUBTICK, BATCH_MODE)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .tip("Extract energy from fuel thoroughly")
-                    .perfectOverlock()
-                    .allowLaser()
-            )
+        .tooltips(
+            tips -> tips
+                .tip("Extract energy from fuel thoroughly")
+                .perfectOverlock()
+                .allowLaser()
         )
         .appearanceBlock(GeneratorsBlocks.FUSION_REACTOR_FRAME)
         .pattern(
@@ -306,23 +269,18 @@ public final class SFTMultiMachines {
                 .where('D', blocks(CASING_INVAR_HEATPROOF.get()))
                 .build()
         )
-        .workableCasingModel(
-            SFTCore.id("block/casings/solid/mek_fusion_reactor_frame"),
-            GTCEu.id("block/multiblock/generator/large_plasma_turbine")
-        )
+        .workableCasingModel(SFTCore.id("block/casings/solid/mek_fusion_reactor_frame"), PLASMA_TURBINE_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> COMMON_MEKANISM_PROCESS_FACTORY = REGISTRATE
         .multiblock("common_mekanism_process_factory", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.ALL)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                tips -> tips
-                    .tip("Combines several Mekanism processes in one multiblock")
-                    .entry(TooltipEntry.LILAC, "Set the circuit number shown in JEI")
-                    .parallelizable()
-                    .halfPerfectOverlock()
-            )
+        .tooltips(
+            tips -> tips
+                .tip("Combines several Mekanism processes in one multiblock")
+                .entry(TooltipEntry.LILAC, "Set the circuit number shown in JEI")
+                .parallelizable()
+                .halfPerfectOverlock()
         )
         .recipeType(SFTRecipeTypes.MEKANISM_PROCESSING_RECIPES)
         .recipeModifiers(PARALLEL_HATCH, OC_HALF_PERFECT, BATCH_MODE)
@@ -344,28 +302,21 @@ public final class SFTMultiMachines {
                 .where('D', blocks(GeneratorsBlocks.ELECTROMAGNETIC_COIL.get()))
                 .build()
         )
-        .workableCasingModel(
-            SFTCore.id("block/casings/solid/mek_sps_casing"),
-            GTCEu.id("block/multiblock/fusion_reactor")
-        )
+        .workableCasingModel(SFTCore.id("block/casings/solid/mek_sps_casing"), FUSION_REACTOR_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> COMMON_FACTORY = REGISTRATE
         .multiblock("common_factory", CommonFactoryMachine::new)
         .rotationState(RotationState.ALL)
         .recipeTypes(CommonFactoryMachine.AVAILABLE_RECIPES)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .entry(
-                        TooltipEntry.LILAC, "The machine in the controller slot sets the recipe type and voltage tier"
-                    )
-                    .entry(TooltipEntry.SKY, "Use 1 or 2 energy hatches of the same tier as the machine")
-                    .entry(TooltipEntry.ROSE, "Parallel limit: 4 with Cupronickel, plus 4 per higher coil tier")
-                    .energyMultiplier(0.9)
-                    .timeMultiplier(0.8)
-                    .structureComeFrom("GregTech Leisure")
-            )
+        .tooltips(
+            tips -> tips
+                .entry(TooltipEntry.LILAC, "The machine in the controller slot sets the recipe type and voltage tier")
+                .entry(TooltipEntry.SKY, "Use 1 or 2 energy hatches of the same tier as the machine")
+                .entry(TooltipEntry.ROSE, "Parallel limit: 4 with Cupronickel, plus 4 per higher coil tier")
+                .energyMultiplier(0.9)
+                .timeMultiplier(0.8)
+                .structureComeFrom("GregTech Leisure")
         )
         .recipeModifiers(
             SFTRecipeModifiers::commonFactoryParallel,
@@ -387,21 +338,16 @@ public final class SFTMultiMachines {
                 )
                 .build()
         )
-        .workableCasingModel(
-            SFTCore.id("block/casings/solid/multi_functional_casing"),
-            GTCEu.id("block/multiblock/gcym/large_mixer")
-        )
+        .workableCasingModel(GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> DESULFURIZER = REGISTRATE
         .multiblock("desulfurizer", WorkableElectricMultiblockMachine::new)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .tip("Desulfurize oil efficiently")
-                    .parallelizable()
-                    .halfPerfectOverlock()
-            )
+        .tooltips(
+            tips -> tips
+                .tip("Desulfurize oil efficiently")
+                .parallelizable()
+                .halfPerfectOverlock()
         )
         .rotationState(RotationState.ALL)
         .recipeType(SFTRecipeTypes.DESULFURIZE_RECIPES)
@@ -425,16 +371,12 @@ public final class SFTMultiMachines {
                 .where('G', blocks(CASING_TITANIUM_PIPE.get()))
                 .build()
         )
-        .workableCasingModel(
-            GTCEu.id("block/casings/mechanic/machine_casing_turbine_stainless_steel"),
-            GTCEu.id("block/multiblock/large_chemical_reactor")
-        )
+        .workableCasingModel(CHEMICAL_REACTOR_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> HURRY_UP = REGISTRATE
         .multiblock("hurry_up", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.ALL)
-        .transform(SFTMachineBuilders.tooltips(tips -> tips.tip("Craft Time Bottles and other acceleration items")))
         .recipeType(SFTRecipeTypes.HURRY_UP_RECIPES)
         .recipeModifiers(OC_NON_PERFECT)
         .appearanceBlock(TREATED_WOOD_PLANK)
@@ -451,20 +393,13 @@ public final class SFTMultiMachines {
                 .where('D', blocks(CASING_ALUMINIUM_FROSTPROOF.get()))
                 .build()
         )
-        .workableCasingModel(
-            GTCEu.id("block/treated_wood_planks"), GTCEu.id("block/multiblock/gcym/large_mixer")
-        )
+        .workableCasingModel(GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> GREENHOUSE = REGISTRATE
         .multiblock("greenhouse", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.NON_Y_AXIS)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .tip("Hope our plants can grow well")
-            )
-        )
+        .tooltips(tips -> tips.tip("Hope our plants can grow well"))
         .recipeType(SFTRecipeTypes.GREENHOUSE_RECIPES)
         .recipeModifiers(OC_NON_PERFECT, BATCH_MODE)
         .appearanceBlock(CASING_STEEL_SOLID)
@@ -486,10 +421,7 @@ public final class SFTMultiMachines {
                 .where('G', blocks(LAMPS.get(DyeColor.WHITE).get()))
                 .build()
         )
-        .workableCasingModel(
-            GTCEu.id("block/casings/solid/machine_casing_solid_steel"),
-            GTCEu.id("block/multiblock/gcym/large_mixer")
-        )
+        .workableCasingModel(GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_GREENHOUSE = REGISTRATE
@@ -498,12 +430,11 @@ public final class SFTMultiMachines {
         .recipeType(SFTRecipeTypes.GREENHOUSE_RECIPES)
         .recipeModifiers(PARALLEL_HATCH, GCYM_MACHINE_REDUCE, OC_HALF_PERFECT, BATCH_MODE)
         .tooltips(
-            SFTTooltipsBuilder.of()
+            tips -> tips
                 .parallelizable()
                 .availableTypes(SFTRecipeTypes.GREENHOUSE_RECIPES)
                 .gcymReduce()
                 .halfPerfectOverlock()
-                .list()
         )
         .appearanceBlock(CASING_STAINLESS_CLEAN)
         .pattern(
@@ -524,21 +455,16 @@ public final class SFTMultiMachines {
                 .where('H', frames(GTMaterials.StainlessSteel))
                 .build()
         )
-        .workableCasingModel(
-            GTCEu.id("block/casings/solid/machine_casing_clean_stainless_steel"),
-            GTCEu.id("block/multiblock/gcym/large_mixer")
-        )
+        .workableCasingModel(GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> OIL_DRILLING_RIG = REGISTRATE
         .multiblock("oil_drilling_rig", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.NON_Y_AXIS)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .tip("Well, this isn't exactly eco-friendly...")
-                    .parallelizable()
-            )
+        .tooltips(
+            tips -> tips
+                .tip("Well, this isn't exactly eco-friendly...")
+                .parallelizable()
         )
         .recipeType(SFTRecipeTypes.OIL_DRILLING_RECIPES)
         .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
@@ -555,10 +481,7 @@ public final class SFTMultiMachines {
                 .where('B', frames(GTMaterials.Steel))
                 .build()
         )
-        .workableCasingModel(
-            GTCEu.id("block/casings/solid/machine_casing_solid_steel"),
-            GTCEu.id("block/multiblock/gcym/large_mixer")
-        )
+        .workableCasingModel(GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_GAS_COLLECTOR = REGISTRATE
@@ -567,12 +490,10 @@ public final class SFTMultiMachines {
         .recipeType(SFTRecipeTypes.LARGE_GAS_COLLECTOR_RECIPES)
         .recipeModifiers(SFTRecipeModifiers::infiniteParallel, OC_NON_PERFECT, BATCH_MODE)
         .appearanceBlock(CASING_STRESS_PROOF)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .tip("Collect gases anywhere")
-                    .infiniteParallel()
-            )
+        .tooltips(
+            tips -> tips
+                .tip("Collect gases anywhere")
+                .infiniteParallel()
         )
         .pattern(
             definition -> MultiblockFileReader.start(definition)
@@ -591,10 +512,7 @@ public final class SFTMultiMachines {
                 )
                 .build()
         )
-        .workableCasingModel(
-            GTCEu.id("block/casings/gcym/stress_proof_casing"),
-            GTCEu.id("block/multiblock/gcym/large_mixer")
-        )
+        .workableCasingModel(GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> SEMICONDUCTOR_BLAST_FURNACE = REGISTRATE
@@ -603,13 +521,11 @@ public final class SFTMultiMachines {
         .recipeType(SFTRecipeTypes.SEMICONDUCTOR_BLAST_RECIPES)
         .recipeModifiers(PARALLEL_HATCH, GTRecipeModifiers::ebfOverclock, BATCH_MODE)
         .appearanceBlock(CASING_HIGH_TEMPERATURE_SMELTING)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .tip("A specialist in semiconductor production")
-                    .parallelizable()
-                    .ebf()
-            )
+        .tooltips(
+            tips -> tips
+                .tip("A specialist in semiconductor production")
+                .parallelizable()
+                .ebf()
         )
         .pattern(
             definition -> MultiblockFileReader.start(definition)
@@ -627,11 +543,8 @@ public final class SFTMultiMachines {
                 .where('F', abilities(PartAbility.MUFFLER))
                 .build()
         )
-        .transform(SFTMachineBuilders.recoverAsh())
-        .workableCasingModel(
-            GTCEu.id("block/casings/gcym/high_temperature_smelting_casing"),
-            GTCEu.id("block/multiblock/gcym/large_mixer")
-        )
+        .recoverAsh()
+        .workableCasingModel(GCYM_FACING)
         .additionalDisplay(SFTMachineDisplays.ebfCoilDisplay)
         .register();
 
@@ -646,18 +559,16 @@ public final class SFTMultiMachines {
             OC_HALF_PERFECT,
             GCYM_MACHINE_REDUCE
         )
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .parallelizable()
-                    .availableTypes(GTRecipeTypes.CRACKING_RECIPES)
-                    .entry(
-                        TooltipEntry.CORAL,
-                        "Coil discount: Each tier above Cupronickel cuts base power and duration by 10%%"
-                    )
-                    .gcymReduce()
-                    .halfPerfectOverlock()
-            )
+        .tooltips(
+            tips -> tips
+                .parallelizable()
+                .availableTypes(GTRecipeTypes.CRACKING_RECIPES)
+                .entry(
+                    TooltipEntry.CORAL,
+                    "Coil discount: Each tier above Cupronickel cuts base power and duration by 10%%"
+                )
+                .gcymReduce()
+                .halfPerfectOverlock()
         )
         .appearanceBlock(CASING_STAINLESS_CLEAN)
         .pattern(
@@ -677,11 +588,8 @@ public final class SFTMultiMachines {
                 .where('G', blocks(CASING_TEMPERED_GLASS.get()))
                 .build()
         )
-        .transform(SFTMachineBuilders.recoverAsh())
-        .workableCasingModel(
-            GTCEu.id("block/casings/solid/machine_casing_clean_stainless_steel"),
-            GTCEu.id("block/multiblock/cracking_unit")
-        )
+        .recoverAsh()
+        .workableCasingModel(CRACKING_UNIT_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_FACTORY = REGISTRATE
@@ -696,13 +604,12 @@ public final class SFTMultiMachines {
             MEGA_COIL_MACHINE_REDUCE
         )
         .tooltips(
-            SFTTooltipsBuilder.of()
+            tips -> tips
                 .parallelizable()
                 .availableTypes(GTRecipeTypes.LARGE_CHEMICAL_RECIPES)
                 .megaReduceWithCoil()
                 .perfectOverlock()
                 .allowLaser()
-                .list()
         )
         .appearanceBlock(CASING_PTFE_INERT)
         .pattern(
@@ -721,10 +628,7 @@ public final class SFTMultiMachines {
                 .build()
         )
         .additionalDisplay(SFTMachineDisplays.simpleCoilDisplay)
-        .workableCasingModel(
-            GTCEu.id("block/casings/solid/machine_casing_inert_ptfe"),
-            GTCEu.id("block/multiblock/large_chemical_reactor")
-        )
+        .workableCasingModel(CHEMICAL_REACTOR_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> MEGA_ALLOY_BLAST_SMELTER = REGISTRATE
@@ -739,14 +643,13 @@ public final class SFTMultiMachines {
         )
         .recipeType(GCYMRecipeTypes.ALLOY_BLAST_RECIPES)
         .tooltips(
-            SFTTooltipsBuilder.of()
+            tips -> tips
                 .parallelizable()
                 .availableTypes(GCYMRecipeTypes.ALLOY_BLAST_RECIPES)
                 .ebf()
                 .gcymReduce()
                 .megaReduceWithCoil()
                 .allowLaser()
-                .list()
         )
         .appearanceBlock(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING)
         .pattern(
@@ -775,12 +678,9 @@ public final class SFTMultiMachines {
                 .where('P', abilities(PartAbility.MUFFLER))
                 .build()
         )
-        .transform(SFTMachineBuilders.recoverAsh())
+        .recoverAsh()
         .additionalDisplay(SFTMachineDisplays.ebfCoilDisplay)
-        .workableCasingModel(
-            GTCEu.id("block/casings/gcym/high_temperature_smelting_casing"),
-            GTCEu.id("block/multiblock/gcym/blast_alloy_smelter")
-        )
+        .workableCasingModel(BLAST_ALLOY_SMELTER_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> ORE_PROCESSOR = REGISTRATE
@@ -789,13 +689,11 @@ public final class SFTMultiMachines {
         .recipeType(SFTRecipeTypes.ORE_PROCESSING)
         .recipeModifiers(SFTRecipeModifiers::infiniteParallel, OC_NON_PERFECT, BATCH_MODE)
         .appearanceBlock(CASING_STAINLESS_TURBINE)
-        .transform(
-            SFTMachineBuilders.tooltips(
-                builder -> builder
-                    .tip("Break Everything. Reconstruct Everything.")
-                    .infiniteParallel()
-                    .allowLaser()
-            )
+        .tooltips(
+            tips -> tips
+                .tip("Break Everything. Reconstruct Everything.")
+                .infiniteParallel()
+                .allowLaser()
         )
         .pattern(
             definition -> MultiblockFileReader.start(definition)
@@ -822,9 +720,6 @@ public final class SFTMultiMachines {
                 .where('O', blocks(CASING_WATERTIGHT.get()))
                 .build()
         )
-        .workableCasingModel(
-            GTCEu.id("block/casings/mechanic/machine_casing_turbine_stainless_steel"),
-            GTCEu.id("block/multiblock/gcym/large_mixer")
-        )
+        .workableCasingModel(GCYM_FACING)
         .register();
 }

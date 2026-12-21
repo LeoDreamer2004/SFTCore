@@ -125,7 +125,7 @@ public class CreativeEnergyHatchPartMachine extends TieredIOPartMachine implemen
                     ).child(createTierButton(voltageValue, 1))
             ).child(
                 Flow.row().height(18)
-                    .child(Text.lang("gtceu.creative.energy.voltage").asWidget().width(62).verticalCenter()).child(
+                    .child(Text.lang("common.gtceu.voltage_label").asWidget().width(62).verticalCenter()).child(
                         new TextFieldWidget().height(18).expanded().value(voltageValue)
                             .setNumbersLong(() -> GTValues.VEX[minTier], () -> Long.MAX_VALUE)
                             .setTextAlignment(Alignment.Center)
@@ -133,7 +133,7 @@ public class CreativeEnergyHatchPartMachine extends TieredIOPartMachine implemen
                     )
             ).child(
                 Flow.row().height(18)
-                    .child(Text.lang("gtceu.creative.energy.amperage").asWidget().width(62).verticalCenter())
+                    .child(Text.lang("common.gtceu.amperage_label").asWidget().width(62).verticalCenter())
                     .child(createAmpButton(ampsValue, -1))
                     .child(
                         new TextFieldWidget().height(18).expanded().value(ampsValue).setNumbers(0, Integer.MAX_VALUE)

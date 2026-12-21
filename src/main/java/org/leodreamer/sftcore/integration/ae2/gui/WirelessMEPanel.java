@@ -47,70 +47,70 @@ import static org.leodreamer.sftcore.common.machine.GTWirelessControllerMachine.
 public final class WirelessMEPanel {
 
     @RegisterLanguage("Select network")
-    public static final String CHOOSE = "sftcore.gui.wireless_me.choose";
+    public static final String CHOOSE = "gui.sftcore.wireless_me.choose";
 
     @RegisterLanguage("Saved networks")
-    public static final String SAVED = "sftcore.gui.wireless_me.saved";
+    public static final String SAVED = "gui.sftcore.wireless_me.saved";
 
     @RegisterLanguage("Online")
-    public static final String ONLINE = "sftcore.gui.wireless_me.online";
+    public static final String ONLINE = "gui.sftcore.wireless_me.online";
 
     @RegisterLanguage("Offline")
-    public static final String OFFLINE = "sftcore.gui.wireless_me.offline";
+    public static final String OFFLINE = "gui.sftcore.wireless_me.offline";
 
     @RegisterLanguage("Wired")
-    public static final String CABLED = "sftcore.gui.wireless_me.cabled";
+    public static final String CABLED = "gui.sftcore.wireless_me.cabled";
 
     @RegisterLanguage("Conflict")
-    public static final String CONFLICT = "sftcore.gui.wireless_me.conflict";
+    public static final String CONFLICT = "gui.sftcore.wireless_me.conflict";
 
     @RegisterLanguage("Locked")
-    public static final String LOCKED = "sftcore.gui.wireless_me.locked";
+    public static final String LOCKED = "gui.sftcore.wireless_me.locked";
 
     @RegisterLanguage("No networks")
-    public static final String NONE = "sftcore.gui.wireless_me.none";
+    public static final String NONE = "gui.sftcore.wireless_me.none";
 
     @RegisterLanguage("Disconnect")
-    public static final String UNLINK = "sftcore.gui.wireless_me.unlink";
+    public static final String UNLINK = "gui.sftcore.wireless_me.unlink";
 
     @RegisterLanguage("Network name")
-    public static final String NAME = "sftcore.gui.wireless_me.name";
+    public static final String NAME = "gui.sftcore.wireless_me.name";
 
     @RegisterLanguage("Create")
-    public static final String CREATE = "sftcore.gui.wireless_me.create";
+    public static final String CREATE = "gui.sftcore.wireless_me.create";
 
     @RegisterLanguage("Rename")
-    public static final String RENAME = "sftcore.gui.wireless_me.rename";
+    public static final String RENAME = "gui.sftcore.wireless_me.rename";
 
     @RegisterLanguage("Name taken. Select the saved network above.")
-    public static final String TAKEN = "sftcore.gui.wireless_me.taken";
+    public static final String TAKEN = "gui.sftcore.wireless_me.taken";
 
     @RegisterLanguage("Create a network or select a saved one to restore its links.")
-    public static final String HELP = "sftcore.gui.wireless_me.help";
+    public static final String HELP = "gui.sftcore.wireless_me.help";
 
     @RegisterLanguage("Renaming keeps all bindings. Right-click the name to detach.")
-    public static final String KEEP = "sftcore.gui.wireless_me.keep";
+    public static final String KEEP = "gui.sftcore.wireless_me.keep";
 
     @RegisterLanguage("Use one name per ME grid and one grid per name. Wireless paused.")
-    public static final String WARN = "sftcore.gui.wireless_me.warn";
+    public static final String WARN = "gui.sftcore.wireless_me.warn";
 
     @RegisterLanguage("Cable in use. Unplug to resume the saved wireless link.")
-    public static final String CABLE_HELP = "sftcore.gui.wireless_me.cable_help";
+    public static final String CABLE_HELP = "gui.sftcore.wireless_me.cable_help";
 
     @RegisterLanguage("Click to select. A single available network connects immediately.")
-    public static final String QUICK = "sftcore.gui.wireless_me.quick";
+    public static final String QUICK = "gui.sftcore.wireless_me.quick";
 
     @RegisterLanguage("Shift-click to bind unwired, unassigned parts of this multiblock.")
-    public static final String BATCH = "sftcore.gui.wireless_me.batch";
+    public static final String BATCH = "gui.sftcore.wireless_me.batch";
 
     @RegisterLanguage("Right-click to detach without deleting the network.")
-    public static final String RIGHT = "sftcore.gui.wireless_me.right";
+    public static final String RIGHT = "gui.sftcore.wireless_me.right";
 
     @RegisterLanguage("No loaded controller. The binding is retained.")
-    public static final String MISSING = "sftcore.gui.wireless_me.missing";
+    public static final String MISSING = "gui.sftcore.wireless_me.missing";
 
     @RegisterLanguage("Only the owning team can configure this device.")
-    public static final String DENIED = "sftcore.gui.wireless_me.denied";
+    public static final String DENIED = "gui.sftcore.wireless_me.denied";
 
     private static final String SELECT_ACTION = "wireless_select";
     private static final String NAME_ACTION = "wireless_name";

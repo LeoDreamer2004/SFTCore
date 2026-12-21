@@ -225,7 +225,7 @@ public final class GTTransferPanel implements ICompositeWidget {
         lines.add(row.item().getDisplayName());
         if (row.circuit() >= 0) {
             lines.add(
-                Component.translatable("metaitem.int_circuit.configuration", row.circuit())
+                Component.translatable("item.gtceu.int_circuit.configuration", row.circuit())
                     .withStyle(row.circuitMatch() ? ChatFormatting.GREEN : ChatFormatting.GRAY)
             );
         }

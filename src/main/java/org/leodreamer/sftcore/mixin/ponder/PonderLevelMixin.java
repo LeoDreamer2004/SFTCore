@@ -4,7 +4,7 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
-import appeng.blockentity.networking.CableBusBlockEntity;
+import appeng.blockentity.AEBaseBlockEntity;
 import mekanism.common.tile.transmitter.TileEntityMechanicalPipe;
 import net.createmod.catnip.levelWrappers.SchematicLevel;
 import net.createmod.ponder.api.level.PonderLevel;
@@ -24,9 +24,9 @@ public abstract class PonderLevelMixin extends SchematicLevel {
 
     @Override
     public ModelData getModelData(BlockPos pos) {
-        // Ponder has no client chunk model-data cache for pipe ports or ME cable connections.
+        // Ponder has no client chunk model-data cache for pipe ports, ME connections or drive cells.
         var entity = getBlockEntity(pos);
-        if (entity instanceof TileEntityMechanicalPipe || entity instanceof CableBusBlockEntity) {
+        if (entity instanceof TileEntityMechanicalPipe || entity instanceof AEBaseBlockEntity) {
             return entity.getModelData();
         }
         return super.getModelData(pos);

@@ -51,7 +51,7 @@ public class RPMCondition extends RecipeCondition<RPMCondition> {
     }
 
     @RegisterLanguage("Requires Input RPM: %s RPM")
-    static final String TOOLTIP = "sftcore.recipe.condition.rpm";
+    static final String TOOLTIP = "recipe_condition.sftcore.rpm";
 
     @Override
     public Component getTooltips() {

@@ -3,12 +3,11 @@ package org.leodreamer.sftcore.common.data.machine.ui;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.machine.multiblock.AdditionalDisplayWidgetProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.value.sync.BooleanSyncValue;
@@ -41,9 +40,8 @@ public final class SFTMachineDisplays {
             return Collections.singletonList(
                 Text.dynamic(
                     () -> Component.translatable(
-                        "gtceu.multiblock.blast_furnace.max_temperature",
-                        Component.literal(FormattingUtil.formatNumbers(temperature.getIntValue()) + "K")
-                            .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))
+                        "gui.gtceu.machine.electric_blast_furnace.max_temp",
+                        GTCommonComponents.temperature(temperature.getIntValue()).withStyle(ChatFormatting.RED)
                     )
                 ).asWidget().setEnabledIf(widget -> isFormed.getBoolValue())
             );

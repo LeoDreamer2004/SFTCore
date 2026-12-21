@@ -41,6 +41,7 @@ import com.glodblock.github.extendedae.common.EAESingletons;
 import gripe._90.megacells.definition.MEGABlocks;
 import mekanism.common.content.blocktype.FactoryType;
 import mekanism.common.registries.MekanismBlocks;
+import mekanism.common.registries.MekanismItems;
 import mekanism.common.tier.FactoryTier;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import mekanism.generators.common.registries.GeneratorsItems;
@@ -114,7 +115,7 @@ public enum SFTPonderGroup {
         AAEBlocks.SMALL_ADV_PATTERN_PROVIDER,
         AAEItems.SMALL_ADV_PATTERN_PROVIDER,
         AAEBlocks.ADV_PATTERN_PROVIDER,
-        AAEItems.SMALL_ADV_PATTERN_PROVIDER
+        AAEItems.ADV_PATTERN_PROVIDER
     ),
 
     ASSEMBLER_MATRIX(
@@ -136,13 +137,14 @@ public enum SFTPonderGroup {
         EAESingletons.EX_INTERFACE,
         EAESingletons.EX_INTERFACE_PART,
         EAESingletons.OVERSIZE_INTERFACE,
-        EAESingletons.EX_PATTERN_PROVIDER_PART,
+        EAESingletons.OVERSIZE_INTERFACE_PART,
         MEGABlocks.MEGA_INTERFACE
     ),
 
-    IMPORT_BUS(AEParts.IMPORT_BUS, EAESingletons.EX_IMPORT_BUS),
-
+    AE_STORAGE_PORTS(),
+    IMPORT_BUS(AE_STORAGE_PORTS, AEParts.IMPORT_BUS, EAESingletons.EX_IMPORT_BUS),
     EXPORT_BUS(
+        AE_STORAGE_PORTS,
         AEParts.EXPORT_BUS,
         EAESingletons.EX_EXPORT_BUS,
         EAESingletons.MOD_EXPORT_BUS,
@@ -150,13 +152,14 @@ public enum SFTPonderGroup {
         EAESingletons.PRECISE_EXPORT_BUS,
         EAESingletons.THRESHOLD_EXPORT_BUS
     ),
-
     STORAGE_BUS(
+        AE_STORAGE_PORTS,
         AEParts.STORAGE_BUS,
         EAESingletons.TAG_STORAGE_BUS,
         EAESingletons.MOD_STORAGE_BUS,
         EAESingletons.PRECISE_STORAGE_BUS
     ),
+    IO_PORT(AE_STORAGE_PORTS, AEBlocks.IO_PORT, EAESingletons.EX_IO_PORT),
 
     ANNIHILATION_PLANE(AEParts.ANNIHILATION_PLANE),
 
@@ -164,17 +167,61 @@ public enum SFTPonderGroup {
 
     QUANTUM_BRIDGE(AEBlocks.QUANTUM_RING, AEBlocks.QUANTUM_LINK),
 
-    IO_PORT(AEBlocks.IO_PORT, EAESingletons.EX_IO_PORT),
-
+    AE_AUTOMATION_EXAMPLES(),
     INFUSING_FACTORY(
+        AE_AUTOMATION_EXAMPLES,
         MekanismBlocks.METALLURGIC_INFUSER,
         MekanismBlocks.getFactory(FactoryTier.BASIC, FactoryType.INFUSING),
         MekanismBlocks.getFactory(FactoryTier.ADVANCED, FactoryType.INFUSING),
         MekanismBlocks.getFactory(FactoryTier.ELITE, FactoryType.INFUSING),
         MekanismBlocks.getFactory(FactoryTier.ULTIMATE, FactoryType.INFUSING)
     ),
+    ORDER(AE_AUTOMATION_EXAMPLES, SFTItems.ORDER),
+    WILDCARD_PATTERN(
+        AE_AUTOMATION_EXAMPLES, SFTItems.WILDCARD_PATTERN, SFTPartMachines.WILDCARD_ME_PATTERN_BUFFER_HATCH
+    ),
+    MECHANICAL_BOX(AE_AUTOMATION_EXAMPLES, SFTMultiMachines.MECHANICAL_BOX, SFTItems.CREATE_ENCAPSULATION_PATTERN),
 
+    MEK_MULTIBLOCKS(),
+    DYNAMIC_TANK(
+        MEK_MULTIBLOCKS,
+        MekanismBlocks.DYNAMIC_TANK,
+        MekanismBlocks.DYNAMIC_VALVE,
+        MekanismBlocks.STRUCTURAL_GLASS
+    ),
+    THERMAL_EVAPORATION(
+        MEK_MULTIBLOCKS,
+        MekanismBlocks.THERMAL_EVAPORATION_CONTROLLER,
+        MekanismBlocks.THERMAL_EVAPORATION_BLOCK,
+        MekanismBlocks.THERMAL_EVAPORATION_VALVE,
+        MekanismBlocks.STRUCTURAL_GLASS,
+        MekanismBlocks.RESISTIVE_HEATER,
+        GeneratorsBlocks.ADVANCED_SOLAR_GENERATOR
+    ),
+    INDUCTION_MATRIX(
+        MEK_MULTIBLOCKS,
+        MekanismBlocks.INDUCTION_CASING,
+        MekanismBlocks.INDUCTION_PORT,
+        MekanismBlocks.BASIC_INDUCTION_CELL,
+        MekanismBlocks.ADVANCED_INDUCTION_CELL,
+        MekanismBlocks.ELITE_INDUCTION_CELL,
+        MekanismBlocks.ULTIMATE_INDUCTION_CELL,
+        MekanismBlocks.BASIC_INDUCTION_PROVIDER,
+        MekanismBlocks.ADVANCED_INDUCTION_PROVIDER,
+        MekanismBlocks.ELITE_INDUCTION_PROVIDER,
+        MekanismBlocks.ULTIMATE_INDUCTION_PROVIDER,
+        MekanismBlocks.STRUCTURAL_GLASS
+    ),
+    THERMOELECTRIC_BOILER(
+        MEK_MULTIBLOCKS,
+        MekanismBlocks.BOILER_CASING,
+        MekanismBlocks.BOILER_VALVE,
+        MekanismBlocks.SUPERHEATING_ELEMENT,
+        MekanismBlocks.PRESSURE_DISPERSER,
+        MekanismBlocks.STRUCTURAL_GLASS
+    ),
     TURBINE(
+        MEK_MULTIBLOCKS,
         GeneratorsBlocks.TURBINE_CASING,
         GeneratorsBlocks.TURBINE_ROTOR,
         GeneratorsBlocks.TURBINE_VENT,
@@ -187,7 +234,8 @@ public enum SFTPonderGroup {
         GeneratorsBlocks.SATURATING_CONDENSER
     ),
 
-    FISSION_FACTOR(
+    FISSION_REACTOR(
+        MEK_MULTIBLOCKS,
         GeneratorsBlocks.FISSION_REACTOR_CASING,
         GeneratorsBlocks.FISSION_REACTOR_PORT,
         GeneratorsBlocks.FISSION_FUEL_ASSEMBLY,
@@ -196,11 +244,30 @@ public enum SFTPonderGroup {
         GeneratorsBlocks.REACTOR_GLASS
     ),
 
+    MEK_FUSION_REACTOR(
+        MEK_MULTIBLOCKS,
+        GeneratorsBlocks.FUSION_REACTOR_CONTROLLER,
+        GeneratorsBlocks.FUSION_REACTOR_FRAME,
+        GeneratorsBlocks.FUSION_REACTOR_PORT,
+        GeneratorsBlocks.FUSION_REACTOR_LOGIC_ADAPTER,
+        GeneratorsBlocks.REACTOR_GLASS,
+        GeneratorsBlocks.LASER_FOCUS_MATRIX,
+        GeneratorsItems.HOHLRAUM,
+        MekanismBlocks.LASER_AMPLIFIER
+    ),
     SPS(
+        MEK_MULTIBLOCKS,
         MekanismBlocks.SPS_CASING,
         MekanismBlocks.SPS_PORT,
         MekanismBlocks.SUPERCHARGED_COIL,
         MekanismBlocks.STRUCTURAL_GLASS
+    ),
+
+    MEK_TELEPORTER(
+        MEK_MULTIBLOCKS,
+        MekanismBlocks.TELEPORTER,
+        MekanismBlocks.TELEPORTER_FRAME,
+        MekanismItems.PORTABLE_TELEPORTER
     ),
 
     /******* GregTech Explosion! ********/
@@ -226,15 +293,16 @@ public enum SFTPonderGroup {
     MV_MACHINES(electricMachines(GTValues.MV).filter(machine -> !isGenerator(machine)).toArray(ItemLike[]::new)),
     MV_GENERATORS(electricMachines(GTValues.MV).filter(GroupUtilities::isGenerator).toArray(ItemLike[]::new)),
 
+    ALL_TRANSFORMERS(),
     TRANSFORMERS(
+        ALL_TRANSFORMERS,
         Stream.of(
             GTMachines.TRANSFORMER, GTMachines.HI_AMP_TRANSFORMER_2A, GTMachines.HI_AMP_TRANSFORMER_4A,
             GTMachines.POWER_TRANSFORMER
-        ).flatMap(Arrays::stream).filter(Objects::nonNull).toArray(ItemLike[]::new)
+        ).flatMap(Arrays::stream).toArray(ItemLike[]::new)
     ),
+    ACTIVE_TRANSFORMER(ALL_TRANSFORMERS, GTMultiMachines.ACTIVE_TRANSFORMER),
 
-    ALL_TRANSFORMERS(TRANSFORMERS.merge(GTMultiMachines.ACTIVE_TRANSFORMER)),
-    ACTIVE_TRANSFORMER(GTMultiMachines.ACTIVE_TRANSFORMER),
     LASER_POWER(
         Stream.concat(
             Stream.of(
@@ -349,8 +417,6 @@ public enum SFTPonderGroup {
     COVER_PROGRAMMABLE(GT_COVERS, SFTItems.PROGRAMMABLE_COVER),
     COVER_CREATIVE(GT_COVERS, SFTItems.CREATIVE_ENERGY_COVER),
 
-    ORDER(SFTItems.ORDER),
-
     PLATINUM_GROUP(
         Stream.of(
             GTMaterials.Platinum, GTMaterials.Palladium, GTMaterials.Rhodium, GTMaterials.Ruthenium,
@@ -358,7 +424,6 @@ public enum SFTPonderGroup {
         ).map(material -> ChemicalHelper.get(TagPrefix.dust, material).getItem()).toArray(ItemLike[]::new)
     ),
 
-    WILDCARD_PATTERN(SFTItems.WILDCARD_PATTERN, SFTPartMachines.WILDCARD_ME_PATTERN_BUFFER_HATCH),
     PATTERN_BUFFERS(GTAEMachines.ME_PATTERN_BUFFER, SFTPartMachines.WILDCARD_ME_PATTERN_BUFFER_HATCH),
 
     WIRELESS_POWER(
@@ -380,46 +445,56 @@ public enum SFTPonderGroup {
     DISTILLATION_TOWER(GTMultiMachines.DISTILLATION_TOWER),
     LARGE_CHEMICAL_REACTOR(GTMultiMachines.LARGE_CHEMICAL_REACTOR),
     ASSEMBLY_LINE(GTMultiMachines.ASSEMBLY_LINE),
-    NETWORK_SWITCH(GTResearchMachines.NETWORK_SWITCH),
+    FUSION_REACTORS(
+        GTMultiMachines.FUSION_REACTOR[GTValues.LuV], GTMultiMachines.FUSION_REACTOR[GTValues.ZPM],
+        GTMultiMachines.FUSION_REACTOR[GTValues.UV]
+    ),
+
+    GT_RESEARCH(),
+    DATA_BANK(
+        GT_RESEARCH,
+        GTResearchMachines.DATA_BANK, GTResearchMachines.DATA_HATCH_TRANSMITTER, GTResearchMachines.DATA_HATCH_RECEIVER,
+        GTResearchMachines.BASIC_DATA_ACCESS_HATCH, GTResearchMachines.DATA_ACCESS_HATCH,
+        GTResearchMachines.ADVANCED_DATA_ACCESS_HATCH, GTBlocks.OPTICAL_PIPES[OpticalPipeType.NORMAL.ordinal()]
+    ),
     HPCA(
+        GT_RESEARCH,
         GTResearchMachines.HIGH_PERFORMANCE_COMPUTING_ARRAY, GTResearchMachines.HPCA_COMPUTATION_COMPONENT,
         GTResearchMachines.HPCA_ADVANCED_COMPUTATION_COMPONENT, GTResearchMachines.HPCA_EMPTY_COMPONENT,
         GTResearchMachines.HPCA_HEAT_SINK_COMPONENT, GTResearchMachines.HPCA_ACTIVE_COOLER_COMPONENT,
         GTResearchMachines.HPCA_BRIDGE_COMPONENT
     ),
     RESEARCH_STATION(
+        GT_RESEARCH,
         GTResearchMachines.RESEARCH_STATION, GTResearchMachines.OBJECT_HOLDER,
         GTResearchMachines.COMPUTATION_HATCH_TRANSMITTER, GTResearchMachines.COMPUTATION_HATCH_RECEIVER
     ),
-    FUSION_REACTORS(
-        GTMultiMachines.FUSION_REACTOR[GTValues.LuV], GTMultiMachines.FUSION_REACTOR[GTValues.ZPM],
-        GTMultiMachines.FUSION_REACTOR[GTValues.UV]
-    ),
-    DATA_BANK(
-        GTResearchMachines.DATA_BANK, GTResearchMachines.DATA_HATCH_TRANSMITTER, GTResearchMachines.DATA_HATCH_RECEIVER,
-        GTResearchMachines.BASIC_DATA_ACCESS_HATCH, GTResearchMachines.DATA_ACCESS_HATCH,
-        GTResearchMachines.ADVANCED_DATA_ACCESS_HATCH, GTBlocks.OPTICAL_PIPES[OpticalPipeType.NORMAL.ordinal()]
-    ),
+    NETWORK_SWITCH(GT_RESEARCH, GTResearchMachines.NETWORK_SWITCH),
+
     CLEANROOM(GTMultiMachines.CLEANROOM, GTBlocks.FILTER_CASING, GTBlocks.FILTER_CASING_STERILE),
     COMMON_FACTORY(SFTMultiMachines.COMMON_FACTORY),
-    MECHANICAL_BOX(SFTMultiMachines.MECHANICAL_BOX, SFTItems.CREATE_ENCAPSULATION_PATTERN),
     FISHBIG_MAKER(SFTMultiMachines.FISHBIG_MAKER),
 
     PARALLEL_HATCHES(Arrays.stream(GCYMMachines.PARALLEL_HATCH).filter(Objects::nonNull).toArray(ItemLike[]::new)),
     PARALLEL_MACHINES(parallelMachines()),
 
+    ME_PORTS(),
     ME_INPUTS(
+        ME_PORTS,
         GTAEMachines.ITEM_IMPORT_BUS_ME, GTAEMachines.FLUID_IMPORT_HATCH_ME, SFTPartMachines.ME_CHEMICAL_INPUT_HATCH
     ),
     ME_STOCKING_INPUTS(
+        ME_PORTS,
         GTAEMachines.STOCKING_IMPORT_BUS_ME, GTAEMachines.STOCKING_IMPORT_HATCH_ME,
         SFTPartMachines.ME_CHEMICAL_STOCKING_INPUT_HATCH
     ),
     ME_OUTPUTS(
+        ME_PORTS,
         GTAEMachines.ITEM_EXPORT_BUS_ME, GTAEMachines.FLUID_EXPORT_HATCH_ME,
         SFTPartMachines.ME_CHEMICAL_OUTPUT_HATCH, SFTPartMachines.ME_EXPORT_BUFFER
     ),
     CHEMICAL_HATCHES(
+        ME_PORTS,
         Stream.of(
             SFTPartMachines.CHEMICAL_IMPORT_HATCH, SFTPartMachines.CHEMICAL_EXPORT_HATCH,
             SFTPartMachines.CHEMICAL_IMPORT_HATCH_4X, SFTPartMachines.CHEMICAL_EXPORT_HATCH_4X,
@@ -428,7 +503,7 @@ public enum SFTPonderGroup {
                 SFTPartMachines.ME_CHEMICAL_INPUT_HATCH, SFTPartMachines.ME_CHEMICAL_STOCKING_INPUT_HATCH,
                 SFTPartMachines.ME_CHEMICAL_OUTPUT_HATCH
             }
-        ).flatMap(Arrays::stream).filter(Objects::nonNull).toArray(ItemLike[]::new)
+        ).flatMap(Arrays::stream).toArray(ItemLike[]::new)
     ),
 
     MAINTENANCE_HATCHES(),
@@ -453,10 +528,10 @@ public enum SFTPonderGroup {
     }
 
     /**
-     * A tiered subgroup contributes all enabled items to the parent and just its first item to the index.
+     * A subgroup contributes all enabled items to its parent and its first item to the index.
      */
-    SFTPonderGroup(SFTPonderGroup parent, ItemLike... tiers) {
-        this(Arrays.stream(tiers).filter(Objects::nonNull).toArray(ItemLike[]::new));
+    SFTPonderGroup(SFTPonderGroup parent, ItemLike... components) {
+        this(Arrays.stream(components).filter(Objects::nonNull).toArray(ItemLike[]::new));
         parent.subgroups.add(this);
     }
 
@@ -492,8 +567,9 @@ final class GroupUtilities {
 
     static ItemLike[] tools(GTToolType... types) {
         // GTM's ArrayTable includes null cells for unsupported material/tool pairs. Keep manual tools first.
+        var table = GTMaterialItems.TOOL_ITEMS;
         return Arrays.stream(types)
-            .flatMap(type -> GTMaterialItems.TOOL_ITEMS.column(type).values().stream())
+            .flatMap(type -> table.rowKeySet().stream().map(material -> table.get(material, type)))
             .filter(Objects::nonNull)
             .map(entry -> entry.get().asItem())
             .toArray(ItemLike[]::new);

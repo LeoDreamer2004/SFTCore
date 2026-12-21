@@ -31,16 +31,16 @@ public class WirelessOpticalComputationHatchProvider
     private static final String POSITION = "wireless_computation_position";
 
     @RegisterLanguage("Already bound to the receiving hatch (%s).")
-    private static final String TRANSMITTER_BIND = "sftcore.machine.transmitter_hatch.bind";
+    private static final String TRANSMITTER_BIND = "machine.sftcore.transmitter_hatch.bind";
 
     @RegisterLanguage("Not bound to the receiving hatch.")
-    private static final String TRANSMITTER_UNBIND = "sftcore.machine.transmitter_hatch.unbind";
+    private static final String TRANSMITTER_UNBIND = "machine.sftcore.transmitter_hatch.unbind";
 
     @RegisterLanguage("Already bound to the transmitting hatch (%s).")
-    private static final String RECEIVER_BIND = "sftcore.machine.receiver_hatch.bind";
+    private static final String RECEIVER_BIND = "machine.sftcore.receiver_hatch.bind";
 
     @RegisterLanguage("Not bound to the transmitting hatch")
-    private static final String RECEIVER_UNBIND = "sftcore.machine.receiver_hatch.unbind";
+    private static final String RECEIVER_UNBIND = "machine.sftcore.receiver_hatch.unbind";
 
     private WirelessOpticalComputationHatchProvider() {}
 

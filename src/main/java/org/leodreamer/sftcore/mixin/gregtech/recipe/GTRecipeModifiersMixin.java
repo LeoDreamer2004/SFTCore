@@ -48,7 +48,7 @@ public class GTRecipeModifiersMixin {
                 }
                 if (RecipeHelper.getRecipeEUtTier(recipe) > overclockMachine.getMaxOverclockTier()) {
                     return ModifierFunction
-                        .cancel(Component.translatable("gtceu.recipe_modifier.insufficient_voltage"));
+                        .cancel(Component.translatable("gui.gtceu.recipe_modifier.insufficient_voltage"));
                 }
                 return logic.getModifier(machine, recipe, overclockMachine.getOverclockVoltage());
             });

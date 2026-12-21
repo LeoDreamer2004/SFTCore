@@ -1,9 +1,10 @@
 package org.leodreamer.sftcore.mixin.gregtech.machine;
 
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.network.chat.MutableComponent;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,10 +22,10 @@ public class GTMultiblockTextUtilMixin {
         method = "/^lambda\\$buildEutHoverTooltip\\$/",
         at = @At(
             value = "INVOKE",
-            target = "Lcom/gregtechceu/gtceu/utils/FormattingUtil;formatNumbers(J)Ljava/lang/String;"
+            target = "Lcom/gregtechceu/gtceu/utils/lang/GTCommonComponents;euPerTick(J)Lnet/minecraft/network/chat/MutableComponent;"
         ), remap = false
     )
-    private static String sftcore$formatEnergy(long number) {
-        return FormattingUtil.formatNumberReadable(number);
+    private static MutableComponent sftcore$formatEnergy(long number) {
+        return FormattingUtil.prepend("common.gtceu.eu_per_tick", FormattingUtil.formatNumberReadable(number));
     }
 }

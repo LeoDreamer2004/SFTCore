@@ -39,31 +39,31 @@ public final class WirelessMonitorUI {
     public static final int TEXT_WIDTH = 220;
 
     @RegisterLanguage("Global")
-    private static final String GLOBAL = "sftcore.machine.wireless_energy_monitor.tooltip.all";
+    private static final String GLOBAL = "machine.sftcore.wireless_energy_monitor.tooltip.all";
 
     @RegisterLanguage("Ascending")
-    private static final String ASCENDING = "sftcore.machine.wireless_energy_monitor.tooltip.ascending";
+    private static final String ASCENDING = "machine.sftcore.wireless_energy_monitor.tooltip.ascending";
 
     @RegisterLanguage("Descending")
-    private static final String DESCENDING = "sftcore.machine.wireless_energy_monitor.tooltip.descendingorder";
+    private static final String DESCENDING = "machine.sftcore.wireless_energy_monitor.tooltip.descendingorder";
 
     @RegisterLanguage("ALL")
-    private static final String ALL = "sftcore.machine.wireless_energy_monitor.tooltip.power_all";
+    private static final String ALL = "machine.sftcore.wireless_energy_monitor.tooltip.power_all";
 
     @RegisterLanguage("IN")
-    private static final String IN = "sftcore.machine.wireless_energy_monitor.tooltip.power_in";
+    private static final String IN = "machine.sftcore.wireless_energy_monitor.tooltip.power_in";
 
     @RegisterLanguage("OUT")
-    private static final String OUT = "sftcore.machine.wireless_energy_monitor.tooltip.power_out";
+    private static final String OUT = "machine.sftcore.wireless_energy_monitor.tooltip.power_out";
 
     @RegisterLanguage("Science")
-    private static final String SCIENCE = "sftcore.machine.wireless_energy_monitor.tooltip.science";
+    private static final String SCIENCE = "machine.sftcore.wireless_energy_monitor.tooltip.science";
 
     @RegisterLanguage("Team")
-    private static final String TEAM = "sftcore.machine.wireless_energy_monitor.tooltip.team";
+    private static final String TEAM = "machine.sftcore.wireless_energy_monitor.tooltip.team";
 
     @RegisterLanguage("Unit")
-    private static final String UNIT = "sftcore.machine.wireless_energy_monitor.tooltip.unit";
+    private static final String UNIT = "machine.sftcore.wireless_energy_monitor.tooltip.unit";
 
     private int lastSecond = -1;
     private Component cached = Component.empty();

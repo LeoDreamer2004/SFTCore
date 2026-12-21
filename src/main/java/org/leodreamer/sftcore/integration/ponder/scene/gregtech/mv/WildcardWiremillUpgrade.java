@@ -210,7 +210,7 @@ final class WildcardWiremillUpgrade {
                     new TextWidget<>(
                         Component.translatable(
                             part.isOnline() ?
-                                "gtceu.gui.me_network.online" : "gtceu.gui.me_network.offline"
+                                "gui.gtceu.machine.me_part.network.online" : "gui.gtceu.machine.me_part.network.offline"
                         )
                     )
                         .size(136, 12).pos(5, 4).textAlign(Alignment.Center)

@@ -85,7 +85,7 @@ public final class ChemicalRecipeUI {
                     recipe.getChanceLogicForCapability(ChemicalRecipeCapability.CAP, io, perTick)
                 );
                 if (perTick) {
-                    tooltip.addLine(Component.translatable("gtceu.gui.content.per_tick"));
+                    tooltip.addLine(Component.translatable("gui.gtceu.recipe_content.per_tick"));
                 }
             });
         }

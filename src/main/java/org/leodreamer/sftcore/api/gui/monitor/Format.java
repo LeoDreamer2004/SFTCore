@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.api.gui.monitor;
 
 import org.leodreamer.sftcore.util.NumberFormatting;
 
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import java.math.BigDecimal;
 

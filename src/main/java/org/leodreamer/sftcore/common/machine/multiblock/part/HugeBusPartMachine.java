@@ -20,9 +20,9 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.widgets.PopupPanel;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -67,13 +67,13 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
     private static final String REFUND_ACTION = "huge_bus_refund";
 
     @RegisterLanguage("Returns all items to the container in front")
-    public static final String HUGE_ITEM_BUS_TOOLTIP_1 = "sftcore.machine.huge_item_bus.tooltip.1";
+    public static final String HUGE_ITEM_BUS_TOOLTIP_1 = "machine.sftcore.huge_item_bus.tooltip.1";
 
     @RegisterLanguage("Item slots: %1$s/%2$s")
-    public static final String HUGE_ITEM_BUS_TOOLTIP_2 = "sftcore.machine.huge_item_bus.tooltip.2";
+    public static final String HUGE_ITEM_BUS_TOOLTIP_2 = "machine.sftcore.huge_item_bus.tooltip.2";
 
     @RegisterLanguage("Empty")
-    public static final String HUGE_ITEM_BUS_TOOLTIP_3 = "sftcore.machine.huge_item_bus.tooltip.3";
+    public static final String HUGE_ITEM_BUS_TOOLTIP_3 = "machine.sftcore.huge_item_bus.tooltip.3";
 
     @RegisterLanguage("Catalyst")
     public static final String SHARE_INVENTORY_TITLE = "gui.sftcore.share_inventory.title";

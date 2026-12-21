@@ -74,10 +74,10 @@ record StructureIssue(Component message, BlockPos pos) {
         entry(PartAbility.EXPORT_ITEMS, EXPORT_ITEMS),
         entry(PartAbility.IMPORT_FLUIDS, IMPORT_FLUIDS),
         entry(PartAbility.EXPORT_FLUIDS, EXPORT_FLUIDS),
-        entry(PartAbility.MAINTENANCE, "block.gtceu.maintenance_hatch"),
+        entry(PartAbility.MAINTENANCE, "machine.gtceu.maintenance_hatch"),
         entry(PartAbility.MUFFLER, "sftcore.adv_terminal.blockmap.muffler_hatch"),
         entry(PartAbility.ROTOR_HOLDER, "sftcore.adv_terminal.blockmap.rotor_hatch"),
-        entry(PartAbility.DATA_ACCESS, "block.gtceu.data_access_hatch"),
+        entry(PartAbility.DATA_ACCESS, "machine.gtceu.data_access_hatch"),
         entry(PartAbility.PARALLEL_HATCH, PARALLEL_HATCH),
         entry(PartAbility.STEAM, STEAM),
         entry(SFTPartAbility.INPUT_KINETIC, INPUT_KINETIC),
@@ -156,16 +156,19 @@ record StructureIssue(Component message, BlockPos pos) {
     }
 
     private static Component countMessage(SinglePredicateError error) {
-        int limit = switch (error.type) {
-            case MIN_COUNT -> error.predMinCount;
-            case MAX_COUNT -> error.predMaxCount;
-            case MIN_LAYER_COUNT -> error.predMinLayerCount;
-            case MAX_LAYER_COUNT -> error.predMaxLayerCount;
+        var count = switch (error.type) {
+            case MIN_COUNT -> Component
+                .translatable("multiblock.gtceu.pattern_error.limit_min", error.predMinCount, error.actualCount);
+            case MAX_COUNT -> Component
+                .translatable("multiblock.gtceu.pattern_error.limit_max", error.predMaxCount, error.actualCount);
+            case MIN_LAYER_COUNT -> Component.translatable(
+                "multiblock.gtceu.pattern_error.limit_layer_min", error.predMinLayerCount, error.actualCount
+            );
+            case MAX_LAYER_COUNT -> Component.translatable(
+                "multiblock.gtceu.pattern_error.limit_layer_max", error.predMaxLayerCount, error.actualCount
+            );
         };
         var subject = candidateName(error.candidates);
-        var count = Component.translatable(
-            "gtceu.multiblock.pattern.error.limited." + error.type.getSerializedName(), limit, error.actualCount
-        );
         return Component.translatable(COUNT, subject == null ? Component.translatable(COMPONENT) : subject, count);
     }
 

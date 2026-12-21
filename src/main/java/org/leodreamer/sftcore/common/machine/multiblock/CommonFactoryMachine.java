@@ -15,8 +15,8 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -194,7 +194,7 @@ public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine 
     }
 
     @RegisterLanguage("The voltage of energy hatch and machine don't match!")
-    public static final String VOLTAGE_INVALID = "sftcore.machine.common_factory.voltage_invalid";
+    public static final String VOLTAGE_INVALID = "machine.sftcore.common_factory.voltage_invalid";
 
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
@@ -219,7 +219,7 @@ public class CommonFactoryMachine extends CoilWorkableElectricMultiblockMachine 
         );
         return Text.dynamic(
             () -> Component.translatable(
-                "gtceu.multiblock.parallel",
+                "gui.gtceu.recipe.running_parallel",
                 Component.literal(FormattingUtil.formatNumbers(maxParallels.getIntValue()))
                     .withStyle(ChatFormatting.DARK_PURPLE)
             ).withStyle(ChatFormatting.GRAY)

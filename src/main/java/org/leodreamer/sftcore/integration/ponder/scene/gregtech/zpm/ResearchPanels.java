@@ -52,7 +52,7 @@ final class ResearchPanels {
             .child(new TextWidget<>(grid.getMaxCWUt() + " CWU/t").pos(65, 8))
             .child(new TextWidget<>(grid.getMaxEUt() + " EU/t").pos(65, 21))
             .child(
-                new TextWidget<>(Component.translatable("gtceu.multiblock.hpca.info_cooling_demand", demand, cooling))
+                new TextWidget<>(Component.translatable("gui.gtceu.machine.hpca.cooling_demand", demand, cooling))
                     .color(demand > cooling ? 0xFFAA0000 : 0xFF006633).pos(65, 34)
             )
             .child(new TextWidget<>(grid.getMaxCoolantDemand() + " mB/t").pos(65, 47));

@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.integration.mek;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.common.data.lang.SFTItemTooltips;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -31,11 +30,11 @@ public class SuperUpgradeItem extends Item {
 
     @Accent(SAND)
     @RegisterLanguage("Sneak-right-click a compatible machine: Install this upgrade up to its limit")
-    private static final String INSTALL = "sftcore.item.super_upgrade.tooltip";
+    private static final String INSTALL = "item.sftcore.super_upgrade.tooltip";
 
     @Accent(SKY)
     @RegisterLanguage("Upgrade limit: %s")
-    private static final String LIMIT = "sftcore.item.super_upgrade.tooltip.limit";
+    private static final String LIMIT = "item.sftcore.super_upgrade.tooltip.limit";
 
     private final Upgrade upgrade;
     private final SFTTooltipsBuilder tooltips;
@@ -44,7 +43,7 @@ public class SuperUpgradeItem extends Item {
         super(properties.rarity(Rarity.RARE).stacksTo(1));
         this.upgrade = upgrade;
         this.tooltips = SFTTooltipsBuilder.of()
-            .description(SFTItemTooltips.REUSABLE_UPGRADE)
+            .reusableUpgrade()
             .component(INSTALL)
             .component(LIMIT, upgrade.getMax());
     }

@@ -13,8 +13,8 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -121,7 +121,7 @@ public final class PonderMaintenanceDemo {
                     Text.dynamic(
                         () -> Component.translatable(
                             repair && tick.getAsInt() >= 35 ?
-                                "gtceu.top.maintenance_fixed" : "gtceu.top.maintenance_broken"
+                                "gui.gtceu.machine.maintenance.fixed" : "gui.gtceu.machine.maintenance.broken"
                         )
                     ).asWidget()
                 )
@@ -152,14 +152,16 @@ public final class PonderMaintenanceDemo {
             var column = Flow.column().coverChildren().padding(6).childPadding(4)
                 .child(
                     Flow.row().coverChildren().childPadding(4)
-                        .child(Text.lang("gtceu.maintenance.configurable_duration.modify").asWidget())
+                        .child(Text.lang("gui.gtceu.machine.maintenance.configurable_duration.modify").asWidget())
                         .child(
                             Text.str(FormattingUtil.formatNumber2Places(multiplier)).asWidget()
                                 .size(36, 14).background(GTGuiTextures.SLOT)
                         )
                 );
             if (world.getBlockEntity(hatch) instanceof MaintenanceHatchPartMachine part && !part.isFullAuto()) {
-                column.child(Text.lang("gtceu.maintenance.configurable_time", part.getTimeMultiplier()).asWidget());
+                column.child(
+                    Text.lang("gui.gtceu.machine.maintenance.configurable_time", part.getTimeMultiplier()).asWidget()
+                );
             }
             return new ModularPanel<>("maintenance_duration").background(GTGuiTextures.BACKGROUND)
                 .child(column).coverChildren();

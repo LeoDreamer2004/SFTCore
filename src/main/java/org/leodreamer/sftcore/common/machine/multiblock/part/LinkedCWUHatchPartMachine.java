@@ -33,16 +33,16 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public final class LinkedCWUHatchPartMachine extends MultiblockPartMachine implements IDataStickInteractable {
 
     @RegisterLanguage("Transmitter recorded. Right-click a receiver to pair.")
-    private static final String TRANSMITTER = "sftcore.machine.wireless_computation_transmitter_hatch.tobind";
+    private static final String TRANSMITTER = "machine.sftcore.wireless_computation_transmitter_hatch.tobind";
 
     @RegisterLanguage("Receiver recorded. Right-click a transmitter to pair.")
-    private static final String RECEIVER = "sftcore.machine.wireless_computation_receiver_hatch.tobind";
+    private static final String RECEIVER = "machine.sftcore.wireless_computation_receiver_hatch.tobind";
 
     @RegisterLanguage("Computation hatches paired.")
-    private static final String LINKED = "sftcore.machine.wireless_computation_hatch.binded";
+    private static final String LINKED = "machine.sftcore.wireless_computation_hatch.binded";
 
     @RegisterLanguage("Select a loaded hatch of the opposite type in this dimension.")
-    private static final String INVALID = "sftcore.machine.wireless_computation_hatch.invalid";
+    private static final String INVALID = "machine.sftcore.wireless_computation_hatch.invalid";
 
     @SaveField
     @Nullable

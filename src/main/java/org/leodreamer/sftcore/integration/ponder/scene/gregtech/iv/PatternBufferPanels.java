@@ -128,7 +128,7 @@ final class PatternBufferPanels {
             new TextWidget<>(
                 Component.translatable(
                     part.isOnline() ?
-                        "gtceu.gui.me_network.online" : "gtceu.gui.me_network.offline"
+                        "gui.gtceu.machine.me_part.network.online" : "gui.gtceu.machine.me_part.network.offline"
                 )
             ).size(width, 11).pos(30, single ? 21 : 5).textAlign(Alignment.Center)
         );
@@ -158,7 +158,8 @@ final class PatternBufferPanels {
             return null;
         }
         var panel = panel(116, 82);
-        String key = fluids ? "gui.gtceu.share_tank.title" : "gui.gtceu.share_inventory.title";
+        String key = fluids ? "gui.gtceu.machine.pattern_buffer.shared_tank.title" :
+            "gui.gtceu.machine.pattern_buffer.shared_inventory.title";
         panel.child(new TextWidget<>(Component.translatable(key)).size(108, 12).pos(4, 5).textAlign(Alignment.Center))
             .child(button(20, fluids ? GTGuiTextures.BUTTON_FLUID_OUTPUT : GTGuiTextures.BUTTON_ITEM_OUTPUT));
         for (int i = 0; i < 9; i++) {

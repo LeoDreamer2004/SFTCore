@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.integration.ponder.api.gregtech.ShowMUIInstruction
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -42,9 +41,8 @@ record CommonFactoryPanel(BlockPos controller) implements ShowMUIInstruction.Pan
             .child(
                 new TextWidget<>(
                     () -> Component.translatable(
-                        "gtceu.gui.machinemode",
-                        Component.literal(FormattingUtil.toEnglishName(factory.getRecipeType().id.getPath()))
-                            .withStyle(ChatFormatting.GOLD)
+                        "gui.gtceu.machine.active_machine_mode",
+                        factory.getRecipeType().getName().copy().withStyle(ChatFormatting.GOLD)
                     )
                 ).color(0xFFFFFFFF).size(148, 12).pos(5, 4)
             )
@@ -54,7 +52,7 @@ record CommonFactoryPanel(BlockPos controller) implements ShowMUIInstruction.Pan
                         return Component.translatable(CommonFactoryMachine.VOLTAGE_INVALID)
                             .withStyle(ChatFormatting.RED);
                     }
-                    return Component.translatable("gtceu.multiblock.parallel", factory.getMaxParallels())
+                    return Component.translatable("gui.gtceu.recipe.running_parallel", factory.getMaxParallels())
                         .withStyle(ChatFormatting.GRAY);
                 }).size(148, 22).pos(5, 17).textAlign(Alignment.CenterLeft)
             )

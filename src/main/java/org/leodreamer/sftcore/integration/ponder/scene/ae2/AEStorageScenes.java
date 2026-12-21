@@ -147,7 +147,7 @@ public class AEStorageScenes {
         scene.idle(60);
     }
 
-    @PonderScene(groups = IO_PORT, file = "ponder_io_port_output")
+    @PonderScene(groups = IO_PORT, file = "ponder_io_port_output", order = 1)
     public static void ioPortOutput(SFTSceneBuilder scene, SceneBuildingUtil util) {
         scene.title("io_port_output", "Using IO Ports to Output Large Amounts of Items");
         var sel = util.select();
@@ -208,7 +208,8 @@ public class AEStorageScenes {
 
     @PonderScene(
         groups = { STORAGE_BUS, INTERFACE },
-        file = "ponder_storag_bus_interface_interaction"
+        file = "ponder_storage_bus_interface_interaction",
+        order = 1
     )
     public static void subnetwork(SFTSceneBuilder scene, SceneBuildingUtil util) {
         scene.title("storage_subnetwork", "Build a Recursive Subnetwork");
