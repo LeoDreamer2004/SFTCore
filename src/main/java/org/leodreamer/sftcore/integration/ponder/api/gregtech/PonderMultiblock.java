@@ -37,6 +37,7 @@ import net.createmod.ponder.api.scene.Selection;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -47,7 +48,8 @@ import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelPropertie
 @MethodsReturnNonnullByDefault
 public final class PonderMultiblock {
 
-    private final Map<BlockPos, BlockState> shell = new HashMap<>();
+    // BlockPos sorts by height first, so supports are placed before attached blocks.
+    private final Map<BlockPos, BlockState> shell = new TreeMap<>();
     private final BoundingBox bounds;
     private final Direction front;
     @Getter
@@ -93,12 +95,16 @@ public final class PonderMultiblock {
         scene.world().showSection(util.select().position(controller), Direction.DOWN);
     }
 
-    public void preview(SFTSceneBuilder scene, SceneBuildingUtil util, int ticks) {
+    public Selection getBody(SceneBuildingUtil util) {
         var body = util.select().position(controller);
         for (var pos : shell.keySet()) {
             body = body.add(util.select().position(pos));
         }
-        body = body.substract(util.select().position(controller));
+        return body;
+    }
+
+    public void preview(SFTSceneBuilder scene, SceneBuildingUtil util, int ticks) {
+        var body = getBody(util).substract(util.select().position(controller));
         scene.world().setBlocks(body, Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState());
         scene.world().showSection(body, Direction.DOWN);
         scene.idle(ticks);

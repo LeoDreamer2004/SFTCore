@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.common.item.advterminal;
 
+import org.leodreamer.sftcore.api.pattern.RelativeBlockInfo;
 import org.leodreamer.sftcore.common.item.advterminal.AdvTerminalSettings.Option;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
@@ -7,6 +8,8 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.predicates.SettingsHolder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -32,14 +35,20 @@ final class BlockSelector {
     }
 
     private final AdvTerminalSettings settings;
+    private final Direction front;
+    private final Direction up;
+    private final boolean flipped;
     private final Map<MultiPredicate, Choices> cache = new IdentityHashMap<>();
     private final Object2IntOpenHashMap<SettingsHolder<?>> totals = new Object2IntOpenHashMap<>();
 
-    BlockSelector(AdvTerminalSettings settings) {
+    BlockSelector(AdvTerminalSettings settings, Direction front, Direction up, boolean flipped) {
         this.settings = settings;
+        this.front = front;
+        this.up = up;
+        this.flipped = flipped;
     }
 
-    private record Candidate(BlockState state, List<SettingsHolder<?>> limits) {}
+    record Candidate(BlockState state, List<SettingsHolder<?>> limits, BlockItemStateProperties orientation) {}
 
     private record Choices(Map<Block, Candidate> all, List<Candidate> allowed) {}
 
@@ -66,7 +75,7 @@ final class BlockSelector {
     }
 
     // A limit can apply to an entire group of alternatives as well as a single predicate.
-    private static void collect(MultiPredicate group, List<SettingsHolder<?>> path, Map<Block, Candidate> result) {
+    private void collect(MultiPredicate group, List<SettingsHolder<?>> path, Map<Block, Candidate> result) {
         path.add(group);
         for (var predicate : group.predicates()) {
             path.add(predicate);
@@ -76,9 +85,12 @@ final class BlockSelector {
             ).toList();
             for (var info : predicate.getCandidates()) {
                 var state = info.getBlockState();
-                if (!state.isAir()) {
-                    result.putIfAbsent(state.getBlock(), new Candidate(state, limits));
+                if (state.isAir()) {
+                    continue;
                 }
+                var orientation = info instanceof RelativeBlockInfo relative ?
+                    relative.orientation(front, up, flipped) : BlockItemStateProperties.EMPTY;
+                result.putIfAbsent(state.getBlock(), new Candidate(orientation.apply(state), limits, orientation));
             }
             path.removeLast();
         }
@@ -93,14 +105,13 @@ final class BlockSelector {
     }
 
     @Nullable
-    BlockState replacement(MultiPredicate predicate, Block current) {
+    Candidate replacement(MultiPredicate predicate, Block current) {
         var category = TierBlockCategory.of(current);
         if (!settings.enabled(Option.REPLACE) || category == null || !matches(predicate, current)) {
             return null;
         }
         var target = settings.selected(category);
-        var candidate = target == null || target == current ? null : choices(predicate).all().get(target);
-        return candidate == null ? null : candidate.state();
+        return target == null || target == current ? null : choices(predicate).all().get(target);
     }
 
     final class Layer {
@@ -134,11 +145,11 @@ final class BlockSelector {
             return priority;
         }
 
-        void place(MultiPredicate predicate, Predicate<BlockState> tryPlace) {
+        void place(MultiPredicate predicate, Predicate<Candidate> tryPlace) {
             var candidates = choices(predicate).allowed();
             for (int rank = 2; rank >= 0; rank--) {
                 for (var candidate : candidates) {
-                    if (priority(candidate) == rank && tryPlace.test(candidate.state())) {
+                    if (priority(candidate) == rank && tryPlace.test(candidate)) {
                         count(predicate, candidate.state().getBlock());
                         return;
                     }

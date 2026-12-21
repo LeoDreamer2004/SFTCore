@@ -18,6 +18,7 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.Blocks;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.screen.ModularPanel;
@@ -48,18 +49,18 @@ public final class PonderParallelDemo {
     public PonderParallelDemo(SFTSceneBuilder scene, SceneBuildingUtil util) {
         this.scene = scene;
         this.util = util;
-        scene.showBasePlate(7, 5);
-        scene.setSceneOffsetY(-0.75f);
-        scene.scaleSceneView(0.88f);
+        scene.showBasePlate(9, 7);
+        scene.setSceneOffsetY(-2.5f);
+        scene.scaleSceneView(0.63f);
         reactor = new PonderMultiblock(
-            SFTMultiMachines.CRYSTAL_REACTOR.get(), new BlockPos(2, 1, 2), Direction.NORTH,
+            SFTMultiMachines.CRYSTAL_REACTOR.get(), new BlockPos(1, 1, 1), Direction.NORTH,
             GTBlocks.CASING_STEEL_SOLID.get()
         );
         controller = reactor.getController();
         energy = controller.east().above(2);
         hatch = controller.east().above();
         var select = util.select();
-        body = select.fromTo(controller.west(), energy.south(2));
+        body = reactor.getBody(util);
         reactor.placeBlocks(scene);
         reactor.install(scene, select.position(controller.west()), GTMachines.ITEM_IMPORT_BUS[MV].getBlock());
         reactor.install(scene, select.position(controller.east()), GTMachines.ITEM_EXPORT_BUS[MV].getBlock());
@@ -68,7 +69,7 @@ public final class PonderParallelDemo {
         reactor
             .install(scene, select.position(controller.west().above(2)), GTMachines.AUTO_MAINTENANCE_HATCH.getBlock());
         reactor.install(scene, select.position(energy), GTMachines.ENERGY_INPUT_HATCH[MV].getBlock());
-        placeMachine(scene, controller.above(2).south(), GTMachines.MUFFLER_HATCH[MV].getBlock(), Direction.UP);
+        placeMachine(scene, controller.above(6).south(3), GTMachines.MUFFLER_HATCH[MV].getBlock(), Direction.UP);
         reactor.form(scene);
         scene.world().showSection(body, Direction.DOWN);
         scene.rotateCameraY(25);
@@ -140,5 +141,6 @@ public final class PonderParallelDemo {
         reactor.invalidate(scene);
         scene.world().hideSection(body, Direction.UP);
         scene.idle(25);
+        scene.world().setBlocks(body, Blocks.AIR.defaultBlockState());
     }
 }
