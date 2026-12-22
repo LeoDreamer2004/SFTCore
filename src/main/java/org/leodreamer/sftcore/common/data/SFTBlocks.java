@@ -68,7 +68,9 @@ public final class SFTBlocks {
     public static final BlockEntry<VoidPortalBlock> VOID_PORTAL = REGISTRATE
         .block("void_portal", VoidPortalBlock::new)
         .initialProperties(() -> Blocks.OBSIDIAN)
-        .simpleItem()
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+        .item(createTooltipBlockItem(VoidPortalBlock.tooltips()))
+        .build()
         .register();
 
     public static final BlockEntry<PrismaticPipe> PRISMATIC_MECHANICAL_PIPE = REGISTRATE

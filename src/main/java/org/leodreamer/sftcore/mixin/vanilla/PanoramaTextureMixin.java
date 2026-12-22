@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.mixin.vanilla;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.client.resource.TitlePanorama;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.VanillaPackResources;
 import net.minecraft.server.packs.resources.Resource;
@@ -30,6 +31,22 @@ public abstract class PanoramaTextureMixin {
         method = "load",
         at = @At(
             value = "INVOKE",
+            target = "Lnet/minecraft/server/packs/resources/ResourceManager;getResourceOrThrow(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/server/packs/resources/Resource;"
+        )
+    )
+    private static Resource sftcore$panoramaBase(
+        ResourceManager manager, ResourceLocation location, Operation<Resource> original
+    ) throws IOException {
+        if (TitlePanorama.useVanillaBase(location)) {
+            return Minecraft.getInstance().getVanillaPackResources().asProvider().getResourceOrThrow(location);
+        }
+        return original.call(manager, location);
+    }
+
+    @WrapOperation(
+        method = "load",
+        at = @At(
+            value = "INVOKE",
             target = "Lcom/mojang/blaze3d/platform/NativeImage;read(Ljava/io/InputStream;)Lcom/mojang/blaze3d/platform/NativeImage;"
         )
     )
@@ -37,15 +54,13 @@ public abstract class PanoramaTextureMixin {
         InputStream input, Operation<NativeImage> original, @Local(argsOnly = true) ResourceManager manager,
         @Local(argsOnly = true) ResourceLocation location, @Local Resource resource
     ) {
-        // A resource pack overriding the original PNG always takes precedence.
-        if (resource.source() instanceof VanillaPackResources) {
-            var jpeg = TitlePanorama.texture(location);
-            if (jpeg != null) {
-                try (var stream = manager.open(jpeg)) {
-                    return sftcore$decodeJpeg(stream);
-                } catch (IOException e) {
-                    SFTCore.LOGGER.warn("Failed to load panorama {}, using vanilla texture", jpeg, e);
-                }
+        // A pack may replace only some faces. Fill the remaining vanilla faces with the stage panorama.
+        var jpeg = resource.source() instanceof VanillaPackResources ? TitlePanorama.texture(location) : null;
+        if (jpeg != null) {
+            try (var stream = manager.open(jpeg)) {
+                return sftcore$decodeJpeg(stream);
+            } catch (IOException e) {
+                SFTCore.LOGGER.warn("Failed to load panorama {}, using vanilla texture", jpeg, e);
             }
         }
         return original.call(input);

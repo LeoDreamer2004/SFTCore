@@ -15,6 +15,7 @@ public final class SFTClientConfig {
     public static final ModConfigSpec.BooleanValue PRESSURIZED_TUBES;
     public static final ModConfigSpec.BooleanValue UNIVERSAL_CABLES;
     public static final ModConfigSpec.BooleanValue ALLOY_TOOLTIPS;
+    public static final ModConfigSpec.BooleanValue PREFER_RESOURCE_PACK_PANORAMA;
     public static final ModConfigSpec.EnumValue<MoleculeDisplay> MOLECULE_DISPLAY;
     public static final ModConfigSpec.BooleanValue AROMATIC_CIRCLES;
 
@@ -61,6 +62,11 @@ public final class SFTClientConfig {
         ALLOY_TOOLTIPS = builder.define(
             "alloyTooltips", true, "Alloy tooltips",
             "Use themed item and fluid tooltips with an ID and mod name footer when available."
+        );
+        PREFER_RESOURCE_PACK_PANORAMA = builder.define(
+            "preferResourcePackPanorama", false, "Prefer resource pack panorama",
+            "Use the main menu panorama and overlay from resource packs. " +
+                "Missing faces use the current stage background."
         );
 
         builder.push(

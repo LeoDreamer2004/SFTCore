@@ -36,7 +36,7 @@ public class ServerChunkCacheMixin {
 
     @Unique
     private boolean sftcore$isVoid() {
-        return level.dimension() == SFTDimensions.VOID_DIMENSION;
+        return SFTDimensions.isPersonal(level);
     }
 
     @Nullable

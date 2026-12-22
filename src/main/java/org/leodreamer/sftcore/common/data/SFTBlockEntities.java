@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.common.data;
 
+import org.leodreamer.sftcore.common.block.VoidPortalBlockEntity;
 import org.leodreamer.sftcore.integration.ftbquests.QuestDetectorBlockEntity;
 import org.leodreamer.sftcore.integration.mek.PrismaticPipe;
 
@@ -11,6 +12,11 @@ import mekanism.common.tile.transmitter.TileEntityMechanicalPipe;
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 
 public final class SFTBlockEntities {
+
+    public static final BlockEntityEntry<VoidPortalBlockEntity> VOID_PORTAL = REGISTRATE
+        .blockEntity(SFTBlocks.VOID_PORTAL.getId().getPath(), VoidPortalBlockEntity::new)
+        .validBlock(SFTBlocks.VOID_PORTAL)
+        .register();
 
     public static final BlockEntityEntry<QuestDetectorBlockEntity> ME_QUEST_DETECTOR = REGISTRATE
         .blockEntity(SFTBlocks.ME_QUEST_DETECTOR.getId().getPath(), QuestDetectorBlockEntity::new)

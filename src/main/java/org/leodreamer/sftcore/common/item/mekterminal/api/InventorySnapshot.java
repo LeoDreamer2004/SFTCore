@@ -4,54 +4,53 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 
-import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
-
-import java.util.Map;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class InventorySnapshot {
+final class InventorySnapshot {
 
-    private final Map<Item, Integer> counts = new Object2IntArrayMap<>();
-    private boolean isCreative = false;
+    static final InventorySnapshot UNLIMITED = new InventorySnapshot(true);
 
-    public static InventorySnapshot of(Player player) {
-        var snapshot = new InventorySnapshot();
-        if (player.isCreative()) {
-            snapshot.isCreative = true;
-            return snapshot;
+    private final Object2IntOpenHashMap<Item> counts = new Object2IntOpenHashMap<>();
+    private final boolean unlimited;
+
+    private InventorySnapshot(boolean unlimited) {
+        this.unlimited = unlimited;
+    }
+
+    static InventorySnapshot of(Player player) {
+        if (player.getAbilities().instabuild) {
+            return UNLIMITED;
         }
 
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            var stack = player.getInventory().getItem(i);
+        var snapshot = new InventorySnapshot(false);
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            var stack = inventory.getItem(i);
             if (!stack.isEmpty()) {
-                snapshot.counts.merge(stack.getItem(), stack.getCount(), Integer::sum);
+                snapshot.counts.addTo(stack.getItem(), stack.getCount());
             }
         }
 
         return snapshot;
     }
 
-    public static InventorySnapshot creative() {
-        var snapshot = new InventorySnapshot();
-        snapshot.isCreative = true;
-        return snapshot;
+    boolean unlimited() {
+        return unlimited;
     }
 
-    public int count(Item item) {
-        if (isCreative) {
-            return Integer.MAX_VALUE;
-        }
-        return counts.getOrDefault(item, 0);
+    int count(Item item) {
+        return unlimited ? Integer.MAX_VALUE : counts.getInt(item);
     }
 
-    public boolean tryTake(Item item) {
-        if (isCreative) {
+    boolean tryTake(Item item) {
+        if (unlimited) {
             return true;
         }
-        int count = count(item);
+        int count = counts.getInt(item);
         if (count <= 0) {
             return false;
         }

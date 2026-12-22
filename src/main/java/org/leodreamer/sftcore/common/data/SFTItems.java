@@ -58,6 +58,7 @@ import static org.leodreamer.sftcore.common.data.SFTCovers.WIRELESS_ENERGY_RECEI
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
+@SuppressWarnings("unused")
 public final class SFTItems {
 
     public static void init() {}

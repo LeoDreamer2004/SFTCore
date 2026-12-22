@@ -3,11 +3,8 @@ package org.leodreamer.sftcore.common.item.mekterminal.builder.impl;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildDimensions;
-import org.leodreamer.sftcore.common.item.mekterminal.api.InventorySnapshot;
-import org.leodreamer.sftcore.common.item.mekterminal.api.PlacementCandidate;
-import org.leodreamer.sftcore.common.item.mekterminal.api.RelativeBuildPos;
-import org.leodreamer.sftcore.common.item.mekterminal.builder.ICubeShapedBuilder;
-import org.leodreamer.sftcore.common.item.mekterminal.builder.ISimpleRelativePosition;
+import org.leodreamer.sftcore.common.item.mekterminal.api.BuildPlan;
+import org.leodreamer.sftcore.common.item.mekterminal.builder.IMekMultiblockBuilder;
 import org.leodreamer.sftcore.common.item.mekterminal.config.impl.ThermalBoilerConfig;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -20,8 +17,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public final class ThermalBoilerBuilder
-    implements ISimpleRelativePosition, ICubeShapedBuilder {
+public final class ThermalBoilerBuilder implements IMekMultiblockBuilder {
 
     @Override
     public ResourceLocation id() {
@@ -34,44 +30,27 @@ public final class ThermalBoilerBuilder
     }
 
     @Override
-    public BuildDimensions dimensions(MekTerminalData data) {
+    public void plan(BuildPlan plan, MekTerminalData data) {
         var config = ThermalBoilerConfig.resolve(data);
-
-        return new BuildDimensions(
-            config.width.get(),
-            config.height.get(),
-            config.depth.get()
-        );
-    }
-
-    @Override
-    public PlacementCandidate candidateForPart(
-        MekTerminalData data,
-        Part part,
-        RelativeBuildPos pos,
-        InventorySnapshot inventory
-    ) {
-        var config = ThermalBoilerConfig.resolve(data);
+        var size = new BuildDimensions(config.width.get(), config.height.get(), config.depth.get());
         int disperserY = config.getDisperserY();
-
-        if (pos.y() == disperserY) {
-            return PlacementCandidate.simple(
-                part == Part.INNER ?
-                    MekanismBlocks.PRESSURE_DISPERSER : MekanismBlocks.BOILER_CASING
-            );
-        }
-
-        return switch (part) {
-            case CORNER, EDGE -> PlacementCandidate.simple(MekanismBlocks.BOILER_CASING);
-            case FACE -> pos.y() == 1 ?
-                PlacementCandidate.anyOf(
-                    inventory,
-                    MekanismBlocks.BOILER_VALVE,
-                    MekanismBlocks.STRUCTURAL_GLASS
-                ) :
-                PlacementCandidate.simple(MekanismBlocks.STRUCTURAL_GLASS);
-            case INNER -> pos.y() > disperserY ? PlacementCandidate.air() :
-                PlacementCandidate.simple(MekanismBlocks.SUPERHEATING_ELEMENT);
-        };
+        size.forEach((pos, part) -> {
+            if (pos.getY() == disperserY) {
+                plan.place(
+                    pos, part == BuildDimensions.Part.INNER ?
+                        MekanismBlocks.PRESSURE_DISPERSER : MekanismBlocks.BOILER_CASING
+                );
+                return;
+            }
+            switch (part) {
+                case CORNER, EDGE -> plan.place(pos, MekanismBlocks.BOILER_CASING);
+                case FACE -> plan.wall(pos, MekanismBlocks.BOILER_VALVE, MekanismBlocks.STRUCTURAL_GLASS);
+                case INNER -> {
+                    if (pos.getY() < disperserY) {
+                        plan.place(pos, MekanismBlocks.SUPERHEATING_ELEMENT);
+                    }
+                }
+            }
+        });
     }
 }

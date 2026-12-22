@@ -2,8 +2,8 @@ package org.leodreamer.sftcore.common.item.advterminal;
 
 import org.leodreamer.sftcore.api.pattern.RelativeBlockInfo;
 import org.leodreamer.sftcore.common.item.advterminal.AdvTerminalSettings.Option;
+import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 
-import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.predicates.SettingsHolder;
 
@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -25,14 +24,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 final class BlockSelector {
-
-    private static final Set<Block> PART_BLOCKS = new ReferenceOpenHashSet<>();
-
-    static {
-        for (var ability : PartAbility.VALUES.values()) {
-            PART_BLOCKS.addAll(ability.getAllBlocks());
-        }
-    }
 
     private final AdvTerminalSettings settings;
     private final Direction front;
@@ -61,9 +52,10 @@ final class BlockSelector {
         collect(predicate, new ArrayList<>(), all);
         var allowed = new ArrayList<>(all.values());
         if (
-            settings.enabled(Option.NO_HATCH) && all.keySet().stream().anyMatch(block -> !PART_BLOCKS.contains(block))
+            settings.enabled(Option.NO_HATCH) &&
+                all.keySet().stream().anyMatch(block -> !SFTPartAbility.isPartBlock(block))
         ) {
-            allowed.removeIf(candidate -> PART_BLOCKS.contains(candidate.state().getBlock()));
+            allowed.removeIf(candidate -> SFTPartAbility.isPartBlock(candidate.state().getBlock()));
         }
         allowed.removeIf(candidate -> {
             var block = candidate.state().getBlock();

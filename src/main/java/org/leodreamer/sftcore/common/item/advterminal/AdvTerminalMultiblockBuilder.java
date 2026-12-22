@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.common.item.advterminal;
 
+import org.leodreamer.sftcore.client.renderer.TerminalPreview;
 import org.leodreamer.sftcore.common.item.advterminal.AdvTerminalSettings.Option;
 import org.leodreamer.sftcore.common.item.advterminal.BlockSelector.Candidate;
 
@@ -10,9 +11,6 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
-import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
-import com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer;
-import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -273,9 +271,6 @@ public final class AdvTerminalMultiblockBuilder {
             );
         }
         structure.forEach((pos, state) -> blocks.put(pos.subtract(min).asLong(), state));
-        PatternPreviewRenderer.INSTANCE.showPreviewCycleLevel(
-            min.immutable(), new MutableSchema(blocks),
-            ConfigHolder.INSTANCE.client.inWorldPreviewDuration * 20
-        );
+        TerminalPreview.show(min.immutable(), blocks);
     }
 }

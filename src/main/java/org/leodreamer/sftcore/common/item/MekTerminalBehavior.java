@@ -2,11 +2,13 @@ package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.client.renderer.TerminalPreview;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.item.mekterminal.MekBuilderRegistry;
 import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildContext;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildExecutor;
+import org.leodreamer.sftcore.common.item.mekterminal.api.BuildPlan;
 import org.leodreamer.sftcore.common.item.mekterminal.gui.MekTerminalUI;
 
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
@@ -39,12 +41,16 @@ import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 @DataGenScanned
 public class MekTerminalBehavior extends TooltipBehavior implements IInteractionItem, IItemUIHolder {
 
-    @RegisterLanguage("Builds Mekanism multiblocks")
+    @RegisterLanguage("Previews and builds Mekanism multiblocks")
     private static final String DESCRIPTION = "item.sftcore.mek_terminal.tooltip.description";
 
     @Accent(SKY)
-    @RegisterLanguage("Right-click: Choose a structure and configure its dimensions")
+    @RegisterLanguage("Right-click in the air: Choose a structure and configure its dimensions")
     private static final String SELECT = "item.sftcore.mek_terminal.tooltip.select";
+
+    @Accent(SAND)
+    @RegisterLanguage("Right-click the starting block: Preview the structure, then cycle through layers")
+    private static final String PREVIEW = "item.sftcore.mek_terminal.tooltip.preview";
 
     @Accent(MINT)
     @RegisterLanguage("Sneak-right-click the required starting block: Build the structure")
@@ -61,40 +67,63 @@ public class MekTerminalBehavior extends TooltipBehavior implements IInteraction
             SFTTooltipsBuilder.of()
                 .description(DESCRIPTION)
                 .component(SELECT)
+                .component(PREVIEW)
                 .component(ASSEMBLE)
                 .array()
         );
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext context) {
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         var player = context.getPlayer();
-
-        if (player == null || !player.isShiftKeyDown()) {
+        if (player == null || player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
 
+        // Preview before the controller can open its own menu.
         var level = context.getLevel();
-        var stack = context.getItemInHand();
+        var clicked = context.getClickedPos();
+        var start = level.getBlockState(clicked);
+        var builder = MekBuilderRegistry.selected(stack).builder();
+        if (!start.is(builder.clickAt())) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide()) {
+            var anchor = builder.anchor(start);
+            var plan = BuildPlan.preview();
+            builder.plan(plan, MekTerminalData.read(stack));
+            plan.blocks().put(anchor.asLong(), start);
+            TerminalPreview.show(clicked.subtract(anchor), plan.blocks());
+        }
+        return InteractionResult.SUCCESS;
+    }
 
-        if (!(level instanceof ServerLevel serverLevel)) {
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        var player = context.getPlayer();
+        if (player == null || !player.isShiftKeyDown()) {
+            return InteractionResult.PASS;
+        }
+        if (!(context.getLevel() instanceof ServerLevel level)) {
             return InteractionResult.SUCCESS;
         }
 
+        var stack = context.getItemInHand();
         var builder = MekBuilderRegistry.selected(stack).builder();
-        var buildContext = new BuildContext(serverLevel, player, context.getClickedPos(), stack);
-
+        var clicked = context.getClickedPos();
+        var start = level.getBlockState(clicked);
         var expectedBlock = builder.clickAt();
-        if (!buildContext.level().getBlockState(buildContext.clicked()).is(expectedBlock)) {
+        if (!start.is(expectedBlock)) {
             var error = Component.translatable(INVALID_START, expectedBlock.getName()).withStyle(ChatFormatting.RED);
             player.displayClientMessage(error, true);
             return InteractionResult.FAIL;
         }
 
-        var plan = builder.createPlan(buildContext, MekTerminalData.read(stack));
+        var buildContext = new BuildContext(level, player, clicked.subtract(builder.anchor(start)));
+        var plan = BuildPlan.forPlayer(buildContext);
+        builder.plan(plan, MekTerminalData.read(stack));
         int success = BuildExecutor.execute(buildContext, plan);
         var message = Component.translatable(REPORT, success).withStyle(ChatFormatting.GREEN);
-
         player.displayClientMessage(message, true);
         return InteractionResult.SUCCESS;
     }

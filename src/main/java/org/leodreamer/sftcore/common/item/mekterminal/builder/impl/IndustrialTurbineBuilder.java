@@ -3,14 +3,12 @@ package org.leodreamer.sftcore.common.item.mekterminal.builder.impl;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.api.BuildDimensions;
-import org.leodreamer.sftcore.common.item.mekterminal.api.InventorySnapshot;
-import org.leodreamer.sftcore.common.item.mekterminal.api.PlacementCandidate;
-import org.leodreamer.sftcore.common.item.mekterminal.api.RelativeBuildPos;
-import org.leodreamer.sftcore.common.item.mekterminal.builder.ICubeShapedBuilder;
-import org.leodreamer.sftcore.common.item.mekterminal.builder.ISimpleRelativePosition;
+import org.leodreamer.sftcore.common.item.mekterminal.api.BuildPlan;
+import org.leodreamer.sftcore.common.item.mekterminal.builder.IMekMultiblockBuilder;
 import org.leodreamer.sftcore.common.item.mekterminal.config.impl.IndustrialTurbineConfig;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
@@ -21,8 +19,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public final class IndustrialTurbineBuilder
-    implements ISimpleRelativePosition, ICubeShapedBuilder {
+public final class IndustrialTurbineBuilder implements IMekMultiblockBuilder {
 
     @Override
     public ResourceLocation id() {
@@ -35,109 +32,50 @@ public final class IndustrialTurbineBuilder
     }
 
     @Override
-    public BuildDimensions dimensions(
-        MekTerminalData data
-    ) {
+    public void plan(BuildPlan plan, MekTerminalData data) {
         var config = IndustrialTurbineConfig.resolve(data);
         int width = config.getWidth();
-
-        return new BuildDimensions(width, config.height.get(), width);
-    }
-
-    enum LayerType {
-        ABOVE,
-        COMPLEX,
-        BELOW
-    }
-
-    @Override
-    public PlacementCandidate candidateForPart(
-        MekTerminalData data,
-        Part part,
-        RelativeBuildPos pos,
-        InventorySnapshot inventory
-    ) {
-        var config = IndustrialTurbineConfig.resolve(data);
-        var dimensions = dimensions(data);
-        int center = dimensions.width() / 2;
-
+        int height = config.height.get();
+        int center = width / 2;
         int complexY = config.getComplexY();
-        LayerType layer;
-        if (pos.y() > complexY) {
-            layer = LayerType.ABOVE;
-        } else if (pos.y() == complexY) {
-            layer = LayerType.COMPLEX;
-        } else {
-            layer = LayerType.BELOW;
-        }
-
-        return switch (part) {
-            case CORNER, EDGE -> PlacementCandidate.simple(GeneratorsBlocks.TURBINE_CASING);
-            case FACE -> surfaceCandidate(pos, layer, dimensions, inventory);
-            case INNER -> innerCandidate(config, pos, layer, center);
-        };
-    }
-
-    private PlacementCandidate surfaceCandidate(
-        RelativeBuildPos pos,
-        LayerType layer,
-        BuildDimensions dimensions,
-        InventorySnapshot inventory
-    ) {
-        if (pos.y() == 0) {
-            return PlacementCandidate.simple(GeneratorsBlocks.TURBINE_CASING);
-        }
-
-        if (pos.y() == 1) {
-            return PlacementCandidate.anyOf(
-                inventory,
-                GeneratorsBlocks.TURBINE_VALVE,
-                MekanismBlocks.STRUCTURAL_GLASS
-            );
-        }
-
-        if (pos.y() == dimensions.height() - 1) {
-            return PlacementCandidate.simple(MekanismBlocks.STRUCTURAL_GLASS);
-        }
-
-        return switch (layer) {
-            case ABOVE -> PlacementCandidate.simple(GeneratorsBlocks.TURBINE_VENT);
-            case COMPLEX -> PlacementCandidate.simple(GeneratorsBlocks.TURBINE_CASING);
-            case BELOW -> PlacementCandidate.simple(MekanismBlocks.STRUCTURAL_GLASS);
-        };
-    }
-
-    private PlacementCandidate innerCandidate(
-        IndustrialTurbineConfig config,
-        RelativeBuildPos pos,
-        LayerType layer,
-        int center
-    ) {
-        int upperY = config.getFirstUpperY();
-        if (pos.x() == center && pos.z() == center) {
-            if (pos.y() == upperY) {
-                return PlacementCandidate.simple(GeneratorsBlocks.ELECTROMAGNETIC_COIL);
+        int coilY = config.getFirstUpperY();
+        int rotors = config.rotors.get();
+        new BuildDimensions(width, height, width).forEach((pos, part) -> {
+            int y = pos.getY();
+            switch (part) {
+                case CORNER, EDGE -> plan.place(pos, GeneratorsBlocks.TURBINE_CASING);
+                case FACE -> {
+                    if (y == 0 || y == complexY) {
+                        plan.place(pos, GeneratorsBlocks.TURBINE_CASING);
+                    } else if (y > complexY && y < height - 1) {
+                        plan.place(pos, GeneratorsBlocks.TURBINE_VENT);
+                    } else {
+                        plan.wall(pos, GeneratorsBlocks.TURBINE_VALVE, MekanismBlocks.STRUCTURAL_GLASS);
+                    }
+                }
+                case INNER -> {
+                    boolean shaft = pos.getX() == center && pos.getZ() == center;
+                    if (y > complexY) {
+                        boolean coil = y == coilY && isCoilPosition(rotors, pos, center);
+                        plan.place(
+                            pos, coil ? GeneratorsBlocks.ELECTROMAGNETIC_COIL :
+                                GeneratorsBlocks.SATURATING_CONDENSER
+                        );
+                    } else if (y == complexY) {
+                        plan.place(
+                            pos, shaft ? GeneratorsBlocks.ROTATIONAL_COMPLEX : MekanismBlocks.PRESSURE_DISPERSER
+                        );
+                    } else if (shaft) {
+                        plan.place(pos, GeneratorsBlocks.TURBINE_ROTOR);
+                    }
+                }
             }
-            return switch (layer) {
-                case ABOVE -> PlacementCandidate.simple(GeneratorsBlocks.SATURATING_CONDENSER);
-                case COMPLEX -> PlacementCandidate.simple(GeneratorsBlocks.ROTATIONAL_COMPLEX);
-                case BELOW -> PlacementCandidate.simple(GeneratorsBlocks.TURBINE_ROTOR);
-            };
-        }
-
-        if (pos.y() == upperY && isCoilPosition(config.rotors.get(), pos, center)) {
-            return PlacementCandidate.simple(GeneratorsBlocks.ELECTROMAGNETIC_COIL);
-        }
-        return switch (layer) {
-            case ABOVE -> PlacementCandidate.simple(GeneratorsBlocks.SATURATING_CONDENSER);
-            case COMPLEX -> PlacementCandidate.simple(MekanismBlocks.PRESSURE_DISPERSER);
-            case BELOW -> PlacementCandidate.air();
-        };
+        });
     }
 
     /**
      * Coil layout on the first upper layer:
-     * 
+     *
      * <pre>
      * R <= 6       7 <= R <= 10        R > 10
      * . . .            . C .           C C C
@@ -145,13 +83,9 @@ public final class IndustrialTurbineBuilder
      * . . .            . C .           C C C
      * </pre>
      */
-    private boolean isCoilPosition(
-        int rotorCount,
-        RelativeBuildPos pos,
-        int center
-    ) {
-        int dx = Math.abs(pos.x() - center);
-        int dz = Math.abs(pos.z() - center);
+    private static boolean isCoilPosition(int rotorCount, BlockPos pos, int center) {
+        int dx = Math.abs(pos.getX() - center);
+        int dz = Math.abs(pos.getZ() - center);
 
         if (rotorCount <= 6) {
             return dz == 0 && dx <= 1;

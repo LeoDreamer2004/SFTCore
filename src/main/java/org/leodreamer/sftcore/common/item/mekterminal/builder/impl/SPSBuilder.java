@@ -2,19 +2,17 @@ package org.leodreamer.sftcore.common.item.mekterminal.builder.impl;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
-import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
-import org.leodreamer.sftcore.common.item.mekterminal.api.BuildContext;
-import org.leodreamer.sftcore.common.item.mekterminal.api.BuildDimensions;
-import org.leodreamer.sftcore.common.item.mekterminal.api.PlacementCandidate;
-import org.leodreamer.sftcore.common.item.mekterminal.api.RelativeBuildPos;
 import org.leodreamer.sftcore.common.item.mekterminal.builder.IPatternShapedBuilder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 import mekanism.common.registries.MekanismBlocks;
+
+import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -23,7 +21,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @DataGenScanned
 public class SPSBuilder implements IPatternShapedBuilder {
 
-    private static final RelativeBuildPos ANCHOR = new RelativeBuildPos(3, 0, 0);
+    private static final BlockPos ANCHOR = new BlockPos(3, 0, 0);
 
     private static final Pattern PATTERN = Pattern.start()
         // y = 0
@@ -96,14 +94,10 @@ public class SPSBuilder implements IPatternShapedBuilder {
             " XGGGX ",
             "  XXX  "
         )
-        .where('X', PlacementCandidate.simple(MekanismBlocks.SPS_CASING))
-        .where('G', PlacementCandidate.simple(MekanismBlocks.STRUCTURAL_GLASS))
-        .where(
-            'P',
-            (inv, pos) -> PlacementCandidate
-                .anyOf(inv, MekanismBlocks.SPS_PORT, MekanismBlocks.STRUCTURAL_GLASS)
-        )
-        .where('C', PlacementCandidate.simple(MekanismBlocks.SUPERCHARGED_COIL))
+        .where('X', MekanismBlocks.SPS_CASING)
+        .where('G', MekanismBlocks.STRUCTURAL_GLASS)
+        .where('P', List.of(MekanismBlocks.SPS_PORT, MekanismBlocks.STRUCTURAL_GLASS))
+        .where('C', MekanismBlocks.SUPERCHARGED_COIL)
         .build();
 
     @Override
@@ -117,16 +111,12 @@ public class SPSBuilder implements IPatternShapedBuilder {
     }
 
     @Override
-    public BlockPos origin(
-        BuildContext ctx,
-        MekTerminalData data,
-        BuildDimensions dimensions
-    ) {
-        return ANCHOR.minusTo(ctx.clicked());
+    public BlockPos anchor(BlockState start) {
+        return ANCHOR;
     }
 
     @Override
-    public Pattern pattern(MekTerminalData data) {
+    public Pattern pattern() {
         return PATTERN;
     }
 }

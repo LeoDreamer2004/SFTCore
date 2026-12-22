@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.mixin.jei;
 
 import org.leodreamer.sftcore.client.gui.recipe.GTRecipePage;
+import org.leodreamer.sftcore.integration.jei.multiblock.MultiblockCategory;
 
 import com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe.GTRecipeJEICategory;
 
@@ -17,6 +18,8 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -32,6 +35,23 @@ public abstract class RecipeGuiLogicMixin {
 
     @Shadow
     public abstract boolean isScrolling();
+
+    @Shadow
+    public abstract IRecipeCategory<?> getSelectedRecipeCategory();
+
+    // Use the usable recipe area after JEI has laid out the navigation bar and any search bar.
+    @Inject(method = "getVisibleRecipeLayoutsWithButtons", at = @At("HEAD"))
+    private void sftcore$fitStructurePreview(
+        CallbackInfoReturnable<?> cir, @Local(argsOnly = true) ImmutableSize2i availableSize
+    ) {
+        if (
+            getSelectedRecipeCategory() instanceof MultiblockCategory preview &&
+                preview.fit(availableSize.height()) && preview == cachedRecipeCategory
+        ) {
+            // RecipeLayout snapshots width and height in its constructor.
+            cachedRecipeLayoutsWithButtons = null;
+        }
+    }
 
     @ModifyExpressionValue(
         method = "getVisibleRecipeLayoutsWithButtons",

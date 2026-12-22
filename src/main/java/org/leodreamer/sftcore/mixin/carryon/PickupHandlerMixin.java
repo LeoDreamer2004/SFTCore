@@ -1,38 +1,41 @@
 package org.leodreamer.sftcore.mixin.carryon;
 
-import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import org.leodreamer.sftcore.common.block.VoidPortalBlockEntity;
+
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
+import com.llamalad7.mixinextras.sugar.Local;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import tschipp.carryon.common.carry.PickupHandler;
 
-import java.util.function.BiFunction;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @Mixin(PickupHandler.class)
-public class PickupHandlerMixin {
+public abstract class PickupHandlerMixin {
 
-    @Inject(method = "tryPickUpBlock", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void disableGTMultiblockController(
-        ServerPlayer player,
-        BlockPos pos,
-        Level level,
-        BiFunction<BlockState, BlockPos, Boolean> pickupCallback,
-        CallbackInfoReturnable<Boolean> cir
+    @Inject(
+        method = "tryPickUpBlock",
+        at = @At(
+            value = "INVOKE_ASSIGN",
+            target = "Lnet/minecraft/world/level/Level;getBlockEntity(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;"
+        ),
+        cancellable = true,
+        remap = false
+    )
+    private static void sftcore$preventPickup(
+        CallbackInfoReturnable<Boolean> cir, @Local @Nullable BlockEntity blockEntity
     ) {
-        if (MetaMachine.getMachine(level, pos) instanceof MultiblockControllerMachine) {
+        // Decline pickup so the block can handle the original sneak-right-click.
+        if (blockEntity instanceof VoidPortalBlockEntity || blockEntity instanceof MultiblockControllerMachine) {
             cir.setReturnValue(false);
         }
     }

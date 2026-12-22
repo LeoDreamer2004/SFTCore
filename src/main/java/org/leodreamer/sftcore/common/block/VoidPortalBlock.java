@@ -2,25 +2,28 @@ package org.leodreamer.sftcore.common.block;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.common.data.SFTBlocks;
-import org.leodreamer.sftcore.common.data.SFTDimensions;
+import org.leodreamer.sftcore.common.data.SFTBlockEntities;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
+import org.leodreamer.sftcore.common.dimension.PortalTravel;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -31,96 +34,69 @@ import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
-public class VoidPortalBlock extends Block {
+public class VoidPortalBlock extends Block implements EntityBlock {
+
+    public static final BooleanProperty EMERGENCY = BooleanProperty.create("emergency");
 
     public VoidPortalBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(EMERGENCY, false));
     }
 
-    public static final BlockPos VOID_SPAWN_POINT = new BlockPos(0, 80, 0);
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(EMERGENCY);
+    }
+
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return state.getValue(EMERGENCY) ? List.of() : super.getDrops(state, params);
+    }
+
+    @Override
+    public VoidPortalBlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new VoidPortalBlockEntity(SFTBlockEntities.VOID_PORTAL.get(), pos, state);
+    }
+
+    @Override
+    public void setPlacedBy(
+        Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack
+    ) {
+        if (
+            placer instanceof ServerPlayer player && level.getBlockEntity(pos) instanceof VoidPortalBlockEntity portal
+        ) {
+            portal.setOwner(player.getUUID());
+        }
+    }
 
     @Override
     public InteractionResult useWithoutItem(
-        BlockState state,
-        Level level,
-        BlockPos pos,
-        Player pPlayer,
-        BlockHitResult hit
+        BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit
     ) {
-        if (!level.isClientSide) {
-            var server = level.getServer();
-            var player = (ServerPlayer) pPlayer;
-            if (server == null) {
-                return InteractionResult.PASS;
-            }
-            var dimension = level.dimension();
-
-            if (dimension == Level.OVERWORLD) {
-                var target = server.getLevel(SFTDimensions.VOID_DIMENSION);
-                if (target == null) {
-                    return InteractionResult.PASS;
-                }
-                player.teleportTo(
-                    target,
-                    VOID_SPAWN_POINT.getX() + 0.5,
-                    VOID_SPAWN_POINT.getY(),
-                    VOID_SPAWN_POINT.getZ() + 0.5,
-                    player.getYRot(),
-                    player.getXRot()
-                );
-                makePlatform(target);
-            } else if (dimension == SFTDimensions.VOID_DIMENSION) {
-                teleportToSpawnPoint(server, player);
-            }
-
-            return InteractionResult.SUCCESS;
+        if (
+            player instanceof ServerPlayer serverPlayer &&
+                level.getBlockEntity(pos) instanceof VoidPortalBlockEntity portal
+        ) {
+            PortalTravel.use(serverPlayer, portal);
         }
-        return InteractionResult.PASS;
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private static void makePlatform(ServerLevel level) {
-        var blockpos = VOID_SPAWN_POINT.below();
-        level.setBlockAndUpdate(blockpos, SFTBlocks.VOID_PORTAL.getDefaultState());
-    }
-
-    private static void teleportToSpawnPoint(MinecraftServer server, ServerPlayer player) {
-        var position = player.getRespawnPosition();
-        var dimension = server.getLevel(player.getRespawnDimension());
-
-        if (position == null || dimension == null) {
-            dimension = server.overworld();
-            position = dimension.getSharedSpawnPos();
-        }
-
-        position = position.above();
-
-        player.teleportTo(
-            dimension,
-            position.getX() + 0.5,
-            position.getY(),
-            position.getZ() + 0.5,
-            player.getYRot(),
-            player.getXRot()
-        );
-    }
-
-    @RegisterLanguage("Right-click and see what happens")
+    @RegisterLanguage("Right-click to enter your personal dimension. Choose a platform on first use")
     private static final String TOOLTIP = "sftcore.void_portal.tooltip";
 
     @Accent(TEAL)
-    @RegisterLanguage("Return from the Void to your respawn point, or to world spawn if none is set")
+    @RegisterLanguage("The portal belongs to whoever places it. One dimension per player, open to visitors")
+    private static final String VISIT = "sftcore.void_portal.tooltip.visit";
+
+    @RegisterLanguage("Owner: sneak and right-click with an empty hand to set the sky and daylight")
+    private static final String EDIT = "sftcore.void_portal.tooltip.edit";
+
+    @RegisterLanguage("Use a portal inside to return to your entrance")
     private static final String RETURN = "sftcore.void_portal.tooltip.return";
 
-    private static final SFTTooltipsBuilder TOOLTIPS = SFTTooltipsBuilder.of().description(TOOLTIP).component(RETURN);
-
-    @Override
-    public void appendHoverText(
-        ItemStack pStack,
-        TooltipContext context,
-        List<Component> pTooltip,
-        TooltipFlag pFlag
-    ) {
-        TOOLTIPS.addTo(pTooltip);
-        super.appendHoverText(pStack, context, pTooltip, pFlag);
+    public static Component[] tooltips() {
+        return SFTTooltipsBuilder.of()
+            .description(TOOLTIP).component(VISIT).component(EDIT).component(RETURN).array();
     }
 }

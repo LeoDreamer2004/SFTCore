@@ -3,13 +3,17 @@ package org.leodreamer.sftcore.integration.jei;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
+import org.leodreamer.sftcore.common.data.SFTItems;
+import org.leodreamer.sftcore.common.item.OrderBehavior;
 import org.leodreamer.sftcore.common.item.VirtualItemProviderBehavior;
 import org.leodreamer.sftcore.integration.ae2.feature.ISendToGTMachine;
 import org.leodreamer.sftcore.integration.ae2.feature.IVirtualCatalystEncoding;
+import org.leodreamer.sftcore.integration.jei.multiblock.MultiblockCategory;
 import org.leodreamer.sftcore.util.SearchUtils;
 
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
@@ -86,22 +90,41 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
             return null;
         }
 
+        if (recipe instanceof MultiblockMachineDefinition definition) {
+            var materials = MultiblockCategory.orderInputs(definition, slots);
+            var error = checkProcessingSlots(menu, materials.size(), 1);
+            if (error == null && doTransfer) {
+                var order = SFTItems.ORDER.asStack();
+                OrderBehavior.setTarget(order, definition.asStack());
+                var inputs = materials.entrySet().stream()
+                    .map(entry -> List.of(new GenericStack(AEItemKey.of(entry.getKey()), entry.getValue()))).toList();
+                clearGTRecipe(menu);
+                EncodingHelper.encodeProcessingRecipe(menu, inputs, List.of(new GenericStack(AEItemKey.of(order), 1)));
+            }
+            return error;
+        }
+
         var encoding = (IVirtualCatalystEncoding) menu;
         var data = recipe instanceof GTRecipe gtRecipe ?
             readGTRecipe(gtRecipe, encoding.sftcore$getVirtualCatalystsEnabled()) : readSlots(slots);
-        if (data == null || data.outputs().isEmpty() || data.inputs().isEmpty()) {
+        if (data == null) {
             return helper.createInternalError();
         }
-        if (
-            data.inputs().size() > menu.getProcessingInputSlots().length ||
-                data.outputs().size() > menu.getProcessingOutputSlots().length
-        ) {
-            return helper.createUserErrorWithTooltip(Component.translatable(TOO_LARGE));
-        }
-        if (doTransfer) {
+        var error = checkProcessingSlots(menu, data.inputs().size(), data.outputs().size());
+        if (error == null && doTransfer) {
             ((ISendToGTMachine) menu).sftcore$setGTRecipeInfo(data.info());
             encoding.sftcore$setVirtualCatalysts(data.catalysts());
             EncodingHelper.encodeProcessingRecipe(menu, data.inputs(), data.outputs());
+        }
+        return error;
+    }
+
+    private @Nullable IRecipeTransferError checkProcessingSlots(PatternEncodingTermMenu menu, int inputs, int outputs) {
+        if (inputs == 0 || outputs == 0) {
+            return helper.createInternalError();
+        }
+        if (inputs > menu.getProcessingInputSlots().length || outputs > menu.getProcessingOutputSlots().length) {
+            return helper.createUserErrorWithTooltip(Component.translatable(TOO_LARGE));
         }
         return null;
     }

@@ -1,16 +1,19 @@
 package org.leodreamer.sftcore.client.resource;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.config.SFTClientConfig;
 import org.leodreamer.sftcore.common.stage.ClientStages;
 import org.leodreamer.sftcore.common.stage.PlayerStage;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,6 +35,7 @@ public enum TitlePanorama {
 
     private static final String BACKGROUND = "textures/gui/title/background/";
     private static volatile TitlePanorama active = forStage(ClientStages.getLastStage());
+    private static volatile boolean preferResourcePack;
 
     private final Map<ResourceLocation, ResourceLocation> faces;
 
@@ -60,14 +64,40 @@ public enum TitlePanorama {
         return active.faces.get(original);
     }
 
+    public static boolean useVanillaBase(ResourceLocation location) {
+        return !preferResourcePack &&
+            (PanoramaRenderer.PANORAMA_OVERLAY.equals(location) || active.faces.containsKey(location));
+    }
+
+    @SubscribeEvent
+    public static void onConfig(ModConfigEvent event) {
+        if (event.getConfig().getSpec() != SFTClientConfig.SPEC) {
+            return;
+        }
+        boolean preferPack = SFTClientConfig.PREFER_RESOURCE_PACK_PANORAMA.getAsBoolean();
+        if (preferResourcePack == preferPack) {
+            return;
+        }
+        preferResourcePack = preferPack;
+        // The initial config loads before the texture manager exists. File edits can arrive off-thread.
+        if (event instanceof ModConfigEvent.Reloading) {
+            Minecraft.getInstance().execute(TitlePanorama::releaseTextures);
+        }
+    }
+
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         var next = forStage(ClientStages.getLastStage());
         if (active == next) {
             return;
         }
-        // The title screen reuses the same six vanilla texture IDs across worlds.
         active = next;
-        next.faces.keySet().forEach(Minecraft.getInstance().getTextureManager()::release);
+        releaseTextures();
+    }
+
+    private static void releaseTextures() {
+        var textures = Minecraft.getInstance().getTextureManager();
+        active.faces.keySet().forEach(textures::release);
+        textures.release(PanoramaRenderer.PANORAMA_OVERLAY);
     }
 }

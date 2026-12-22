@@ -1,15 +1,15 @@
 package org.leodreamer.sftcore.common.item.mekterminal.builder;
 
 import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
-import org.leodreamer.sftcore.common.item.mekterminal.api.*;
+import org.leodreamer.sftcore.common.item.mekterminal.api.BuildPlan;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-
-import lombok.Getter;
-import lombok.experimental.Accessors;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.block.Block;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -19,209 +19,77 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public interface IPatternShapedBuilder extends IMekMultiblockBuilder {
 
-    Pattern pattern(MekTerminalData data);
+    Pattern pattern();
 
     @Override
-    default BuildDimensions dimensions(MekTerminalData data) {
-        return pattern(data).dimensions();
+    default void plan(BuildPlan plan, MekTerminalData data) {
+        for (var cell : pattern().cells) {
+            plan.choose(cell.pos, cell.choices);
+        }
     }
 
-    @Override
-    default Iterable<RelativeBuildPos> positions(
-        MekTerminalData data,
-        BuildDimensions dimensions
-    ) {
-        return pattern(data).positions();
-    }
-
-    @Override
-    default PlacementCandidate candidateFor(
-        MekTerminalData data,
-        BuildDimensions dimensions,
-        RelativeBuildPos pos,
-        InventorySnapshot inventory
-    ) {
-        return pattern(data).candidateFor(inventory, pos);
-    }
-
-    @FunctionalInterface
-    interface CandidateSupplier {
-
-        PlacementCandidate create(InventorySnapshot inventory, RelativeBuildPos pos);
-    }
-
-    /**
-     * Pattern definition for the multiblock, just like
-     * {@link com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern}
-     */
-    @Accessors(fluent = true)
+    /** Compile once in placement order: layers go up, rows go south and columns go east. */
     final class Pattern {
 
-        public static final char SKIP = ' ';
+        private record Cell(BlockPos pos, List<Holder<? extends Block>> choices) {}
 
-        private final List<List<String>> layers;
-        private final Map<Character, CandidateSupplier> candidates;
-        @Getter
-        private final BuildDimensions dimensions;
-        @Getter
-        private final List<RelativeBuildPos> positions;
+        private final List<Cell> cells;
 
-        private Pattern(
-            List<List<String>> layers,
-            Map<Character, CandidateSupplier> candidates,
-            BuildDimensions dimensions,
-            List<RelativeBuildPos> positions
-        ) {
-            this.layers = layers;
-            this.candidates = candidates;
-            this.dimensions = dimensions;
-            this.positions = positions;
+        private Pattern(List<Cell> cells) {
+            this.cells = List.copyOf(cells);
         }
 
         public static Builder start() {
             return new Builder();
         }
 
-        public char symbolAt(RelativeBuildPos pos) {
-            if (
-                pos.x() < 0 || pos.x() >= dimensions.width() ||
-                    pos.y() < 0 || pos.y() >= dimensions.height() ||
-                    pos.z() < 0 || pos.z() >= dimensions.depth()
-            ) {
-                return SKIP;
-            }
-
-            return layers.get(pos.y()).get(pos.z()).charAt(pos.x());
-        }
-
-        public PlacementCandidate candidateFor(InventorySnapshot inventory, RelativeBuildPos pos) {
-            char symbol = symbolAt(pos);
-
-            if (symbol == SKIP) {
-                return PlacementCandidate.air();
-            }
-
-            var candidate = candidates.get(symbol);
-            if (candidate == null) {
-                throw new IllegalStateException(
-                    "No placement candidate registered for symbol '" + symbol + "'"
-                );
-            }
-
-            return candidate.create(inventory, pos);
-        }
-
         public static final class Builder {
 
             private final List<String[]> layers = new ArrayList<>();
-            private final Map<Character, CandidateSupplier> candidates = new LinkedHashMap<>();
+            private final Map<Character, List<Holder<? extends Block>>> rules = new HashMap<>();
 
-            private Builder() {}
-
-            /**
-             * The coordinate convention is as follows:
-             * - The order of aisle calls: Y, from bottom to top;
-             * - The order of strings within an aisle: Z, from north to south;
-             * - The order of characters within each string: X, from west to east.
-             */
             public Builder layer(String... rows) {
                 if (rows.length == 0) {
-                    throw new IllegalArgumentException(
-                        "Pattern aisle must have at least one row"
-                    );
+                    throw new IllegalArgumentException("Empty pattern layer");
                 }
-
                 layers.add(rows);
                 return this;
             }
 
-            public Builder where(char symbol, PlacementCandidate candidate) {
-                return where(symbol, (inventory, pos) -> candidate);
+            public Builder where(char symbol, Holder<? extends Block> block) {
+                return where(symbol, List.of(block));
             }
 
-            public Builder where(char symbol, CandidateSupplier candidate) {
-                if (symbol == SKIP) {
-                    throw new IllegalArgumentException(
-                        "Space is reserved as the implicit skip symbol"
-                    );
+            public Builder where(char symbol, List<Holder<? extends Block>> choices) {
+                if (symbol == ' ' || choices.isEmpty() || rules.putIfAbsent(symbol, List.copyOf(choices)) != null) {
+                    throw new IllegalArgumentException("Invalid or duplicate pattern symbol: " + symbol);
                 }
-
-                if (candidates.putIfAbsent(symbol, candidate) != null) {
-                    throw new IllegalArgumentException(
-                        "Duplicate placement candidate for symbol '" + symbol + "'"
-                    );
-                }
-
                 return this;
             }
 
             public Pattern build() {
-                if (layers.isEmpty()) {
-                    throw new IllegalStateException(
-                        "Pattern must have at least one aisle"
-                    );
-                }
-
-                int height = layers.size();
-                int depth = 0;
-                int width = 0;
-
-                for (var aisle : layers) {
-                    depth = Math.max(depth, aisle.length);
-
-                    for (var row : aisle) {
-                        width = Math.max(width, row.length());
-                    }
-                }
-
-                var normalizedLayers = new ArrayList<List<String>>(height);
-                var positions = new ArrayList<RelativeBuildPos>();
-
-                for (int y = 0; y < height; y++) {
-                    var aisle = layers.get(y);
-                    var rows = new ArrayList<String>(depth);
-
-                    for (int z = 0; z < depth; z++) {
-                        String row = z < aisle.length ? aisle[z] : "";
-                        String normalized = padRight(row, width);
-
-                        rows.add(normalized);
-
-                        for (int x = 0; x < width; x++) {
-                            char symbol = normalized.charAt(x);
-
-                            if (symbol == SKIP) {
+                var cells = new ArrayList<Cell>();
+                for (int y = 0; y < layers.size(); y++) {
+                    var rows = layers.get(y);
+                    for (int z = 0; z < rows.length; z++) {
+                        String row = rows[z];
+                        for (int x = 0; x < row.length(); x++) {
+                            char symbol = row.charAt(x);
+                            if (symbol == ' ') {
                                 continue;
                             }
-
-                            if (!candidates.containsKey(symbol)) {
-                                throw new IllegalStateException(
-                                    "No placement candidate registered for symbol '" +
-                                        symbol + "' at (" + x + ", " + y + ", " + z + ")"
-                                );
+                            var choices = rules.get(symbol);
+                            if (choices == null) {
+                                throw new IllegalArgumentException("Unmapped pattern symbol: " + symbol);
                             }
-
-                            positions.add(new RelativeBuildPos(x, y, z));
+                            cells.add(new Cell(new BlockPos(x, y, z), choices));
                         }
                     }
-
-                    normalizedLayers.add(List.copyOf(rows));
                 }
-
-                return new Pattern(
-                    normalizedLayers,
-                    candidates,
-                    new BuildDimensions(width, height, depth),
-                    positions
-                );
-            }
-
-            private static String padRight(String value, int width) {
-                if (value.length() >= width) {
-                    return value;
+                if (cells.isEmpty()) {
+                    throw new IllegalArgumentException("Empty pattern");
                 }
-
-                return value + " ".repeat(width - value.length());
+                return new Pattern(cells);
             }
         }
     }
