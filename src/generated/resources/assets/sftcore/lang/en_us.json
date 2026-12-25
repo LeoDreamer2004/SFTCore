@@ -699,7 +699,7 @@
   "item.sftcore.time_bottle.accelerate": "Using %1$s EU, accelerate the machine with %2$d ticks",
   "item.sftcore.time_bottle.energy_lack": "Your wireless energy DOES NOT support the machine acceleration.",
   "item.sftcore.time_bottle.tooltip": "Right-click a running machine: Skip %s%% of the remaining processing time",
-  "item.sftcore.time_bottle.tooltip.cost": "Energy cost: Machine overclock voltage × ticks skipped",
+  "item.sftcore.time_bottle.tooltip.cost": "Energy cost: Machine overclock voltage × ticks skipped × %s",
   "item.sftcore.time_bottle.tooltip.description": "Uses energy from your wireless grid to speed up non-generating recipes",
   "item.sftcore.uhv_universal_circuit": "§4UHV §rUniversal Circuit",
   "item.sftcore.ulv_universal_circuit": "§8ULV §rUniversal Circuit",

@@ -33,6 +33,7 @@ import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
 
     private static final int SKIP_PERCENT = 95;
+    private static final long ENERGY_MULTIPLIER = 4;
 
     @RegisterLanguage("Uses energy from your wireless grid to speed up non-generating recipes")
     private static final String DESCRIPTION = "item.sftcore.time_bottle.tooltip.description";
@@ -42,13 +43,13 @@ public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
     private static final String TOOLTIP = "item.sftcore.time_bottle.tooltip";
 
     @Accent(SKY)
-    @RegisterLanguage("Energy cost: Machine overclock voltage × ticks skipped")
+    @RegisterLanguage("Energy cost: Machine overclock voltage × ticks skipped × %s")
     private static final String COST = "item.sftcore.time_bottle.tooltip.cost";
 
     private static final SFTTooltipsBuilder TOOLTIPS = SFTTooltipsBuilder.of()
         .description(DESCRIPTION)
         .component(TOOLTIP, SKIP_PERCENT)
-        .component(COST)
+        .component(COST, ENERGY_MULTIPLIER)
         .textureComeFrom("Time In a Bottle");
 
     @RegisterLanguage("Your wireless energy DOES NOT support the machine acceleration.")
@@ -71,22 +72,23 @@ public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
         if (!logic.isWorking() || recipe == null || recipe.getOutputEUt().getTotalEU() > 0) {
             return InteractionResult.PASS;
         }
-        int leftDuration = (int) ((logic.getDuration() - logic.getProgress()) * (SKIP_PERCENT / 100.0));
+        int skippedTicks = (int) ((logic.getDuration() - logic.getProgress()) * (SKIP_PERCENT / 100.0));
         long voltage = overclockMachine.getOverclockVoltage();
-        if (leftDuration <= 0 || voltage <= 0) {
+        if (skippedTicks <= 0 || voltage <= 0) {
             return InteractionResult.PASS;
         }
-        if (
-            voltage > Long.MAX_VALUE / leftDuration ||
-                !WirelessNetworks.get(player.server).energy(player.getUUID()).tryConsume(voltage * leftDuration)
-        ) {
+
+        // Charge 4× the overclock voltage per skipped tick. Only the energy cost scales, not the progress.
+        long billedTicks = skippedTicks * ENERGY_MULTIPLIER;
+        long cost = voltage <= Long.MAX_VALUE / billedTicks ? voltage * billedTicks : 0;
+        if (cost == 0 || !WirelessNetworks.get(player.server).energy(player.getUUID()).tryConsume(cost)) {
             player.displayClientMessage(Component.translatable(ENERGY_LACK), true);
             return InteractionResult.PASS;
         }
 
-        logic.setProgress(logic.getProgress() + leftDuration);
+        logic.setProgress(logic.getProgress() + skippedTicks);
         player.displayClientMessage(
-            Component.translatable(ACCELERATE, FormattingUtil.formatNumbers(voltage * leftDuration), leftDuration),
+            Component.translatable(ACCELERATE, FormattingUtil.formatNumbers(cost), skippedTicks),
             true
         );
         return InteractionResult.CONSUME;

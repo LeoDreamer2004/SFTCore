@@ -295,10 +295,10 @@ public final class SFTPartMachines {
 
     public static final MachineEntry<MachineDefinition> ME_EXPORT_BUFFER = REGISTRATE
         .machine("me_export_buffer", MEOutputPartMachine::new)
+        .tier(HV)
         .rotationState(RotationState.ALL)
         .abilities(PartAbility.EXPORT_ITEMS, PartAbility.EXPORT_FLUIDS)
         .colorOverlayTieredHullModel(SFTCore.id("block/overlay/appeng/me_output_bus"))
-        .tier(GTValues.LuV)
         .tooltips(
             tips -> tips
                 .entry(TooltipEntry.MINT, "Buffers items and fluids before sending them to the ME network")

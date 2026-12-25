@@ -55,6 +55,12 @@ public class MEOutputPartMachine extends MEBusPartMachine {
         });
     }
 
+    // MEBusPartMachine hardcodes LuV instead of using the registered tier.
+    @Override
+    public int getTier() {
+        return getDefinition().getTier();
+    }
+
     @Override
     protected boolean shouldSubscribe() {
         return super.shouldSubscribe() && !buffer.isEmpty();

@@ -1168,7 +1168,7 @@
   "item.sftcore.time_bottle.accelerate": "使用 %1$s EU，为机器加速了 %2$d tick",
   "item.sftcore.time_bottle.energy_lack": "你的无线电不足以给机器加速！",
   "item.sftcore.time_bottle.tooltip": "右击运行中的机器：跳过剩余加工时间的 %s%%",
-  "item.sftcore.time_bottle.tooltip.cost": "能耗：机器超频电压 × 跳过的 tick 数",
+  "item.sftcore.time_bottle.tooltip.cost": "能耗：机器超频电压 × 跳过的 tick 数 × %s",
   "item.sftcore.time_bottle.tooltip.description": "消耗无线电网中的能量加速加工，发电配方除外",
   "item.sftcore.uhv_universal_circuit": "§4UHV§r通用电路板",
   "item.sftcore.ulv_universal_circuit": "§4ULV§r通用电路板",
