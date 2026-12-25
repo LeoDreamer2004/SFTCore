@@ -51,16 +51,14 @@ public final class FixedRecipeInputs {
         if (buses == null || tanks == null || !buses.transfer(recipe, true) || !tanks.transfer(recipe, true)) {
             return null;
         }
-        if (!simulated) {
-            // A handler that changed during commit must never cause a second withdrawal through GTM.
-            if (!buses.transfer(recipe, false)) {
-                return insufficient(ItemRecipeCapability.CAP);
-            }
-            if (!tanks.transfer(recipe, false)) {
-                return insufficient(FluidRecipeCapability.CAP);
-            }
+        if (simulated) {
+            return ActionResult.SUCCESS;
         }
-        return ActionResult.SUCCESS;
+        // A handler that changed during commit must never cause a second withdrawal through GTM.
+        if (!buses.transfer(recipe, false)) {
+            return insufficient(ItemRecipeCapability.CAP);
+        }
+        return tanks.transfer(recipe, false) ? ActionResult.SUCCESS : insufficient(FluidRecipeCapability.CAP);
     }
 
     private static @Nullable Input prepare(
@@ -99,8 +97,7 @@ public final class FixedRecipeInputs {
 
         private boolean transfer(GTRecipe recipe, boolean simulate) {
             var left = values;
-            for (int i = 0; i < ports.size(); i++) {
-                var handler = ports.get(i);
+            for (var handler : ports) {
                 if (handler.getTotalContentAmount() == 0 && !handler.getCapability().skipEmptyContentCheck()) {
                     continue;
                 }

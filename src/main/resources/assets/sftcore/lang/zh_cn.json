@@ -1308,6 +1308,8 @@
   "sftcore.jade.structure.parallel_hatch": "并行控制仓",
   "sftcore.jade.structure.steam": "蒸汽仓",
   "sftcore.jade.structure.wrong_block": "%s处的方块不符合要求",
+  "sftcore.jei.me.order": "中键下单",
+  "sftcore.jei.me.stock": "ME库存：%s",
   "sftcore.jei.pattern.too_large": "配方超出样板槽位上限",
   "machine.sftcore.creative_energy_hatch.tooltip.0": "可在仓内设置供电电压和电流",
   "machine.sftcore.creative_fluid_input_hatch.tooltip.0": "可无限供应最多 %s 种标记的流体",

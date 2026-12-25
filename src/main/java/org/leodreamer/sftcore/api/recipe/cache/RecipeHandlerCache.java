@@ -158,7 +158,7 @@ public final class RecipeHandlerCache {
         private final RecipeHandlerList list;
         private final RecipeHandlerGroup key;
         private final boolean bypass;
-        private final @Nullable Binding[] bindings;
+        private final Binding @Nullable [] bindings;
 
         private Port(RecipeHandlerList list, boolean collectBindings) {
             this.list = list;

@@ -21,6 +21,7 @@ public final class SFTPacketHandler {
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(PROTOCOL_VERSION);
+        JeiNetwork.register(registrar);
         registrar.playToClient(
             AvailableGTMachinesPacket.TYPE, AvailableGTMachinesPacket.STREAM_CODEC,
             (packet, context) -> SFTClientPacketHandler.handle(packet)

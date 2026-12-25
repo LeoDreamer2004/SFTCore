@@ -43,10 +43,10 @@ public abstract class MetaMachineBlockMixin {
 
     @Inject(method = "setPlacedBy", at = @At("TAIL"))
     private void sftcore$enableBatchOnPlacement(
-        Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack, CallbackInfo ci
+        Level pLevel, BlockPos pPos, BlockState pState, @Nullable LivingEntity player, ItemStack pStack, CallbackInfo ci
     ) {
         if (
-            !level.isClientSide && level.getBlockEntity(pos) instanceof WorkableElectricMultiblockMachine machine &&
+            !pLevel.isClientSide && pLevel.getBlockEntity(pPos) instanceof WorkableElectricMultiblockMachine machine &&
                 machine.getDefinition().getRecipeModifier() instanceof RecipeModifierList list &&
                 ArrayUtils.contains(list.getModifiers(), GTRecipeModifiers.BATCH_MODE)
         ) {

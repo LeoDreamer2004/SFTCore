@@ -218,7 +218,7 @@ public final class SFTMultiMachines {
                 .build()
         )
         .workableCasingModel(GCYM_FACING)
-        .dynamicRenderer(() -> new CrystalReactorRenderer())
+        .dynamicModel(model -> model.addDynamicRenderer(CrystalReactorRenderer::new))
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_INSCRIBER = REGISTRATE

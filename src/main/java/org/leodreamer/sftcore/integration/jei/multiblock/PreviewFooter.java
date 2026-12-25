@@ -12,6 +12,7 @@ import mezz.jei.api.gui.builder.ITooltipBuilder;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.client.gui.PanelGraphics.bevel;
 import static org.leodreamer.sftcore.integration.jei.multiblock.PreviewSkin.*;
 
 /** Resizing changes GTM's pattern. The separate slider only clips the completed model to a single Y level. */
@@ -175,7 +176,7 @@ final class PreviewFooter {
             label(g, state.layer + "/" + height, center, 7, 0.56f);
         }
         slider(g, track, END, state.layer, height, hovered == Target.SLIDER);
-        button(g, RESET_X, 2, 10, 10, true, hovered == Target.RESET);
+        button(g, RESET_X, 2, 10, true, hovered == Target.RESET);
         g.renderOutline(RESET_X + 2, 4, 6, 6, INK);
         g.fill(RESET_X + 4, 4, RESET_X + 6, 10, 0xFFB6BACC);
         g.fill(RESET_X + 2, 6, RESET_X + 8, 8, 0xFFB6BACC);
@@ -199,7 +200,7 @@ final class PreviewFooter {
     }
 
     private static void adjust(GuiGraphics g, int x, boolean plus, boolean enabled, boolean hovered) {
-        button(g, x, 2, 10, 10, enabled, hovered);
+        button(g, x, 2, 10, enabled, hovered);
         int color = enabled ? INK : 0xFF9FA3B9;
         g.fill(x + 3, 6, x + 7, 7, color);
         if (plus) {

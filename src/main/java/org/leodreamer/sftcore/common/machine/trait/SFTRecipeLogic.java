@@ -2,9 +2,11 @@ package org.leodreamer.sftcore.common.machine.trait;
 
 import org.leodreamer.sftcore.integration.gregtech.MachineRecipeIO;
 
+import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -34,8 +36,17 @@ public final class SFTRecipeLogic extends RecipeLogic {
     };
 
     /** Structure and status changes still call updateTickSubscription directly. Only merge handler wakeups. */
-    public Runnable energyHandlerListener(Runnable original) {
-        return CAN_COALESCE.get(getMachine().getClass()) ? this::wakeIfIdle : original;
+    public static Runnable energyHandlerListener(
+        IRecipeLogicMachine machine, RecipeHandlerList handlers, Runnable original
+    ) {
+        if (
+            handlers.hasCapability(EURecipeCapability.CAP) &&
+                machine.getRecipeLogic() instanceof SFTRecipeLogic logic &&
+                CAN_COALESCE.get(logic.getMachine().getClass())
+        ) {
+            return logic::wakeIfIdle;
+        }
+        return original;
     }
 
     private void wakeIfIdle() {

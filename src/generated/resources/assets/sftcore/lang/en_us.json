@@ -1576,6 +1576,8 @@
   "sftcore.jade.wireless_cwu.bound": "Bind to: %s",
   "sftcore.jade.wireless_cwu.no_owner": "No owner",
   "sftcore.jade.wireless_cwu.unknown_owner": "Bind to unknown user: %s",
+  "sftcore.jei.me.order": "Middle-click to craft",
+  "sftcore.jei.me.stock": "ME stock: %s",
   "sftcore.jei.pattern.too_large": "Recipe exceeds the pattern's slot limit",
   "sftcore.mixin.ae2.crafting.batch": "Batch: %1$d%% (%2$d/%3$d t)  Parallel: %4$d",
   "sftcore.mixin.ae2.gt_auto_transfer": "Upload to",

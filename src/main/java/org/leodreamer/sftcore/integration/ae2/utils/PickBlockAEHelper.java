@@ -8,15 +8,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 
 import appeng.api.config.Actionable;
-import appeng.api.networking.IGrid;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.storage.StorageHelper;
-import appeng.helpers.WirelessTerminalMenuHost;
-import appeng.items.tools.powered.WirelessTerminalItem;
-import appeng.menu.locator.MenuLocators;
 import appeng.menu.me.crafting.CraftAmountMenu;
-import org.jetbrains.annotations.Nullable;
 
 public final class PickBlockAEHelper {
 
@@ -50,17 +45,17 @@ public final class PickBlockAEHelper {
             return;
         }
 
-        var terminal = findFirstWirelessTerminal(player);
+        var terminal = WirelessTerminalAccess.connected(player);
         if (terminal == null) {
             return;
         }
-        var storage = terminal.host.getInventory();
+        var storage = terminal.host().getInventory();
         if (storage == null) {
             return;
         }
 
         long extracted = StorageHelper.poweredExtraction(
-            terminal.host,
+            terminal.host(),
             storage,
             key,
             key.getMaxStackSize(),
@@ -70,9 +65,9 @@ public final class PickBlockAEHelper {
         if (extracted > 0) {
             // extract the item from the storage
             selectExtractedStack(player, key.toStack((int) extracted));
-        } else if (terminal.grid.getCraftingService().isCraftable(key)) {
+        } else if (terminal.grid().getCraftingService().isCraftable(key)) {
             // try to craft the item if not exists
-            CraftAmountMenu.open(player, MenuLocators.forInventorySlot(terminal.slot), key, key.getAmountPerUnit());
+            CraftAmountMenu.open(player, terminal.locator(), key, key.getAmountPerUnit());
         }
     }
 
@@ -123,28 +118,4 @@ public final class PickBlockAEHelper {
     private static void syncInventorySlot(ServerPlayer player, int slot) {
         player.connection.send(new ClientboundContainerSetSlotPacket(-2, 0, slot, player.getInventory().getItem(slot)));
     }
-
-    @Nullable
-    private static TerminalContext findFirstWirelessTerminal(ServerPlayer player) {
-        var inventory = player.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            var stack = inventory.getItem(slot);
-            if (stack.isEmpty() || !(stack.getItem() instanceof WirelessTerminalItem terminal)) {
-                continue;
-            }
-
-            var grid = terminal.getLinkedGrid(stack, player.level(), message -> {});
-            if (grid != null) {
-                var host = terminal.getMenuHost(player, MenuLocators.forInventorySlot(slot), null);
-                if (
-                    host instanceof WirelessTerminalMenuHost<?> wirelessHost && wirelessHost.getLinkStatus().connected()
-                ) {
-                    return new TerminalContext(slot, wirelessHost, grid);
-                }
-            }
-        }
-        return null;
-    }
-
-    private record TerminalContext(int slot, WirelessTerminalMenuHost<?> host, IGrid grid) {}
 }

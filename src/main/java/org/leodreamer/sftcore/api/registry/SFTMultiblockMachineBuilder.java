@@ -30,9 +30,9 @@ import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.MultiblockMachineBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
-import com.gregtechceu.gtceu.client.renderer.machine.DynamicRender;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
+import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
 import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -61,6 +61,7 @@ import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
+import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import org.jetbrains.annotations.Nullable;
@@ -124,10 +125,10 @@ public final class SFTMultiblockMachineBuilder<M extends MultiblockControllerMac
         });
     }
 
-    /** Attach a GT dynamic render to the previously configured machine model. */
-    public SFTMultiblockMachineBuilder<M> dynamicRenderer(Supplier<DynamicRender<?, ?>> renderer) {
+    /** Configure dynamic rendering during model generation, after the base model is ready. */
+    public SFTMultiblockMachineBuilder<M> dynamicModel(Consumer<MachineModelBuilder<BlockModelBuilder>> configure) {
         var model = Objects.requireNonNull(getProperties().model(), "Configure the machine model first");
-        return model(model.andThen(builder -> builder.addDynamicRenderer(renderer)))
+        return model(model.andThen(configure))
             .hasBER(false)
             .onBlockEntityRegister(type -> {
                 if (GTCEu.isClientSide()) {

@@ -1,13 +1,19 @@
 package org.leodreamer.sftcore.mixin.gregtech.machine;
 
+import org.leodreamer.sftcore.common.machine.trait.SFTRecipeLogic;
 import org.leodreamer.sftcore.integration.gregtech.MultiblockRecipeParts;
 
+import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
+import com.gregtechceu.gtceu.utils.ISubscription;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -34,6 +40,19 @@ public abstract class WorkableMultiblockMachineMixin implements MultiblockRecipe
     @Override
     public @Nullable MultiblockRecipeParts sftcore$getRecipeParts() {
         return sftcore$recipeParts;
+    }
+
+    @WrapOperation(
+        method = "formStructure", at = @At(
+            value = "INVOKE",
+            target = "Lcom/gregtechceu/gtceu/api/machine/trait/recipe/RecipeHandlerList;subscribe(Ljava/lang/Runnable;)Lcom/gregtechceu/gtceu/utils/ISubscription;"
+        )
+    )
+    private ISubscription sftcore$bindEnergyListener(
+        RecipeHandlerList handlers, Runnable listener, Operation<ISubscription> original
+    ) {
+        var machine = (IRecipeLogicMachine) this;
+        return original.call(handlers, SFTRecipeLogic.energyHandlerListener(machine, handlers, listener));
     }
 
     @Inject(method = "formStructure", at = @At("RETURN"))

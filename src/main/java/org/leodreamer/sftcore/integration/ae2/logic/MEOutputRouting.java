@@ -77,8 +77,7 @@ public final class MEOutputRouting {
         if (ports == null) {
             return null;
         }
-        for (int i = 0; i < ports.size(); i++) {
-            var handler = ports.get(i);
+        for (var handler : ports) {
             if (handler instanceof MERecipeOutput.Handler me) {
                 return me.sftcore$getRecipeOutput();
             }
@@ -91,8 +90,8 @@ public final class MEOutputRouting {
     }
 
     private static boolean hasBuffer(List<IRecipeHandler<?>> ports) {
-        for (int i = 0; i < ports.size(); i++) {
-            if (ports.get(i) instanceof MERecipeOutput.Handler) {
+        for (var handler : ports) {
+            if (handler instanceof MERecipeOutput.Handler) {
                 return true;
             }
         }

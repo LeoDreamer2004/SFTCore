@@ -121,6 +121,8 @@ final class PreviewPart {
             pose.mulPose(Axis.XP.rotationDegrees(30));
             pose.mulPose(Axis.YP.rotationDegrees(45));
             pose.translate(-0.5, -0.5, -0.5);
+            // NeoForge uses a null override to select the render type for each model layer.
+            // noinspection DataFlowIssue
             Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
                 state, pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                 ModelData.EMPTY, null

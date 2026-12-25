@@ -22,7 +22,6 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
@@ -30,14 +29,11 @@ import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import appeng.integration.modules.itemlists.EncodingHelper;
 import appeng.menu.me.items.PatternEncodingTermMenu;
-import me.ramidzkh.mekae2.ae2.MekanismKey;
-import mekanism.api.chemical.ChemicalStack;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.recipe.transfer.IUniversalRecipeTransferHandler;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -47,6 +43,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+
+import static org.leodreamer.sftcore.integration.jei.JeiIngredients.toGenericStack;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -247,16 +245,6 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
             )
             .filter(Objects::nonNull).toList();
         return new RecipeData(inputs, outputs, null, List.of());
-    }
-
-    private static @Nullable GenericStack toGenericStack(Object ingredient) {
-        return switch (ingredient) {
-            case ItemStack stack -> stack.isEmpty() ? null : GenericStack.fromItemStack(stack);
-            case FluidStack stack -> stack.isEmpty() ? null : GenericStack.fromFluidStack(stack);
-            case ChemicalStack stack -> stack.isEmpty() ? null :
-                new GenericStack(MekanismKey.of(stack), stack.getAmount());
-            default -> null;
-        };
     }
 
     private record RecipeData(

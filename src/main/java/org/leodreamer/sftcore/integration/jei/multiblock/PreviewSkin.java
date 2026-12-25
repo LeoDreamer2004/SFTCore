@@ -15,6 +15,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.client.gui.PanelGraphics.bevel;
 import static org.leodreamer.sftcore.integration.jei.multiblock.StructurePreview.WIDTH;
 
 /** All dimensions are in JEI's logical pixels. Take the slots, controls and emblem from the active GTM pack. */
@@ -29,6 +30,7 @@ final class PreviewSkin {
     private static final ResourceLocation RIGHT = texture("widget/right");
     private static final ResourceLocation SLIDER = texture("widget/slider");
     private static final ResourceLocation TRACK = texture("widget/slider_background_row");
+    private static final int BUTTON_HEIGHT = 10;
     static final ScreenRectangle CONTROLLER_ICON = new ScreenRectangle(6, 5, 10, 10);
     static final int INK = 0xFF30354C;
     static final int LIGHT = 0xFFF2F2F7;
@@ -43,12 +45,6 @@ final class PreviewSkin {
 
     private static void sprite(GuiGraphics g, ResourceLocation image, int x, int y, int w, int h) {
         g.blit(image, x, y, w, h, 0, 0, 1, 1, 1, 1);
-    }
-
-    static void bevel(GuiGraphics g, int x, int y, int w, int h, int face, int top, int bottom) {
-        g.fill(x, y, x + w, y + h, bottom);
-        g.fill(x, y, x + w - 1, y + h - 1, top);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, face);
     }
 
     static void background(GuiGraphics g, ItemStack controller, FittedText title, int footerTop) {
@@ -98,19 +94,19 @@ final class PreviewSkin {
         }
     }
 
-    static void button(GuiGraphics g, int x, int y, int w, int h, boolean enabled, boolean hovered) {
+    static void button(GuiGraphics g, int x, int y, int w, boolean enabled, boolean hovered) {
         if (enabled) {
-            sprite(g, BUTTON, x, y, w, h);
+            sprite(g, BUTTON, x, y, w, BUTTON_HEIGHT);
             if (hovered) {
-                g.renderOutline(x, y, w, h, 0xFFFFFFFF);
+                g.renderOutline(x, y, w, BUTTON_HEIGHT, 0xFFFFFFFF);
             }
         } else {
-            bevel(g, x, y, w, h, SHADOW, EDGE, 0xFFDFE1EC);
+            bevel(g, x, y, w, BUTTON_HEIGHT, SHADOW, EDGE, 0xFFDFE1EC);
         }
     }
 
     static void arrow(GuiGraphics g, int x, int y, boolean right, boolean enabled, boolean hovered) {
-        button(g, x, y, 11, 10, enabled, hovered);
+        button(g, x, y, 11, enabled, hovered);
         sprite(g, right ? RIGHT : LEFT, x + 2, y + 1, 7, 8);
         if (!enabled) {
             g.fill(x + 1, y + 1, x + 10, y + 9, 0xAB696D88);

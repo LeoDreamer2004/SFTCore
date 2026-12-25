@@ -35,8 +35,6 @@ public abstract class EnergyRoutePathMixin {
     ) {
         // The route fixes the position and face. NeoForge handles replacement and chunk unload.
         var cache = sftcore$destination;
-        // The server owns the level. We only compare its identity.
-        // noinspection resource
         if (cache != null && cache.level() == world) {
             var target = cache.getCapability();
             if (!(target instanceof RecipeAmperageEnergyContainer energy)) {

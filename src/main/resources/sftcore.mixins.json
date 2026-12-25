@@ -158,6 +158,7 @@
     "jei.ElementSearchMixin",
     "jei.IngredientFilterMixin",
     "jei.IngredientListElementFactoryMixin",
+    "jei.IngredientListRendererMixin",
     "jei.IngredientUidIndexInvoker",
     "jei.ItemStackHelperMixin",
     "jei.JEIVanillaPluginMixin",

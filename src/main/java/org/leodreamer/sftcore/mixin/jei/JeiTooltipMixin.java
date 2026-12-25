@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.mixin.jei;
 
 import org.leodreamer.sftcore.client.gui.tooltip.AlloyTooltips;
+import org.leodreamer.sftcore.integration.jei.JeiMeActions;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.FormattedText;
@@ -28,6 +29,14 @@ public abstract class JeiTooltipMixin {
 
     @Shadow
     public abstract List<Either<FormattedText, TooltipComponent>> getLines();
+
+    @Inject(method = "prepareForIngredientTooltip", at = @At("HEAD"))
+    private <T> void sftcore$addMeStock(
+        ITypedIngredient<T> typedIngredient, IIngredientRenderer<T> ingredientRenderer,
+        IIngredientManager ingredientManager, CallbackInfoReturnable<JeiTooltip.TooltipRenderData> cir
+    ) {
+        JeiMeActions.appendTooltip((JeiTooltip) (Object) this, typedIngredient.getIngredient());
+    }
 
     // JEI still has the typed ingredient here. Items follow NeoForge's normal gather event instead.
     @Inject(method = "prepareForIngredientTooltip", at = @At("RETURN"))

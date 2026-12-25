@@ -11,6 +11,7 @@ import net.minecraft.util.FastColor;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.client.gui.PanelGraphics.bevel;
 import static org.leodreamer.sftcore.client.gui.recipe.RecipePalette.*;
 
 /** Pixel coordinates in this class are relative to the current ModularUI widget. */
@@ -82,11 +83,5 @@ final class RecipeGraphics {
     static void divider(GuiGraphics graphics, int width) {
         graphics.fill(-1, 3, width + 1, 4, 0xffa0a4b8);
         graphics.fill(-1, 4, width + 1, 5, LIGHT);
-    }
-
-    private static void bevel(GuiGraphics graphics, int x, int y, int w, int h, int face, int top, int bottom) {
-        graphics.fill(x, y, x + w, y + h, bottom);
-        graphics.fill(x, y, x + w - 1, y + h - 1, top);
-        graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, face);
     }
 }
