@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.common.config.SFTServerConfig;
 import org.leodreamer.sftcore.common.config.SFTStartupConfig;
 import org.leodreamer.sftcore.common.data.*;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
-import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
 
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
@@ -12,12 +11,10 @@ import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 
-import appeng.api.crafting.PatternDetailsHelper;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -37,7 +34,6 @@ public class SFTCore {
         container.registerConfig(ModConfig.Type.STARTUP, SFTStartupConfig.SPEC);
         container.registerConfig(ModConfig.Type.SERVER, SFTServerConfig.SPEC);
         registerContent(bus);
-        bus.addListener(this::commonSetup);
     }
 
     private static void registerContent(IEventBus bus) {
@@ -52,11 +48,6 @@ public class SFTCore {
         SFTBlockEntities.init();
         SFTMachines.init();
         SFTDataGen.init();
-    }
-
-    private void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(SFTRecipeLookupIngredients::init);
-        event.enqueueWork(() -> PatternDetailsHelper.registerDecoder(WildcardPatternDecoder.INSTANCE));
     }
 
     public static ResourceLocation id(String path) {

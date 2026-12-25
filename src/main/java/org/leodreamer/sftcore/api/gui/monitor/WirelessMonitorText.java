@@ -149,7 +149,8 @@ public record WirelessMonitorText(Statistics scope, Format format, Status status
                     ChatFormatting.DARK_GREEN, computation
                 )
             )
-            .append("\n").append(
+            .append("\n")
+            .append(
                 readout(
                     computation ? CWU_NOW : ENERGY_NOW, rate.average(stats.getSecond()), ChatFormatting.DARK_PURPLE,
                     computation
