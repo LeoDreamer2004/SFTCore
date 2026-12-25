@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
 import org.leodreamer.sftcore.common.machine.trait.MEOutputBuffer;
 import org.leodreamer.sftcore.integration.ae2.gui.MEOutputUI;
+import org.leodreamer.sftcore.integration.ae2.logic.MERecipeOutput;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -95,13 +96,20 @@ public class MEOutputPartMachine extends MEBusPartMachine {
         mainWidget.child(MEOutputUI.build(syncManager, this, buffer, AEStackDisplayWidget::new));
     }
 
-    private static final class ItemOutput extends NotifiableItemStackHandler {
+    private static final class ItemOutput extends NotifiableItemStackHandler implements MERecipeOutput.Handler {
 
         private final MEOutputBuffer buffer;
+        private final MERecipeOutput output;
 
         private ItemOutput(MEOutputBuffer buffer) {
             super(0, IO.OUT, IO.NONE);
             this.buffer = buffer;
+            this.output = new MERecipeOutput(buffer, Long.MAX_VALUE);
+        }
+
+        @Override
+        public MERecipeOutput sftcore$getRecipeOutput() {
+            return output;
         }
 
         @Override
@@ -117,32 +125,18 @@ public class MEOutputPartMachine extends MEBusPartMachine {
         public List<SizedIngredient> handleRecipeInner(
             IO io, @Nullable GTRecipe recipe, List<SizedIngredient> left, boolean simulate
         ) {
-            if (io != IO.OUT) {
-                return left;
-            }
-            for (var it = left.listIterator(); it.hasNext();) {
-                var ingredient = it.next();
-                var stacks = ingredient.getItems();
-                if (stacks.length == 0 || stacks[0].isEmpty()) {
-                    it.remove();
-                    continue;
-                }
-                var output = stacks[0].copyWithCount(ingredient.count());
-                if (recipe != null) {
-                    recipe.mutateOutput(output);
-                }
-                var remainder = insertItemInternal(0, output, simulate);
-                if (remainder.isEmpty()) {
-                    it.remove();
-                } else {
-                    it.set(new SizedIngredient(ingredient.ingredient(), remainder.getCount()));
-                }
-            }
-            return left;
+            return io == IO.OUT ? output.handleItems(recipe, left, simulate) : left;
         }
     }
 
-    private final class FluidOutput extends NotifiableFluidTank {
+    private final class FluidOutput extends NotifiableFluidTank implements MERecipeOutput.Handler {
+
+        private final MERecipeOutput output = new MERecipeOutput(buffer, Long.MAX_VALUE);
+
+        @Override
+        public MERecipeOutput sftcore$getRecipeOutput() {
+            return output;
+        }
 
         private FluidOutput() {
             super(0, 0, IO.OUT, IO.NONE);
@@ -158,27 +152,7 @@ public class MEOutputPartMachine extends MEBusPartMachine {
         public List<SizedFluidIngredient> handleRecipeInner(
             IO io, @Nullable GTRecipe recipe, List<SizedFluidIngredient> left, boolean simulate
         ) {
-            if (io != IO.OUT) {
-                return left;
-            }
-            for (var it = left.listIterator(); it.hasNext();) {
-                var ingredient = it.next();
-                var fluids = ingredient.getFluids();
-                if (fluids.length == 0 || fluids[0].isEmpty()) {
-                    it.remove();
-                    continue;
-                }
-                int remaining = ingredient.amount() - fillInternal(
-                    fluids[0].copyWithAmount(ingredient.amount()),
-                    simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE
-                );
-                if (remaining == 0) {
-                    it.remove();
-                } else {
-                    it.set(new SizedFluidIngredient(ingredient.ingredient(), remaining));
-                }
-            }
-            return left;
+            return io == IO.OUT ? output.handleFluids(left, simulate) : left;
         }
     }
 }

@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.data.machine;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
 import org.leodreamer.sftcore.api.pattern.MultiblockFileReader;
+import org.leodreamer.sftcore.client.renderer.CrystalReactorRenderer;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.data.machine.ui.SFTMachineDisplays;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
@@ -151,7 +152,7 @@ public final class SFTMultiMachines {
                 .stressParallel()
         )
         .recipeType(SFTRecipeTypes.MECHANICAL_BOX_RECIPES)
-        .alwaysTryModifyRecipe(true)
+        .recipeModifier(SFTRecipeModifiers::stressParallel, true)
         .appearanceBlock(AllBlocks.BRASS_CASING)
         .pattern(
             definition -> MultiblockFileReader.start(definition)
@@ -197,7 +198,7 @@ public final class SFTMultiMachines {
         )
         .appearanceBlock(CASING_STEEL_SOLID)
         .recipeType(SFTRecipeTypes.CRYSTAL_REACTION_RECIPES)
-        .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT)
+        .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
         .pattern(
             definition -> MultiblockFileReader.start(definition)
                 .where('K', controller(definition))
@@ -217,6 +218,7 @@ public final class SFTMultiMachines {
                 .build()
         )
         .workableCasingModel(GCYM_FACING)
+        .dynamicRenderer(() -> new CrystalReactorRenderer())
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_INSCRIBER = REGISTRATE
@@ -228,7 +230,7 @@ public final class SFTMultiMachines {
                 .parallelizable()
         )
         .recipeType(SFTRecipeTypes.LARGE_INSCRIBER)
-        .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT)
+        .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
         .appearanceBlock(CASING_STEEL_SOLID)
         .pattern(
             definition -> MultiblockFileReader.start(definition)
@@ -291,7 +293,6 @@ public final class SFTMultiMachines {
         .tooltips(
             tips -> tips
                 .tip("Combines several Mekanism processes in one multiblock")
-                .entry(TooltipEntry.LILAC, "Set the circuit number shown in JEI")
                 .parallelizable()
                 .halfPerfectOverlock()
         )
@@ -391,7 +392,7 @@ public final class SFTMultiMachines {
         .multiblock("hurry_up", WorkableElectricMultiblockMachine::new)
         .rotationState(RotationState.ALL)
         .recipeType(SFTRecipeTypes.HURRY_UP_RECIPES)
-        .recipeModifiers(OC_NON_PERFECT)
+        .recipeModifiers(OC_NON_PERFECT, BATCH_MODE)
         .appearanceBlock(TREATED_WOOD_PLANK)
         .pattern(
             definition -> MultiblockFileReader.start(definition)

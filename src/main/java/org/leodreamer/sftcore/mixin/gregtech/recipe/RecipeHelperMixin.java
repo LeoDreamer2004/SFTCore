@@ -1,16 +1,20 @@
 package org.leodreamer.sftcore.mixin.gregtech.recipe;
 
+import org.leodreamer.sftcore.integration.ae2.logic.MEOutputRouting;
+import org.leodreamer.sftcore.integration.gregtech.FixedRecipeInputs;
+import org.leodreamer.sftcore.integration.gregtech.MachineRecipeIO;
+
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.capability.recipe.IRecipeCapabilityHolder;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
-import com.gregtechceu.gtceu.api.recipe.ingredient.IRangedIngredient;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -28,6 +32,27 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 @Mixin(value = RecipeHelper.class, remap = false)
 public abstract class RecipeHelperMixin {
+
+    @Inject(
+        method = "handleRecipe", at = @At(value = "NEW", target = "com/gregtechceu/gtceu/api/recipe/RecipeRunner"),
+        cancellable = true
+    )
+    private static void sftcore$handleFixedTransfers(
+        IRecipeCapabilityHolder holder, GTRecipe recipe, IO io, Map<RecipeCapability<?>, List<Content>> contents,
+        Map<RecipeCapability<?>, Object2IntMap<?>> chanceCaches, boolean isTick, boolean simulated,
+        CallbackInfoReturnable<ActionResult> cir
+    ) {
+        if (isTick && MachineRecipeIO.tryEnergyTransfer(holder, io, contents, simulated)) {
+            cir.setReturnValue(ActionResult.SUCCESS);
+        } else if (!isTick && io == IO.IN) {
+            var result = FixedRecipeInputs.tryTransfer(holder, recipe, contents, simulated);
+            if (result != null) {
+                cir.setReturnValue(result);
+            }
+        } else if (io == IO.OUT && MEOutputRouting.tryTransfer(holder, recipe, contents, isTick, simulated)) {
+            cir.setReturnValue(ActionResult.SUCCESS);
+        }
+    }
 
     @Inject(method = "doTickPrerolls", at = @At("HEAD"), cancellable = true)
     private static void sftcore$skipFixedTickCopy(
@@ -77,12 +102,7 @@ public abstract class RecipeHelperMixin {
     private static boolean sftcore$hasFixedAmounts(Map<RecipeCapability<?>, List<Content>> entries) {
         for (var contents : entries.values()) {
             for (var content : contents) {
-                if (
-                    content.content() instanceof SizedIngredient item &&
-                        item.ingredient().getCustomIngredient() instanceof IRangedIngredient ||
-                        content.content() instanceof SizedFluidIngredient fluid &&
-                            fluid.ingredient() instanceof IRangedIngredient
-                ) {
+                if (MachineRecipeIO.isRanged(content)) {
                     return false;
                 }
             }

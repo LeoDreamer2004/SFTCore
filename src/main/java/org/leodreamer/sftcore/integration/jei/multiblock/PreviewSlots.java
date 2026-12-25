@@ -84,6 +84,31 @@ final class PreviewSlots {
         return at(x, y) != null;
     }
 
+    record Slot(PreviewPart part, @Nullable Component limit, @Nullable String family) {}
+
+    @Nullable
+    Slot slotAt(int x, int y) {
+        var grid = at(x, y);
+        int index = grid == null ? -1 : grid.index(x, y);
+        if (index < 0) {
+            return null;
+        }
+        if (grid == materials) {
+            var material = state.view.materials().get(index);
+            return new Slot(material.part(), material.limit(), null);
+        }
+        if (state.selected == null) {
+            return null;
+        }
+        var options = state.selected.groups();
+        if (grid == groups) {
+            var group = options.get(index);
+            return new Slot(group.choices().getFirst(), group.limit(), group.family());
+        }
+        var group = options.get(state.group);
+        return new Slot(group.choices().get(index), group.limit(), null);
+    }
+
     @Nullable
     Block highlight(int x, int y) {
         int index = materials.index(x, y);
@@ -139,28 +164,20 @@ final class PreviewSlots {
     }
 
     void tooltip(ITooltipBuilder tooltip, int x, int y) {
-        var grid = at(x, y);
-        if (grid == null) {
-            return;
-        }
-        int index = grid.index(x, y);
-        if (index < 0) {
-            int arrow = grid.arrow(x, y);
+        var slot = slotAt(x, y);
+        if (slot == null) {
+            var grid = at(x, y);
+            int arrow = grid == null ? 0 : grid.arrow(x, y);
             if (arrow != 0) {
                 tooltip.add(Component.translatable(arrow < 0 ? StructureText.PREVIOUS : StructureText.NEXT));
             }
-        } else if (grid == materials) {
-            var material = state.view.materials().get(index);
-            material.part().tooltip(tooltip, material.limit());
-        } else if (grid == groups && state.selected != null) {
-            var group = state.selected.groups().get(index);
-            tooltip.add(StructureText.group(group.family(), group.choices().getFirst().name()));
-            if (group.limit() != null) {
-                tooltip.add(group.limit());
+        } else if (slot.family() != null) {
+            tooltip.add(StructureText.group(slot.family(), slot.part().name()));
+            if (slot.limit() != null) {
+                tooltip.add(slot.limit());
             }
-        } else if (state.selected != null) {
-            var group = state.selected.groups().get(state.group);
-            group.choices().get(index).tooltip(tooltip, group.limit());
+        } else {
+            slot.part().tooltip(tooltip, slot.limit());
         }
     }
 

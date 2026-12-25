@@ -97,6 +97,34 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
         return viewport.containsPoint(x, y) ? Target.SCENE : Target.NONE;
     }
 
+    @Nullable
+    PreviewPart partAt(double mouseX, double mouseY) {
+        if (pressed != Target.NONE || !area.containsPoint(Mth.floor(mouseX), Mth.floor(mouseY))) {
+            return null;
+        }
+        mouseX /= scale;
+        mouseY /= scale;
+        int x = Mth.floor(mouseX);
+        int y = Mth.floor(mouseY);
+        // Input can arrive before the next draw, especially just after a layer or camera change.
+        return switch (target(x, y)) {
+            case SLOTS -> {
+                var slot = slots.slotAt(x, y);
+                yield slot == null ? null : slot.part();
+            }
+            case SCENE -> partAt(scene.pick(mouseX, mouseY));
+            case NONE -> PreviewSkin.CONTROLLER_ICON.containsPoint(x, y) ?
+                partAt(state.structure.schema.getControllerPos()) : null;
+            default -> null;
+        };
+    }
+
+    @Nullable
+    private PreviewPart partAt(@Nullable BlockPos pos) {
+        var cell = state.structure.at(pos);
+        return cell == null ? null : cell.part();
+    }
+
     @Override
     public void drawWidget(GuiGraphics graphics, double mouseX, double mouseY) {
         if (!area.containsPoint(Mth.floor(mouseX), Mth.floor(mouseY))) {

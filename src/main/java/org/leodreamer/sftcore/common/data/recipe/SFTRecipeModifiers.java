@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.common.data.recipe;
 
+import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
+import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.CommonFactoryMachine;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -89,6 +91,29 @@ public final class SFTRecipeModifiers {
         return ModifierFunction.builder()
             .eutMultiplier(1.0 - coilMachine.getCoilTier() * 0.1)
             .durationMultiplier(1.0 - coilMachine.getCoilTier() * 0.1)
+            .build();
+    }
+
+    /** Parallel runs multiply both the recipe contents and the stress required per tick. */
+    public static ModifierFunction stressParallel(MetaMachine machine, GTRecipe recipe) {
+        if (!(machine instanceof WorkableKineticMultiblockMachine kinetic)) {
+            return RecipeModifier.nullWrongType(WorkableKineticMultiblockMachine.class, machine);
+        }
+        float required = KineticRecipeHelper.getRequiredStress(recipe);
+        if (required <= 0) {
+            return ModifierFunction.IDENTITY;
+        }
+        int limit = (int) (KineticRecipeHelper.getTotalAvailableStress(kinetic.getRecipeLogic()) / required);
+        if (limit <= 1) {
+            return ModifierFunction.IDENTITY;
+        }
+        int parallels = ParallelLogic.getParallelAmount(kinetic, recipe, limit);
+        if (parallels == 1) {
+            return ModifierFunction.IDENTITY;
+        }
+        return ModifierFunction.builder()
+            .modifyAllContents(ContentModifier.multiplier(parallels))
+            .parallels(parallels)
             .build();
     }
 

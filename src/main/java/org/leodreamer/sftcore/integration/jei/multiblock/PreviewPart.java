@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.mojang.math.Axis;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
+import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -38,6 +39,7 @@ final class PreviewPart {
     private final BlockState state;
     private final ItemStack item;
     private final FluidStack fluid;
+    private @Nullable ITypedIngredient<?> ingredient;
 
     PreviewPart(BlockState state) {
         this.state = state;
@@ -58,19 +60,34 @@ final class PreviewPart {
         return fluid.isEmpty() ? block().getName() : fluid.getHoverName();
     }
 
+    @Nullable
+    ITypedIngredient<?> ingredient() {
+        var runtime = SFTJeiPlugin.getRuntime();
+        if (runtime == null) {
+            return null;
+        }
+        if (ingredient == null) {
+            var ingredients = runtime.getIngredientManager();
+            if (!item.isEmpty()) {
+                ingredient = ingredients.createTypedIngredient(VanillaTypes.ITEM_STACK, item, false).orElse(null);
+            } else if (!fluid.isEmpty()) {
+                ingredient = ingredients.createTypedIngredient(NeoForgeTypes.FLUID_STACK, fluid, false).orElse(null);
+            }
+        }
+        return ingredient;
+    }
+
     void tooltip(ITooltipBuilder tooltip, @Nullable Component limit) {
         var mc = Minecraft.getInstance();
         var runtime = SFTJeiPlugin.getRuntime();
+        var typed = ingredient();
+        if (typed != null) {
+            tooltip.setIngredient(typed);
+        }
         if (!item.isEmpty()) {
-            if (runtime != null) {
-                runtime.getIngredientManager().createTypedIngredient(VanillaTypes.ITEM_STACK, item, false)
-                    .ifPresent(tooltip::setIngredient);
-            }
             tooltip.addAll(Screen.getTooltipFromItem(mc, item));
         } else if (!fluid.isEmpty() && runtime != null) {
             var ingredients = runtime.getIngredientManager();
-            ingredients.createTypedIngredient(NeoForgeTypes.FLUID_STACK, fluid, false)
-                .ifPresent(tooltip::setIngredient);
             var flag = mc.options.advancedItemTooltips ? TooltipFlag.ADVANCED : TooltipFlag.NORMAL;
             ingredients.getIngredientRenderer(NeoForgeTypes.FLUID_STACK)
                 .getTooltip(tooltip, fluid, Item.TooltipContext.of(mc.level), mc.player, flag);

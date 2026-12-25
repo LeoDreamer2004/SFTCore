@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.api.registry;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.client.renderer.MultiblockModelRenderer;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -29,11 +30,13 @@ import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.MultiblockMachineBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
+import com.gregtechceu.gtceu.client.renderer.machine.DynamicRender;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.core.Registry;
 import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.network.chat.Component;
@@ -68,6 +71,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.*;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -118,6 +122,18 @@ public final class SFTMultiblockMachineBuilder<M extends MultiblockControllerMac
             var casing = getCasingTexture(provider, builder.getOwner());
             GTMachineModels.createWorkableCasingMachineModel(casing, facing).configureModel(ctx, provider, builder);
         });
+    }
+
+    /** Attach a GT dynamic render to the previously configured machine model. */
+    public SFTMultiblockMachineBuilder<M> dynamicRenderer(Supplier<DynamicRender<?, ?>> renderer) {
+        var model = Objects.requireNonNull(getProperties().model(), "Configure the machine model first");
+        return model(model.andThen(builder -> builder.addDynamicRenderer(renderer)))
+            .hasBER(false)
+            .onBlockEntityRegister(type -> {
+                if (GTCEu.isClientSide()) {
+                    BlockEntityRenderers.register(type, MultiblockModelRenderer::new);
+                }
+            });
     }
 
     private static ResourceLocation getCasingTexture(GTBlockstateProvider provider, MachineDefinition machine) {

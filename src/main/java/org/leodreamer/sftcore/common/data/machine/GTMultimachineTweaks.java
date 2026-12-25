@@ -42,6 +42,7 @@ public final class GTMultimachineTweaks {
         register(GTMRewriteTooltips::dualHatch, DUAL_IMPORT_HATCH);
         register(GTMRewriteTooltips::dualHatch, DUAL_EXPORT_HATCH);
         register(GTMRewriteTooltips::patternBuffer, ME_PATTERN_BUFFER);
+        register(of().optimizedMEOutput()::addTo, ITEM_EXPORT_BUS_ME, FLUID_EXPORT_HATCH_ME);
         register(GTMRewriteTooltips::steamMiner, STEAM_MINER.first(), STEAM_MINER.second());
         register(of().perfectOverlock()::addTo, LARGE_CHEMICAL_REACTOR);
 

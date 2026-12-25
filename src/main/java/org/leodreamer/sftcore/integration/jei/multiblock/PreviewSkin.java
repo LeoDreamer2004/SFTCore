@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -28,6 +29,7 @@ final class PreviewSkin {
     private static final ResourceLocation RIGHT = texture("widget/right");
     private static final ResourceLocation SLIDER = texture("widget/slider");
     private static final ResourceLocation TRACK = texture("widget/slider_background_row");
+    static final ScreenRectangle CONTROLLER_ICON = new ScreenRectangle(6, 5, 10, 10);
     static final int INK = 0xFF30354C;
     static final int LIGHT = 0xFFF2F2F7;
     static final int SHADOW = 0xFF696D88;
@@ -55,8 +57,8 @@ final class PreviewSkin {
         title.draw(g, 19, 6, 0xFF20515E, WIDTH - 49);
         var pose = g.pose();
         pose.pushPose();
-        pose.translate(6, 5, 0);
-        pose.scale(0.625f, 0.625f, 1);
+        pose.translate(CONTROLLER_ICON.left(), CONTROLLER_ICON.top(), 0);
+        pose.scale(CONTROLLER_ICON.width() / 16f, CONTROLLER_ICON.height() / 16f, 1);
         g.renderFakeItem(controller, 0, 0);
         pose.popPose();
         // Deliberately sample only the top of the large logo, without stretching it into the title bar.

@@ -2,10 +2,13 @@ package org.leodreamer.sftcore;
 
 import org.leodreamer.sftcore.client.gui.StagePlaque;
 import org.leodreamer.sftcore.client.gui.WirelessHudOverlay;
+import org.leodreamer.sftcore.client.renderer.CrystalReactorRenderer;
 import org.leodreamer.sftcore.common.config.SFTClientConfig;
 import org.leodreamer.sftcore.integration.mek.render.TransmitterVisual;
 import org.leodreamer.sftcore.integration.mek.render.WindGeneratorVisual;
 import org.leodreamer.sftcore.integration.ponder.SFTPonderPlugin;
+
+import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderManager;
 
 import net.createmod.ponder.foundation.PonderIndex;
 import net.neoforged.api.distmarker.Dist;
@@ -22,6 +25,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 public final class SFTClient {
 
     public SFTClient(IEventBus bus, ModContainer container) {
+        DynamicRenderManager.register(SFTCore.id("crystal_reactor"), CrystalReactorRenderer.TYPE);
         container.registerConfig(ModConfig.Type.CLIENT, SFTClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         bus.addListener(this::registerHud);

@@ -1,5 +1,10 @@
 {
   "parent": "minecraft:block/block",
+  "dynamic_renders": [
+    {
+      "type": "sftcore:crystal_reactor"
+    }
+  ],
   "loader": "gtceu:machine",
   "machine": "sftcore:crystal_reactor",
   "texture_overrides": {

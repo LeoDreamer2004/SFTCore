@@ -303,6 +303,7 @@ public final class SFTPartMachines {
             tips -> tips
                 .entry(TooltipEntry.MINT, "Buffers items and fluids before sending them to the ME network")
                 .enableSharing()
+                .optimizedMEOutput()
         )
         .register();
 

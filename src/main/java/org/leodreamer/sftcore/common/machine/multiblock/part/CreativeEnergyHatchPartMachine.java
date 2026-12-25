@@ -186,7 +186,7 @@ public class CreativeEnergyHatchPartMachine extends TieredIOPartMachine implemen
         return List.of();
     }
 
-    private static class InfinityEnergyContainer extends NotifiableEnergyContainer {
+    public static final class InfinityEnergyContainer extends NotifiableEnergyContainer {
 
         private InfinityEnergyContainer(long capacity, long voltage, long amperage) {
             super(capacity, voltage, amperage, 0, 0);

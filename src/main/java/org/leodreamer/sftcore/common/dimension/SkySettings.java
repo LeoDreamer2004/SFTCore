@@ -37,7 +37,7 @@ public record SkySettings(int color, Daylight daylight) {
         }
     }
 
-    public static final SkySettings DEFAULT = new SkySettings(0xC0D8FF, Daylight.CYCLE);
+    public static final SkySettings DEFAULT = new SkySettings(0xC0D8FF, Daylight.SUN);
     static final MapCodec<SkySettings> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
             Codec.intRange(0, 0xFFFFFF).fieldOf("color").forGetter(SkySettings::color),

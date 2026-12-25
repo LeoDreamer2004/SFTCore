@@ -5,6 +5,9 @@ import org.leodreamer.sftcore.integration.ae2.item.MemoryCardUtils;
 
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
+import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -12,6 +15,7 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -22,9 +26,12 @@ import appeng.api.ids.AEComponents;
 import appeng.api.implementations.items.MemoryCardMessages;
 import appeng.items.tools.MemoryCardItem;
 import appeng.util.InteractionUtil;
+import org.apache.commons.lang3.ArrayUtils;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -33,6 +40,19 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 @Mixin(MetaMachineBlock.class)
 public abstract class MetaMachineBlockMixin {
+
+    @Inject(method = "setPlacedBy", at = @At("TAIL"))
+    private void sftcore$enableBatchOnPlacement(
+        Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack, CallbackInfo ci
+    ) {
+        if (
+            !level.isClientSide && level.getBlockEntity(pos) instanceof WorkableElectricMultiblockMachine machine &&
+                machine.getDefinition().getRecipeModifier() instanceof RecipeModifierList list &&
+                ArrayUtils.contains(list.getModifiers(), GTRecipeModifiers.BATCH_MODE)
+        ) {
+            machine.setBatchEnabled(true);
+        }
+    }
 
     @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
     private void allowAEMemoryCard(

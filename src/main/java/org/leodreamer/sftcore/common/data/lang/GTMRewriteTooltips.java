@@ -1318,7 +1318,7 @@ public final class GTMRewriteTooltips {
         @RegisterLanguage("Usable as: %s")
         private static final String TOOL_USABLE_AS = "tool.gtceu.tooltip.usable_as";
 
-        @Accent(TEAL)
+        @Accent(value = TEAL, bullet = false)
         @RegisterLanguage("Circuit number: %s")
         private static final String INT_CIRCUIT_CONFIGURATION = "item.gtceu.int_circuit.configuration";
     }
@@ -1727,7 +1727,7 @@ public final class GTMRewriteTooltips {
         @RegisterLanguage("§aAuto-output and input")
         private static final String BEHAVIOR_SETTING_AUTO_OUTPUT_ALLOW_INPUT = "item.gtceu.behavior.memory_card.setting.tooltip.auto_output_allow_input";
 
-        @Accent(TEAL)
+        @Accent(value = TEAL, bullet = false)
         @RegisterLanguage("Circuit number: ")
         private static final String BEHAVIOR_SETTING_CIRCUIT_CONFIG = "item.gtceu.behavior.memory_card.setting.tooltip.circuit_config";
 

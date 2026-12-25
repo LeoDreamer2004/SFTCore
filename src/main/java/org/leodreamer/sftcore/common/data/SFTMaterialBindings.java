@@ -6,8 +6,6 @@ import com.gregtechceu.gtceu.api.data.chemical.material.event.PostMaterialEvent;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
-import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
-import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.Item;
@@ -27,9 +25,9 @@ import mekanism.common.resource.ResourceType;
 import mekanism.generators.common.registries.GeneratorsFluids;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.DeferredBlock;
 
 import java.util.Objects;
-import java.util.function.Supplier;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -50,17 +48,12 @@ public final class SFTMaterialBindings {
     public static void bind(PostMaterialEvent ignored) {
         bindMekanism();
         bindCreate();
-        bindItem(gem, CertusQuartz, AEItems.CERTUS_QUARTZ_CRYSTAL);
-        bindItem(dust, CertusQuartz, AEItems.CERTUS_QUARTZ_DUST);
-        block.setIgnored(CertusQuartz, GTMemoizer.memoizeBlockSupplier(AEBlocks.QUARTZ_BLOCK::block));
-        bindItem(dust, EnderPearl, AEItems.ENDER_DUST);
-        block.setIgnored(NetherStar, ModBlocks.NETHER_STAR_BLOCK);
+        gem.setIgnored(CertusQuartz, AEItems.CERTUS_QUARTZ_CRYSTAL.holder());
+        dust.setIgnored(CertusQuartz, AEItems.CERTUS_QUARTZ_DUST.holder());
+        block.setIgnoredBlock(CertusQuartz, DeferredBlock.createBlock(AEBlocks.QUARTZ_BLOCK.id()));
+        dust.setIgnored(EnderPearl, AEItems.ENDER_DUST.holder());
+        block.setIgnoredBlock(NetherStar, ModBlocks.NETHER_STAR_BLOCK);
         bindFluids();
-    }
-
-    // Select GT's supplier overload for registry entries that also implement ItemLike.
-    private static void bindItem(TagPrefixEntry prefix, MaterialRegistryEntry material, Supplier<? extends Item> item) {
-        prefix.setIgnored(material, item);
     }
 
     public static ItemRegistryObject<Item> processedItem(ResourceType type, PrimaryResource resource) {
@@ -75,58 +68,56 @@ public final class SFTMaterialBindings {
         bindMetal(Lead, PrimaryResource.LEAD);
         bindMetal(Osmium, PrimaryResource.OSMIUM);
 
-        bindItem(ingot, Bronze, MekanismItems.BRONZE_INGOT);
-        bindItem(nugget, Bronze, MekanismItems.BRONZE_NUGGET);
-        bindItem(dust, Bronze, MekanismItems.BRONZE_DUST);
-        block.setIgnored(Bronze, GTMemoizer.memoizeBlockSupplier(MekanismBlocks.BRONZE_BLOCK));
-        bindItem(ingot, Steel, MekanismItems.STEEL_INGOT);
-        bindItem(nugget, Steel, MekanismItems.STEEL_NUGGET);
-        bindItem(dust, Steel, MekanismItems.STEEL_DUST);
-        block.setIgnored(Steel, GTMemoizer.memoizeBlockSupplier(MekanismBlocks.STEEL_BLOCK));
-        block.setIgnored(Charcoal, GTMemoizer.memoizeBlockSupplier(MekanismBlocks.CHARCOAL_BLOCK));
+        ingot.setIgnored(Bronze, MekanismItems.BRONZE_INGOT);
+        nugget.setIgnored(Bronze, MekanismItems.BRONZE_NUGGET);
+        dust.setIgnored(Bronze, MekanismItems.BRONZE_DUST);
+        block.setIgnoredBlock(Bronze, MekanismBlocks.BRONZE_BLOCK);
+        ingot.setIgnored(Steel, MekanismItems.STEEL_INGOT);
+        nugget.setIgnored(Steel, MekanismItems.STEEL_NUGGET);
+        dust.setIgnored(Steel, MekanismItems.STEEL_DUST);
+        block.setIgnoredBlock(Steel, MekanismBlocks.STEEL_BLOCK);
+        block.setIgnoredBlock(Charcoal, MekanismBlocks.CHARCOAL_BLOCK);
 
-        bindItem(dust, Gold, processedItem(DUST, PrimaryResource.GOLD));
-        bindItem(dust, Iron, processedItem(DUST, PrimaryResource.IRON));
-        bindItem(dust, Copper, processedItem(DUST, PrimaryResource.COPPER));
-        bindItem(dust, Charcoal, MekanismItems.CHARCOAL_DUST);
-        bindItem(dust, Coal, MekanismItems.COAL_DUST);
-        bindItem(dust, Diamond, MekanismItems.DIAMOND_DUST);
-        bindItem(dust, Emerald, MekanismItems.EMERALD_DUST);
-        bindItem(dust, Sulfur, MekanismItems.SULFUR_DUST);
-        bindItem(dust, Lithium, MekanismItems.LITHIUM_DUST);
-        bindItem(dust, Obsidian, MekanismItems.OBSIDIAN_DUST);
-        bindItem(dust, Lapis, MekanismItems.LAPIS_LAZULI_DUST);
-        bindItem(dust, Netherite, MekanismItems.NETHERITE_DUST);
-        bindItem(dust, Salt, MekanismItems.SALT);
-        bindItem(dust, NetherQuartz, MekanismItems.QUARTZ_DUST);
+        dust.setIgnored(Gold, processedItem(DUST, PrimaryResource.GOLD));
+        dust.setIgnored(Iron, processedItem(DUST, PrimaryResource.IRON));
+        dust.setIgnored(Copper, processedItem(DUST, PrimaryResource.COPPER));
+        dust.setIgnored(Charcoal, MekanismItems.CHARCOAL_DUST);
+        dust.setIgnored(Coal, MekanismItems.COAL_DUST);
+        dust.setIgnored(Diamond, MekanismItems.DIAMOND_DUST);
+        dust.setIgnored(Emerald, MekanismItems.EMERALD_DUST);
+        dust.setIgnored(Sulfur, MekanismItems.SULFUR_DUST);
+        dust.setIgnored(Lithium, MekanismItems.LITHIUM_DUST);
+        dust.setIgnored(Obsidian, MekanismItems.OBSIDIAN_DUST);
+        dust.setIgnored(Lapis, MekanismItems.LAPIS_LAZULI_DUST);
+        dust.setIgnored(Netherite, MekanismItems.NETHERITE_DUST);
+        dust.setIgnored(Salt, MekanismItems.SALT);
+        dust.setIgnored(NetherQuartz, MekanismItems.QUARTZ_DUST);
     }
 
     private static void bindMetal(MaterialRegistryEntry material, PrimaryResource resource) {
         var blocks = MekanismBlocks.PROCESSED_RESOURCE_BLOCKS;
-        bindItem(ingot, material, processedItem(INGOT, resource));
-        bindItem(nugget, material, processedItem(NUGGET, resource));
-        bindItem(dust, material, processedItem(DUST, resource));
-        block.setIgnored(material, GTMemoizer.memoizeBlockSupplier(() -> blocks.get(resource).get()));
+        ingot.setIgnored(material, processedItem(INGOT, resource));
+        nugget.setIgnored(material, processedItem(NUGGET, resource));
+        dust.setIgnored(material, processedItem(DUST, resource));
+        block.setIgnoredBlock(material, blocks.get(resource));
         if (resource != PrimaryResource.OSMIUM) {
-            bindItem(rawOre, material, processedItem(RAW, resource));
-            rawOreBlock.setIgnored(
-                material, GTMemoizer.memoizeBlockSupplier(() -> blocks.get(resource.getRawResourceBlockInfo()).get())
-            );
+            rawOre.setIgnored(material, processedItem(RAW, resource));
+            rawOreBlock.setIgnoredBlock(material, blocks.get(resource.getRawResourceBlockInfo()));
         }
     }
 
     private static void bindCreate() {
-        bindItem(ingot, Brass, AllItems.BRASS_INGOT);
-        bindItem(nugget, Brass, AllItems.BRASS_NUGGET);
-        block.setIgnored(Brass, GTMemoizer.memoizeBlockSupplier(AllBlocks.BRASS_BLOCK));
-        bindItem(ingot, Zinc, AllItems.ZINC_INGOT);
-        bindItem(nugget, Zinc, AllItems.ZINC_NUGGET);
-        block.setIgnored(Zinc, GTMemoizer.memoizeBlockSupplier(AllBlocks.ZINC_BLOCK));
-        bindItem(nugget, Copper, AllItems.COPPER_NUGGET);
-        bindItem(plate, Brass, AllItems.BRASS_SHEET);
-        bindItem(plate, Copper, AllItems.COPPER_SHEET);
-        bindItem(plate, Iron, AllItems.IRON_SHEET);
-        bindItem(plate, Gold, AllItems.GOLDEN_SHEET);
+        ingot.setIgnored(Brass, AllItems.BRASS_INGOT);
+        nugget.setIgnored(Brass, AllItems.BRASS_NUGGET);
+        block.setIgnoredBlock(Brass, AllBlocks.BRASS_BLOCK);
+        ingot.setIgnored(Zinc, AllItems.ZINC_INGOT);
+        nugget.setIgnored(Zinc, AllItems.ZINC_NUGGET);
+        block.setIgnoredBlock(Zinc, AllBlocks.ZINC_BLOCK);
+        nugget.setIgnored(Copper, AllItems.COPPER_NUGGET);
+        plate.setIgnored(Brass, AllItems.BRASS_SHEET);
+        plate.setIgnored(Copper, AllItems.COPPER_SHEET);
+        plate.setIgnored(Iron, AllItems.IRON_SHEET);
+        plate.setIgnored(Gold, AllItems.GOLDEN_SHEET);
     }
 
     private static void bindFluids() {

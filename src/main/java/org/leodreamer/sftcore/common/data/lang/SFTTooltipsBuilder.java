@@ -125,6 +125,14 @@ public class SFTTooltipsBuilder {
         return component(CREATIVE_ONLY);
     }
 
+    @Accent(SAND)
+    @RegisterLanguage("Recommended for its optimized output buffering.")
+    private static final String ME_OUTPUT_OPTIMIZATION = "sftcore.tooltip.me_output_optimization";
+
+    public SFTTooltipsBuilder optimizedMEOutput() {
+        return component(ME_OUTPUT_OPTIMIZATION).modifiedBySFT();
+    }
+
     public SFTTooltipsBuilder ebf() {
         return this.component(GTMRewriteTooltips.EBF_TEMPERATURE)
             .component(GTMRewriteTooltips.EBF_DISCOUNT)

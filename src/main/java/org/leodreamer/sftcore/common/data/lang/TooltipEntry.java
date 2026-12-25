@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-/** Parameter labels share a palette and use the same bullet as instructional lines. */
+/** Parameter labels share a palette and can omit the list marker when used inline. */
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public enum TooltipEntry {
@@ -42,6 +42,8 @@ public enum TooltipEntry {
     public @interface Accent {
 
         TooltipEntry value();
+
+        boolean bullet() default true;
     }
 
     private static final Style VALUE = Style.EMPTY.withColor(0xDFE6ED);
@@ -56,10 +58,10 @@ public enum TooltipEntry {
     /** Build NeoForge translation templates once per language reload, keeping the caller's arguments live. */
     public static Map<String, Component> translations(Map<String, String> language, Map<String, Component> components) {
         var result = new HashMap<>(components);
-        Labels.BY_KEY.forEach((key, accent) -> {
+        Label.BY_KEY.forEach((key, label) -> {
             String text = language.get(key);
             if (text != null && !result.containsKey(key)) {
-                result.put(key, accent.entry(text));
+                result.put(key, label.accent().entry(text, label.bullet()));
             }
         });
         return Map.copyOf(result);
@@ -67,10 +69,14 @@ public enum TooltipEntry {
 
     /** The marker and label use the accent, while numbers and other values stay readable on dark tooltips. */
     public MutableComponent entry(String text) {
+        return entry(text, true);
+    }
+
+    private MutableComponent entry(String text, boolean bullet) {
         if (this == NOTE) {
             return Component.literal(SFTTooltipsBuilder.INDENT).setStyle(style).append(arguments(text));
         }
-        var line = Component.literal(SFTTooltipsBuilder.BULLET).setStyle(style);
+        var line = Component.literal(bullet ? SFTTooltipsBuilder.BULLET : "").setStyle(style);
         var label = LABEL.matcher(text);
         if (!label.find()) {
             return line.append(arguments(text));
@@ -110,12 +116,13 @@ public enum TooltipEntry {
         return result;
     }
 
-    private static final class Labels {
+    private record Label(TooltipEntry accent, boolean bullet) {
 
-        private static final Map<String, TooltipEntry> BY_KEY = collect();
+        private static final Map<String, Label> BY_KEY = collect();
 
-        private static Map<String, TooltipEntry> collect() {
-            var labels = new HashMap<>(SFTTooltipsBuilder.ENTRIES);
+        private static Map<String, Label> collect() {
+            var labels = new HashMap<String, Label>();
+            SFTTooltipsBuilder.ENTRIES.forEach((key, accent) -> labels.put(key, new Label(accent, true)));
             // Use the mod's existing scan data so item behaviors can declare their own labels.
             ModList.get().getModFileById(SFTCore.MOD_ID).getFile().getScanResult()
                 .getAnnotatedBy(Accent.class, ElementType.FIELD)
@@ -125,11 +132,12 @@ public enum TooltipEntry {
             return Map.copyOf(labels);
         }
 
-        private static void add(Map<String, TooltipEntry> labels, String name) {
+        private static void add(Map<String, Label> labels, String name) {
             try {
                 var group = Class.forName(name);
                 for (var field : ReflectUtils.getStaticFieldsWithAnnotation(group, Accent.class, String.class)) {
-                    labels.put(field.getValue(), field.getKey().value());
+                    var accent = field.getKey();
+                    labels.put(field.getValue(), new Label(accent.value(), accent.bullet()));
                 }
             } catch (ClassNotFoundException e) {
                 throw new IllegalStateException("Missing tooltip owner: " + name, e);

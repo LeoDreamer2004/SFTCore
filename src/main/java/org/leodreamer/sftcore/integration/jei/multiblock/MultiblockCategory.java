@@ -18,10 +18,12 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
+import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -132,5 +134,20 @@ public final class MultiblockCategory implements IRecipeCategory<MultiblockMachi
             return Map.of();
         }
         return state.structure.orderInputs();
+    }
+
+    @Nullable
+    public static ITypedIngredient<?> ingredientUnderMouse(IRecipeLayoutDrawable<?> layout, double x, double y) {
+        if (!layout.isMouseOver(x, y)) {
+            return null;
+        }
+        for (var widget : layout.getWidgets()) {
+            if (widget instanceof StructurePreview preview) {
+                var rect = layout.getRect();
+                var part = preview.partAt(x - rect.getX(), y - rect.getY());
+                return part == null ? null : part.ingredient();
+            }
+        }
+        return null;
     }
 }

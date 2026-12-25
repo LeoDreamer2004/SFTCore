@@ -5,6 +5,7 @@ import org.leodreamer.sftcore.common.machine.trait.ProgrammableCircuitHandler;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.ingredient.IntCircuitIngredient;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -25,8 +26,15 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @Mixin(ProgrammableCircuitSlotTrait.class)
 public abstract class ProgrammableCircuitSlotTraitMixin {
 
-    @Inject(method = "handleRecipeInner", at = @At("HEAD"), cancellable = true, remap = false)
-    private void sftcore$protectVirtualCatalyst(
+    // Let GTM check the controller, slot and ghost-circuit settings first.
+    @Inject(
+        method = "handleRecipeInner", cancellable = true, remap = false,
+        at = @At(
+            value = "INVOKE",
+            target = "Lcom/gregtechceu/gtceu/common/machine/trait/ProgrammableCircuitSlotTrait;getHandlerIO()Lcom/gregtechceu/gtceu/api/capability/recipe/IO;"
+        )
+    )
+    private void sftcore$matchVirtualCatalyst(
         IO io, @Nullable GTRecipe recipe, List<SizedIngredient> left, boolean simulate,
         CallbackInfoReturnable<List<SizedIngredient>> cir
     ) {
@@ -35,10 +43,23 @@ public abstract class ProgrammableCircuitSlotTraitMixin {
         if (recipe == null || io != IO.IN || stack.isEmpty()) {
             return;
         }
+        if (circuit.getMachine().getTrait(ProgrammableCircuitHandler.class) == null) {
+            return;
+        }
+        if (CatalystItemStackHandler.isConsumed(recipe, stack)) {
+            cir.setReturnValue(left);
+            return;
+        }
+        if (!simulate || left.size() != 1 || !recipe.ingredientActions.isEmpty()) {
+            return;
+        }
+        var required = left.getFirst();
         if (
-            circuit.getMachine().getTrait(ProgrammableCircuitHandler.class) != null &&
-                CatalystItemStackHandler.isConsumed(recipe, stack)
+            required.count() == 1 && required.ingredient().getCustomIngredient() instanceof IntCircuitIngredient config
         ) {
+            if (config.test(stack)) {
+                left.clear();
+            }
             cir.setReturnValue(left);
         }
     }
