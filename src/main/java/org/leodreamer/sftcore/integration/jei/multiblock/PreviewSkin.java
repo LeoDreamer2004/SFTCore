@@ -47,7 +47,7 @@ final class PreviewSkin {
         g.blit(image, x, y, w, h, 0, 0, 1, 1, 1, 1);
     }
 
-    static void background(GuiGraphics g, ItemStack controller, FittedText title, int footerTop) {
+    static void headerAndFooter(GuiGraphics g, ItemStack controller, FittedText title, int footerTop) {
         bevel(g, 3, 3, WIDTH - 6, 14, 0xFFB4F4F8, SHADOW, 0xFFEAFFFF);
         g.fill(4, 4, WIDTH - 4, 5, 0xFF80C9D1);
         title.draw(g, 19, 6, 0xFF20515E, WIDTH - 49);
@@ -63,8 +63,6 @@ final class PreviewSkin {
         g.blit(LOGO, WIDTH - 25, 5, 19, 11, 0, 0, 19, 11, 19, 19);
         g.setColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
-        g.fill(3, 19, WIDTH - 3, footerTop - 2, EDGE);
-        bevel(g, 4, 20, WIDTH - 8, footerTop - 23, 0xFF414156, 0xFF858CA5, LIGHT);
         g.fill(3, footerTop, WIDTH - 3, footerTop + 14, EDGE);
         bevel(g, 4, footerTop + 1, WIDTH - 8, 12, 0xFFB6BACC, LIGHT, 0xFF878FA5);
     }

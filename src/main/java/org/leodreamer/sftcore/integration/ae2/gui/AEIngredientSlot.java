@@ -16,6 +16,7 @@ import brachy.modularui.api.widget.Interactable;
 import brachy.modularui.integration.recipeviewer.entry.EntryList;
 import brachy.modularui.integration.recipeviewer.handlers.GhostIngredientSlot;
 import brachy.modularui.integration.recipeviewer.handlers.IngredientProvider;
+import brachy.modularui.screen.RichTooltip;
 import brachy.modularui.screen.viewport.ModularGuiContext;
 import brachy.modularui.theme.WidgetThemeEntry;
 import brachy.modularui.widget.Widget;
@@ -34,30 +35,34 @@ public class AEIngredientSlot extends Widget<AEIngredientSlot>
     implements Interactable, GhostIngredientSlot<Object>, IngredientProvider<Object> {
 
     private final Supplier<@Nullable AEKey> sample;
-    private final Consumer<@Nullable AEKey> onSelect;
+    private final @Nullable Consumer<@Nullable GenericStack> onSelect;
 
-    public AEIngredientSlot(Supplier<@Nullable AEKey> sample, Consumer<@Nullable AEKey> onSelect) {
+    public AEIngredientSlot(Supplier<@Nullable AEKey> sample, @Nullable Consumer<@Nullable GenericStack> onSelect) {
         this.sample = sample;
         this.onSelect = onSelect;
         size(18).background(IDrawable.EMPTY).disableHoverBackground();
         tooltip().autoUpdate(true);
-        tooltipBuilder(tooltip -> {
-            var stack = sample.get();
-            if (stack != null) {
-                tooltip.addLine(stack.getDisplayName());
-            }
-        });
+        tooltipBuilder(this::describe);
+    }
+
+    protected void describe(RichTooltip tooltip) {
+        var stack = sample.get();
+        if (stack != null) {
+            tooltip.addLine(stack.getDisplayName());
+        }
     }
 
     @Override
     public void onInit() {
         super.onInit();
-        getContext().getRecipeViewerSettings().addGhostIngredientSlot(this);
+        if (onSelect != null) {
+            getContext().getRecipeViewerSettings().addGhostIngredientSlot(this);
+        }
     }
 
     @Override
     public void dispose() {
-        if (isValid()) {
+        if (isValid() && onSelect != null) {
             getContext().getRecipeViewerSettings().removeGhostIngredientSlot(this);
         }
         super.dispose();
@@ -68,9 +73,13 @@ public class AEIngredientSlot extends Widget<AEIngredientSlot>
         return theme.getItemSlotThemeEntry();
     }
 
+    protected void drawSlotBackground(ModularGuiContext context, WidgetThemeEntry<?> widgetTheme) {
+        AEMuiStyle.SLOT.draw(context, 0, 0, 18, 18, widgetTheme.theme());
+    }
+
     @Override
     public void draw(ModularGuiContext context, WidgetThemeEntry<?> widgetTheme) {
-        AEMuiStyle.SLOT.draw(context, 0, 0, 18, 18, widgetTheme.theme());
+        drawSlotBackground(context, widgetTheme);
         var stack = sample.get();
         if (stack instanceof AEItemKey item) {
             context.getGraphics().renderItem(item.toStack(), 1, 1);
@@ -92,7 +101,7 @@ public class AEIngredientSlot extends Widget<AEIngredientSlot>
     @Override
     public Result onMousePressed(int button) {
         var player = Minecraft.getInstance().player;
-        if (player == null || (button != 0 && button != 1)) {
+        if (player == null || onSelect == null || (button != 0 && button != 1)) {
             return Result.IGNORE;
         }
         setGhostIngredient(button == 1 ? ItemStack.EMPTY : player.containerMenu.getCarried());
@@ -106,17 +115,19 @@ public class AEIngredientSlot extends Widget<AEIngredientSlot>
 
     @Override
     public void setGhostIngredient(Object ingredient) {
+        if (onSelect == null) {
+            return;
+        }
         if (ingredient instanceof ItemStack item) {
-            var stack = GenericStack.fromItemStack(item);
-            onSelect.accept(stack == null ? null : stack.what());
+            onSelect.accept(GenericStack.fromItemStack(item));
         } else if (ingredient instanceof FluidStack fluid) {
-            onSelect.accept(AEFluidKey.of(fluid));
+            onSelect.accept(GenericStack.fromFluidStack(fluid));
         }
     }
 
     @Override
     public @Nullable Object castGhostIngredientIfValid(Object ingredient) {
-        if (!isValid() || !areAncestorsEnabled()) {
+        if (onSelect == null || !isValid() || !areAncestorsEnabled()) {
             return null;
         }
         return switch (ingredient) {

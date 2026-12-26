@@ -9,24 +9,14 @@ import com.gregtechceu.gtceu.integration.ae2.gui.AEGuiHelper;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.Interactable;
-import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.integration.recipeviewer.handlers.GhostIngredientSlot;
-import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.SecondaryPanel;
 import brachy.modularui.screen.viewport.ModularGuiContext;
 import brachy.modularui.theme.WidgetThemeEntry;
-import brachy.modularui.value.StringValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.Widget;
-import brachy.modularui.widgets.ButtonWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
-import com.mojang.blaze3d.platform.InputConstants;
 import mekanism.api.chemical.ChemicalStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -52,13 +42,7 @@ public class AEChemicalConfigWidget extends Widget<AEChemicalConfigWidget>
     private @Nullable AEConfigSyncHandler configSyncHandler;
 
     @OnlyIn(Dist.CLIENT)
-    private int editingSlotIndex;
-    @OnlyIn(Dist.CLIENT)
-    private @Nullable String pendingAmount;
-    @OnlyIn(Dist.CLIENT)
-    private @Nullable SecondaryPanel amountEditorPanel;
-    @OnlyIn(Dist.CLIENT)
-    private @Nullable TextFieldWidget amountField;
+    private @Nullable AEAmountEditor editor;
     @OnlyIn(Dist.CLIENT)
     private float lastMouseX;
     @OnlyIn(Dist.CLIENT)
@@ -80,98 +64,9 @@ public class AEChemicalConfigWidget extends Widget<AEChemicalConfigWidget>
     public void onInit() {
         super.onInit();
         getContext().getRecipeViewerSettings().addGhostIngredientSlot(this);
-        editingSlotIndex = -1;
-        pendingAmount = "0";
-        amountEditorPanel = new SecondaryPanel(getPanel(), this::buildAmountEditor, true);
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private ModularPanel<?> buildAmountEditor(ModularPanel<?> parent, Player player) {
-        amountField = new TextFieldWidget() {
-
-            @Override
-            public Interactable.Result onKeyPressed(int keyCode, int scanCode, int modifiers) {
-                if (
-                    isFocused() && (keyCode == InputConstants.KEY_RETURN ||
-                        keyCode == InputConstants.KEY_NUMPADENTER)
-                ) {
-                    confirmAmountEdit();
-                    return Interactable.Result.SUCCESS;
-                }
-                return super.onKeyPressed(keyCode, scanCode, modifiers);
-            }
-        };
-        amountField.expanded().heightRel(1.0F)
-            .value(new StringValue.Dynamic(() -> pendingAmount, val -> pendingAmount = val));
-
-        return new ModularPanel<>("ae_chemical_amount_editor")
-            .size(120, 38)
-            .posRel(0.5F, 0.35F)
-            .background(GTGuiTextures.BACKGROUND)
-            .child(ButtonWidget.panelCloseButton())
-            .child(Text.str("Amount").asWidget().pos(4, 4))
-            .child(
-                Flow.row()
-                    .left(4).right(4).bottom(4).height(18)
-                    .child(amountField)
-                    .child(
-                        new ButtonWidget<>()
-                            .size(18, 18)
-                            .overlay(GuiTextures.CHECKMARK)
-                            .onMousePressed((context, button) -> {
-                                if (button == 0) {
-                                    confirmAmountEdit();
-                                    return true;
-                                }
-                                return false;
-                            })
-                    )
-            );
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private void confirmAmountEdit() {
-        if (editingSlotIndex < 0 || syncManager == null || amountEditorPanel == null) {
-            return;
+        if (syncManager != null && !isStocking()) {
+            editor = new AEAmountEditor(getPanel(), syncManager);
         }
-        String text = amountField != null ? amountField.getText() : pendingAmount;
-        if (text == null) {
-            return;
-        }
-        long amount = AEGuiHelper.parseAmount(text);
-        if (amount > 0) {
-            String resolved = String.valueOf(amount);
-            pendingAmount = resolved;
-            if (amountField != null) {
-                amountField.setText(resolved);
-            }
-            int slot = editingSlotIndex;
-            syncManager.callSyncedAction("ae_config_amount", buf -> {
-                buf.writeVarInt(slot);
-                buf.writeVarLong(amount);
-            });
-        }
-        editingSlotIndex = -1;
-        amountEditorPanel.closePanel();
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private void openAmountEditor(int slotIndex) {
-        var config = configSyncHandler != null ? configSyncHandler.getClientConfig(slotIndex) : null;
-        var chemical = ChemicalGuiHelper.getChemicalStack(config);
-        if (chemical.isEmpty() || amountEditorPanel == null) {
-            return;
-        }
-        editingSlotIndex = slotIndex;
-        pendingAmount = String.valueOf(chemical.getAmount());
-        if (amountEditorPanel.isPanelOpen()) {
-            if (amountField != null) {
-                amountField.setText(pendingAmount);
-            }
-            return;
-        }
-        amountEditorPanel.deleteCachedPanel();
-        amountEditorPanel.openPanel();
     }
 
     private boolean isAutoPull() {
@@ -285,7 +180,9 @@ public class AEChemicalConfigWidget extends Widget<AEChemicalConfigWidget>
                 boolean holdingItem = Minecraft.getInstance().player != null &&
                     !Minecraft.getInstance().player.containerMenu.getCarried().isEmpty();
                 if (!chemical.isEmpty() && !holdingItem) {
-                    openAmountEditor(slotIndex);
+                    if (editor != null && config != null) {
+                        editor.open(slotIndex, config);
+                    }
                 } else {
                     syncManager.callSyncedAction("ae_config_set", buf -> buf.writeVarInt(slotIndex));
                 }
@@ -315,19 +212,7 @@ public class AEChemicalConfigWidget extends Widget<AEChemicalConfigWidget>
             return false;
         }
 
-        long current = chemical.getAmount();
-        long next = Interactable.hasControlDown() ?
-            (delta > 0 ? current * 2L : current / 2L) :
-            (delta > 0 ? current + 1L : current - 1L);
-
-        if (next > 0 && next < Integer.MAX_VALUE + 1L) {
-            syncManager.callSyncedAction("ae_config_amount", buf -> {
-                buf.writeVarInt(slotIndex);
-                buf.writeVarLong(next);
-            });
-            return true;
-        }
-        return false;
+        return AEAmountEditor.scroll(syncManager, slotIndex, chemical.getAmount(), delta);
     }
 
     @Override

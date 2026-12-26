@@ -7,6 +7,7 @@ import org.leodreamer.sftcore.common.block.KineticMachineBlock;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 import org.leodreamer.sftcore.common.machine.multiblock.part.*;
+import org.leodreamer.sftcore.common.machine.trait.MEInputBuffer;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
@@ -293,9 +294,35 @@ public final class SFTPartMachines {
         HUGE_BUS_TIERS
     );
 
+    public static final MachineEntry<MachineDefinition> ME_IMPORT_BUFFER = registerMEInputBuffer(false);
+    public static final MachineEntry<MachineDefinition> ME_STOCKING_IMPORT_BUFFER = registerMEInputBuffer(true);
+
+    private static MachineEntry<MachineDefinition> registerMEInputBuffer(boolean stocking) {
+        return REGISTRATE.machine(
+            stocking ? "me_stocking_import_buffer" : "me_import_buffer",
+            stocking ? MEStockingInputPartMachine::new : MEInputPartMachine::new
+        )
+            .lang(stocking ? "ME Stocking Input Buffer" : "ME Input Buffer")
+            .tier(stocking ? IV : EV)
+            .rotationState(RotationState.ALL)
+            .abilities(DUAL_INPUT_HATCH_ABILITIES)
+            .colorOverlayTieredHullModel(SFTCore.id("block/overlay/appeng/me_input_buffer"))
+            .tooltips(
+                tips -> tips
+                    .tip(
+                        stocking ? "Draws ingredients from the ME network when a recipe runs" :
+                            "Restocks ingredients from the ME network to the configured amounts"
+                    )
+                    .entry(TooltipEntry.SKY, "Shared item and fluid slots: %s", MEInputBuffer.SIZE)
+                    .component("machine.gtceu.me.copy_paste.tooltip")
+                    .enableSharing()
+            )
+            .register();
+    }
+
     public static final MachineEntry<MachineDefinition> ME_EXPORT_BUFFER = REGISTRATE
         .machine("me_export_buffer", MEOutputPartMachine::new)
-        .tier(HV)
+        .tier(EV)
         .rotationState(RotationState.ALL)
         .abilities(PartAbility.EXPORT_ITEMS, PartAbility.EXPORT_FLUIDS)
         .colorOverlayTieredHullModel(SFTCore.id("block/overlay/appeng/me_output_bus"))

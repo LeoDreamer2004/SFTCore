@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.integration.ae2.machine.feature.IGridConnectedMachi
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import appeng.blockentity.storage.DriveBlockEntity;
@@ -120,6 +121,19 @@ final class MEPortDemo {
             online(port);
             scene.idle(10);
         }
+    }
+
+    void combinePorts(MetaMachineBlock buffer) {
+        scene.addKeyframe();
+        machine.invalidate(scene);
+        scene.world().setBlock(right, GTBlocks.CASING_PTFE_INERT.get().defaultBlockState());
+        scene.world().setBlocks(util.select().fromTo(right.north(), right.north(2)), Blocks.AIR.defaultBlockState());
+        scene.world().setBlock(controller.north(2), Blocks.AIR.defaultBlockState());
+        scene.world().setBlock(left.north(2), Blocks.AIR.defaultBlockState());
+        PonderMECable.place(scene, left.north(2), Direction.WEST, Direction.SOUTH);
+        placeMachine(scene, left, buffer, Direction.NORTH);
+        machine.form(scene);
+        online(left);
     }
 
     void online(BlockPos port) {

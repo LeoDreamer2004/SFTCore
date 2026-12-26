@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
-import org.leodreamer.sftcore.integration.ponder.api.ae2.PonderMECable;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderScene;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScanned;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.WithPonderTags;
@@ -17,7 +16,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
-import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
@@ -121,6 +119,13 @@ public class MEPortScenes {
             "Keep enough for at least one batch, including parallels. Ingredients waiting here cannot supply another machine."
         );
         scene.idle(110);
+        demo.combinePorts(SFTPartMachines.ME_IMPORT_BUFFER.getBlock());
+        scene.mui(anchor, 100, (level, tick) -> MEPortPanel.buffer(false));
+        demo.highlight(
+            demo.left,
+            "One ME Input Buffer shares 16 slots between items and fluids. Shift-click a filled container to select the fluid inside.",
+            PonderPalette.INPUT
+        );
         scene.markAsFinished();
     }
 
@@ -165,6 +170,13 @@ public class MEPortScenes {
             "The list changes with inventory. For a dedicated line, turn auto-pull off and select the ingredients manually."
         );
         scene.idle(115);
+        demo.combinePorts(SFTPartMachines.ME_STOCKING_IMPORT_BUFFER.getBlock());
+        scene.mui(Vec3.atCenterOf(demo.left), 100, (level, tick) -> MEPortPanel.buffer(true));
+        demo.highlight(
+            demo.left,
+            "One ME Stocking Input Buffer selects up to 16 item or fluid types on one channel. Shift-click a container to select its fluid.",
+            PonderPalette.INPUT
+        );
         scene.markAsFinished();
     }
 
@@ -191,17 +203,7 @@ public class MEPortScenes {
             "The bus returns soda ash and the hatch returns water. Check the network connection and free storage for each type."
         );
         scene.idle(110);
-        scene.addKeyframe();
-        demo.machine.invalidate(scene);
-        scene.world().setBlock(demo.right, GTBlocks.CASING_PTFE_INERT.get().defaultBlockState());
-        scene.world()
-            .setBlocks(util.select().fromTo(demo.right.north(), demo.right.north(2)), Blocks.AIR.defaultBlockState());
-        scene.world().setBlock(demo.controller.north(2), Blocks.AIR.defaultBlockState());
-        scene.world().setBlock(demo.left.north(2), Blocks.AIR.defaultBlockState());
-        PonderMECable.place(scene, demo.left.north(2), Direction.WEST, Direction.SOUTH);
-        placeMachine(scene, demo.left, SFTPartMachines.ME_EXPORT_BUFFER.getBlock(), Direction.NORTH);
-        demo.machine.form(scene);
-        demo.online(demo.left);
+        demo.combinePorts(SFTPartMachines.ME_EXPORT_BUFFER.getBlock());
         demo.highlight(
             demo.left,
             "Where both outputs are allowed, one ME Output Buffer handles items and fluids together. Chemicals need their own hatch.",

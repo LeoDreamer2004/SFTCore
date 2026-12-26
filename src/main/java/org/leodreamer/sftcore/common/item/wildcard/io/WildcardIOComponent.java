@@ -59,8 +59,9 @@ public abstract class WildcardIOComponent {
             .crossAxisAlignment(Alignment.CrossAxis.CENTER)
             .background(AEMuiStyle.BUTTON_DISABLED.withColorOverride(rowColor()))
             .child(new AEIngredientSlot(() -> sample, stack -> {
-                if (setSample(stack)) {
-                    sample = stack;
+                var key = stack == null ? null : stack.what();
+                if (setSample(key)) {
+                    sample = key;
                 }
             }))
             .child(label)

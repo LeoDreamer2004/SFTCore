@@ -9,6 +9,8 @@ import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
@@ -428,14 +430,18 @@ public final class AE2Recipes {
             .output(SFTPartMachines.ME_CHEMICAL_INPUT_HATCH.asStack())
             .save(provider);
 
-        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("me_export_buffer"))
-            .inputItems(GTAEMachines.ITEM_EXPORT_BUS_ME.asStack())
-            .inputItems(GTAEMachines.FLUID_EXPORT_HATCH_ME.asStack())
-            .inputFluids(GTMaterials.SolderingAlloy.getFluid(144))
-            .outputItems(SFTPartMachines.ME_EXPORT_BUFFER.asStack())
-            .duration(400)
-            .EUt(GTValues.VA[GTValues.HV])
-            .save(provider);
+        meBuffer(
+            provider, SFTPartMachines.ME_IMPORT_BUFFER, GTAEMachines.ITEM_IMPORT_BUS_ME,
+            GTAEMachines.FLUID_IMPORT_HATCH_ME
+        );
+        meBuffer(
+            provider, SFTPartMachines.ME_STOCKING_IMPORT_BUFFER,
+            GTAEMachines.STOCKING_IMPORT_BUS_ME, GTAEMachines.STOCKING_IMPORT_HATCH_ME
+        );
+        meBuffer(
+            provider, SFTPartMachines.ME_EXPORT_BUFFER, GTAEMachines.ITEM_EXPORT_BUS_ME,
+            GTAEMachines.FLUID_EXPORT_HATCH_ME
+        );
 
         for (int tier : GTValues.tiersBetween(GTValues.LuV, GTValues.UV)) {
             GTRecipeTypes.ASSEMBLER_RECIPES
@@ -464,6 +470,22 @@ public final class AE2Recipes {
                 .EUt(GTValues.VA[tier])
                 .save(provider);
         }
+    }
+
+    private static void meBuffer(
+        RecipeOutput provider, MachineEntry<MachineDefinition> buffer,
+        MachineEntry<MachineDefinition> bus, MachineEntry<MachineDefinition> hatch
+    ) {
+        int tier = buffer.getTier();
+        ASSEMBLER_RECIPES.recipeBuilder(buffer.getId())
+            .inputItems(HULL[tier])
+            .inputItems(bus)
+            .inputItems(hatch)
+            .inputFluids(SolderingAlloy.getFluid(L))
+            .outputItems(buffer)
+            .duration(400)
+            .EUt(VA[tier])
+            .save(provider);
     }
 
     private static void macerateCrystal(RecipeOutput provider, String id, Item crystal, Item powder) {

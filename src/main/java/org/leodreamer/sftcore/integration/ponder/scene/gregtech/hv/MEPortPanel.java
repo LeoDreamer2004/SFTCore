@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.integration.ponder.scene.gregtech.hv;
 
+import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
+
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
@@ -42,6 +44,23 @@ final class MEPortPanel {
                 slot(fluid, () -> 2, !stocking).background(background, GTGuiTextures.CONFIG_ARROW_DARK).pos(x, 23)
             );
             panel.child(slot(fluid, available, true).pos(x, 41));
+        }
+        return panel;
+    }
+
+    static ModularPanel<?> buffer(boolean stocking) {
+        var panel = new ModularPanel<>("ponder_me_buffer").size(84, 65).background(GTGuiTextures.BACKGROUND);
+        panel.child(icon(stocking ? SFTPartMachines.ME_STOCKING_IMPORT_BUFFER : SFTPartMachines.ME_IMPORT_BUFFER, 34));
+        for (int i = 0; i < 4; i++) {
+            int x = 6 + i * 18;
+            boolean fluid = i == 1;
+            boolean used = i < 2;
+            var background = fluid ? GTGuiTextures.FLUID_SLOT : GTGuiTextures.SLOT;
+            panel.child(
+                slot(fluid, () -> used ? 2 : 0, !stocking)
+                    .background(background, GTGuiTextures.CONFIG_ARROW_DARK).pos(x, 23)
+            );
+            panel.child(slot(fluid, () -> used ? (stocking ? 5 : 2) : 0, true).pos(x, 41));
         }
         return panel;
     }
