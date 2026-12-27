@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.mixin.extendae;
 
 import org.leodreamer.sftcore.client.gui.RainbowBorder;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 
@@ -13,10 +12,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @Mixin(value = GuiExPatternTerminal.class, remap = false)
 public abstract class GuiExPatternTerminalMixin {
 

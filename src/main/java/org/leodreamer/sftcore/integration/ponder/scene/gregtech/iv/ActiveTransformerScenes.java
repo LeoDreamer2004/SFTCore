@@ -21,7 +21,6 @@ import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.machine.electric.BatteryBufferMachine;
 import com.gregtechceu.gtceu.common.pipelike.laser.LaserPipeType;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -34,8 +33,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.GTValues.EV;
 import static com.gregtechceu.gtceu.api.GTValues.IV;
 import static com.gregtechceu.gtceu.api.GTValues.V;
@@ -45,8 +42,6 @@ import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.ACTI
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.LASER_POWER;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MACHINES;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags(GT_MACHINES)
 public final class ActiveTransformerScenes {

@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.integration.jei.multiblock;
 
 import org.leodreamer.sftcore.client.gui.FittedText;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -17,11 +16,7 @@ import mezz.jei.api.gui.widgets.IRecipeWidget;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** One widget owns drawing, tooltips and input, all in the same recipe-relative coordinate space. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
 
     static final int WIDTH = 248;

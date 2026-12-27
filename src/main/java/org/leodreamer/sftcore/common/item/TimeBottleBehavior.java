@@ -12,7 +12,6 @@ import com.gregtechceu.gtceu.api.machine.feature.IOverclockMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -23,12 +22,8 @@ import net.minecraft.world.item.context.UseOnContext;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
 

@@ -7,7 +7,6 @@ import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEItemList;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEItemSlot;
 import com.gregtechceu.gtceu.integration.ae2.utils.AEUtil;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
@@ -27,11 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Each position owns one AE stack. Both GT recipe handlers read and consume that same stack. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class MEInputBuffer extends ExportOnlyAEItemList {
 
     public static final int SIZE = 16;

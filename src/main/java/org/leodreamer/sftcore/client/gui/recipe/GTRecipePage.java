@@ -2,8 +2,6 @@ package org.leodreamer.sftcore.client.gui.recipe;
 
 import com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe.GTRecipeJEICategory;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import mezz.jei.common.util.ImmutableRect2i;
 import mezz.jei.gui.recipes.IRecipeLayoutWithButtons;
 import mezz.jei.gui.recipes.RecipeGuiGrid;
@@ -11,11 +9,7 @@ import mezz.jei.gui.recipes.layouts.IRecipeLayoutList;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Compact short JEI lookups without resolving the off-screen layouts of a whole machine category. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class GTRecipePage {
 
     private static final int GAP = 5;

@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.integration.ftbquests;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.material.Fluids;
 
@@ -22,10 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class QuestScanner {
 
     public interface Holder {

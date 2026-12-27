@@ -11,15 +11,9 @@ import org.leodreamer.sftcore.common.data.recipe.GTMRecipeTitles;
 import org.leodreamer.sftcore.integration.ponder.SFTPonderPlugin;
 import org.leodreamer.sftcore.util.ReflectUtils;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import com.tterrag.registrate.providers.RegistrateLangProvider;
 import net.createmod.ponder.foundation.PonderIndex;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class SFTLangHandler {
 
     private SFTLangHandler() {}

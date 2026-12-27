@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.integration.ponder.api.gregtech;
 
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -17,11 +16,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Follow the pipe in world space while keeping the transported stack readable at any camera angle. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public record PonderPipeFlow(List<Vec3> path, int ticksPerSegment) {
 
     public PonderPipeFlow(List<Vec3> path) {

@@ -8,15 +8,9 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class PatternBufferSlotHandler extends RecipeHandlerList {
 
     private final PatternBufferCatalysts catalysts;

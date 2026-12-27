@@ -12,7 +12,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 
@@ -26,13 +25,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collections;
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /**
  * Copy version for chemical from {@link com.gregtechceu.gtceu.integration.ae2.machine.MEOutputHatchPartMachine}
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class MEChemicalOutputHatchPartMachine extends MEChemicalHatchPartMachine {
 
     @SaveField

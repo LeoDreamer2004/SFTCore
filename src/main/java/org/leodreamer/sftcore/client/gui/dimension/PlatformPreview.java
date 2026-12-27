@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.client.gui.dimension;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
 
@@ -11,10 +10,6 @@ import brachy.modularui.theme.WidgetThemeEntry;
 import brachy.modularui.widget.Widget;
 import org.lwjgl.glfw.GLFW;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class PlatformPreview extends Widget<PlatformPreview> implements Interactable {
 
     private final PlatformView view;

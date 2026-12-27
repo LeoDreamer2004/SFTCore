@@ -16,7 +16,6 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
@@ -47,12 +46,8 @@ import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class CreativeFluidBehavior implements IItemComponent, IComponentCapability, IAddInformation, IItemUIHolder {
 

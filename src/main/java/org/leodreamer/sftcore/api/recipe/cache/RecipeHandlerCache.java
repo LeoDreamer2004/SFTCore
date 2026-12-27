@@ -11,8 +11,6 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroupColor;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -23,10 +21,6 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class RecipeHandlerCache {
 
     private final EnumMap<IO, Groups> groups = new EnumMap<>(IO.class);

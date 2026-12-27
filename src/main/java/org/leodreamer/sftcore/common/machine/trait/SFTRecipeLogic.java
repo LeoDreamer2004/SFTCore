@@ -12,13 +12,7 @@ import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Default machine logic. GTM owns the tick loop, conditions, failure handling and completion. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class SFTRecipeLogic extends RecipeLogic {
 
     // Custom availability checks can have side effects, e.g. interrupting an engine without lubricant.

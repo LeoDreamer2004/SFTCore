@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.common.item.advterminal;
 
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
@@ -18,10 +17,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public record AdvTerminalSettings(int repeats, Set<Option> options, Map<String, Integer> tiers) {
 
     static final int MAX_REPEATS = 1000;

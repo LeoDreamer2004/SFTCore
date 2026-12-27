@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.api.kinetics;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -8,10 +7,6 @@ import net.minecraft.world.level.Level;
 import com.simibubi.create.content.kinetics.KineticNetwork;
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public interface IKineticConsumer {
 
     @Nullable

@@ -10,7 +10,6 @@ import org.leodreamer.sftcore.integration.ponder.api.annotation.WithPonderTags;
 import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderMultiblock;
 import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderPipeFlow;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -30,15 +29,11 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.ORDER;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.AE_AUTOMATION_EXAMPLES;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MACHINES;
 import static org.leodreamer.sftcore.integration.ponder.scene.gregtech.lv.OrderPanels.ROW_TICKS;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags({ GT_MACHINES, AE_AUTOMATION_EXAMPLES })
 public class OrderScenes {

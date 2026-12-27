@@ -3,21 +3,16 @@ package org.leodreamer.sftcore.integration.jei.multiblock;
 import org.leodreamer.sftcore.client.gui.FittedText;
 import org.leodreamer.sftcore.integration.jei.multiblock.StructurePreview.Target;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 import com.mojang.math.Axis;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.client.gui.PanelGraphics.bevel;
 import static org.leodreamer.sftcore.integration.jei.multiblock.PreviewSkin.*;
 
 /** Resizing changes GTM's pattern. The separate slider only clips the completed model to a single Y level. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class PreviewFooter {
 
     private static final int RESET_X = StructurePreview.WIDTH - 15;

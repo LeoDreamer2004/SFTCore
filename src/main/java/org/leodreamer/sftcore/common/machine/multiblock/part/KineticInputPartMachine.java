@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -28,13 +27,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /**
  * Kinetic integration with Create
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class KineticInputPartMachine extends TieredIOPartMachine
     implements IKineticConsumer, IKineticInput, IHaveGoggleInformation {
 

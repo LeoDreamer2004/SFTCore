@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.api.wireless.cwu.WirelessCWUContainer;
 import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
 import org.leodreamer.sftcore.util.TeamUtils;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
@@ -24,10 +23,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class WirelessNetworks extends SavedData {
 
     private static final Codec<BigInteger> BALANCE = Codec.STRING.comapFlatMap(value -> {

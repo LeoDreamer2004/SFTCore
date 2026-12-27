@@ -18,7 +18,6 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
@@ -29,15 +28,11 @@ import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.GTValues.HV;
 import static org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderPowerLine.placeMachine;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.DISTILLATION_TOWER;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MACHINES;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags(GT_MACHINES)
 public class DistillationTowerScenes {

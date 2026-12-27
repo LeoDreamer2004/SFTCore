@@ -21,7 +21,6 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.recipe.condition.ResearchCondition;
 import com.gregtechceu.gtceu.utils.ResearchManager;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -43,13 +42,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.IntSupplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /**
  * A Modular Panel for displaying GT recipes in Ponder.
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public record PonderGTRecipePanel(
     GTRecipeTypeEntry type, ResourceLocation id, int insertTicks, int workTicks, int parallels
 )

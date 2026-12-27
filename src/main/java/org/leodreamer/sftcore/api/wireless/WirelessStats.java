@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.api.wireless;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 
@@ -19,10 +18,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class WirelessStats {
 
     public record Transfer(Component machine, GlobalPos pos, @Nullable UUID owner, BigInteger amount) {}

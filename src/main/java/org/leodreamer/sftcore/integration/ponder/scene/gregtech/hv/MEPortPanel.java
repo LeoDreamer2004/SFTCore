@@ -9,7 +9,6 @@ import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.integration.ae2.gui.AEGuiHelper;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.level.ItemLike;
 
 import appeng.core.definitions.AEBlocks;
@@ -19,11 +18,7 @@ import brachy.modularui.widgets.ItemDisplayWidget;
 
 import java.util.function.IntSupplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Compare the drive with the two config/stock pairs, in batches of the soda ash recipe. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class MEPortPanel {
 
     private MEPortPanel() {}

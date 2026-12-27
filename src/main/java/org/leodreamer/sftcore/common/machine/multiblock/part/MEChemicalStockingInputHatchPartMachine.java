@@ -14,7 +14,6 @@ import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAESlot;
 import com.gregtechceu.gtceu.integration.ae2.slot.IConfigurableSlotList;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -36,13 +35,9 @@ import java.util.Comparator;
 import java.util.PriorityQueue;
 import java.util.function.Predicate;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /**
  * Copy version for chemical from {@link com.gregtechceu.gtceu.integration.ae2.machine.MEStockingHatchPartMachine}
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class MEChemicalStockingInputHatchPartMachine extends MEChemicalInputHatchPartMachine
     implements IMEStockingPart {
 

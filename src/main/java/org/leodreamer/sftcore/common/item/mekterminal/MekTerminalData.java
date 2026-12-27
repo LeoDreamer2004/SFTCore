@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.common.item.mekterminal;
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
 import org.leodreamer.sftcore.common.item.mekterminal.config.BuilderBaseConfig;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import com.mojang.serialization.Codec;
@@ -13,11 +12,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Resolves each machine's editable configuration once per build, preview or UI session. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class MekTerminalData {
 
     public record Settings(Map<String, Map<String, Integer>> machines) {

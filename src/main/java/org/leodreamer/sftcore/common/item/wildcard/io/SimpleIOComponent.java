@@ -6,7 +6,6 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
 
@@ -19,10 +18,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 import java.util.Optional;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 public final class SimpleIOComponent extends WildcardIOComponent {
 

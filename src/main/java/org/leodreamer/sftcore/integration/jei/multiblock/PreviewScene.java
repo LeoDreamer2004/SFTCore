@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -20,10 +19,6 @@ import org.lwjgl.opengl.GL11;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class PreviewScene {
 
     private static final Direction[] FACES = Direction.values();

@@ -7,7 +7,6 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachin
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
@@ -33,12 +32,8 @@ import net.createmod.ponder.foundation.instruction.FadeInOutInstruction;
 import net.createmod.ponder.foundation.ui.PonderUI;
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.integration.ponder.scene.gregtech.iv.AssemblyLineScenes.*;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class AssemblyLineLabels extends FadeInOutInstruction {
 
     enum Mode {

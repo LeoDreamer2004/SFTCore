@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.item.mekterminal.MekBuilderRegistry;
 import org.leodreamer.sftcore.integration.ae2.gui.AEMuiStyle;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import appeng.client.gui.Icon;
@@ -22,10 +21,6 @@ import brachy.modularui.widgets.layout.Flow;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 public final class MekTerminalUI {
 

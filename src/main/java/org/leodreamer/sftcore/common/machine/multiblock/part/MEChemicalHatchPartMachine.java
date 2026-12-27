@@ -9,7 +9,6 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.integration.ae2.machine.feature.IGridConnectedMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.trait.GridNodeHolder;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 
 import appeng.api.networking.IGridNodeListener;
@@ -19,13 +18,9 @@ import lombok.Getter;
 
 import java.util.EnumSet;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /**
  * Copy version for chemical from {@link com.gregtechceu.gtceu.integration.ae2.machine.MEHatchPartMachine}
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public abstract class MEChemicalHatchPartMachine extends ChemicalHatchPartMachine implements IGridConnectedMachine {
 
     public static final int CONFIG_SIZE = 16;

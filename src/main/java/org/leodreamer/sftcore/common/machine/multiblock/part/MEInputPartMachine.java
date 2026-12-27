@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEBusPartMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.feature.multiblock.IMEStockingPart;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.NbtOps;
@@ -38,11 +37,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 @DataGenScanned
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class MEInputPartMachine extends MEBusPartMachine implements IDataStickInteractable {
 
     @RegisterLanguage("ME Input Buffer Settings")

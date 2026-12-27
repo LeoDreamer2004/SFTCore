@@ -16,7 +16,6 @@ import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -29,14 +28,10 @@ import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.GTValues.LV;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.*;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_COVERS;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags(GT_COVERS)
 public final class SFTCoverScenes {

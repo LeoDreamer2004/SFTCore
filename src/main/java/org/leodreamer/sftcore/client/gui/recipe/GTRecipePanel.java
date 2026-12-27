@@ -10,7 +10,6 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeViewerWidget;
 import com.gregtechceu.gtceu.common.mui.GTRecipeTypeUIs;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -27,13 +26,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Set;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.client.gui.recipe.RecipeGraphics.*;
 
 /** Presentation for one visible GTM recipe. GTM owns the slots, progress widgets and overclock calculation. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class GTRecipePanel {
 
     static final int CONTENT_WIDTH = 150;

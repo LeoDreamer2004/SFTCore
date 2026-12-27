@@ -16,7 +16,6 @@ import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderPipeFlow;
 
 import com.gregtechceu.gtceu.common.data.GTMachines;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -38,16 +37,12 @@ import net.createmod.ponder.api.scene.Selection;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.GTValues.LV;
 import static org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderPowerLine.placeMachine;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.MECHANICAL_BOX;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.AE_AUTOMATION_EXAMPLES;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MACHINES;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags({ GT_MACHINES, AE_AUTOMATION_EXAMPLES })
 public class MechanicalBoxScenes {

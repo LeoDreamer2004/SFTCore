@@ -35,7 +35,6 @@ import com.gregtechceu.gtceu.common.mui.widgets.PopupPanel;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEBusPartMachine;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -77,15 +76,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /**
  * Wildcard version for {@link com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine},
  * as mixin the pattern buffer with wildcard pattern is too tricky and hard to maintain and optimize
  */
 @DataGenScanned
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class WildcardMEPatternBufferPartMachine extends MEBusPartMachine
     implements ICraftingProvider, PatternContainer, IDataStickInteractable, IMEPatternBufferCache {
 

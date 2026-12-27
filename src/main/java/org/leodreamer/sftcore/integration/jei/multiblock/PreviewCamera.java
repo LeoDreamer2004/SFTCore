@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -15,11 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Orthographic coordinates are local to the recipe. Picking inverts the same transform, without a GPU readback. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class PreviewCamera {
 
     private static final float PITCH = 0.44f;

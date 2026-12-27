@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.client.gui.FittedText;
 
 import com.gregtechceu.gtceu.GTCEu;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -13,14 +12,10 @@ import net.minecraft.world.item.ItemStack;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.client.gui.PanelGraphics.bevel;
 import static org.leodreamer.sftcore.integration.jei.multiblock.StructurePreview.WIDTH;
 
 /** All dimensions are in JEI's logical pixels. Take the slots, controls and emblem from the active GTM pack. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class PreviewSkin {
 
     private static final ResourceLocation LOGO = texture("icon/gregtech_logo");

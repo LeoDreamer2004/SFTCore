@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 
 import brachy.modularui.screen.ModularPanel;
@@ -18,11 +17,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.function.IntSupplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Slow down one ten-tick steam cycle, with equal starting volumes on both sides. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public record PonderTurbinePanel(int workTicks) implements ShowMUIInstruction.PanelFactory {
 
     private static final int CAPACITY = 2560;

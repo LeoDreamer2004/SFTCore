@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.client.resource;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -18,11 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Supplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Caches static packs only, for the lifetime of a single client resource reload. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class ResourceReloadCache {
 
     private static final int MAX_LOOKUPS_PER_PACK = 16_384;

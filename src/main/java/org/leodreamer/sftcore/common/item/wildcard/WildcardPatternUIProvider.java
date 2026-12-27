@@ -7,7 +7,6 @@ import org.leodreamer.sftcore.integration.ae2.gui.AEMuiStyle;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.api.drawable.IDrawable;
@@ -21,10 +20,6 @@ import brachy.modularui.widgets.ButtonWidget;
 
 import java.util.function.Consumer;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class WildcardPatternUIProvider implements IItemUIHolder {
 

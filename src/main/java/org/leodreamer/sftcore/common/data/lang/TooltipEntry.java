@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.common.data.lang;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.util.ReflectUtils;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -19,11 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Parameter labels share a palette and can omit the list marker when used inline. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public enum TooltipEntry {
 
     MINT(0x78E3A1),

@@ -7,7 +7,6 @@ import org.leodreamer.sftcore.integration.IntegrateMods;
 import org.leodreamer.sftcore.util.RLUtils;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 
@@ -22,10 +21,6 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.Map;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 @EventBusSubscriber(modid = SFTCore.MOD_ID)
 public class MixinTooltips {

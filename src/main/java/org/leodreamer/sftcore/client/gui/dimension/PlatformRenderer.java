@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.dimension.SkySettings.Daylight;
 import org.leodreamer.sftcore.common.dimension.platform.PlatformPreset;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,11 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** One bounded GUI quad. The shader samples an infinite tiling without instantiating any client chunks. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @EventBusSubscriber(modid = SFTCore.MOD_ID, value = Dist.CLIENT)
 final class PlatformRenderer implements AutoCloseable {
 

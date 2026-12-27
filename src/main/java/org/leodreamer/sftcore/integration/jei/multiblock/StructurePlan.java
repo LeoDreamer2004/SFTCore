@@ -12,7 +12,6 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -24,13 +23,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
 /** An isolated set of dimensions for GTM's default pattern. No terminal or world preferences are changed. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class StructurePlan {
 
     record Parameter(int index, RelativeDirection direction, Direction.Axis axis, int min, int max) {}

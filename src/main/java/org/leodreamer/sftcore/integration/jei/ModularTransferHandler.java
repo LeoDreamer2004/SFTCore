@@ -5,6 +5,7 @@ import org.leodreamer.sftcore.common.item.cepattern.CEPatternUIProvider;
 import org.leodreamer.sftcore.common.item.cepattern.CERecipeStep;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternData;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternUIProvider;
+import org.leodreamer.sftcore.integration.ae2.gui.MEInputConfigSync;
 
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
@@ -28,11 +29,11 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class PatternItemTransferHandler implements IUniversalRecipeTransferHandler<ModularContainerMenu> {
+public final class ModularTransferHandler implements IUniversalRecipeTransferHandler<ModularContainerMenu> {
 
     private final IRecipeTransferHandlerHelper helper;
 
-    public PatternItemTransferHandler(IRecipeTransferHandlerHelper helper) {
+    public ModularTransferHandler(IRecipeTransferHandlerHelper helper) {
         this.helper = helper;
     }
 
@@ -51,12 +52,18 @@ public class PatternItemTransferHandler implements IUniversalRecipeTransferHandl
         ModularContainerMenu menu, Object recipe, IRecipeSlotsView slots,
         Player player, boolean maxTransfer, boolean doTransfer
     ) {
-        if (
-            !menu.isInitialized() || !(menu.getGuiData() instanceof PlayerInventoryGuiData<?> data)
-        ) {
+        if (!menu.isInitialized() || menu.isClientOnly()) {
             return helper.createInternalError();
         }
         var syncManager = menu.getSyncManager().getMainPSM();
+        var input = MEInputConfigSync.find(syncManager);
+        var value = recipe instanceof RecipeHolder<?> holder ? holder.value() : recipe;
+        if (input != null) {
+            return MEInputTransfer.transfer(input, value, slots, maxTransfer, doTransfer, helper);
+        }
+        if (!(menu.getGuiData() instanceof PlayerInventoryGuiData<?> data)) {
+            return helper.createInternalError();
+        }
         if (
             data.getUsedItemStack().is(SFTItems.CREATE_ENCAPSULATION_PATTERN.asItem()) &&
                 CEPatternUIProvider.PANEL_NAME.equals(syncManager.getPanelName()) &&
@@ -80,7 +87,6 @@ public class PatternItemTransferHandler implements IUniversalRecipeTransferHandl
         var editor = WidgetTree.findFirstWithNameNullable(
             menu.getScreen().getMainPanel(), WildcardPatternUIProvider.EDITOR_NAME
         );
-        var value = recipe instanceof RecipeHolder<?> holder ? holder.value() : recipe;
         if (editor == null || !editor.areAncestorsEnabled() || !(value instanceof GTRecipe gtRecipe)) {
             return helper.createInternalError();
         }

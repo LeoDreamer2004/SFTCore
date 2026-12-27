@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,11 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** One GTM layout. Actual cells are counted once, regardless of how many alternatives match them. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class StructureIndex {
 
     record Group(String family, List<PreviewPart> choices, @Nullable Component limit) {

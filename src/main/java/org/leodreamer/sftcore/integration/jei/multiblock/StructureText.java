@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 
 import com.gregtechceu.gtceu.api.multiblock.predicates.SettingsHolder;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -14,11 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 @DataGenScanned
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class StructureText {
 
     @RegisterLanguage("At least %s")

@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
@@ -25,11 +24,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** A CPU mesh for the current slice. JEI has no widget disposal hook, so never own a persistent GL buffer here. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class StructureMesh {
 
     // A single whole-model entry for returning from a slice or reopening the preview. The key uses every

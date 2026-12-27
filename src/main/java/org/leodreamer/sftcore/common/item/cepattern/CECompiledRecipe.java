@@ -8,7 +8,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -30,16 +29,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /**
  * Compiled recipe from {@link CEPatternData} for GT & AE integration.
  * <p>
  * Note: all the chance outputs are using {@link ChanceLogic#OR} here,
  * simulating the {@link ChanceLogic#XOR} for recipes like assembly.
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class CECompiledRecipe {
 
     public static final float REQUIRED_RPM = 64.0F;

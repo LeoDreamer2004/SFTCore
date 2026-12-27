@@ -11,7 +11,6 @@ import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -25,12 +24,8 @@ import net.createmod.ponder.api.element.InputElementBuilder;
 import net.createmod.ponder.api.element.WorldSectionElement;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.GTValues.LV;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class ToolDemo {
 
     final SFTSceneBuilder scene;

@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.common.item.mekterminal.api;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.BlockGetter;
@@ -13,11 +12,7 @@ import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Builders only see relative coordinates. The plan reserves materials without touching the player's inventory. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class BuildPlan {
 
     private final BlockGetter level;

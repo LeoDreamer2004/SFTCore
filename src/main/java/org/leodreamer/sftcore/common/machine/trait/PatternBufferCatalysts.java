@@ -12,7 +12,6 @@ import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTMath;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import appeng.api.stacks.AEItemKey;
@@ -26,11 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** One reusable set of virtual inputs per worker, kept out of extractable and refundable stock. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class PatternBufferCatalysts {
 
     public interface Slot {

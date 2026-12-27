@@ -9,7 +9,6 @@ import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 
 import appeng.api.stacks.AEFluidKey;
@@ -20,10 +19,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class MachineCycle {
 
     private MachineCycle() {}

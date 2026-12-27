@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.integration.ponder.api.ae2;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import appeng.api.crafting.PatternDetailsHelper;
@@ -11,11 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Encodes the exact ordered inputs shown by a scene, including repeated entries. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class PonderProcessingPattern {
 
     private PonderProcessingPattern() {}

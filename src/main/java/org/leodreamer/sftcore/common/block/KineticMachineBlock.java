@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelReader;
@@ -14,10 +13,6 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import com.simibubi.create.content.kinetics.base.IRotate;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class KineticMachineBlock extends MetaMachineBlock implements IRotate {
 
     public KineticMachineBlock(Properties properties, MachineDefinition definition) {

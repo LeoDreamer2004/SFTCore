@@ -4,18 +4,12 @@ import org.leodreamer.sftcore.common.item.wildcard.io.WildcardIOComponent;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import appeng.api.stacks.GenericStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public record WildcardMaterialPattern(Material material, List<GenericStack> inputs, List<GenericStack> outputs) {
 
     private static @Nullable List<GenericStack> createStacks(

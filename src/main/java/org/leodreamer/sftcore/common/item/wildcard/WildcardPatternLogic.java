@@ -6,7 +6,6 @@ import org.leodreamer.sftcore.integration.ae2.logic.ProcessingPatternCache;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -19,10 +18,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class WildcardPatternLogic {
 
     private final ItemStack stack;

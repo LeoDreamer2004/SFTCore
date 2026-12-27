@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.common.recipe.loading;
 
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -18,11 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** One RecipeManager.apply invocation owns both the original map and its pending GTM recipes. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class DirectRecipeMap extends ForwardingMap<ResourceLocation, JsonElement> {
 
     private final Map<ResourceLocation, JsonElement> recipes;

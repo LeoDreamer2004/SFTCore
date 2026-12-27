@@ -7,16 +7,11 @@ import org.leodreamer.sftcore.common.item.mekterminal.api.BuildPlan;
 import org.leodreamer.sftcore.common.item.mekterminal.builder.IMekMultiblockBuilder;
 import org.leodreamer.sftcore.common.item.mekterminal.config.impl.ThermalBoilerConfig;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 import mekanism.common.registries.MekanismBlocks;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class ThermalBoilerBuilder implements IMekMultiblockBuilder {
 
     @Override

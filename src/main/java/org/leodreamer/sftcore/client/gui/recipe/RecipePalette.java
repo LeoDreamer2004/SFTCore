@@ -2,16 +2,11 @@ package org.leodreamer.sftcore.client.gui.recipe;
 
 import com.gregtechceu.gtceu.api.GTValues;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.util.FastColor;
 
 import java.util.Arrays;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Calculated once per voltage, including a contrast floor for the title and its icon. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class RecipePalette {
 
     static final int OUTLINE = 0xff413f54;

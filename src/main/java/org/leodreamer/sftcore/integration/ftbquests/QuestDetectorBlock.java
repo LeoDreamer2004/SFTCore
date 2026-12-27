@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.SFTBlockEntities;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -25,13 +24,9 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 
 @DataGenScanned
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class QuestDetectorBlock extends Block implements EntityBlock {
 
     @RegisterLanguage("ME Quest Detector")

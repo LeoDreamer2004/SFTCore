@@ -4,19 +4,14 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.recipe.RecipeTitle;
 import org.leodreamer.sftcore.client.gui.FittedText;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
-
-import javax.annotation.ParametersAreNonnullByDefault;
 
 import static org.leodreamer.sftcore.client.gui.PanelGraphics.bevel;
 import static org.leodreamer.sftcore.client.gui.recipe.RecipePalette.*;
 
 /** Pixel coordinates in this class are relative to the current ModularUI widget. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class RecipeGraphics {
 
     private static final ResourceLocation SHEET = SFTCore.id("textures/gui/recipe_panel.png");

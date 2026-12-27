@@ -15,7 +15,6 @@ import com.gregtechceu.gtceu.utils.ISubscription;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
@@ -32,10 +31,6 @@ import lombok.Getter;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class HugeDualHatchPartMachine extends HugeBusPartMachine {
 

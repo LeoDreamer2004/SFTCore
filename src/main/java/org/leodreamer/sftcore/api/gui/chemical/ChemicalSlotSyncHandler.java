@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.api.gui.chemical;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import brachy.modularui.utils.MouseData;
@@ -16,10 +15,6 @@ import mekanism.common.capabilities.Capabilities;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @Accessors(fluent = true, chain = true)
 public class ChemicalSlotSyncHandler
     extends ValueSyncHandler<RegistryFriendlyByteBuf, ChemicalStack, ChemicalSlotSyncHandler> {

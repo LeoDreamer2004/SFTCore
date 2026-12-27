@@ -6,16 +6,10 @@ import com.gregtechceu.gtceu.api.machine.trait.ICapabilityTrait;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableEnergyContainer;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 import java.util.function.BooleanSupplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class WirelessEnergyInterfaceFEAdapterTrait extends MachineTrait
     implements ICapabilityTrait, IEnergyStorage {
 

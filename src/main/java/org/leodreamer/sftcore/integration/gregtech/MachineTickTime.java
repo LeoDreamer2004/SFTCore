@@ -1,11 +1,5 @@
 package org.leodreamer.sftcore.integration.gregtech;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class MachineTickTime {
 
     public interface Source {

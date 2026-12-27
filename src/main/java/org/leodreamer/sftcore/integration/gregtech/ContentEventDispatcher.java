@@ -2,8 +2,6 @@ package org.leodreamer.sftcore.integration.gregtech;
 
 import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import net.neoforged.bus.EventBus;
 import net.neoforged.bus.ListenerList;
 import net.neoforged.bus.api.EventPriority;
@@ -16,10 +14,6 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @SuppressWarnings("UnstableApiUsage")
 public final class ContentEventDispatcher {
 

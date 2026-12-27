@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.integration.ponder.api.ae2;
 
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -14,10 +13,6 @@ import appeng.blockentity.networking.CableBusBlockEntity;
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEParts;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class PonderMECable {
 
     private PonderMECable() {}

@@ -3,8 +3,6 @@ package org.leodreamer.sftcore.mixin.gregtech.recipe;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.utils.codec.DispatchedMapCodec;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import com.mojang.datafixers.util.Pair;
 import com.mojang.datafixers.util.Unit;
 import com.mojang.serialization.Codec;
@@ -20,10 +18,6 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @Mixin(value = DispatchedMapCodec.class, remap = false)
 public abstract class DispatchedMapCodecMixin<K, V> {
 

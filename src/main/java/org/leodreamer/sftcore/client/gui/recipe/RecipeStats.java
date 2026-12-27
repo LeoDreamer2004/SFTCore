@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
@@ -27,13 +26,9 @@ import com.simibubi.create.AllBlocks;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.client.gui.recipe.RecipeGraphics.BUTTON_HEIGHT;
 import static org.leodreamer.sftcore.client.gui.recipe.RecipeGraphics.BUTTON_WIDTH;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 final class RecipeStats extends ParentWidget<RecipeStats> {
 

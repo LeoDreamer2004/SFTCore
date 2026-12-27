@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.api.recipe.cache;
 
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -19,11 +18,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Server-side recipe hints by worker slot. Only occupied slots need a persistent recipe ID. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class PatternRecipeCache implements INBTSerializable<CompoundTag> {
 
     private record Entry(int slot, ResourceLocation id, int patternMask) {

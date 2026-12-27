@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.api.blockentity.PipeBlockEntity;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -21,11 +20,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Builds the visible pipe connections and the corresponding animation paths from the same waypoints. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class PonderPipeNetwork {
 
     private final Block pipe;

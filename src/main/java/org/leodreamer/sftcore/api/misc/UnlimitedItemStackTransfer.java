@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.api.misc;
 import com.gregtechceu.gtceu.api.item.datacomponents.LargeItemContent;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -13,10 +12,6 @@ import com.mojang.serialization.Codec;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class UnlimitedItemStackTransfer extends CustomItemStackHandler {
 
     private static final Codec<List<ItemStack>> CONTENTS = LargeItemContent.CODEC.xmap(

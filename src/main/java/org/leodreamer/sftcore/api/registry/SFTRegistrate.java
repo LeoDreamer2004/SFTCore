@@ -8,15 +8,9 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import java.util.function.BiFunction;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Creates SFT machine builders on the mod's existing Registrate instance and event bus. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class SFTRegistrate {
 
     private final GTRegistrate owner;

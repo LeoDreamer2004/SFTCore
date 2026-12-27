@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.common.advancement.SFTCriteriaTriggers;
 
 import com.gregtechceu.gtceu.common.blockentity.CableBlockEntity;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
@@ -19,10 +18,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.Optional;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class WireBurnedTrigger extends SimpleCriterionTrigger<WireBurnedTrigger.Instance> {
 
     public static final ResourceLocation ID = SFTCore.id("wire_burned");

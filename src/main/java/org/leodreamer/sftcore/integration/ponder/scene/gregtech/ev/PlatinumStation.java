@@ -15,7 +15,6 @@ import com.gregtechceu.gtceu.integration.ae2.machine.MEInputHatchPartMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.feature.IGridConnectedMachine;
 import com.gregtechceu.gtceu.integration.ae2.slot.IConfigurableSlotList;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -26,13 +25,9 @@ import net.createmod.ponder.api.level.PonderLevel;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.GTValues.EV;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 record PlatinumStation(BlockPos controller, PonderGTRecipePanel recipe, boolean recovery) {
 
     PlatinumStation(int x, int z, GTRecipeTypeEntry type, String id) {

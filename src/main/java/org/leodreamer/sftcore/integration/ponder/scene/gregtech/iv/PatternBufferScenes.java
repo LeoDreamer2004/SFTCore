@@ -23,7 +23,6 @@ import com.gregtechceu.gtceu.integration.ae2.machine.MEBusPartMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEHatchPartMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -38,8 +37,6 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.GTValues.IV;
 import static com.gregtechceu.gtceu.api.GTValues.MV;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.PATTERN_BUFFERS;
@@ -47,8 +44,6 @@ import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.AE_AUT
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MACHINES;
 import static org.leodreamer.sftcore.integration.ponder.scene.gregtech.iv.MixerBatch.Alloy.*;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags({ GT_MACHINES, AE_AUTOMATION })
 public final class PatternBufferScenes {

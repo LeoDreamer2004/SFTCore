@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.common.block;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.dimension.PersonalDimensionUI;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -21,10 +20,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class VoidPortalBlockEntity extends BlockEntity implements IUIHolder<PosGuiData> {
 
     private static final String OWNER = "owner";

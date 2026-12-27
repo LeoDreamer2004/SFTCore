@@ -4,18 +4,13 @@ import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 
 import com.gregtechceu.gtceu.common.data.GTMachines;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderPowerLine.placeMachine;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class PonderPowerDemo {
 
     public static final BlockPos TURBINE = new BlockPos(6, 1, 4);

@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.common.item.wildcard;
 import org.leodreamer.sftcore.integration.ae2.gui.AEMuiStyle;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 
 import brachy.modularui.api.drawable.Text;
@@ -15,15 +14,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.function.Consumer;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.common.item.wildcard.WildcardPatternUIProvider.EDITOR_NAME;
 import static org.leodreamer.sftcore.common.item.wildcard.WildcardPatternUIProvider.SAVE_LABEL;
 import static org.leodreamer.sftcore.common.item.wildcard.WildcardPatternUIProvider.TAG_REQUIRED;
 
 /** The editor owns the draft. Only the saved pattern feeds the preview. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class WildcardPatternEditor {
 
     private static final int COLUMN_WIDTH = 158;

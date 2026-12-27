@@ -8,19 +8,13 @@ import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Checks cached slots first, then tries recipe candidates in GTM's search order. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class PatternRecipeSearch {
 
     private final Buffer[] buffers;

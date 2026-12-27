@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.mixin.gregtech.jade;
 
 import com.gregtechceu.gtceu.integration.jade.provider.RecipeOutputProvider;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
@@ -15,10 +14,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @Mixin(value = RecipeOutputProvider.class, remap = false)
 public abstract class RecipeOutputProviderMixin {
 

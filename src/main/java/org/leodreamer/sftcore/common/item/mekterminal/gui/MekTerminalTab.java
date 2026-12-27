@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.common.item.mekterminal.MekBuilderRegistry;
 import org.leodreamer.sftcore.common.item.mekterminal.builder.IMekMultiblockBuilder;
 import org.leodreamer.sftcore.integration.ae2.gui.AEMuiStyle;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -22,10 +21,6 @@ import brachy.modularui.widgets.layout.Flow;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public abstract class MekTerminalTab<T extends IMekMultiblockBuilder> {
 
     protected final T builder;

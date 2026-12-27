@@ -6,17 +6,12 @@ import org.leodreamer.sftcore.common.dimension.SkySettings.Daylight;
 import org.leodreamer.sftcore.common.dimension.platform.PlatformPreset;
 import org.leodreamer.sftcore.common.dimension.platform.PlatformTile;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
 
 import java.util.EnumMap;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Shared by the two viewports of one portal editor. Only the preset and sky settings leave the client. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class PlatformView implements AutoCloseable {
 
     private static final long CYCLE_MILLIS = 36_000;

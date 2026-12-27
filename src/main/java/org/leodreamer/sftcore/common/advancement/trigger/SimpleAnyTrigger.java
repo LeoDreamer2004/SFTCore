@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.common.advancement.trigger;
 
 import org.leodreamer.sftcore.SFTCore;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.*;
 import net.minecraft.resources.ResourceLocation;
@@ -14,10 +13,6 @@ import lombok.Getter;
 
 import java.util.Optional;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @Getter
 public class SimpleAnyTrigger extends SimpleCriterionTrigger<SimpleAnyTrigger.Instance> {
 

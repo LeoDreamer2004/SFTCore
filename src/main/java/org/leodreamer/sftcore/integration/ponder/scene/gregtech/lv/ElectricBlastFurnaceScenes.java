@@ -21,7 +21,6 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -36,8 +35,6 @@ import net.createmod.ponder.foundation.instruction.RotateSceneInstruction;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.GTValues.HV;
 import static com.gregtechceu.gtceu.api.GTValues.LV;
 import static com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties.ACTIVE;
@@ -46,8 +43,6 @@ import static org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderPower
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.ELECTRIC_BLAST_FURNACE;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MACHINES;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags(GT_MACHINES)
 public class ElectricBlastFurnaceScenes {

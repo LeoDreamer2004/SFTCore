@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.mixin.gregtech.client.BloomRendererInvoker;
 import com.gregtechceu.gtceu.client.bloom.BloomShaderManager;
 import com.gregtechceu.gtceu.client.renderer.GTRenderTypes;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -15,10 +14,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.createmod.ponder.api.element.PonderElement;
 import net.createmod.ponder.foundation.PonderScene;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class PonderBloom {
 
     private PonderBloom() {}

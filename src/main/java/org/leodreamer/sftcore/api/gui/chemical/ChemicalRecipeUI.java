@@ -12,7 +12,6 @@ import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeViewerWidget;
 import com.gregtechceu.gtceu.api.recipe.gui.RecipeViewerCapabilityLayoutBuilder;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 
 import brachy.modularui.drawable.GuiTextures;
@@ -25,10 +24,6 @@ import mekanism.api.chemical.ChemicalStack;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class ChemicalRecipeUI {
 
     private static final RecipeViewerCapabilityLayoutBuilder LAYOUT = (layout, widget, io) -> {

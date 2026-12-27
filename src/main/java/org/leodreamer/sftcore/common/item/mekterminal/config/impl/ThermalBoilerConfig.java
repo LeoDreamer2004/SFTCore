@@ -4,12 +4,6 @@ import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 import org.leodreamer.sftcore.common.item.mekterminal.config.BoundedIntEntry;
 import org.leodreamer.sftcore.common.item.mekterminal.config.BuilderBaseConfig;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class ThermalBoilerConfig extends BuilderBaseConfig {
 
     public final BoundedIntEntry width;

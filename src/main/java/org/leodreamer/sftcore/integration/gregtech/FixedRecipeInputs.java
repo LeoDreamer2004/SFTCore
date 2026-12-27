@@ -8,7 +8,6 @@ import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 
 import org.jetbrains.annotations.Nullable;
@@ -17,11 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Matches fixed inputs without allocating a capability map for every port visited by RecipeRunner. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class FixedRecipeInputs {
 
     private FixedRecipeInputs() {}

@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.common.machine.multiblock.part.WildcardMEPatternBu
 import com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine;
 import com.gregtechceu.gtceu.integration.jade.provider.GTItemStorageProvider;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,10 +16,6 @@ import snownee.jade.api.view.ViewGroup;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @Mixin(value = GTItemStorageProvider.class, remap = false)
 public abstract class GTItemStorageProviderMixin {
 

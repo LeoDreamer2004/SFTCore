@@ -35,7 +35,6 @@ import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
 import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.core.Registry;
 import net.minecraft.data.models.model.ModelLocationUtils;
@@ -75,12 +74,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.*;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider.MODEL;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class SFTMultiblockMachineBuilder<M extends MultiblockControllerMachine>
     extends MultiblockMachineBuilder<M> {
 

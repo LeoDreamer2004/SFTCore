@@ -6,19 +6,13 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.common.machine.trait.CleanroomProviderTrait;
 import com.gregtechceu.gtceu.common.machine.trait.CleanroomReceiverTrait;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import lombok.Getter;
 
 import java.util.Set;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.GTValues.LuV;
 import static com.gregtechceu.gtceu.api.GTValues.ZPM;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class ConfigurableCleaningMaintenanceHatchPartMachine
     extends ConfigurableAutoMaintenanceHatchPartMachine {
 

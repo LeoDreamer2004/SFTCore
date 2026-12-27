@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.dimension.platform.PlatformPreset;
 import org.leodreamer.sftcore.common.dimension.platform.PlatformTile;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -21,14 +20,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /**
  * Packs horizontal slices eight across and appends four palette rows. See platform.fsh.
  * Air stores conservative height bounds for skipping empty space. Solid cells store surface lighting.
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class PlatformTexture {
 
     private static final int SLICES = 8;

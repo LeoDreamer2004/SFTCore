@@ -6,7 +6,6 @@ import org.leodreamer.sftcore.integration.ae2.gui.AEMuiStyle;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 
 import appeng.api.stacks.AEKey;
@@ -26,10 +25,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public abstract class WildcardIOComponent {
 
     public static final Codec<WildcardIOComponent> CODEC = Codec.STRING.partialDispatch(

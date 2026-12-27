@@ -48,8 +48,7 @@ public class SFTJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
-        registration
-            .addUniversalRecipeTransferHandler(new PatternItemTransferHandler(registration.getTransferHelper()));
+        registration.addUniversalRecipeTransferHandler(new ModularTransferHandler(registration.getTransferHelper()));
         registration
             .addUniversalRecipeTransferHandler(new PatternEncodingTransferHandler(registration.getTransferHelper()));
     }

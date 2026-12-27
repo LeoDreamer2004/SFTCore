@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.integration.jei.multiblock;
 
 import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
@@ -18,11 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Read the formed schema once. CTM and ambient occlusion ask about the same neighbours many times per face. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class StructureLevel extends RenderLevel {
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();

@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.mixin.extendae;
 
 import org.leodreamer.sftcore.integration.ae2.feature.IPromptProvider;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 
@@ -13,10 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @Mixin(PartExPatternProvider.class)
 public class PartExPatternProviderMixin implements IPromptProvider {
 

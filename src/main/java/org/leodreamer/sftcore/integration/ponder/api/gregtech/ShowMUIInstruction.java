@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.integration.ponder.api.gregtech;
 
 import org.leodreamer.sftcore.SFTCore;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -21,10 +20,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.IntSupplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class ShowMUIInstruction extends FadeInOutInstruction {
 
     private final Vec3 anchor;

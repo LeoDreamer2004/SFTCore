@@ -8,7 +8,6 @@ import com.gregtechceu.gtceu.api.recipe.gui.ContentOverlay;
 import com.gregtechceu.gtceu.integration.ae2.gui.AEGuiHelper;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -36,10 +35,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.IntSupplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class CEPatternRecipePreview {
 
     static final int GRID_SCROLLBAR_WIDTH = 4;

@@ -1,7 +1,6 @@
 package org.leodreamer.sftcore.integration.ftbquests;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -24,10 +23,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class QuestDetectorBlockEntity extends AENetworkedBlockEntity {
 
     private static final String TEAM_ID = "TeamId";

@@ -11,7 +11,6 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -28,13 +27,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /**
  * Copy version for chemical from {@link com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank}
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class NotifiableChemicalTank extends NotifiableRecipeHandlerTrait<ChemicalStack>
     implements ICapabilityTrait, IChemicalHandler {
 

@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.api.kinetics;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -14,10 +13,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class KineticPartHelper {
 
     private KineticPartHelper() {}

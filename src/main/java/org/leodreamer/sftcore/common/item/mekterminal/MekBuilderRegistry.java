@@ -6,7 +6,6 @@ import org.leodreamer.sftcore.common.item.mekterminal.builder.impl.*;
 import org.leodreamer.sftcore.common.item.mekterminal.gui.MekTerminalTab;
 import org.leodreamer.sftcore.common.item.mekterminal.gui.impl.*;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -17,10 +16,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class MekBuilderRegistry {
 
     /**

@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.common.recipe.loading.DirectRecipeMap;
 
 import com.gregtechceu.gtceu.data.dynamic.DynamicRecipeHandler;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
 
@@ -16,10 +15,6 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import java.util.Map;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @Mixin(value = DynamicRecipeHandler.class, remap = false)
 public abstract class DynamicRecipeHandlerMixin {
 

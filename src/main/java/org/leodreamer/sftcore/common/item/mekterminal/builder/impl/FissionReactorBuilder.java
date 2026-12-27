@@ -7,17 +7,12 @@ import org.leodreamer.sftcore.common.item.mekterminal.api.BuildPlan;
 import org.leodreamer.sftcore.common.item.mekterminal.builder.IMekMultiblockBuilder;
 import org.leodreamer.sftcore.common.item.mekterminal.config.impl.FissionReactorConfig;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 import mekanism.generators.common.registries.GeneratorsBlocks;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class FissionReactorBuilder implements IMekMultiblockBuilder {
 

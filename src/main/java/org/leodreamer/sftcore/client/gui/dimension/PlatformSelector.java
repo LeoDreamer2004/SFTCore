@@ -9,7 +9,6 @@ import org.leodreamer.sftcore.common.dimension.platform.PlatformPreset;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -29,12 +28,8 @@ import brachy.modularui.widgets.layout.Flow;
 
 import java.util.function.Supplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static brachy.modularui.widget.sizer.Unit.Measure.PIXEL;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 final class PlatformSelector {
 

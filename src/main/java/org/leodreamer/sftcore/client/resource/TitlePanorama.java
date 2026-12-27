@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.common.config.SFTClientConfig;
 import org.leodreamer.sftcore.common.stage.ClientStages;
 import org.leodreamer.sftcore.common.stage.PlayerStage;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -20,10 +19,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @EventBusSubscriber(modid = SFTCore.MOD_ID, value = Dist.CLIENT)
 public enum TitlePanorama {
 

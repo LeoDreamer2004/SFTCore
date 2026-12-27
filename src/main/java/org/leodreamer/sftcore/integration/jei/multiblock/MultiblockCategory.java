@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.integration.recipeviewer.jei.MultiblockInfoJeiCategory;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -28,11 +27,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** JEI owns the lifetime of each display. Never keep a preview level in the category or the ingredient index. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class MultiblockCategory implements IRecipeCategory<MultiblockMachineDefinition> {
 
     // JEI passes only the slot view to transfer handlers. Empty views compare equal, so match by identity.

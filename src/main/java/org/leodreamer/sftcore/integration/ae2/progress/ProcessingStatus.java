@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.integration.ae2.progress;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -14,10 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public record ProcessingStatus(Map<Long, List<Cycle>> entries) implements PacketWritable {
 
     public static final ProcessingStatus EMPTY = new ProcessingStatus(Map.of());

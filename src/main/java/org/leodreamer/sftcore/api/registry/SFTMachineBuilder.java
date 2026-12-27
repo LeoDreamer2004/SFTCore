@@ -8,16 +8,10 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.MachineBuilder;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import com.tterrag.registrate.builders.BuilderCallback;
 
 import java.util.function.UnaryOperator;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class SFTMachineBuilder<M extends MetaMachine>
     extends MachineBuilder<MachineDefinition, M, SFTMachineBuilder<M>> {
 

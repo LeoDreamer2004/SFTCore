@@ -17,7 +17,6 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.AssemblyLineMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -39,8 +38,6 @@ import net.createmod.ponder.foundation.instruction.RotateSceneInstruction;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderPowerLine.placeMachine;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.ASSEMBLY_LINE;
@@ -48,8 +45,6 @@ import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.AE_AUT
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MACHINES;
 import static org.leodreamer.sftcore.integration.ponder.scene.gregtech.iv.AssemblyLineLabels.Mode.*;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags(GT_MACHINES)
 public final class AssemblyLineScenes {

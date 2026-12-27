@@ -12,7 +12,6 @@ import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -28,11 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Complete GTM's sample layouts before JEI counts or renders them. Never change the shared pattern. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class StructureExamples {
 
     private StructureExamples() {}

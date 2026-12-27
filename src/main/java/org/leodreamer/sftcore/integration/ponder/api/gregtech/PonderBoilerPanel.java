@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.integration.ponder.api.gregtech;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.level.material.Fluids;
 
 import brachy.modularui.drawable.progress.ProgressDrawable;
@@ -18,10 +17,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public enum PonderBoilerPanel implements ShowMUIInstruction.PanelFactory {
 
     HEATING,

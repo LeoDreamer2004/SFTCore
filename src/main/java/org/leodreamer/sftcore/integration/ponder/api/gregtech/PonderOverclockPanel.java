@@ -6,8 +6,6 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import brachy.modularui.drawable.Rectangle;
 import brachy.modularui.drawable.progress.ProgressDrawable;
 import brachy.modularui.screen.ModularPanel;
@@ -20,11 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.IntSupplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Compare one batch at successive voltages, using the recipe synced by the server. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public record PonderOverclockPanel(PonderGTRecipePanel base, OverclockingLogic logic, int lastTier)
     implements ShowMUIInstruction.PanelFactory {
 

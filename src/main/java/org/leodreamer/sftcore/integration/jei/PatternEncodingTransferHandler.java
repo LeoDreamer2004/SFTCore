@@ -37,7 +37,6 @@ import mezz.jei.api.recipe.transfer.IUniversalRecipeTransferHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -155,8 +154,7 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
                 var virtual = VirtualItemProviderBehavior.createVirtualCatalyst(stack);
                 catalysts.add(new GenericStack(AEItemKey.of(virtual), ingredient.count()));
             } else {
-                var candidates = SearchUtils.getIngredientItems(ingredient.ingredient())
-                    .map(stack -> new GenericStack(AEItemKey.of(stack), ingredient.count())).toList();
+                var candidates = JeiIngredients.items(ingredient).toList();
                 if (candidates.isEmpty()) {
                     return null;
                 }
@@ -166,8 +164,7 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
         for (var content : recipe.getInputContents(FluidRecipeCapability.CAP)) {
             if (content.chance() > 0) {
                 var ingredient = FluidRecipeCapability.CAP.of(content.content());
-                var candidates = Arrays.stream(ingredient.getFluids())
-                    .map(GenericStack::fromFluidStack).filter(Objects::nonNull).toList();
+                var candidates = JeiIngredients.fluids(ingredient).toList();
                 if (candidates.isEmpty()) {
                     return null;
                 }

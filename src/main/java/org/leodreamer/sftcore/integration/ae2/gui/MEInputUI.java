@@ -50,8 +50,7 @@ public final class MEInputUI {
         this.machine = machine;
         var buffer = machine.getSlotList();
         stocking = buffer.isStocking();
-        display = new AEConfigSyncHandler(buffer, MEInputBuffer.SIZE);
-        sync.syncValue("ae_config_display", display);
+        display = new MEInputConfigSync(sync, machine);
         sync.registerServerSyncedAction(CONFIGURE, packet -> {
             int index = packet.readVarInt();
             machine.configure(index, GenericStack.readBuffer(packet));

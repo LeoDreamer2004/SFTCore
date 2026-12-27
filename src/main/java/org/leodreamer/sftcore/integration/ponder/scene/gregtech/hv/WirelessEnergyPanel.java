@@ -15,7 +15,6 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
@@ -28,11 +27,7 @@ import net.createmod.ponder.api.level.PonderLevel;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** A local sample of the monitor. Never read or drain the player's server grid during playback. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 record WirelessEnergyPanel(BlockPos binding, long stored, long input, long output, Status filter)
     implements ShowMUIInstruction.PanelFactory {
 

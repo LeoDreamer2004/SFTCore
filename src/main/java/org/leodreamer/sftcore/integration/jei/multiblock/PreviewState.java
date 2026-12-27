@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -9,11 +8,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Selection and slicing are local to a single JEI layout. Only resizing replaces the underlying structure. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class PreviewState {
 
     final StructurePlan plan;

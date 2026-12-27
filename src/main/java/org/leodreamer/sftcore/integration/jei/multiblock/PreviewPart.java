@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.integration.jei.multiblock;
 import org.leodreamer.sftcore.integration.jei.SFTJeiPlugin;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -29,11 +28,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** A display stack never carries the material count. JEI and the item tooltip see an ordinary ingredient. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class PreviewPart {
 
     private final BlockState state;

@@ -7,8 +7,6 @@ import org.leodreamer.sftcore.integration.ae2.gui.AEMuiStyle;
 import com.gregtechceu.gtceu.integration.ae2.gui.AEGuiHelper;
 import com.gregtechceu.gtceu.integration.ae2.gui.AEStackDisplayWidget;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
@@ -31,10 +29,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class WildcardPatternPreview {
 

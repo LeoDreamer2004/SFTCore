@@ -17,7 +17,6 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -36,15 +35,11 @@ import lombok.Getter;
 import mekanism.api.chemical.ChemicalStack;
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 
 /**
  * Copy version for chemical from {@link com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine}
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class ChemicalHatchPartMachine extends TieredIOPartMachine implements IMuiMachine {
 

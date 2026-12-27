@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -32,13 +31,9 @@ import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import mekanism.api.chemical.ChemicalStack;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /**
  * Copy version for chemical from {@link com.gregtechceu.gtceu.integration.ae2.machine.MEInputHatchPartMachine}
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 public class MEChemicalInputHatchPartMachine extends MEChemicalHatchPartMachine implements IDataStickInteractable {
 

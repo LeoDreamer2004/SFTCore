@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.integration.ponder.scene.mek;
 
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,11 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiPredicate;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Partition the saved structure when compiling the storyboard. Playback only reveals finished sections. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class MekStructure {
 
     private static final int READ_TICKS = 80;

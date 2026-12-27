@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -9,11 +8,7 @@ import net.minecraft.world.level.block.Block;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Three independent grids share the right rail. Paging one never changes the structure. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class PreviewSlots {
 
     private static final int SLOT = 18;

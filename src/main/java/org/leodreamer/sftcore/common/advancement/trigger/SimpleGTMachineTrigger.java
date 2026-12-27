@@ -2,12 +2,6 @@ package org.leodreamer.sftcore.common.advancement.trigger;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class SimpleGTMachineTrigger<M extends MetaMachine> extends SimpleAnyTrigger {
 
     public SimpleGTMachineTrigger(String id) {

@@ -1,7 +1,5 @@
 package org.leodreamer.sftcore.integration.ftbquests;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import appeng.api.networking.IGrid;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
@@ -10,10 +8,6 @@ import appeng.api.stacks.KeyCounter;
 import it.unimi.dsi.fastutil.objects.Object2LongLinkedOpenHashMap;
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class CraftingReceipts {
 
     private static final int MAX_KEYS = 1024;

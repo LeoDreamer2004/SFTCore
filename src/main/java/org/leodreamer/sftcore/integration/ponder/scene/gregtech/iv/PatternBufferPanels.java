@@ -8,7 +8,6 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEBusPartMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -28,12 +27,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.integration.ponder.scene.gregtech.iv.MixerBatch.Alloy.*;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class PatternBufferPanels {
 
     private PatternBufferPanels() {}

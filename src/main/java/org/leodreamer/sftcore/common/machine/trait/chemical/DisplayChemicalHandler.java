@@ -1,7 +1,5 @@
 package org.leodreamer.sftcore.common.machine.trait.chemical;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import mekanism.api.Action;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalHandler;
@@ -9,10 +7,6 @@ import mekanism.api.chemical.IChemicalHandler;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class DisplayChemicalHandler implements IChemicalHandler {
 
     private final ArrayList<ChemicalStack> chemicals;

@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.integration.ponder.api.gregtech.ShowMUIInstruction
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -28,10 +27,6 @@ import net.createmod.ponder.api.scene.Selection;
 
 import java.util.function.UnaryOperator;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class SFTSceneBuilder extends CreateSceneBuilder {
 
     private final SFTWorldInstructions world;

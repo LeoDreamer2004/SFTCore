@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.mixin.gregtech.blockentity;
 
 import com.gregtechceu.gtceu.api.sync_system.managed.ManagedSyncBlockEntity;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -18,10 +17,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @Mixin(value = ManagedSyncBlockEntity.class, remap = false)
 public abstract class ManagedSyncBlockEntityMixin extends BlockEntity {
 

@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.common.machine.trait;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.utils.GTMath;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -36,11 +35,7 @@ import java.util.function.Consumer;
 import java.util.function.ObjIntConsumer;
 import java.util.function.Predicate;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Isolates inputs by generated pattern and owns the variable-length slot list across world loads. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class PatternBufferInventory implements INBTSerializable<CompoundTag> {
 
     private final Runnable onChanged;

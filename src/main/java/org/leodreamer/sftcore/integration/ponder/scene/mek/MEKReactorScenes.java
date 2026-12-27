@@ -6,7 +6,6 @@ import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScann
 import org.leodreamer.sftcore.integration.ponder.api.annotation.WithPonderTags;
 import org.leodreamer.sftcore.integration.ponder.api.mekanism.PonderMechanicalPipe;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.block.Blocks;
@@ -21,13 +20,9 @@ import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.*;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.MEK_MULTIBLOCK;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags(MEK_MULTIBLOCK)
 public final class MEKReactorScenes {

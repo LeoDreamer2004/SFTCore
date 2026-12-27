@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.common.data.SFTDataComponents;
 import com.gregtechceu.gtceu.integration.ae2.machine.feature.IGridConnectedMachine;
 import com.gregtechceu.gtceu.integration.ae2.utils.KeyStorage;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import appeng.api.networking.security.IActionSource;
@@ -16,10 +15,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.function.Predicate;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class MEOutputBuffer extends KeyStorage {
 
     public long insert(@Nullable AEKey key, long amount, boolean simulate) {

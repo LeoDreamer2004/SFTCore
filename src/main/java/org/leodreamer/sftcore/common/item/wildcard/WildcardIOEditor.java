@@ -8,8 +8,6 @@ import org.leodreamer.sftcore.common.item.wildcard.io.WildcardIOComponent;
 import org.leodreamer.sftcore.integration.ae2.gui.AEMuiStyle;
 import org.leodreamer.sftcore.integration.ae2.item.GenericGTTag;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import appeng.client.gui.style.PaletteColor;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
@@ -24,10 +22,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 public final class WildcardIOEditor {
 

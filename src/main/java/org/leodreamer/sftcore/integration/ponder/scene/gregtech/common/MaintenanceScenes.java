@@ -10,12 +10,8 @@ import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderMaintenanceD
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
-
-import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.GTValues.LuV;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.AUTO_MAINTENANCE;
@@ -27,8 +23,6 @@ import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.CONF
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.MAINTENANCE;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MACHINES;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @PonderSceneScanned
 @WithPonderTags(GT_MACHINES)
 public class MaintenanceScenes {

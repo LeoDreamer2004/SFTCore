@@ -2,17 +2,12 @@ package org.leodreamer.sftcore.common.item.mekterminal.config;
 
 import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.IntSupplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public abstract class BuilderBaseConfig {
 
     protected final Map<String, Integer> values;

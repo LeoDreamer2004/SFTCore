@@ -8,8 +8,6 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.integration.ae2.slot.IConfigurableSlot;
 import com.gregtechceu.gtceu.integration.ae2.slot.IConfigurableSlotList;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import appeng.api.config.Actionable;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.GenericStack;
@@ -22,13 +20,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /**
  * Copy version for chemical from {@link com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEFluidList}
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class ExportOnlyAEChemicalList extends NotifiableChemicalTank implements IConfigurableSlotList {
 
     @Getter

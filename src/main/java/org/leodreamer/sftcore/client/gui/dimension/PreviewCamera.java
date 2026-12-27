@@ -3,14 +3,9 @@ package org.leodreamer.sftcore.client.gui.dimension;
 import org.leodreamer.sftcore.common.dimension.platform.PlatformPreset;
 import org.leodreamer.sftcore.common.dimension.platform.PlatformTile;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.util.Mth;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** The focus and zoom are in blocks, so resizing the GUI keeps the same subject in view. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class PreviewCamera {
 
     private final boolean pad;

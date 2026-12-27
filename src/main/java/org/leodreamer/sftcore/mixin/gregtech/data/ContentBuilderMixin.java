@@ -7,17 +7,11 @@ import com.gregtechceu.gtceu.api.registry.registrate.builder.GTRecipeTypeBuilder
 import com.gregtechceu.gtceu.api.registry.registrate.builder.MachineBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.TagPrefixBuilder;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.neoforged.bus.api.Event;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @Mixin(value = { MachineBuilder.class, TagPrefixBuilder.class, GTRecipeTypeBuilder.class }, remap = false)
 public abstract class ContentBuilderMixin {
 

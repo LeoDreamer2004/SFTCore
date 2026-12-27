@@ -10,7 +10,6 @@ import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderMultiblock;
 
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
@@ -21,15 +20,11 @@ import net.createmod.ponder.foundation.instruction.RotateSceneInstruction;
 
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 import static net.minecraft.core.Direction.DOWN;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.PLATINUM_GROUP;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.AE_AUTOMATION;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 @PonderSceneScanned
 @WithPonderTags(AE_AUTOMATION)

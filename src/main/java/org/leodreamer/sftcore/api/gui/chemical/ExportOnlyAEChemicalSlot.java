@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.api.gui.chemical;
 
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAESlot;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 
@@ -12,13 +11,9 @@ import mekanism.api.Action;
 import mekanism.api.chemical.ChemicalStack;
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /**
  * Copy version for chemical from {@link com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEFluidSlot}
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class ExportOnlyAEChemicalSlot extends ExportOnlyAESlot {
 
     public ExportOnlyAEChemicalSlot() {

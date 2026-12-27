@@ -11,8 +11,6 @@ import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -20,11 +18,7 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Per-formation index in controller order. It never stores energy balances or inventory contents. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public record MultiblockRecipeParts(
     List<MultiblockPartMachine> beforeWorking,
     List<MultiblockPartMachine> onWorking,

@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.item.capability.ElectricItem;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -23,11 +22,7 @@ import net.createmod.ponder.api.level.PonderLevel;
 
 import java.util.function.IntSupplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** A short snapshot of the LV machine's buffer at a constant net EU/t. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public record PonderEnergyBuffer(int initial, int net) implements ShowMUIInstruction.PanelFactory {
 
     @Override

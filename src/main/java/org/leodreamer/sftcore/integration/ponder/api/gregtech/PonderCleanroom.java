@@ -11,7 +11,6 @@ import com.gregtechceu.gtceu.common.machine.multiblock.electric.CleanroomMachine
 import com.gregtechceu.gtceu.common.machine.trait.CleanroomProviderTrait;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -33,15 +32,11 @@ import net.createmod.ponder.api.scene.Selection;
 
 import java.util.function.IntSupplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.GTValues.HV;
 import static com.gregtechceu.gtceu.api.GTValues.LV;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.cableGtSingle;
 import static org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderPowerLine.placeMachine;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class PonderCleanroom {
 
     public static final BlockPos CONTROLLER = new BlockPos(4, 5, 4);

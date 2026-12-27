@@ -10,7 +10,6 @@ import org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag;
 import org.leodreamer.sftcore.util.RLUtils;
 import org.leodreamer.sftcore.util.ReflectUtils;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
@@ -22,10 +21,6 @@ import java.util.Comparator;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class SFTPonderScenes {
 
     public static void register(PonderSceneRegistrationHelper<ResourceLocation> helper) {

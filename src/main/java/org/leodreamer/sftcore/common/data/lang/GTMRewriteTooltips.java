@@ -8,14 +8,11 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.DualHatchPartMachine
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
 import java.util.function.UnaryOperator;
-
-import javax.annotation.ParametersAreNonnullByDefault;
 
 import static org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder.DETAIL;
 import static org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder.POINT;
@@ -26,8 +23,6 @@ import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
  * Groups are scanned independently. Keys declared together share a translation.
  * The numbered block aliases resolve on hover for machines that look up their keys before languages load.
  */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 @DataGenScanned
 public final class GTMRewriteTooltips {
 
@@ -1998,7 +1993,7 @@ public final class GTMRewriteTooltips {
         private static final String SPOIL_TIME_TOTAL = "tooltip.gtceu.spoilage.spoil_time_total";
 
         @Accent(PEACH)
-        @RegisterLanguage("Spoils into: %s")
+        @RegisterLanguage("Spoils into:")
         private static final String SPOILS_INTO = "tooltip.gtceu.spoilage.spoils_into";
     }
 

@@ -7,7 +7,6 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -22,11 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.IntSupplier;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Read the controller in the scene so the mode, warning and slot change together. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 record CommonFactoryPanel(BlockPos controller) implements ShowMUIInstruction.PanelFactory {
 
     @Override

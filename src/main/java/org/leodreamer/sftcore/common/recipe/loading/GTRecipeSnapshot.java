@@ -10,7 +10,6 @@ import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IntCircuitIngredient;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -26,11 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 /** Copies supported GT recipes without resolving tags or sharing mutable state with the builder. */
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 final class GTRecipeSnapshot {
 
     private GTRecipeSnapshot() {}
