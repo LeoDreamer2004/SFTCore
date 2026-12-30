@@ -1,5 +1,4 @@
 {
-  "credit": "DeepSeek doll by LeoDreamer. Character design: ZipZipPipe and 上善无形（溟月）. Rice bowl pose: AnimaVN / JayziLi. CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/",
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "gui_light": "front",
