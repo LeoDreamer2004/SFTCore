@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "sftcore:block/chemical/zirconia_ceramic_high_strength_bending_resistance_mechanical_block"
+    "all": "sftcore:block/casings/zirconia_ceramic_high_strength_bending_resistance_mechanical_block"
   }
 }

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/superconducting_busbar_mk3"
+    }
+  }
+}

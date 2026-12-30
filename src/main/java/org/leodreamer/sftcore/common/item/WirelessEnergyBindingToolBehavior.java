@@ -2,8 +2,8 @@ package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
-import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
+import org.leodreamer.sftcore.api.machine.wireless.WirelessNetworks;
+import org.leodreamer.sftcore.api.machine.wireless.energy.WirelessEnergyContainer;
 
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;

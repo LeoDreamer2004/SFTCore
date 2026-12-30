@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "sftcore:block/chemical/neutronium_stable_casing"
+    "all": "sftcore:block/casings/neutronium_stable_casing"
   }
 }

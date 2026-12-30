@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.common.data.recipe;
 
-import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
-import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
+import org.leodreamer.sftcore.api.machine.kinetics.KineticRecipeHelper;
+import org.leodreamer.sftcore.api.machine.kinetics.WorkableKineticMultiblockMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.CommonFactoryMachine;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;

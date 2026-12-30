@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
+import org.leodreamer.sftcore.api.machine.wireless.WirelessNetworks;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.integration.Integrations;
 

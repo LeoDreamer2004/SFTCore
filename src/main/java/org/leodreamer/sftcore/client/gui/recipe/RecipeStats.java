@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.client.gui.recipe;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
+import org.leodreamer.sftcore.api.machine.kinetics.KineticRecipeHelper;
 import org.leodreamer.sftcore.client.gui.FittedText;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 

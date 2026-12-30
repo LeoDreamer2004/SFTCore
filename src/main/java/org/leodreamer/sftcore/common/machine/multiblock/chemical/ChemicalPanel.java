@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.common.machine.multiblock.chemical;
 
+import org.leodreamer.sftcore.api.machine.expandable.ExpansionNetwork;
+
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 
 import net.minecraft.core.BlockPos;
@@ -40,8 +42,8 @@ record ChemicalPanel(BlockPos pos, Direction front, int index) {
         return cell != null && cell.getBlockState().is(CHEMICAL_DISPLAY.get());
     }
 
-    private boolean lit(ChemicalNetwork network) {
-        if (!network.powered()) {
+    private boolean lit(ExpansionNetwork network) {
+        if (!network.enabled()) {
             return false;
         }
         return switch (index) {
@@ -54,7 +56,7 @@ record ChemicalPanel(BlockPos pos, Direction front, int index) {
         };
     }
 
-    void update(ServerLevel level, ChemicalNetwork network) {
+    void update(ServerLevel level, ExpansionNetwork network) {
         if (!level.isLoaded(pos)) {
             return;
         }

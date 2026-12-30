@@ -3,14 +3,14 @@
   "loader": "gtceu:machine",
   "machine": "sftcore:wafer_fabrication_center",
   "texture_overrides": {
-    "all": "sftcore:block/chemical/precision_processing_mechanical_casing"
+    "all": "sftcore:block/casings/precision_processing_mechanical_casing"
   },
   "variants": {
     "recipe_logic_status=idle": {
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "sftcore:block/chemical/precision_processing_mechanical_casing",
+          "all": "sftcore:block/casings/precision_processing_mechanical_casing",
           "overlay_front": "sftcore:block/machines/wafer_fabrication_center/overlay_front"
         }
       }
@@ -19,7 +19,7 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "sftcore:block/chemical/precision_processing_mechanical_casing",
+          "all": "sftcore:block/casings/precision_processing_mechanical_casing",
           "overlay_front": "sftcore:block/machines/wafer_fabrication_center/overlay_front_paused"
         }
       }
@@ -28,7 +28,7 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "sftcore:block/chemical/precision_processing_mechanical_casing",
+          "all": "sftcore:block/casings/precision_processing_mechanical_casing",
           "overlay_front": "sftcore:block/machines/wafer_fabrication_center/overlay_front_active"
         }
       }
@@ -37,7 +37,7 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "sftcore:block/chemical/precision_processing_mechanical_casing",
+          "all": "sftcore:block/casings/precision_processing_mechanical_casing",
           "overlay_front": "sftcore:block/machines/wafer_fabrication_center/overlay_front_active"
         }
       }

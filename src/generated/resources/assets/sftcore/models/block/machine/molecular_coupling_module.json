@@ -3,15 +3,15 @@
   "loader": "gtceu:machine",
   "machine": "sftcore:molecular_coupling_module",
   "texture_overrides": {
-    "all": "sftcore:block/chemical/iridium_casing"
+    "all": "sftcore:block/casings/iridium_casing"
   },
   "variants": {
     "active=false": {
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "sftcore:block/chemical/iridium_casing",
-          "overlay_front": "sftcore:block/chemical/molecular_coupling_module"
+          "all": "sftcore:block/casings/iridium_casing",
+          "overlay_front": "sftcore:block/machines/molecular_coupling_module"
         }
       }
     },
@@ -19,8 +19,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "sftcore:block/chemical/iridium_casing",
-          "overlay_front": "sftcore:block/chemical/molecular_coupling_module_active"
+          "all": "sftcore:block/casings/iridium_casing",
+          "overlay_front": "sftcore:block/machines/molecular_coupling_module_active"
         }
       }
     }

@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.data.lang;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
+import org.leodreamer.sftcore.api.machine.kinetics.KineticRecipeHelper;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 import org.leodreamer.sftcore.common.machine.multiblock.part.ConfigurableAutoMaintenanceHatchPartMachine;
 

@@ -6,7 +6,7 @@ import org.leodreamer.sftcore.api.gui.monitor.Statistics;
 import org.leodreamer.sftcore.api.gui.monitor.Status;
 import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorText;
 import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorUI;
-import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
+import org.leodreamer.sftcore.api.machine.wireless.energy.WirelessEnergyContainer;
 import org.leodreamer.sftcore.integration.ponder.api.gregtech.ShowMUIInstruction;
 import org.leodreamer.sftcore.util.NumberFormatting;
 

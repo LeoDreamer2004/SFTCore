@@ -1,7 +1,7 @@
 {
   "parent": "gtceu:block/cube_2_layer/all",
   "textures": {
-    "bot_all": "sftcore:block/casings/coils/machine_coil_tungsten_rhenium",
-    "top_all": "sftcore:block/casings/coils/machine_coil_tungsten_rhenium_bloom"
+    "bot_all": "sftcore:block/casings/machine_coil_tungsten_rhenium",
+    "top_all": "sftcore:block/casings/machine_coil_tungsten_rhenium_bloom"
   }
 }

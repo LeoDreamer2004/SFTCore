@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/linear_motor_stator"
+    }
+  }
+}

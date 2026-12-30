@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "sftcore:block/chemical/naquadah_alloy_casing"
+    "all": "sftcore:block/casings/naquadah_alloy_casing"
   }
 }

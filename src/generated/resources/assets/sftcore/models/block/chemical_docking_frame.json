@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "sftcore:block/chemical/chemical_docking_frame"
+    "all": "sftcore:block/casings/chemical_docking_frame"
   }
 }

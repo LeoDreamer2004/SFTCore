@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "sftcore:block/chemical/precision_processing_mechanical_casing"
+    "all": "sftcore:block/casings/precision_processing_mechanical_casing"
   }
 }

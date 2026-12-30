@@ -2,10 +2,10 @@ package org.leodreamer.sftcore.api.gui.monitor;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.wireless.IBindable;
-import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
-import org.leodreamer.sftcore.api.wireless.WirelessStats;
-import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
+import org.leodreamer.sftcore.api.machine.wireless.IBindable;
+import org.leodreamer.sftcore.api.machine.wireless.WirelessNetworks;
+import org.leodreamer.sftcore.api.machine.wireless.WirelessStats;
+import org.leodreamer.sftcore.api.machine.wireless.energy.WirelessEnergyContainer;
 import org.leodreamer.sftcore.util.NumberFormatting;
 import org.leodreamer.sftcore.util.TeamUtils;
 

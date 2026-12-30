@@ -2,10 +2,11 @@ package org.leodreamer.sftcore.common.data.machine.misc;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.pattern.MultiblockFileReader;
+import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
 import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalControlCoreMachine;
-import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalModuleMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalJunctionModuleMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalProcessMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalResearchModuleMachine;
 
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
@@ -45,45 +46,46 @@ public final class SFTChemicalMachines {
     private static final String REQUIREMENTS = "machine.sftcore.chemical_control_core.requirements";
 
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_CONTROL_CORE = machine(
-        "chemical_control_core", 'C', THREE_PROOF_COMPUTER_CASING, CHEMICAL_PLANT_RECIPES,
+        "chemical_control_core", ChemicalControlCoreMachine::new, 'C', THREE_PROOF_COMPUTER_CASING,
+        CHEMICAL_PLANT_RECIPES,
         "One core per plant; ports accept any module"
     );
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_RESEARCH_MODULE = machine(
-        "chemical_research_module", 'R', IRIDIUM_CASING, DUMMY_RECIPES,
+        "chemical_research_module", ChemicalResearchModuleMachine::new, 'R', IRIDIUM_CASING, DUMMY_RECIPES,
         "Optional; not required for integrated recipes"
     );
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_JUNCTION_MODULE = machine(
-        "chemical_junction_module", 'J', ALUMINUM_2090_CASING, DUMMY_RECIPES,
+        "chemical_junction_module", ChemicalJunctionModuleMachine::new, 'J', ALUMINUM_2090_CASING, DUMMY_RECIPES,
         "Links up to 4 docking faces; chainable"
     );
     public static final MachineEntry<MultiblockMachineDefinition> MOLECULAR_COUPLING_MODULE = machine(
-        "molecular_coupling_module", 'U', IRIDIUM_CASING, COUPLING_RECIPES,
+        "molecular_coupling_module", ChemicalProcessMachine::new, 'U', IRIDIUM_CASING, COUPLING_RECIPES,
         "Joins two molecular fragments"
     );
     public static final MachineEntry<MultiblockMachineDefinition> MOLECULAR_CLEAVAGE_MODULE = machine(
-        "molecular_cleavage_module", 'X', HEAT_SINK_CASING, CLEAVAGE_RECIPES,
+        "molecular_cleavage_module", ChemicalProcessMachine::new, 'X', HEAT_SINK_CASING, CLEAVAGE_RECIPES,
         "Cleaves bonds to split chains or open rings"
     );
     public static final MachineEntry<MultiblockMachineDefinition> GROUP_SUBSTITUTION_MODULE = machine(
-        "group_substitution_module", 'S', PRESSURE_CONTAINMENT_CASING, SUBSTITUTION_RECIPES,
+        "group_substitution_module", ChemicalProcessMachine::new, 'S', PRESSURE_CONTAINMENT_CASING,
+        SUBSTITUTION_RECIPES,
         "Substitutes functional groups"
     );
     public static final MachineEntry<MultiblockMachineDefinition> MOLECULAR_CYCLIZATION_MODULE = machine(
-        "molecular_cyclization_module", 'Y', NAQUADAH_ALLOY_CASING, CYCLIZATION_RECIPES,
+        "molecular_cyclization_module", ChemicalProcessMachine::new, 'Y', NAQUADAH_ALLOY_CASING, CYCLIZATION_RECIPES,
         "Closes molecular chains into rings"
     );
     public static final MachineEntry<MultiblockMachineDefinition> POLYMERIZATION_MODULE = machine(
-        "polymerization_module", 'V', ZIRCONIA_CERAMIC_CASING, POLYMERIZATION_RECIPES,
+        "polymerization_module", ChemicalProcessMachine::new, 'V', ZIRCONIA_CERAMIC_CASING, POLYMERIZATION_RECIPES,
         "Polymerizes monomers into chains"
     );
 
     private static MachineEntry<MultiblockMachineDefinition> machine(
-        String id, char symbol, BlockEntry<Block> casing, GTRecipeTypeEntry type, String description
+        String id, MachineInstanceFactory<MultiblockControllerMachine> factory, char symbol, BlockEntry<Block> casing,
+        GTRecipeTypeEntry type, String description
     ) {
         boolean passive = type == DUMMY_RECIPES;
         boolean core = type == CHEMICAL_PLANT_RECIPES;
-        MachineInstanceFactory<MultiblockControllerMachine> factory = passive ? ChemicalModuleMachine::new :
-            core ? ChemicalControlCoreMachine::new : ChemicalProcessMachine::new;
         var machine = REGISTRATE.multiblock(id, factory)
             .rotationState(RotationState.NON_Y_AXIS)
             .allowExtendedFacing(false)
@@ -105,9 +107,8 @@ public final class SFTChemicalMachines {
         }
         return machine.model((ctx, provider, builder) -> {
             var parent = provider.models().getExistingFile(GTMachineModels.CUBE_ALL_SIDED_OVERLAY_MODEL);
-            String path = "block/chemical/";
-            var hull = casing.getId().withPrefix(path);
-            var front = builder.getOwner().getId().withPrefix(path);
+            var hull = casing.getId().withPrefix("block/casings/");
+            var front = builder.getOwner().getId().withPrefix("block/machines/");
             builder.addTextureOverride("all", hull);
             builder.forAllStatesModelsExcept(
                 state -> provider.models().nested()

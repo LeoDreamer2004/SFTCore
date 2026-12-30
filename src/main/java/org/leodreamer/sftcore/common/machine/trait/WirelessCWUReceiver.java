@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.machine.trait;
 
-import org.leodreamer.sftcore.api.wireless.cwu.WirelessCWUContainer;
+import org.leodreamer.sftcore.api.machine.wireless.cwu.WirelessCWUContainer;
 
 import com.gregtechceu.gtceu.api.capability.IOpticalComputationProvider;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;

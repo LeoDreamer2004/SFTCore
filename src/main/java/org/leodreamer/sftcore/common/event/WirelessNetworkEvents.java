@@ -2,8 +2,8 @@ package org.leodreamer.sftcore.common.event;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorText;
-import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
-import org.leodreamer.sftcore.api.wireless.energy.WirelessEnergyContainer;
+import org.leodreamer.sftcore.api.machine.wireless.WirelessNetworks;
+import org.leodreamer.sftcore.api.machine.wireless.energy.WirelessEnergyContainer;
 import org.leodreamer.sftcore.client.gui.WirelessHudOverlay;
 import org.leodreamer.sftcore.common.config.SFTServerConfig;
 import org.leodreamer.sftcore.common.data.SFTItems;

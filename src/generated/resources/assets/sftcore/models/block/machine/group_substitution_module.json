@@ -3,15 +3,15 @@
   "loader": "gtceu:machine",
   "machine": "sftcore:group_substitution_module",
   "texture_overrides": {
-    "all": "sftcore:block/chemical/pressure_containment_casing"
+    "all": "sftcore:block/casings/pressure_containment_casing"
   },
   "variants": {
     "active=false": {
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "sftcore:block/chemical/pressure_containment_casing",
-          "overlay_front": "sftcore:block/chemical/group_substitution_module"
+          "all": "sftcore:block/casings/pressure_containment_casing",
+          "overlay_front": "sftcore:block/machines/group_substitution_module"
         }
       }
     },
@@ -19,8 +19,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "sftcore:block/chemical/pressure_containment_casing",
-          "overlay_front": "sftcore:block/chemical/group_substitution_module_active"
+          "all": "sftcore:block/casings/pressure_containment_casing",
+          "overlay_front": "sftcore:block/machines/group_substitution_module_active"
         }
       }
     }

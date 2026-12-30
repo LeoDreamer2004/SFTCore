@@ -1,0 +1,11 @@
+{
+  "parent": "gtceu:block/overlay/2_layer/front_emissive",
+  "textures": {
+    "bottom": "sftcore:block/casings/fusion_magnet_casing",
+    "overlay": "sftcore:block/casings/fusion_monitor_panel_base_4",
+    "overlay_emissive": "sftcore:block/casings/fusion_monitor_panel_mk2_emissive_4",
+    "particle": "sftcore:block/casings/fusion_magnet_casing",
+    "side": "sftcore:block/casings/fusion_magnet_casing",
+    "top": "sftcore:block/casings/fusion_magnet_casing"
+  }
+}

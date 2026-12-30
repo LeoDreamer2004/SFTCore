@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.item.advterminal;
 
-import org.leodreamer.sftcore.api.pattern.RelativeBlockInfo;
+import org.leodreamer.sftcore.api.machine.pattern.RelativeBlockInfo;
 import org.leodreamer.sftcore.common.item.advterminal.AdvTerminalSettings.Option;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 

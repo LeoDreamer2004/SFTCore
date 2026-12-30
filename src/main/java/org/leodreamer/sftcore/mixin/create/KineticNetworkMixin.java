@@ -1,8 +1,8 @@
 package org.leodreamer.sftcore.mixin.create;
 
-import org.leodreamer.sftcore.api.kinetics.IKineticConsumer;
-import org.leodreamer.sftcore.api.kinetics.IKineticNetwork;
-import org.leodreamer.sftcore.api.kinetics.KineticPartHelper;
+import org.leodreamer.sftcore.api.machine.kinetics.IKineticConsumer;
+import org.leodreamer.sftcore.api.machine.kinetics.IKineticNetwork;
+import org.leodreamer.sftcore.api.machine.kinetics.KineticPartHelper;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;

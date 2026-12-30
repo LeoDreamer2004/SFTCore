@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:block/cube",
   "textures": {
-    "down": "sftcore:block/casings/solid/counterflow_heat_exchanger_end",
-    "east": "sftcore:block/casings/solid/counterflow_heat_exchanger_east",
-    "north": "sftcore:block/casings/solid/counterflow_heat_exchanger_north",
-    "particle": "sftcore:block/casings/solid/counterflow_heat_exchanger",
-    "south": "sftcore:block/casings/solid/counterflow_heat_exchanger",
-    "up": "sftcore:block/casings/solid/counterflow_heat_exchanger_end",
-    "west": "sftcore:block/casings/solid/counterflow_heat_exchanger_west"
+    "down": "sftcore:block/casings/counterflow_heat_exchanger_end",
+    "east": "sftcore:block/casings/counterflow_heat_exchanger_east",
+    "north": "sftcore:block/casings/counterflow_heat_exchanger_north",
+    "particle": "sftcore:block/casings/counterflow_heat_exchanger",
+    "south": "sftcore:block/casings/counterflow_heat_exchanger",
+    "up": "sftcore:block/casings/counterflow_heat_exchanger_end",
+    "west": "sftcore:block/casings/counterflow_heat_exchanger_west"
   }
 }

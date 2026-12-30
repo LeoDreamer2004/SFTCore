@@ -3,15 +3,15 @@
   "loader": "gtceu:machine",
   "machine": "sftcore:polymerization_module",
   "texture_overrides": {
-    "all": "sftcore:block/chemical/zirconia_ceramic_high_strength_bending_resistance_mechanical_block"
+    "all": "sftcore:block/casings/zirconia_ceramic_high_strength_bending_resistance_mechanical_block"
   },
   "variants": {
     "active=false": {
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "sftcore:block/chemical/zirconia_ceramic_high_strength_bending_resistance_mechanical_block",
-          "overlay_front": "sftcore:block/chemical/polymerization_module"
+          "all": "sftcore:block/casings/zirconia_ceramic_high_strength_bending_resistance_mechanical_block",
+          "overlay_front": "sftcore:block/machines/polymerization_module"
         }
       }
     },
@@ -19,8 +19,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "sftcore:block/chemical/zirconia_ceramic_high_strength_bending_resistance_mechanical_block",
-          "overlay_front": "sftcore:block/chemical/polymerization_module_active"
+          "all": "sftcore:block/casings/zirconia_ceramic_high_strength_bending_resistance_mechanical_block",
+          "overlay_front": "sftcore:block/machines/polymerization_module_active"
         }
       }
     }

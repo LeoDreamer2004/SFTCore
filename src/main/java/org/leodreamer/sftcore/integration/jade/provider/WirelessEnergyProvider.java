@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.integration.jade.provider;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.machine.trait.feature.IWirelessEnergyContainerHolder;
+import org.leodreamer.sftcore.api.machine.trait.IWirelessEnergyContainerHolder;
 import org.leodreamer.sftcore.util.NumberFormatting;
 import org.leodreamer.sftcore.util.TeamUtils;
 

@@ -1,21 +1,26 @@
 package org.leodreamer.sftcore.common.data.machine;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
-import org.leodreamer.sftcore.api.pattern.MultiblockFileReader;
+import org.leodreamer.sftcore.api.machine.kinetics.WorkableKineticMultiblockMachine;
+import org.leodreamer.sftcore.api.machine.modular.ModularPattern;
+import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
 import org.leodreamer.sftcore.client.renderer.CrystalReactorRenderer;
+import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.data.machine.ui.SFTMachineDisplays;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
 import org.leodreamer.sftcore.common.item.cepattern.CECompiledRecipe;
 import org.leodreamer.sftcore.common.machine.multiblock.CommonFactoryMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.LargeFusionReactorMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.LargeImplosionCompressorMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalBoxMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalMinerMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.RollToRollPrinterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 import org.leodreamer.sftcore.integration.Integrations;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
@@ -23,7 +28,9 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
+import com.gregtechceu.gtceu.common.block.FusionCasingBlock;
 import com.gregtechceu.gtceu.common.data.*;
+import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.DyeColor;
@@ -44,7 +51,7 @@ import static com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection.*;
 import static com.gregtechceu.gtceu.common.data.GCYMBlocks.*;
 import static com.gregtechceu.gtceu.common.data.GTBlocks.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.*;
-import static org.leodreamer.sftcore.api.pattern.RelativeBlockInfo.orientedBlock;
+import static org.leodreamer.sftcore.api.machine.pattern.RelativeBlockInfo.orientedBlock;
 import static org.leodreamer.sftcore.api.registry.SFTMultiblockMachineBuilder.*;
 import static org.leodreamer.sftcore.api.registry.SFTRegistrate.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
@@ -95,7 +102,7 @@ public final class SFTMultiMachines {
                 .where('T', orientedBlock(AllBlocks.SHAFT.get(), FRONT))
                 .build()
         )
-        .workableCasingModel(SFTCore.id("block/casings/solid/create_brass_casing"), MINER_FACING)
+        .workableCasingModel(SFTCore.id("block/casings/create_brass_casing"), MINER_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> WHALE_CULTIVATION_TANK = REGISTRATE
@@ -139,7 +146,7 @@ public final class SFTMultiMachines {
                 .where('T', blocks(GeneratorsBlocks.FUSION_REACTOR_PORT.get()))
                 .build()
         )
-        .workableCasingModel(SFTCore.id("block/casings/solid/mek_fission_reactor_casing"), GCYM_FACING)
+        .workableCasingModel(SFTCore.id("block/casings/mek_fission_reactor_casing"), GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> MECHANICAL_BOX = REGISTRATE
@@ -189,7 +196,7 @@ public final class SFTMultiMachines {
                 )
                 .build()
         )
-        .workableCasingModel(SFTCore.id("block/casings/solid/create_brass_casing"), GCYM_FACING)
+        .workableCasingModel(SFTCore.id("block/casings/create_brass_casing"), GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> CRYSTAL_REACTOR = REGISTRATE
@@ -288,7 +295,7 @@ public final class SFTMultiMachines {
                 .where('R', blocks(GeneratorsBlocks.CONTROL_ROD_ASSEMBLY.get()))
                 .build()
         )
-        .workableCasingModel(SFTCore.id("block/casings/solid/mek_fusion_reactor_frame"), PLASMA_TURBINE_FACING)
+        .workableCasingModel(SFTCore.id("block/casings/mek_fusion_reactor_frame"), PLASMA_TURBINE_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> COMMON_MEKANISM_PROCESS_FACTORY = REGISTRATE
@@ -320,7 +327,7 @@ public final class SFTMultiMachines {
                 .where('D', blocks(GeneratorsBlocks.ELECTROMAGNETIC_COIL.get()))
                 .build()
         )
-        .workableCasingModel(SFTCore.id("block/casings/solid/mek_sps_casing"), FUSION_REACTOR_FACING)
+        .workableCasingModel(SFTCore.id("block/casings/mek_sps_casing"), FUSION_REACTOR_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> COMMON_FACTORY = REGISTRATE
@@ -742,6 +749,167 @@ public final class SFTMultiMachines {
                 .build()
         )
         .workableCasingModel(GCYM_FACING)
+        .register();
+
+    // Deferred until ordered assembly inputs are supported.
+    /*
+     * public static final MachineEntry<MultiblockMachineDefinition> ADVANCED_ASSEMBLY_LINE = REGISTRATE
+     * .multiblock("advanced_assembly_line", ModularMultiblockMachine::new)
+     * .lang("Advanced Assembly Line")
+     * .rotationState(RotationState.NON_Y_AXIS)
+     * .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+     * .appearanceBlock(CASING_STEEL_SOLID)
+     * .pattern(def -> ModularPattern.fromFiles(def, 3, pattern -> pattern
+     * .where('S', controller(def))
+     * .where('d', blocks(CASING_STEEL_SOLID.get()))
+     * .where('W', blocks(CASING_ASSEMBLY_CONTROL.get()))
+     * .where('u', blocks(INDEXED_ASSEMBLY_UNIT.get()))
+     * .where('D', blocks(INDEXED_CARRIER_TRACK.get()))
+     * .where('G', blocks(LAMINAR_FLOW_GLASS.get()))
+     * .where('g', blocks(DRIVE_GRILLE.get()))
+     * .where('v', blocks(BUS_COVER.get()))
+     * .where('h', blocks(LIGHT_GUIDE_RAIL.get()))
+     * .where('t', blocks(LINE_SHROUD.get()))
+     * .where('A', blocks(LOAD_BEAM.get()))
+     * .where('E', blocks(LINEAR_MOTOR_STATOR.get()))
+     * .where('b', blocks(FLIP_CHIP_BONDER.get()))
+     * .where('L', blocks(OPTICAL_TRUNK.get()))
+     * .where('C', blocks(PRECISION_SERVO_CASING.get()))
+     * .where('N', blocks(FIELD_WINDING.get()))
+     * .where('I', orientedBlock(GTMachines.ITEM_IMPORT_BUS[ZPM].getBlock(), UP))
+     * .where('O', orientedBlock(GTMachines.ITEM_EXPORT_BUS[ZPM].getBlock(), LEFT))
+     * .where('i', orientedBlock(GTMachines.FLUID_IMPORT_HATCH[ZPM].getBlock(), UP))
+     * .where('o', orientedBlock(GTMachines.FLUID_EXPORT_HATCH[ZPM].getBlock(), LEFT))
+     * .where('Y', blocks(GTResearchMachines.DATA_HATCH_RECEIVER.getBlock()))
+     * .where('e', orientedBlock(GTMachines.ENERGY_INPUT_HATCH[ZPM].getBlock(), UP))
+     * .where('a', orientedBlock(GTMachines.ENERGY_INPUT_HATCH[UV].getBlock(), UP))
+     * .where('c', orientedBlock(GTMachines.ENERGY_INPUT_HATCH[UHV].getBlock(), UP))
+     * ))
+     * .workableCasingModel(SFTCore.id("block/casings/advanced_line_controller_north"),
+     * SFTCore.id("block/machines/advanced_assembly_line"))
+     * .register();
+     */
+
+    public static final MachineEntry<MultiblockMachineDefinition> LARGE_FUSION_REACTOR = REGISTRATE
+        .multiblock("large_fusion_reactor", LargeFusionReactorMachine::new)
+        .lang("Large Fusion Reactor")
+        .rotationState(RotationState.NON_Y_AXIS)
+        .allowExtendedFacing(false)
+        .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+        .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
+        .tooltips(SFTTooltipsBuilder::parallelizable)
+        .appearanceBlock(FUSION_CASING)
+        .pattern(
+            definition -> ModularPattern.fromFiles(
+                definition, 3, pattern -> pattern
+                    .where('S', controller(definition))
+                    .where('#', air())
+                    .where('G', blocks(FUSION_GLASS.get()))
+                    .where('V', blocks(CRYOGENIC_RADIATOR_CASING.get()))
+                    .where('R', blocks(PRECISION_SERVO_CASING.get()))
+                    .where('L', blocks(CRYOGENIC_INSULATION_CASING.get()))
+                    .where('H', blocks(COUNTERFLOW_HEAT_EXCHANGER.get()))
+                    .where('D', blocks(FUSION_MAGNET_CASING.get()))
+                    .where('T', blocks(MACHINE_CASING_LuV.get()))
+                    .where('W', blocks(IRIDIUM_CASING.get()))
+                    .where('B', blocks(HERMETIC_CASING_LuV.get()))
+                    .where('P', blocks(SUPERCONDUCTING_BUSBAR.get()))
+                    .where('C', blocks(COIL_NAQUADAH.get()))
+                    .where('M', blocks(FUSION_MONITOR_PANEL.get()))
+                    .where(
+                        'F', blocks(FUSION_CASING.get())
+                            .or(autoAbilities(GTRecipeTypes.FUSION_RECIPES.get()))
+                            .or(autoAbilities(true, false, true))
+                    )
+                    .where('K', blocks(SUPERCONDUCTING_COIL.get()))
+                    .where('d', blocks(FUSION_MAGNET_CASING_MK2.get()))
+                    .where('t', blocks(MACHINE_CASING_ZPM.get()))
+                    .where('w', blocks(NAQUADAH_ALLOY_CASING.get()))
+                    .where('b', blocks(HERMETIC_CASING_ZPM.get()))
+                    .where('p', blocks(SUPERCONDUCTING_BUSBAR_MK2.get()))
+                    .where('c', blocks(COIL_TRINIUM.get()))
+                    .where('f', blocks(FUSION_CASING_MK2.get()))
+                    .where('k', blocks(FUSION_COIL.get()))
+                    .where('A', blocks(FUSION_MAGNET_CASING_MK3.get()))
+                    .where('U', blocks(MACHINE_CASING_UV.get()))
+                    .where('N', blocks(EXTREME_STRENGTH_TRITANIUM_CASING.get()))
+                    .where('Q', blocks(HERMETIC_CASING_UV.get()))
+                    .where('X', blocks(SUPERCONDUCTING_BUSBAR_MK3.get()))
+                    .where('Y', blocks(COIL_TRITANIUM.get()))
+                    .where('J', blocks(FUSION_CASING_MK3.get()))
+            )
+        )
+        .workableCasingModel(FusionCasingBlock.CasingType.FUSION_CASING.getTexture(), FUSION_REACTOR_FACING)
+        .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> LARGE_IMPLOSION_COMPRESSOR = REGISTRATE
+        .multiblock("large_implosion_compressor", LargeImplosionCompressorMachine::new)
+        .lang("Large Implosion Compressor")
+        .rotationState(RotationState.NON_Y_AXIS)
+        .allowExtendedFacing(false)
+        .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+        .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
+        .tooltips(SFTTooltipsBuilder::parallelizable)
+        .appearanceBlock(CASING_TUNGSTENSTEEL_ROBUST)
+        .partAppearance((controller, part, side) -> {
+            var machine = (LargeImplosionCompressorMachine) controller;
+            return switch (machine.getDefaultStructurePattern().symbolAt(machine, part.getBlockPos())) {
+                case 'f' -> NAQUADAH_ALLOY_CASING.getDefaultState();
+                case 'U', 'L' -> EXTREME_STRENGTH_TRITANIUM_CASING.getDefaultState();
+                default -> CASING_TUNGSTENSTEEL_ROBUST.getDefaultState();
+            };
+        })
+        .pattern(
+            definition -> ModularPattern.fromFiles(
+                definition, 3, pattern -> pattern
+                    .where('S', controller(definition))
+                    .where('#', air())
+                    .where(
+                        'F', blocks(CASING_TUNGSTENSTEEL_ROBUST.get())
+                            .or(autoAbilities(GTRecipeTypes.IMPLOSION_RECIPES.get()))
+                            .or(autoAbilities(true, true, false))
+                    )
+                    .where('Y', blocks(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING.get()))
+                    .where('A', blocks(TUNGSTENSTEEL_IMPACT_ANVIL.get()))
+                    .where('G', blocks(TUNGSTENSTEEL_SHOCKPROOF_GLASS.get()))
+                    .where('P', blocks(CASING_TUNGSTENSTEEL_PIPE.get()))
+                    .where(
+                        'f', blocks(NAQUADAH_ALLOY_CASING.get())
+                            .or(abilities(PartAbility.INPUT_ENERGY, PartAbility.MUFFLER))
+                            .or(autoAbilities(false, false, true))
+                    )
+                    .where('J', blocks(DUAL_PULSE_DISTRIBUTOR.get()))
+                    .where('y', blocks(FUSION_MAGNET_CASING_MK2.get()))
+                    .where('D', blocks(CRYOGENIC_RADIATOR_CASING.get()))
+                    .where('B', blocks(SUPERCONDUCTING_BUSBAR_MK2.get()))
+                    .where('H', blocks(COUNTERFLOW_HEAT_EXCHANGER.get()))
+                    .where('C', blocks(COIL_TRINIUM.get()))
+                    .where(
+                        'U', blocks(EXTREME_STRENGTH_TRITANIUM_CASING.get())
+                            .or(abilities(PartAbility.INPUT_ENERGY, PartAbility.MUFFLER))
+                    )
+                    .where('X', blocks(FUSION_MAGNET_CASING_MK3.get()))
+                    .where('d', blocks(TUNGSTEN_ALLOY_RADIATION_SHIELDING_CASING.get()))
+                    .where('b', blocks(SUPERCONDUCTING_BUSBAR_MK3.get()))
+                    .where('c', blocks(COIL_TRITANIUM.get()))
+                    .where('K', blocks(FOCUSING_CRYSTAL_CONDUIT.get()))
+                    .where('L', abilities(PartAbility.INPUT_LASER))
+            )
+        )
+        .modelProperty(LargeImplosionCompressorMachine.FRONT, 1)
+        .model((ctx, provider, builder) -> {
+            var casing = GTCEu.id("block/casings/solid/machine_casing_robust_tungstensteel");
+            var parent = provider.models().getExistingFile(GTMachineModels.CUBE_ALL_SIDED_OVERLAY_MODEL);
+            builder.addTextureOverride("all", casing);
+            for (int tier : LargeImplosionCompressorMachine.FRONT.getPossibleValues()) {
+                var front = tier == 1 ? GTCEu.id("block/multiblock/implosion_compressor/overlay_front") :
+                    SFTCore.id("block/machines/large_implosion_compressor/overlay_front_" + tier);
+                var model = provider.models().nested().parent(parent).texture("all", casing)
+                    .texture("overlay_front", front)
+                    .texture("overlay_front_emissive", front.withSuffix("_emissive"));
+                builder.partialState().with(LargeImplosionCompressorMachine.FRONT, tier).setModel(model);
+            }
+        })
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> ROLL_TO_ROLL_PRINTER = REGISTRATE

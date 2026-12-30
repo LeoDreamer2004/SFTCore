@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.misc.UnlimitedItemStackTransfer;
+import org.leodreamer.sftcore.api.machine.transfer.UnlimitedItemStackTransfer;
 import org.leodreamer.sftcore.common.machine.trait.CatalystItemStackHandler;
 
 import com.gregtechceu.gtceu.api.GTValues;

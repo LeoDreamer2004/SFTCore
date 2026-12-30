@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
-import org.leodreamer.sftcore.api.machine.trait.feature.IWirelessEnergyContainerHolder;
-import org.leodreamer.sftcore.api.wireless.IBindable;
+import org.leodreamer.sftcore.api.machine.trait.IWirelessEnergyContainerHolder;
+import org.leodreamer.sftcore.api.machine.wireless.IBindable;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;

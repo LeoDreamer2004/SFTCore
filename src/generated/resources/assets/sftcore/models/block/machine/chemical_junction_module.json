@@ -3,15 +3,15 @@
   "loader": "gtceu:machine",
   "machine": "sftcore:chemical_junction_module",
   "texture_overrides": {
-    "all": "sftcore:block/chemical/aluminum_alloy_2090_leather_covered_mechanical_block"
+    "all": "sftcore:block/casings/aluminum_alloy_2090_leather_covered_mechanical_block"
   },
   "variants": {
     "active=false": {
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "sftcore:block/chemical/aluminum_alloy_2090_leather_covered_mechanical_block",
-          "overlay_front": "sftcore:block/chemical/chemical_junction_module"
+          "all": "sftcore:block/casings/aluminum_alloy_2090_leather_covered_mechanical_block",
+          "overlay_front": "sftcore:block/machines/chemical_junction_module"
         }
       }
     },
@@ -19,8 +19,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "sftcore:block/chemical/aluminum_alloy_2090_leather_covered_mechanical_block",
-          "overlay_front": "sftcore:block/chemical/chemical_junction_module_active"
+          "all": "sftcore:block/casings/aluminum_alloy_2090_leather_covered_mechanical_block",
+          "overlay_front": "sftcore:block/machines/chemical_junction_module_active"
         }
       }
     }
