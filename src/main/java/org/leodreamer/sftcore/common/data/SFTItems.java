@@ -1,60 +1,46 @@
 package org.leodreamer.sftcore.common.data;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.api.registry.SFTItemBuilder;
 import org.leodreamer.sftcore.common.cover.*;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.item.*;
 import org.leodreamer.sftcore.common.item.cepattern.CEPatternBehavior;
-import org.leodreamer.sftcore.integration.IntegrateMods;
-import org.leodreamer.sftcore.integration.ae2.item.SuperUpgradeCardItem;
-import org.leodreamer.sftcore.integration.mek.SuperUpgradeItem;
+import org.leodreamer.sftcore.integration.Integrations;
+import org.leodreamer.sftcore.integration.ae2.item.SuperUpgradeCardBehavior;
+import org.leodreamer.sftcore.integration.create.SequencedAssemblyProgress;
+import org.leodreamer.sftcore.integration.mek.SuperUpgradeBehavior;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
-import com.gregtechceu.gtceu.api.item.IComponentItem;
-import com.gregtechceu.gtceu.api.item.component.ICustomDescriptionId;
-import com.gregtechceu.gtceu.client.model.item.CustomItemRendererWrapperModel;
 import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.common.item.behavior.CoverPlaceBehavior;
 import com.gregtechceu.gtceu.common.item.behavior.ItemFluidContainer;
-import com.gregtechceu.gtceu.common.item.behavior.TooltipBehavior;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
-import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.material.Fluids;
 
 import appeng.api.stacks.AEFluidKey;
-import appeng.core.definitions.AEItems;
 import appeng.items.storage.BasicStorageCell;
 import com.glodblock.github.extendedae.common.items.ItemInfinityCell;
-import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 import com.tterrag.registrate.util.entry.ItemEntry;
-import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
-import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import mekanism.api.Upgrade;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static com.gregtechceu.gtceu.common.data.GTItems.attach;
-import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
+import static org.leodreamer.sftcore.api.registry.SFTRegistrate.REGISTRATE;
+import static org.leodreamer.sftcore.common.cover.WirelessTransferCover.TRANSFER_FLUID;
+import static org.leodreamer.sftcore.common.cover.WirelessTransferCover.TRANSFER_ITEM;
 import static org.leodreamer.sftcore.common.data.ItemUtilities.*;
-import static org.leodreamer.sftcore.common.data.SFTCovers.WIRELESS_ENERGY_RECEIVE;
-import static org.leodreamer.sftcore.common.data.SFTCovers.WIRELESS_ENERGY_RECEIVE_4A;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -63,206 +49,212 @@ public final class SFTItems {
 
     public static void init() {}
 
+    public record Catalyst(ItemEntry<ComponentItem> active, ItemEntry<ComponentItem> spent) {}
+
     public static final ItemEntry<ItemInfinityCell> INFINITY_LAVA_CELL = REGISTRATE
         .item("infinity_lava_cell", properties -> new ItemInfinityCell(() -> AEFluidKey.of(Fluids.LAVA), properties))
         .lang("Infinite Lava Cell")
-        .model(
-            generatedModel(
-                SFTCore.id("item/infinity_lava_cell"),
-                ResourceLocation.fromNamespaceAndPath(IntegrateMods.AE, "item/storage_cell_led")
-            )
-        )
+        .overlay(ResourceLocation.fromNamespaceAndPath(Integrations.AE, "item/storage_cell_led"))
         .color(() -> () -> (stack, layer) -> FastColor.ARGB32.opaque(BasicStorageCell.getColor(stack, layer)))
         .register();
 
-    public static final ItemEntry<ComponentItem> SELECT_STICK = REGISTRATE.item("select_stick", ComponentItem::new)
-        .lang("Select Stick")
-        .model(generatedModel(ResourceLocation.withDefaultNamespace("item/stick")))
-        .onRegister(attach(new SelectStickBehavior()))
+    public static final ItemEntry<ComponentItem> SELECT_STICK = item("select_stick")
+        .texture(ResourceLocation.withDefaultNamespace("item/stick"))
+        .attach(new SelectStickBehavior())
         .register();
 
-    public static final ItemEntry<ComponentItem> TIME_BOTTLE = REGISTRATE
-        .item("time_bottle", ComponentItem::new)
-        .lang("Time Bottle")
-        .properties(p -> p.stacksTo(1))
-        .onRegister(attach(new TimeBottleBehavior()))
+    public static final ItemEntry<ComponentItem> TIME_BOTTLE = item("time_bottle")
+        .stacksTo(1)
+        .attach(new TimeBottleBehavior())
         .register();
 
-    public static final ItemEntry<ComponentItem> ORDER = REGISTRATE
-        .item("order", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> ORDER = item("order")
         .lang("%sOrder")
-        .properties(p -> p.stacksTo(1))
-        .clientExtension(() -> OrderBehavior.Renderer::new)
-        .model(
-            (ctx, prov) -> prov.generated(ctx::getEntry, SFTCore.id("item/order"))
-                .customLoader(CustomItemRendererWrapperModel.Builder::begin)
-        )
-        .onRegister(attach(new OrderBehavior()))
+        .stacksTo(1)
+        .renderer(() -> OrderBehavior.Renderer::new)
+        .attach(new OrderBehavior())
         .register();
 
-    public static final ItemEntry<SuperUpgradeItem> SPEED_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.SPEED);
-    public static final ItemEntry<SuperUpgradeItem> ENERGY_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.ENERGY);
-    public static final ItemEntry<SuperUpgradeItem> FILTER_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.FILTER);
-    public static final ItemEntry<SuperUpgradeItem> CHEMICAL_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.CHEMICAL);
-    public static final ItemEntry<SuperUpgradeItem> MUFFLING_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.MUFFLING);
-    public static final ItemEntry<SuperUpgradeItem> ANCHOR_SUPER_UPGRADE = registerSuperUpgrade(Upgrade.ANCHOR);
-    public static final ItemEntry<SuperUpgradeItem> STONE_GENERATOR_SUPER_UPGRADE = registerSuperUpgrade(
-        Upgrade.STONE_GENERATOR
+    public static final ItemEntry<ComponentItem> SPEED_SUPER_UPGRADE = superUpgrade(Upgrade.SPEED);
+    public static final ItemEntry<ComponentItem> ENERGY_SUPER_UPGRADE = superUpgrade(Upgrade.ENERGY);
+    public static final ItemEntry<ComponentItem> FILTER_SUPER_UPGRADE = superUpgrade(Upgrade.FILTER);
+    public static final ItemEntry<ComponentItem> CHEMICAL_SUPER_UPGRADE = superUpgrade(Upgrade.CHEMICAL);
+    public static final ItemEntry<ComponentItem> MUFFLING_SUPER_UPGRADE = superUpgrade(Upgrade.MUFFLING);
+    public static final ItemEntry<ComponentItem> ANCHOR_SUPER_UPGRADE = superUpgrade(Upgrade.ANCHOR);
+    public static final ItemEntry<ComponentItem> STONE_GENERATOR_SUPER_UPGRADE = superUpgrade(Upgrade.STONE_GENERATOR);
+
+    public static final ItemEntry<ComponentItem> SUPER_SPEED_CARD = item("super_speed_card")
+        .lang("Super Acceleration Card")
+        .stacksTo(1)
+        .rarity(Rarity.RARE)
+        .attach(new SuperUpgradeCardBehavior())
+        .texture(ResourceLocation.fromNamespaceAndPath(Integrations.AE, "item/card_speed"))
+        .overlay(SFTCore.id("item/overlay/super_upgrade"))
+        .register();
+
+    public static final ItemEntry<ComponentItem> WILDCARD_PATTERN = item("wildcard_pattern")
+        .stacksTo(16)
+        .attach(new WildcardPatternBehavior())
+        .register();
+
+    public static final ItemEntry<ComponentItem> CREATE_ENCAPSULATION_PATTERN = item("create_encapsulation_pattern")
+        .stacksTo(1)
+        .attach(new CEPatternBehavior())
+        .register();
+
+    public static final ItemEntry<ComponentItem> INCOMPLETE_CREATE_ENCAPSULATION_PATTERN = item(
+        "incomplete_create_encapsulation_pattern"
+    )
+        .stacksTo(1)
+        .attach(new SequencedAssemblyProgress())
+        .texture(CREATE_ENCAPSULATION_PATTERN.getId().withPrefix("item/"))
+        .register();
+
+    public static final ItemEntry<ComponentItem> UU_MATTER = general(
+        "uu_matter", "UU Matter", SFTTooltipsBuilder.of().textureComeFrom(Integrations.IC2_NAME)
     );
 
-    public static final ItemEntry<SuperUpgradeCardItem> SUPER_SPEED_CARD = REGISTRATE
-        .item("super_speed_card", p -> new SuperUpgradeCardItem(AEItems.SPEED_CARD.asItem(), p))
-        .lang("Super Acceleration Card")
-        .model(
-            generatedModel(
-                ResourceLocation.fromNamespaceAndPath(IntegrateMods.AE, "item/card_speed"),
-                SFTCore.id("item/overlay/super_upgrade")
-            )
-        )
-        .register();
+    public static final ItemEntry<ComponentItem> INCOMPLETE_UU_MATTER = general(
+        "incomplete_uu_matter", "Incomplete UU Matter", SFTTooltipsBuilder.of().textureComeFrom(Integrations.IC2_NAME)
+    );
 
-    public static final ItemEntry<ComponentItem> WILDCARD_PATTERN = REGISTRATE
-        .item("wildcard_pattern", ComponentItem::new)
-        .lang("Wildcard Pattern")
-        .model(generatedModel(SFTCore.id("item/wildcard_pattern")))
-        .properties(p -> p.stacksTo(16))
-        .onRegister(attach(new WildcardPatternBehavior()))
-        .register();
-
-    public static final ItemEntry<ComponentItem> CREATE_ENCAPSULATION_PATTERN = REGISTRATE
-        .item("create_encapsulation_pattern", ComponentItem::new)
-        .lang("Create Encapsulation Pattern")
-        .model(generatedModel(SFTCore.id("item/create_encapsulation_pattern")))
-        .properties(p -> p.stacksTo(1))
-        .onRegister(attach(new CEPatternBehavior()))
-        .register();
-
-    public static final ItemEntry<SequencedAssemblyItem> INCOMPLETE_CREATE_ENCAPSULATION_PATTERN = REGISTRATE
-        .item("incomplete_create_encapsulation_pattern", SequencedAssemblyItem::new)
-        .lang("Incomplete Create Encapsulation Pattern")
-        .model(generatedModel(SFTCore.id("item/create_encapsulation_pattern")))
-        .register();
-
-    private static final SFTTooltipsBuilder UU_MATTER_TEXTURE_CREDIT = SFTTooltipsBuilder.of()
-        .textureComeFrom("Industrial Craft 2");
-
-    public static final ItemEntry<ComponentItem> UU_MATTER = REGISTRATE.item("uu_matter", ComponentItem::new)
-        .lang("UU Matter")
-        .onRegister(tooltip(UU_MATTER_TEXTURE_CREDIT))
-        .register();
-
-    public static final ItemEntry<ComponentItem> INCOMPLETE_UU_MATTER = REGISTRATE
-        .item("incomplete_uu_matter", ComponentItem::new)
-        .lang("Incomplete UU Matter")
-        .onRegister(tooltip(UU_MATTER_TEXTURE_CREDIT))
-        .register();
-
-    public static final ItemEntry<ComponentItem>[] COVER_ACCELERATES = registerAccelerateCovers();
+    public static final ItemEntry<ComponentItem>[] COVER_ACCELERATES = accelerateCovers();
 
     public static final List<ItemEntry<ComponentItem>> UNIVERSAL_CIRCUITS = Arrays
-        .stream(GTValues.tiersBetween(GTValues.ULV, GTValues.UHV))
-        .mapToObj(ItemUtilities::registerUniversalCircuit)
+        .stream(GTValues.tiersBetween(GTValues.ULV, GTValues.UEV))
+        .mapToObj(ItemUtilities::universalCircuit)
         .toList();
 
-    public static final ItemEntry<ComponentItem> MEK_TERMINAL = REGISTRATE
-        .item("mek_terminal", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> PIEZOELECTRIC_FILM = general("piezoelectric_film");
+    public static final ItemEntry<ComponentItem> ARAMID_FIBER = general("aramid_fiber");
+
+    public static final ItemEntry<ComponentItem> VOLTAGE_COIL_UHV = general("uhv_voltage_coil", "UHV Voltage Coil");
+
+    public static final ItemEntry<ComponentItem> CATALYST_CARTRIDGE = general(
+        "catalyst_cartridge", "Empty Catalyst Cartridge"
+    );
+    public static final Catalyst ZEOLITE_CATALYST = catalyst(
+        "zeolite_catalyst", "Acidic Zeolite Catalyst Cartridge"
+    );
+    public static final Catalyst PALLADIUM_CATALYST = catalyst(
+        "palladium_catalyst", "Supported Palladium Catalyst Cartridge"
+    );
+    public static final Catalyst TITANIUM_MAGNESIUM_CATALYST = catalyst(
+        "titanium_magnesium_catalyst", "Titanium-Magnesium Catalyst Cartridge"
+    );
+    public static final Catalyst VANADIUM_MOLYBDENUM_CATALYST = catalyst(
+        "vanadium_molybdenum_catalyst", "Vanadium-Molybdenum Catalyst Cartridge"
+    );
+
+    public static final ItemEntry<ComponentItem> FLEXIBLE_CIRCUIT_BOARD = general("flexible_circuit_board");
+    public static final ItemEntry<ComponentItem> FLEXIBLE_PRINTED_CIRCUIT_BOARD = general(
+        "flexible_printed_circuit_board"
+    );
+    public static final ItemEntry<ComponentItem> FERROELECTRIC_MEMORY = general(
+        "ferroelectric_memory", "Ferroelectric Memory Array"
+    );
+
+    public static final ItemEntry<ComponentItem> ORGANIC_SEMICONDUCTOR_WAFER = general("organic_semiconductor_wafer");
+    public static final ItemEntry<ComponentItem> MOLECULAR_CPU_WAFER = general(
+        "molecular_cpu_wafer", "Molecular CPU Wafer"
+    );
+    public static final ItemEntry<ComponentItem> MOLECULAR_CPU_CHIP = general(
+        "molecular_cpu_chip", "Molecular CPU Chip"
+    );
+    public static final ItemEntry<ComponentItem> MEMORY_CONTROLLER_WAFER = general("memory_controller_wafer");
+    public static final ItemEntry<ComponentItem> MEMORY_CONTROLLER_CHIP = general("memory_controller_chip");
+    public static final ItemEntry<ComponentItem> OPTICAL_INTERCONNECT_WAFER = general("optical_interconnect_wafer");
+    public static final ItemEntry<ComponentItem> OPTICAL_INTERCONNECT_CHIP = general("optical_interconnect_chip");
+    public static final ItemEntry<ComponentItem> MOLECULAR_CPU_PHOTOMASK = general(
+        "molecular_cpu_photomask", "Molecular CPU Photomask"
+    );
+    public static final ItemEntry<ComponentItem> MEMORY_CONTROLLER_PHOTOMASK = general("memory_controller_photomask");
+    public static final ItemEntry<ComponentItem> OPTICAL_INTERCONNECT_PHOTOMASK = general(
+        "optical_interconnect_photomask"
+    );
+
+    public static final ItemEntry<ComponentItem> PRINTED_SMD_RESISTOR = printedSmd("resistor");
+    public static final ItemEntry<ComponentItem> PRINTED_SMD_CAPACITOR = printedSmd("capacitor");
+    public static final ItemEntry<ComponentItem> PRINTED_SMD_INDUCTOR = printedSmd("inductor");
+    public static final ItemEntry<ComponentItem> PRINTED_SMD_DIODE = printedSmd("diode");
+    public static final ItemEntry<ComponentItem> PRINTED_SMD_TRANSISTOR = printedSmd("transistor");
+
+    public static final ItemEntry<ComponentItem> MOLECULAR_ARRAY_PLATE = general(
+        "molecular_array_plate", "Molecular Array Printing Plate"
+    );
+
+    public static final ItemEntry<ComponentItem> MOLECULAR_PROCESSOR = circuit(
+        "molecular_processor", GTValues.ZPM, "Electrons Leaping Across Carbon Chains"
+    );
+    public static final ItemEntry<ComponentItem> MOLECULAR_PROCESSOR_ASSEMBLY = circuit(
+        "molecular_processor_assembly", GTValues.UV, "Like a Folded Miniature Star Chart"
+    );
+    public static final ItemEntry<ComponentItem> MOLECULAR_SUPERCOMPUTER = circuit(
+        "molecular_supercomputer", GTValues.UHV, "A Symphony of Silicon and Molecules"
+    );
+    public static final ItemEntry<ComponentItem> MOLECULAR_MAINFRAME = circuit(
+        "molecular_mainframe", GTValues.UEV, "The Ultimate Fusion of Chemistry and Information!"
+    );
+
+    public static final ItemEntry<ComponentItem> MEK_TERMINAL = item("mek_terminal")
         .lang("Mekanism Terminal")
-        .model(generatedModel(SFTCore.id("item/mek_terminal")))
-        .properties(p -> p.stacksTo(1))
-        .onRegister(attach(new MekTerminalBehavior()))
+        .stacksTo(1)
+        .attach(new MekTerminalBehavior())
         .register();
 
-    public static final ItemEntry<ComponentItem> WIRELESS_ITEM_TRANSFER_COVER = REGISTRATE
-        .item("wireless_item_transfer_cover", ComponentItem::new)
-        .lang("Wireless Item Transfer Cover")
-        .onRegister(tooltip(WirelessTransferCover.getTooltips(WirelessTransferCover.TRANSFER_ITEM)))
-        .onRegister(attach(new WirelessTransferCoverBehavior(WirelessTransferCover.TRANSFER_ITEM)))
-        .onRegister(attach(new CoverPlaceBehavior(SFTCovers.WIRELESS_ITEM_TRANSFER)))
-        .register();
+    public static final ItemEntry<ComponentItem> WIRELESS_ITEM_TRANSFER_COVER = transferCover(TRANSFER_ITEM, false);
+    public static final ItemEntry<ComponentItem> WIRELESS_FLUID_TRANSFER_COVER = transferCover(TRANSFER_FLUID, false);
+    public static final ItemEntry<ComponentItem> ADVANCED_WIRELESS_ITEM_TRANSFER_COVER = transferCover(
+        TRANSFER_ITEM, true
+    );
+    public static final ItemEntry<ComponentItem> ADVANCED_WIRELESS_FLUID_TRANSFER_COVER = transferCover(
+        TRANSFER_FLUID, true
+    );
 
-    public static final ItemEntry<ComponentItem> WIRELESS_FLUID_TRANSFER_COVER = REGISTRATE
-        .item("wireless_fluid_transfer_cover", ComponentItem::new)
-        .lang("Wireless Fluid Transfer Cover")
-        .onRegister(tooltip(WirelessTransferCover.getTooltips(WirelessTransferCover.TRANSFER_FLUID)))
-        .onRegister(attach(new WirelessTransferCoverBehavior(WirelessTransferCover.TRANSFER_FLUID)))
-        .onRegister(attach(new CoverPlaceBehavior(SFTCovers.WIRELESS_FLUID_TRANSFER)))
-        .register();
-
-    public static final ItemEntry<ComponentItem> ADVANCED_WIRELESS_ITEM_TRANSFER_COVER = REGISTRATE
-        .item("advanced_wireless_item_transfer_cover", ComponentItem::new)
-        .lang("§bAdvanced Wireless Item Transfer Cover")
-        .onRegister(tooltip(AdvancedWirelessTransferCover.getTooltips(WirelessTransferCover.TRANSFER_ITEM)))
-        .onRegister(attach(new WirelessTransferCoverBehavior(WirelessTransferCover.TRANSFER_ITEM)))
-        .onRegister(attach(new CoverPlaceBehavior(SFTCovers.ADVANCED_WIRELESS_ITEM_TRANSFER)))
-        .register();
-
-    public static final ItemEntry<ComponentItem> ADVANCED_WIRELESS_FLUID_TRANSFER_COVER = REGISTRATE
-        .item("advanced_wireless_fluid_transfer_cover", ComponentItem::new)
-        .lang("§bAdvanced Wireless Fluid Transfer Cover")
-        .onRegister(tooltip(AdvancedWirelessTransferCover.getTooltips(WirelessTransferCover.TRANSFER_FLUID)))
-        .onRegister(attach(new WirelessTransferCoverBehavior(WirelessTransferCover.TRANSFER_FLUID)))
-        .onRegister(attach(new CoverPlaceBehavior(SFTCovers.ADVANCED_WIRELESS_FLUID_TRANSFER)))
-        .register();
-
-    public static final ItemEntry<ComponentItem> ADVANCED_TERMINAL = REGISTRATE
-        .item("advanced_terminal", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> ADVANCED_TERMINAL = item("advanced_terminal")
         .lang("§bAdvanced Terminal")
-        .properties(p -> p.stacksTo(1))
-        .onRegister(attach(new AdvancedTerminalBehavior()))
+        .stacksTo(1)
+        .attach(new AdvancedTerminalBehavior())
         .register();
 
-    public static final ItemEntry<ComponentItem> WIRELESS_ENERGY_TERMINAL = REGISTRATE
-        .item("wireless_energy_terminal", ComponentItem::new)
-        .lang("Wireless Energy Terminal")
-        .properties(p -> p.stacksTo(1))
-        .onRegister(attach(new WirelessEnergyTerminalBehavior(), new WirelessEnergyBindingToolBehavior()))
+    public static final ItemEntry<ComponentItem> WIRELESS_ENERGY_TERMINAL = item("wireless_energy_terminal")
+        .stacksTo(1)
+        .attach(new WirelessEnergyTerminalBehavior(), new WirelessEnergyBindingToolBehavior())
         .register();
 
-    public static final ItemEntry<ComponentItem> WIRELESS_ENERGY_BINDING_TOOL = REGISTRATE
-        .item("wireless_energy_binding_tool", ComponentItem::new)
-        .lang("Wireless Energy Binding Tool")
-        .properties(p -> p.stacksTo(1))
-        .onRegister(attach(new WirelessEnergyBindingToolBehavior()))
+    public static final ItemEntry<ComponentItem> WIRELESS_ENERGY_BINDING_TOOL = item("wireless_energy_binding_tool")
+        .stacksTo(1)
+        .attach(new WirelessEnergyBindingToolBehavior())
         .register();
 
-    public static final ItemEntry<ComponentItem>[] WIRELESS_ENERGY_RECEIVE_COVERS = registerWirelessEnergyCovers(1);
+    public static final ItemEntry<ComponentItem>[] WIRELESS_ENERGY_RECEIVE_COVERS = wirelessEnergyCovers(1);
 
-    public static final ItemEntry<ComponentItem>[] WIRELESS_ENERGY_RECEIVE_COVERS_4A = registerWirelessEnergyCovers(4);
+    public static final ItemEntry<ComponentItem>[] WIRELESS_ENERGY_RECEIVE_COVERS_4A = wirelessEnergyCovers(4);
 
     public static final ItemEntry<VirtualItemProviderCellItem> VIRTUAL_ITEM_PROVIDER_CELL = REGISTRATE
         .item("virtual_item_provider_cell", VirtualItemProviderCellItem::new)
         .register();
 
-    public static final ItemEntry<ComponentItem> VIRTUAL_ITEM_PROVIDER = REGISTRATE
-        .item("virtual_item_provider", ComponentItem::new)
-        .properties(p -> p.stacksTo(1))
-        .clientExtension(() -> VirtualItemProviderBehavior.Renderer::new)
-        .model(
-            (ctx, prov) -> prov.generated(ctx::getEntry, SFTCore.id("item/virtual_item_provider"))
-                .customLoader(CustomItemRendererWrapperModel.Builder::begin)
-        )
-        .onRegister(attach(VirtualItemProviderBehavior.INSTANCE))
+    public static final ItemEntry<ComponentItem> VIRTUAL_ITEM_PROVIDER = item("virtual_item_provider")
+        .stacksTo(1)
+        .renderer(() -> VirtualItemProviderBehavior.Renderer::new)
+        .attach(VirtualItemProviderBehavior.INSTANCE)
         .register();
 
-    public static final ItemEntry<ComponentItem> PROGRAMMABLE_COVER = REGISTRATE
-        .item("programmable_cover", ComponentItem::new)
-        .onRegister(attach(new CoverPlaceBehavior(SFTCovers.PROGRAMMABLE_COVER)))
-        .onRegister(tooltip(ProgrammableCover.getTooltips()))
+    public static final ItemEntry<ComponentItem> PROGRAMMABLE_COVER = item("programmable_cover")
+        .cover(SFTCovers.PROGRAMMABLE_COVER)
+        .tooltips(ProgrammableCover.getTooltips())
         .register();
 
-    public static final ItemEntry<ComponentItem> CREATIVE_ENERGY_COVER = REGISTRATE
-        .item("creative_energy_cover", ComponentItem::new)
-        .lang("Creative Energy Cover")
-        .onRegister(attach(new CoverPlaceBehavior(SFTCovers.CREATIVE_ENERGY)))
-        .onRegister(tooltip(CreativeEnergyCover.getTooltips()))
+    public static final ItemEntry<ComponentItem> CREATIVE_ENERGY_COVER = item("creative_energy_cover")
+        .cover(SFTCovers.CREATIVE_ENERGY)
+        .tooltips(CreativeEnergyCover.getTooltips())
         .register();
 
-    public static final ItemEntry<ComponentItem> CREATIVE_FLUID_CELL = REGISTRATE
-        .item("creative_fluid_cell", ComponentItem::new)
-        .lang("Creative Fluid Cell")
+    public static final ItemEntry<ComponentItem> CREATIVE_FLUID_CELL = item("creative_fluid_cell")
+        .existingModel()
         .color(() -> GTItems::cellColor)
-        .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
-        .onRegister(attach(cellName(), new CreativeFluidBehavior(), new ItemFluidContainer()))
+        .attach(GTItems.cellName(), new CreativeFluidBehavior(), new ItemFluidContainer())
         .register();
 }
 
@@ -272,99 +264,106 @@ final class ItemUtilities {
 
     private ItemUtilities() {}
 
-    static <T extends IComponentItem> NonNullConsumer<T> tooltip(SFTTooltipsBuilder tooltips) {
-        return attach(new TooltipBehavior(tooltips.array()));
+    static SFTItemBuilder.Component item(String id) {
+        return REGISTRATE.item(id);
     }
 
-    static <
-        T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, RegistrateItemModelProvider> generatedModel(
-            ResourceLocation... layers
-        ) {
-        return (ctx, prov) -> prov.generated(ctx::getEntry, layers);
+    static ItemEntry<ComponentItem> general(String id) {
+        return item(id).register();
     }
 
-    static ItemEntry<SuperUpgradeItem> registerSuperUpgrade(Upgrade upgrade) {
-        return REGISTRATE
-            .item("super_upgrade_" + upgrade.getSerializedName(), (p) -> new SuperUpgradeItem(p, upgrade))
-            .model(
-                generatedModel(
-                    ResourceLocation
-                        .fromNamespaceAndPath(IntegrateMods.MEK, "item/upgrade_" + upgrade.getSerializedName())
-                )
-            )
+    static ItemEntry<ComponentItem> general(String id, String name) {
+        return item(id).lang(name).register();
+    }
+
+    static ItemEntry<ComponentItem> general(String id, String name, SFTTooltipsBuilder tips) {
+        return item(id).lang(name).tooltips(tips).register();
+    }
+
+    static ItemEntry<ComponentItem> superUpgrade(Upgrade upgrade) {
+        String name = upgrade.getSerializedName();
+        return item("super_upgrade_" + name)
+            .stacksTo(1)
+            .rarity(Rarity.RARE)
+            .attach(new SuperUpgradeBehavior(upgrade))
+            .texture(ResourceLocation.fromNamespaceAndPath(Integrations.MEK, "item/upgrade_" + name))
             .register();
     }
 
-    static ItemEntry<ComponentItem>[] registerAccelerateCovers() {
+    static ItemEntry<ComponentItem>[] accelerateCovers() {
         @SuppressWarnings("unchecked")
         var entries = (ItemEntry<ComponentItem>[]) new ItemEntry<?>[GTValues.TIER_COUNT];
-
         for (int index = 0; index < AccelerateCover.TIERS.length; index++) {
             int tier = AccelerateCover.TIERS[index];
             var cover = SFTCovers.ACCELERATE_COVERS.get(index);
-            entries[tier] = REGISTRATE
-                .item(
-                    "%s_accelerate_cover".formatted(GTValues.VN[tier].toLowerCase()),
-                    ComponentItem::new
-                )
-                .lang("%s §rAccelerate Cover".formatted(GTValues.VNF[tier]))
-                .onRegister(attach(new CoverPlaceBehavior(cover)))
-                .onRegister(tooltip(AccelerateCover.getTooltips(tier)))
+            entries[tier] = item(cover.getId().getPath())
+                .lang(GTValues.VNF[tier] + " §rAccelerate Cover")
+                .cover(cover)
+                .tooltips(AccelerateCover.getTooltips(tier))
                 .register();
         }
-
         return entries;
     }
 
-    static ItemEntry<ComponentItem> registerUniversalCircuit(int tier) {
-        String name = GTValues.VN[tier].toLowerCase(Locale.ROOT);
-        String id = name + "_universal_circuit";
-        var tooltips = SFTTooltipsBuilder.of().universalCircuit(tier).textureComeFrom("GregTech Odyssey");
-        return REGISTRATE
-            .item(id, ComponentItem::new)
-            .lang("%s §rUniversal Circuit".formatted(GTValues.VNF[tier]))
+    static SFTItems.Catalyst catalyst(String id, String name) {
+        return new SFTItems.Catalyst(
+            general(id, name, SFTTooltipsBuilder.of().activeCatalyst()),
+            general("spent_" + id, "Spent " + name)
+        );
+    }
+
+    static ItemEntry<ComponentItem> printedSmd(String part) {
+        return general("printed_smd_" + part, "Printed SMD " + FormattingUtil.toEnglishName(part));
+    }
+
+    private static SFTItemBuilder.Component circuit(String id, int tier) {
+        return item(id)
             .tag(CustomTags.CIRCUITS_ARRAY[tier])
-            .model(generatedModel(SFTCore.id("item/" + id), SFTCore.id("item/overlay/circuit_voltage/" + name)))
-            .onRegister(tooltip(tooltips))
+            .overlay(SFTCore.id("item/overlay/circuit_voltage/" + GTValues.VNL[tier]));
+    }
+
+    static ItemEntry<ComponentItem> circuit(String id, int tier, String intro) {
+        return circuit(id, tier)
+            .tooltips(tips -> tips.intro(intro).circuitTier(tier))
             .register();
     }
 
-    private static ItemEntry<ComponentItem> registerTieredCover(int tier, int amperage) {
-        return REGISTRATE
-            .item(
-                GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_" + (amperage == 1 ? "" : amperage + "a_") +
-                    "wireless_energy_receive_cover",
-                ComponentItem::new
-            )
-            .lang(GTValues.VNF[tier] + " " + "Wireless Energy Receive Cover")
-            .onRegister(
-                attach(
-                    new CoverPlaceBehavior(
-                        amperage == 1 ? WIRELESS_ENERGY_RECEIVE[tier - 1] : WIRELESS_ENERGY_RECEIVE_4A[tier - 1]
-                    )
-                )
-            )
-            .onRegister(tooltip(WirelessEnergyReceiveCover.getTooltips(tier, amperage)))
+    static ItemEntry<ComponentItem> universalCircuit(int tier) {
+        return circuit(GTValues.VNL[tier] + "_universal_circuit", tier)
+            .lang(GTValues.VNF[tier] + " §rUniversal Circuit")
+            .tooltips(tips -> tips.universalCircuit(tier).textureComeFrom(Integrations.GTO_NAME))
             .register();
     }
 
-    static ICustomDescriptionId cellName() {
-        return new ICustomDescriptionId() {
-
-            @Override
-            public Component getItemName(ItemStack stack) {
-                var prefix = FluidUtil.getFluidContained(stack).map(FluidStack::getHoverName)
-                    .orElse(GTCommonComponents.EMPTY);
-                return Component.translatable(stack.getDescriptionId(), prefix);
-            }
-        };
+    static ItemEntry<ComponentItem> transferCover(int type, boolean advanced) {
+        boolean items = type == TRANSFER_ITEM;
+        String id = "wireless_" + (items ? "item" : "fluid") + "_transfer_cover";
+        var builder = item(advanced ? "advanced_" + id : id);
+        Holder<CoverDefinition> cover;
+        if (advanced) {
+            cover = items ? SFTCovers.ADVANCED_WIRELESS_ITEM_TRANSFER : SFTCovers.ADVANCED_WIRELESS_FLUID_TRANSFER;
+            builder.lang("§bAdvanced " + FormattingUtil.toEnglishName(id))
+                .tooltips(AdvancedWirelessTransferCover.getTooltips(type));
+        } else {
+            cover = items ? SFTCovers.WIRELESS_ITEM_TRANSFER : SFTCovers.WIRELESS_FLUID_TRANSFER;
+            builder.tooltips(WirelessTransferCover.getTooltips(type));
+        }
+        return builder.attach(new WirelessTransferCoverBehavior(type)).cover(cover).register();
     }
 
     @SuppressWarnings("unchecked")
-    static ItemEntry<ComponentItem>[] registerWirelessEnergyCovers(int amperage) {
-        var entries = (ItemEntry<ComponentItem>[]) new ItemEntry<?>[GTValues.UV + 1];
-        for (int tier = GTValues.LV; tier <= GTValues.UV; tier++) {
-            entries[tier] = registerTieredCover(tier, amperage);
+    static ItemEntry<ComponentItem>[] wirelessEnergyCovers(int amperage) {
+        var entries = (ItemEntry<ComponentItem>[]) new ItemEntry<?>[GTValues.UHV + 1];
+        var covers = amperage == 1 ? SFTCovers.WIRELESS_ENERGY_RECEIVE : SFTCovers.WIRELESS_ENERGY_RECEIVE_4A;
+        String prefix = amperage == 1 ? "" : amperage + "a_";
+        String label = amperage == 1 ? "" : amperage + "A ";
+        for (int index = 0; index < SFTCovers.WIRELESS_COVER_TIERS.length; index++) {
+            int tier = SFTCovers.WIRELESS_COVER_TIERS[index];
+            entries[tier] = item(GTValues.VNL[tier] + "_" + prefix + "wireless_energy_receive_cover")
+                .lang(label + GTValues.VNF[tier] + " §rWireless Energy Receive Cover")
+                .cover(covers[index])
+                .tooltips(WirelessEnergyReceiveCover.getTooltips(tier, amperage))
+                .register();
         }
         return entries;
     }

@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.client.model;
 
-import org.leodreamer.sftcore.integration.IntegrateMods;
+import org.leodreamer.sftcore.integration.Integrations;
 
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.resources.model.BakedModel;
@@ -45,7 +45,7 @@ public final class FusionModelCache {
             return bake.get();
         }
         boolean previous = cache.active;
-        cache.active = IntegrateMods.RECHISELED.equals(id.getNamespace());
+        cache.active = Integrations.RECHISELED.equals(id.getNamespace());
         try {
             return bake.get();
         } finally {

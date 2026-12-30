@@ -16,6 +16,10 @@ record MoleculeDiagram(
 
     record Stroke(float x1, float y1, float x2, float y2, float normalX, float normalY) {
 
+        Stroke offset(float dx, float dy) {
+            return new Stroke(x1 + dx, y1 + dy, x2 + dx, y2 + dy, normalX, normalY);
+        }
+
         static Stroke between(float x1, float y1, float x2, float y2) {
             float dx = x2 - x1;
             float dy = y2 - y1;

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/improved_superconductor_coil"
+    }
+  }
+}

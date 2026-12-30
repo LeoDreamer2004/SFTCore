@@ -3,15 +3,18 @@ package org.leodreamer.sftcore.mixin.gregtech.recipe;
 import org.leodreamer.sftcore.api.feature.IRecipeHandlerCache;
 import org.leodreamer.sftcore.common.advancement.SFTCriteriaTriggers;
 import org.leodreamer.sftcore.integration.gregtech.MultiblockRecipeParts;
+import org.leodreamer.sftcore.integration.gregtech.PatternRecipeSearch;
 
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
-import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -31,8 +34,14 @@ public abstract class RecipeLogicMixin extends MachineTrait {
     @Shadow
     protected boolean recipeDirty;
 
-    @Shadow
-    protected abstract ActionResult matchRecipe(GTRecipe recipe);
+    @Unique
+    private @Nullable PatternRecipeSearch sftcore$patternSearch() {
+        if (!(getMachine() instanceof MultiblockRecipeParts.Source source)) {
+            return null;
+        }
+        var parts = source.sftcore$getRecipeParts();
+        return parts == null ? null : parts.patterns();
+    }
 
     @Inject(method = "resetRecipeLogic", at = @At("TAIL"))
     private void sftcore$clearRecipeHandlers(CallbackInfo ci) {
@@ -49,19 +58,38 @@ public abstract class RecipeLogicMixin extends MachineTrait {
         ), cancellable = true
     )
     private void sftcore$searchPatternSlots(CallbackInfo ci) {
-        if (!(getMachine() instanceof MultiblockRecipeParts.Source source)) {
+        var patterns = sftcore$patternSearch();
+        if (patterns == null) {
             return;
         }
-        var parts = source.sftcore$getRecipeParts();
-        if (parts == null || parts.patterns() == null) {
+        var cached = patterns.tryCached((RecipeLogic) (Object) this);
+        if (cached == null) {
             return;
         }
-
-        var logic = (RecipeLogic) (Object) this;
-        lastOriginRecipe = parts.patterns().find(logic, this::matchRecipe);
+        lastOriginRecipe = cached;
         syncDataHolder.markClientSyncFieldDirty("lastUnrolledRecipe");
         recipeDirty = false;
         ci.cancel();
+    }
+
+    // Let GTM track empty searches and failures. Check slot isolation on both initial attempts and retries.
+    @WrapOperation(
+        method = { "handleSearchingRecipes", "serverTick" }, at = @At(
+            value = "INVOKE",
+            target = "Lcom/gregtechceu/gtceu/api/machine/trait/recipe/RecipeLogic;checkMatchedRecipeAvailable(Lcom/gregtechceu/gtceu/api/recipe/GTRecipe;)Z"
+        )
+    )
+    private boolean sftcore$tryPatternSlot(RecipeLogic logic, GTRecipe recipe, Operation<Boolean> original) {
+        var patterns = sftcore$patternSearch();
+        if (patterns == null) {
+            return original.call(logic, recipe);
+        }
+        if (!patterns.tryCandidate(logic, recipe)) {
+            return false;
+        }
+        lastOriginRecipe = recipe;
+        logic.lastFailedMatches = null;
+        return true;
     }
 
     @Inject(

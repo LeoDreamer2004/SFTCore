@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.integration.rechiseled;
 
-import org.leodreamer.sftcore.integration.IntegrateMods;
+import org.leodreamer.sftcore.integration.Integrations;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
@@ -122,7 +122,7 @@ public final class RechiseledPackResources extends PathPackResources {
     }
 
     private static boolean isShapeId(String id) {
-        return id.startsWith(IntegrateMods.RECHISELED + ":") &&
+        return id.startsWith(Integrations.RECHISELED + ":") &&
             (id.endsWith("_stairs") || id.endsWith("_stairs_connecting") ||
                 id.endsWith("_slab") || id.endsWith("_slab_connecting"));
     }

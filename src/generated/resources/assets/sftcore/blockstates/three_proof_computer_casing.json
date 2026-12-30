@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/three_proof_computer_casing"
+    }
+  }
+}

@@ -1,0 +1,160 @@
+package org.leodreamer.sftcore.common.data.recipe.resource;
+
+import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder;
+
+import net.minecraft.data.recipes.RecipeOutput;
+
+import static com.gregtechceu.gtceu.api.GTValues.*;
+import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.dust;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
+import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.BLAST_RECIPES;
+import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.CENTRIFUGE_RECIPES;
+import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.DISTILLATION_RECIPES;
+import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.FUSION_RECIPES;
+import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.LARGE_CHEMICAL_RECIPES;
+import static org.leodreamer.sftcore.common.data.SFTMaterials.*;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.CLEAVAGE_RECIPES;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.CYCLIZATION_RECIPES;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.SUBSTITUTION_RECIPES;
+
+public final class ElementRecipes {
+
+    private ElementRecipes() {}
+
+    public static void init(RecipeOutput provider) {
+        crownExtraction(provider);
+        zirconiumAndHafnium(provider);
+        rhenium(provider);
+        germanium(provider);
+        fusion(provider);
+    }
+
+    private static void crownExtraction(RecipeOutput provider) {
+        // The potassium ion templates a ring of six ether units.
+        SFTRecipeBuilder.of("crown_ether", CYCLIZATION_RECIPES)
+            .notConsumable(dust, RockSalt)
+            .inputFluids(ETHYLENE_GLYCOL.getFluid(6000))
+            .outputFluids(CROWN_ETHER.getFluid(1000))
+            .outputFluids(Water.getFluid(6000))
+            .duration(600).EUt(VA[UV]).save(provider);
+
+        // Trade a little crown ether for deterministic outputs instead of electromagnetic separation.
+        SFTRecipeBuilder.of("light_rare_earth_extraction", CENTRIFUGE_RECIPES)
+            .inputItems(dust, LightRareEarthSludge, 8)
+            .inputFluids(CROWN_ETHER.getFluid(250))
+            .inputFluids(HydrochloricAcid.getFluid(1000))
+            .outputItems(dust, Cerium, 2)
+            .outputItems(dust, Neodymium, 3)
+            .outputItems(dust, Lanthanum, 3)
+            .outputFluids(DilutedHydrochloricAcid.getFluid(1000))
+            .duration(240).EUt(VA[UV]).save(provider);
+
+        SFTRecipeBuilder.of("heavy_rare_earth_extraction", CENTRIFUGE_RECIPES)
+            .inputItems(dust, HeavyRareEarthSludge, 8)
+            .inputFluids(CROWN_ETHER.getFluid(250))
+            .inputFluids(HydrochloricAcid.getFluid(1000))
+            .outputItems(dust, Cadmium, 2)
+            .outputItems(dust, Samarium, 4)
+            .outputItems(dust, Yttrium, 2)
+            .outputFluids(DilutedHydrochloricAcid.getFluid(1000))
+            .duration(240).EUt(VA[UV]).save(provider);
+    }
+
+    private static void zirconiumAndHafnium(RecipeOutput provider) {
+        // Ilmenite represents a heavy mineral concentrate with associated zircon.
+        LARGE_CHEMICAL_RECIPES.recipeBuilder(SFTCore.id("ilmenite_leaching"))
+            .inputItems(dust, Ilmenite, 20)
+            .inputFluids(HydrochloricAcid.getFluid(16000))
+            .outputItems(dust, Rutile, 12)
+            .outputFluids(Iron2Chloride.getFluid(4000))
+            .outputFluids(ZIRCONIUM_HAFNIUM_LIQUOR.getFluid(2000))
+            .duration(480).EUt(VA[UV]).save(provider);
+
+        LARGE_CHEMICAL_RECIPES.recipeBuilder(SFTCore.id("ilmenite_slag_leaching"))
+            .inputItems(dust, IlmeniteSlag, 8)
+            .inputFluids(HydrochloricAcid.getFluid(8000))
+            .outputFluids(ZIRCONIUM_HAFNIUM_LIQUOR.getFluid(2000))
+            .duration(240).EUt(VA[UV]).save(provider);
+
+        // The crown ether holds hafnium in the extract while the first half of the magnesium reduces zirconium.
+        CENTRIFUGE_RECIPES.recipeBuilder(SFTCore.id("zirconium_hafnium_extraction"))
+            .inputItems(dust, Magnesium, 2)
+            .inputFluids(ZIRCONIUM_HAFNIUM_LIQUOR.getFluid(2000))
+            .inputFluids(CROWN_ETHER.getFluid(500))
+            .outputItems(dust, Zirconium)
+            .outputFluids(HAFNIUM_EXTRACT.getFluid(1500))
+            .duration(480).EUt(VA[UV]).save(provider);
+
+        LARGE_CHEMICAL_RECIPES.recipeBuilder(SFTCore.id("hafnium_reduction"))
+            .inputItems(dust, Magnesium, 2)
+            .inputFluids(HAFNIUM_EXTRACT.getFluid(1500))
+            .inputFluids(ELECTRONIC_GRADE_SOLVENT.getFluid(1000))
+            .outputItems(dust, Hafnium)
+            .outputFluids(SPENT_EXTRACTANT.getFluid(1500))
+            .duration(480).EUt(VA[UV]).save(provider);
+
+        // Recover the carrier and ligand separately; the reduction salts stay in the tower bottoms.
+        DISTILLATION_RECIPES.recipeBuilder(SFTCore.id("extractant_regeneration"))
+            .disableDistilleryRecipes(true)
+            .inputFluids(SPENT_EXTRACTANT.getFluid(1500))
+            .outputItems(dust, MagnesiumChloride, 12)
+            .outputFluids(CROWN_ETHER.getFluid(375))
+            .outputFluids(ELECTRONIC_GRADE_SOLVENT.getFluid(900))
+            .duration(240).EUt(VA[ZPM]).save(provider);
+    }
+
+    private static void rhenium(RecipeOutput provider) {
+        BLAST_RECIPES.recipeBuilder(SFTCore.id("molybdenite_roasting"))
+            .inputItems(dust, Molybdenite, 12)
+            .inputFluids(Oxygen.getFluid(19500))
+            .outputItems(dust, Molybdenum, 4)
+            .outputFluids(RHENIUM_RICH_FLUE_GAS.getFluid(8000))
+            .blastFurnaceTemp(3600)
+            .duration(480).EUt(VA[ZPM]).save(provider);
+
+        CLEAVAGE_RECIPES.recipeBuilder(SFTCore.id("rhenium_recovery"))
+            .inputFluids(RHENIUM_RICH_FLUE_GAS.getFluid(8000))
+            .inputFluids(Hydrogen.getFluid(7000))
+            .outputItems(dust, Rhenium)
+            .outputFluids(SulfurDioxide.getFluid(8000))
+            .outputFluids(Water.getFluid(3500))
+            .duration(420).EUt(VA[UV]).save(provider);
+    }
+
+    private static void germanium(RecipeOutput provider) {
+        SUBSTITUTION_RECIPES.recipeBuilder(SFTCore.id("sphalerite_chlorination"))
+            .inputItems(dust, Sphalerite, 8)
+            .inputFluids(Chlorine.getFluid(4000))
+            .inputFluids(Oxygen.getFluid(12000))
+            .outputItems(dust, Zincite, 8)
+            .outputFluids(GERMANIUM_TETRACHLORIDE.getFluid(1000))
+            .outputFluids(SulfurDioxide.getFluid(4000))
+            .duration(360).EUt(VA[UV]).save(provider);
+
+        LARGE_CHEMICAL_RECIPES.recipeBuilder(SFTCore.id("germanium_reduction"))
+            .inputFluids(GERMANIUM_TETRACHLORIDE.getFluid(1000))
+            .inputFluids(Hydrogen.getFluid(4000))
+            .outputItems(dust, Germanium)
+            .outputFluids(HydrochloricAcid.getFluid(4000))
+            .duration(240).EUt(VA[UV]).save(provider);
+    }
+
+    private static void fusion(RecipeOutput provider) {
+        FUSION_RECIPES.recipeBuilder(SFTCore.id("asterium"))
+            .inputFluids(Tritanium, L)
+            .inputFluids(Helium, 1000)
+            .outputFluids(ASTERIUM.getFluid(L))
+            .duration(400).EUt(VA[UV])
+            .fusionStartEU(480_000_000)
+            .save(provider);
+
+        FUSION_RECIPES.recipeBuilder(SFTCore.id("eclipsium"))
+            .inputFluids(Duranium, L)
+            .inputFluids(Helium3, 1000)
+            .outputFluids(ECLIPSIUM.getFluid(L))
+            .duration(480).EUt(VA[UV])
+            .fusionStartEU(560_000_000)
+            .save(provider);
+    }
+}

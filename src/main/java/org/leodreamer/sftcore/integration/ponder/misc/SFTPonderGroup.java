@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -24,7 +25,6 @@ import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
-import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
@@ -350,7 +350,11 @@ public enum SFTPonderGroup {
     TOOL_ADVANCED_TERMINAL(GT_TOOLS, SFTItems.ADVANCED_TERMINAL),
     TOOL_VAJRA(GT_TOOLS, tools(SFTTools.VAJRA)),
     TOOL_MEMORY_CARD(GT_TOOLS, GTItems.MACHINE_MEMORY_CARD),
-    TOOL_PAINT(GT_TOOLS, concat(new ItemLike[] { GTItems.SPRAY_SOLVENT }, GTItems.SPRAY_CAN_DYES)),
+    TOOL_PAINT(
+        GT_TOOLS,
+        Stream.concat(Stream.of(GTItems.SPRAY_SOLVENT), GTItems.SPRAY_CAN_DYES.values().stream())
+            .toArray(ItemLike[]::new)
+    ),
     TOOL_LIGHTER(
         GT_TOOLS, GTItems.TOOL_MATCHES, GTItems.TOOL_MATCHBOX, GTItems.TOOL_LIGHTER_INVAR, GTItems.TOOL_LIGHTER_PLATINUM
     ),
@@ -475,7 +479,7 @@ public enum SFTPonderGroup {
     COMMON_FACTORY(SFTMultiMachines.COMMON_FACTORY),
     FISHBIG_MAKER(SFTMultiMachines.FISHBIG_MAKER),
 
-    PARALLEL_HATCHES(Arrays.stream(GCYMMachines.PARALLEL_HATCH).filter(Objects::nonNull).toArray(ItemLike[]::new)),
+    PARALLEL_HATCHES(PartAbility.PARALLEL_HATCH.getAllBlocks().toArray(ItemLike[]::new)),
     PARALLEL_MACHINES(parallelMachines()),
 
     ME_PORTS(),

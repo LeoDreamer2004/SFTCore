@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static org.leodreamer.sftcore.integration.IntegrateMods.*;
+import static org.leodreamer.sftcore.integration.Integrations.*;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault

@@ -9,11 +9,9 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
-import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
-import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +24,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import com.simibubi.create.AllBlocks;
-import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import lombok.Getter;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
@@ -34,7 +31,6 @@ import net.createmod.ponder.api.element.WorldSectionElement;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -60,17 +56,12 @@ public final class PonderMultiblock {
 
     public PonderMultiblock(MultiblockMachineDefinition definition, BlockPos origin, Direction front, Block casing) {
         this.front = front;
-        var pattern = (BlockPattern) definition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
-        var repeats = new Int2IntArrayMap();
-        for (int i = 0; i < pattern.getSlices().length; i++) {
-            repeats.put(i, pattern.getSlices()[i].getMinRepeats());
-        }
-
-        // Use GTM's preview orientation, but leave the terminal's hatch positions for the scene to fill.
+        var pattern = definition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+        var orientation = new PatternOrientation(front, Direction.UP, false);
         var info = new MultiblockSchemaInfo(definition);
         info.setIgnorePreviewCount(true);
-        var blocks = new HashMap<BlockPos, BlockInfo>();
-        AbstractStructureHelper.blockPattern(repeats).populate(info, blocks, pattern, null, front, Direction.UP, false);
+        var blocks = info.getStructureBlocks();
+        pattern.createStructureHelper().populate(info, blocks, pattern, null, orientation);
         blocks.forEach((pos, block) -> {
             if (block.nonAir()) {
                 var state = block.getBlockState();

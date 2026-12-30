@@ -1,13 +1,9 @@
 package org.leodreamer.sftcore.common.block;
 
-import org.leodreamer.sftcore.api.annotation.DataGenScanned;
-import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.SFTBlockEntities;
-import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.dimension.PortalTravel;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,9 +22,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
-
-@DataGenScanned
 public class VoidPortalBlock extends Block implements EntityBlock {
 
     public static final BooleanProperty EMERGENCY = BooleanProperty.create("emergency");
@@ -75,23 +68,5 @@ public class VoidPortalBlock extends Block implements EntityBlock {
             PortalTravel.use(serverPlayer, portal);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    @RegisterLanguage("Right-click to enter your personal dimension. Choose a platform on first use")
-    private static final String TOOLTIP = "sftcore.void_portal.tooltip";
-
-    @Accent(TEAL)
-    @RegisterLanguage("The portal belongs to whoever places it. One dimension per player, open to visitors")
-    private static final String VISIT = "sftcore.void_portal.tooltip.visit";
-
-    @RegisterLanguage("Owner: sneak and right-click with an empty hand to set the sky and daylight")
-    private static final String EDIT = "sftcore.void_portal.tooltip.edit";
-
-    @RegisterLanguage("Use a portal inside to return to your entrance")
-    private static final String RETURN = "sftcore.void_portal.tooltip.return";
-
-    public static Component[] tooltips() {
-        return SFTTooltipsBuilder.of()
-            .description(TOOLTIP).component(VISIT).component(EDIT).component(RETURN).array();
     }
 }

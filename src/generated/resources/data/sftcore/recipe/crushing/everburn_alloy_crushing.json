@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/everburn_alloy"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:everburn_alloy_dust"
+    }
+  ]
+}

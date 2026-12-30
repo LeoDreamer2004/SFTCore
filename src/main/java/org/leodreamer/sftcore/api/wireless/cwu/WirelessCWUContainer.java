@@ -12,8 +12,8 @@ import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.math.BigInteger;
-import java.util.Collection;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -51,12 +51,16 @@ public class WirelessCWUContainer implements IOpticalComputationProvider {
     }
 
     @Override
-    public int requestCWUt(int cwut, boolean simulate, Collection<IOpticalComputationProvider> seen) {
-        return requestCWUt(cwut, simulate, seen, null);
+    public int requestCWUt(
+        int cwut, boolean simulate, Set<IOpticalComputationProvider> seen,
+        Map<IOpticalComputationProvider, Object> simulationState
+    ) {
+        return requestCWUt(cwut, simulate, seen, simulationState, null);
     }
 
     public int requestCWUt(
-        int cwut, boolean simulate, Collection<IOpticalComputationProvider> seen, @Nullable MetaMachine consumer
+        int cwut, boolean simulate, Set<IOpticalComputationProvider> seen,
+        Map<IOpticalComputationProvider, Object> simulationState, @Nullable MetaMachine consumer
     ) {
         if (cwut <= 0) {
             return 0;
@@ -67,7 +71,7 @@ public class WirelessCWUContainer implements IOpticalComputationProvider {
             if (seen.contains(provider)) {
                 continue;
             }
-            int supplied = Math.clamp(provider.requestCWUt(remaining, simulate, seen), 0, remaining);
+            int supplied = Math.clamp(provider.requestCWUt(remaining, simulate, seen, simulationState), 0, remaining);
             if (!simulate && supplied > 0) {
                 stats.record(BigInteger.valueOf(supplied), provider.getMachine());
             }
@@ -84,22 +88,26 @@ public class WirelessCWUContainer implements IOpticalComputationProvider {
     }
 
     @Override
-    public int getMaxCWUt(Collection<IOpticalComputationProvider> seen) {
+    public int getMaxCWUt(
+        Set<IOpticalComputationProvider> seen, Map<IOpticalComputationProvider, Object> simulationState
+    ) {
         seen.add(this);
         int total = 0;
         for (var provider : transmitters) {
             if (!seen.contains(provider)) {
-                total += Math.clamp(provider.getMaxCWUt(seen), 0, Integer.MAX_VALUE - total);
+                total += Math.clamp(provider.getMaxCWUt(seen, simulationState), 0, Integer.MAX_VALUE - total);
             }
         }
         return total;
     }
 
     @Override
-    public boolean canBridge(Collection<IOpticalComputationProvider> seen) {
+    public boolean canBridge(
+        Set<IOpticalComputationProvider> seen, Map<IOpticalComputationProvider, Object> simulationState
+    ) {
         seen.add(this);
         for (var provider : transmitters) {
-            if (!seen.contains(provider) && !provider.canBridge(seen)) {
+            if (!seen.contains(provider) && !provider.canBridge(seen, simulationState)) {
                 return false;
             }
         }

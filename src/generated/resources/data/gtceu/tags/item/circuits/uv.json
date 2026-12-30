@@ -1,5 +1,6 @@
 {
   "values": [
-    "sftcore:uv_universal_circuit"
+    "sftcore:uv_universal_circuit",
+    "sftcore:molecular_processor_assembly"
   ]
 }

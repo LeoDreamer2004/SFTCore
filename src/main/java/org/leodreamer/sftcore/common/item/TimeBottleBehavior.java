@@ -4,6 +4,7 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
+import org.leodreamer.sftcore.integration.Integrations;
 
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
@@ -45,7 +46,7 @@ public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
         .description(DESCRIPTION)
         .component(TOOLTIP, SKIP_PERCENT)
         .component(COST, ENERGY_MULTIPLIER)
-        .textureComeFrom("Time In a Bottle");
+        .textureComeFrom(Integrations.TIME_IN_A_BOTTLE_NAME);
 
     @RegisterLanguage("Your wireless energy DOES NOT support the machine acceleration.")
     private static final String ENERGY_LACK = "item.sftcore.time_bottle.energy_lack";

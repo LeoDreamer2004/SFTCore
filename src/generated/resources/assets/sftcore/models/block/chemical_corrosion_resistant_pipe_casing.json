@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "sftcore:block/chemical/chemical_corrosion_resistant_pipe_casing"
+  }
+}

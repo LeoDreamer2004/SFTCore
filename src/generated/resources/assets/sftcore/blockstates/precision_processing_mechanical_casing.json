@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/precision_processing_mechanical_casing"
+    }
+  }
+}

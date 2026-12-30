@@ -1,6 +1,35 @@
 {
   "values": [
     "sftcore:me_quest_detector",
-    "sftcore:multi_functional_casing"
+    "sftcore:multi_functional_casing",
+    "sftcore:precision_servo_casing",
+    "sftcore:laminar_flow_glass",
+    "sftcore:cryogenic_insulation_casing",
+    "sftcore:counterflow_heat_exchanger",
+    "sftcore:sintered_catalyst_support",
+    "sftcore:tungsten_rhenium_coil_block",
+    "sftcore:zirconia_ceramic_high_strength_bending_resistance_mechanical_block",
+    "sftcore:chemical_grade_glass",
+    "sftcore:iridium_casing",
+    "sftcore:neutronium_stable_casing",
+    "sftcore:naquadah_alloy_casing",
+    "sftcore:aluminum_alloy_2090_leather_covered_mechanical_block",
+    "sftcore:sterile_water_plant_casing",
+    "sftcore:coolant_pip_casing",
+    "sftcore:high_pressure_pipe_casing",
+    "sftcore:precision_processing_mechanical_casing",
+    "sftcore:pressure_containment_casing",
+    "sftcore:three_proof_computer_casing",
+    "sftcore:heat_sink_casing",
+    "sftcore:high_pressure_gas_storage_tanks_casing",
+    "sftcore:chemical_corrosion_resistant_pipe_casing",
+    "sftcore:inconel_625_pipe",
+    "sftcore:high_strength_support_mechanical_casing",
+    "sftcore:electric_power_transmission_casing",
+    "sftcore:improved_superconductor_coil",
+    "sftcore:magtech_casing",
+    "sftcore:chemical_docking_frame",
+    "sftcore:chemical_docking_port",
+    "sftcore:chemical_display"
   ]
 }

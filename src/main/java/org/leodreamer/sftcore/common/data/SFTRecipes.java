@@ -1,20 +1,51 @@
 package org.leodreamer.sftcore.common.data;
 
-import org.leodreamer.sftcore.common.data.recipe.misc.*;
+import org.leodreamer.sftcore.common.data.recipe.chemistry.*;
+import org.leodreamer.sftcore.common.data.recipe.component.ComponentRecipes;
+import org.leodreamer.sftcore.common.data.recipe.electronics.*;
+import org.leodreamer.sftcore.common.data.recipe.integration.*;
+import org.leodreamer.sftcore.common.data.recipe.machine.*;
+import org.leodreamer.sftcore.common.data.recipe.resource.*;
 
 import net.minecraft.data.recipes.RecipeOutput;
 
-public class SFTRecipes {
+public final class SFTRecipes {
+
+    private SFTRecipes() {}
 
     public static void init(RecipeOutput provider) {
-        VanillaRecipes.init(provider);
-        CommonGTRecipes.init(provider);
-        CustomGTRecipes.init(provider);
-        BlockRecipes.init(provider);
+        BasicResourceRecipes.init(provider);
+        GreenhouseRecipes.init(provider);
+        ExtractionRecipes.init(provider);
+        OreProcessingRecipes.init(provider);
+        ElementRecipes.init(provider);
+
+        PetrochemicalRecipes.init(provider);
+        PolymerRecipes.init(provider);
+        AromaticPolymerRecipes.init(provider);
+        ElectronicChemicalRecipes.init(provider);
+        CatalystRecipes.init(provider);
+        ChemicalPlantRecipes.init(provider);
+
+        WaferRecipes.init(provider);
+        FlexibleElectronicsRecipes.init(provider);
+        CircuitRecipes.init(provider);
+        PrintedCircuitRecipes.init(provider);
+
+        ComponentRecipes.init(provider);
+
+        CasingRecipes.init(provider);
+        ControllerRecipes.init(provider);
+        ChemicalPlantConstructionRecipes.init(provider);
+        IOHatchRecipes.init(provider);
+        FunctionalHatchRecipes.init(provider);
+        WirelessRecipes.init(provider);
+        CoverRecipes.init(provider);
+        UtilityRecipes.init(provider);
+
+        CreateRecipes.init(provider);
         MekanismRecipes.init(provider);
         AE2Recipes.init(provider);
-        CreateRecipes.init(provider);
-        ControllerRecipes.init(provider);
-        OreProcessRecipes.init(provider);
+        MEAutomationRecipes.init(provider);
     }
 }

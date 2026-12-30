@@ -5,7 +5,7 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.config.SFTClientConfig;
 import org.leodreamer.sftcore.common.config.SFTClientConfig.MoleculeDisplay;
-import org.leodreamer.sftcore.integration.IntegrateMods;
+import org.leodreamer.sftcore.integration.Integrations;
 
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -49,7 +49,7 @@ public final class MoleculeTooltipHandler {
 
     // Keep GTM's English name while distinguishing HOCH2CN from acetonitrile in the Chinese translation.
     @RegisterLanguage("Glycolonitrile")
-    private static final String GLYCOLONITRILE = "material." + IntegrateMods.GTM + ".glycolonitrile";
+    private static final String GLYCOLONITRILE = "material." + Integrations.GTM + ".glycolonitrile";
 
     private static final Component HINT = Component.translatable(HOLD_SHIFT).withStyle(ChatFormatting.GRAY);
     private static final MoleculeLibrary LIBRARY = new MoleculeLibrary();
@@ -125,11 +125,9 @@ public final class MoleculeTooltipHandler {
         if (diagram == null) {
             return;
         }
+        // Mixtures have no single formula. In that case put the diagram below the ingredient name.
         String formula = material.getChemicalFormula();
-        if (formula.isEmpty()) {
-            return;
-        }
-        int index = -1;
+        int index = 1;
         for (int i = 0; i < lines.size(); i++) {
             var line = lines.get(i);
             var text = line.left().orElse(null);
@@ -137,14 +135,11 @@ public final class MoleculeTooltipHandler {
                 return;
             }
             if (
-                text instanceof Component component && component.getContents() instanceof PlainTextContents literal &&
-                    literal.text().equals(formula)
+                !formula.isEmpty() && text instanceof Component component &&
+                    component.getContents() instanceof PlainTextContents literal && literal.text().equals(formula)
             ) {
                 index = i + 1;
             }
-        }
-        if (index < 0) {
-            return;
         }
         boolean needsShift = mode == MoleculeDisplay.SHIFT || mode == MoleculeDisplay.AUTO && diagram.isLarge();
         if (needsShift && !Screen.hasShiftDown()) {

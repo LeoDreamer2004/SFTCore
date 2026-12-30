@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.integration.jei.multiblock;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
@@ -11,6 +10,7 @@ import com.gregtechceu.gtceu.common.block.BatteryBlock;
 import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,6 +43,17 @@ final class StructureExamples {
             case UP -> 0;
         };
         return IntIntPair.of(range.leftInt() + offset, range.rightInt() + offset);
+    }
+
+    static int minimum(MultiblockSchemaInfo info, RelativeDirection direction, int minimum) {
+        // The monitor needs two rows and columns. Either side of the controller can supply the extra cell.
+        if (
+            info.getDefinition() == GTMultiMachines.CENTRAL_MONITOR.get() &&
+                info.getUserDimensions().getInt(direction.oppositeOrdinal()) == 0
+        ) {
+            return Math.max(1, minimum);
+        }
+        return minimum;
     }
 
     static void complete(StructurePlan plan, MultiblockSchemaInfo info) {

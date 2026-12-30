@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/tungsten_rhenium"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:tungsten_rhenium_dust"
+    }
+  ]
+}

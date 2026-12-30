@@ -1,8 +1,7 @@
 package org.leodreamer.sftcore.integration.mek;
 
-import org.leodreamer.sftcore.api.annotation.DataGenScanned;
-import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.SFTBlockEntities;
+import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
@@ -22,7 +21,6 @@ import mekanism.common.tier.PipeTier;
 import mekanism.common.tile.base.CapabilityTileEntity;
 import mekanism.common.tile.transmitter.TileEntityMechanicalPipe;
 import mekanism.common.tile.transmitter.TileEntityTransmitter;
-import mekanism.common.util.text.TextUtils;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 import java.util.List;
@@ -30,23 +28,9 @@ import java.util.List;
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
-
-@DataGenScanned
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public final class PrismaticPipe extends BlockLargeTransmitter<TileEntityMechanicalPipe> {
-
-    @RegisterLanguage("Prismatic Mechanical Pipe")
-    private static final String NAME = "block.sftcore.prismatic_mechanical_pipe";
-
-    @Accent(TEAL)
-    @RegisterLanguage("Transfer capacity: %s mB/t")
-    private static final String CAPACITY = "block.sftcore.prismatic_mechanical_pipe.tooltip.capacity";
-
-    @Accent(SKY)
-    @RegisterLanguage("Pump rate: %s mB/t")
-    private static final String PUMP_RATE = "block.sftcore.prismatic_mechanical_pipe.tooltip.pump_rate";
 
     public static final int RATE = 64_000_000;
 
@@ -85,8 +69,11 @@ public final class PrismaticPipe extends BlockLargeTransmitter<TileEntityMechani
 
     public static final class PipeItem extends ItemBlockMechanicalPipe {
 
-        public PipeItem(PrismaticPipe block, Properties properties) {
+        private final SFTTooltipsBuilder stats;
+
+        public PipeItem(PrismaticPipe block, Properties properties, SFTTooltipsBuilder stats) {
             super(block, properties);
+            this.stats = stats;
         }
 
         @Override
@@ -96,9 +83,7 @@ public final class PrismaticPipe extends BlockLargeTransmitter<TileEntityMechani
 
         @Override
         protected void addStats(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-            String rate = TextUtils.format(RATE);
-            tooltip.add(Component.translatable(CAPACITY, rate));
-            tooltip.add(Component.translatable(PUMP_RATE, rate));
+            stats.addTo(tooltip);
         }
     }
 }

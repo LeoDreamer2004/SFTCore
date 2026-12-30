@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.integration.create;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.SFTItems;
-import org.leodreamer.sftcore.integration.IntegrateMods;
+import org.leodreamer.sftcore.integration.Integrations;
 
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -54,7 +54,7 @@ public final class SFTCreateRecipeGen {
             .require(Items.REDSTONE)
             .require(Items.OBSIDIAN)
             .toolNotConsumed()
-            .output(ResourceLocation.fromNamespaceAndPath(IntegrateMods.FLUX, "flux_dust"))
+            .output(ResourceLocation.fromNamespaceAndPath(Integrations.FLUX, "flux_dust"))
             .build(output);
 
         sequencedAssembly(output);

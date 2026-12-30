@@ -1,9 +1,11 @@
 package org.leodreamer.sftcore.mixin.gregtech.recipe;
 
 import org.leodreamer.sftcore.common.config.SFTStartupConfig;
+import org.leodreamer.sftcore.common.data.recipe.resource.CryogenicRecoveryRecipes;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.recipe.condition.ResearchCondition;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
@@ -62,6 +64,10 @@ public abstract class GTRecipeBuilderMixin {
         Objects.requireNonNull(builder.id, "Recipe cannot have null id.");
         Objects.requireNonNull(builder.recipeType, "Recipe cannot have null recipe type");
 
+        // GTM can turn a casting into a freezer recipe in its onSave callback.
+        if (builder.recipeType == GTRecipeTypes.VACUUM_RECIPES.get()) {
+            CryogenicRecoveryRecipes.copyFrom(builder, output);
+        }
         for (var condition : builder.conditions) {
             if (condition instanceof ResearchCondition research) {
                 for (var entry : research.data) {

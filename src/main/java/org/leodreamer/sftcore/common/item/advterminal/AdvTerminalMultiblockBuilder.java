@@ -10,7 +10,7 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -130,7 +130,7 @@ public final class AdvTerminalMultiblockBuilder {
         for (var cell : pending) {
             cell.layer().place(cell.predicate(), candidate -> placeAndRecord(cell, candidate, place));
         }
-        var directions = new ArrayList<>(List.of(AbstractStructureHelper.DIRECTIONS_IN_ORDER));
+        var directions = new ArrayList<>(List.of(StructureHelper.DIRECTIONS_IN_ORDER));
         directions.remove(controller.getFrontFacing());
         directions.addFirst(controller.getFrontFacing());
         placedParts.forEach(pos -> faceOutwards(pos, directions));

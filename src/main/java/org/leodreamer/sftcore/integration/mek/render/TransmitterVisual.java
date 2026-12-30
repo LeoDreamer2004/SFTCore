@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.integration.mek.render;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.config.SFTClientConfig;
 import org.leodreamer.sftcore.common.data.SFTBlockEntities;
-import org.leodreamer.sftcore.integration.IntegrateMods;
+import org.leodreamer.sftcore.integration.Integrations;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -46,9 +46,9 @@ import java.util.function.Consumer;
 public final class TransmitterVisual extends AbstractVisual implements BlockEntityVisual<TileEntityTransmitter> {
 
     private static final ResourceLocation INDIRECT = ResourceLocation
-        .fromNamespaceAndPath(IntegrateMods.FLYWHEEL, "indirect");
+        .fromNamespaceAndPath(Integrations.FLYWHEEL, "indirect");
     private static final ResourceLocation IRIS_INSTANCING = ResourceLocation
-        .fromNamespaceAndPath(IntegrateMods.IRIS_FLYWHEEL_COMPAT, "iris_instancing");
+        .fromNamespaceAndPath(Integrations.IRIS_FLYWHEEL_COMPAT, "iris_instancing");
     private static final ConcurrentHashMap<TileEntityTransmitter, TransmitterVisual> LIVE = new ConcurrentHashMap<>();
     private static Backend lastBackend;
     private static volatile boolean invalidated;

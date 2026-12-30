@@ -7,9 +7,12 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.ArrayList;
+import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
+
+import static com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection.*;
 
 public final class MultiblockFileReader {
 
@@ -18,16 +21,11 @@ public final class MultiblockFileReader {
     private static final Pattern REGEX = Pattern.compile("\"([^\"]*)\"");
 
     public static MultiblockPatternBuilder start(MultiblockMachineDefinition definition) {
-        return start(
-            RelativeDirection.LEFT,
-            RelativeDirection.UP,
-            RelativeDirection.FRONT,
-            definition.getName()
-        );
+        return start(definition.getName());
     }
 
     public static MultiblockPatternBuilder start(String name) {
-        return start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT, name);
+        return read(name, MultiblockPatternBuilder.start(FRONT, UP, LEFT), 1);
     }
 
     public static MultiblockPatternBuilder start(
@@ -36,40 +34,37 @@ public final class MultiblockFileReader {
         RelativeDirection stringDir,
         RelativeDirection aisleDir
     ) {
-        return start(charDir, stringDir, aisleDir, definition.getName());
+        return start(definition, charDir, stringDir, aisleDir, 1);
     }
 
-    private static MultiblockPatternBuilder start(
+    /** A line prefixed with '*' represents a slice that repeats from 1 to maxRepeats times. */
+    public static MultiblockPatternBuilder start(
+        MultiblockMachineDefinition definition,
         RelativeDirection charDir,
         RelativeDirection stringDir,
         RelativeDirection aisleDir,
-        String name
+        int maxRepeats
     ) {
-        var pattern = MultiblockPatternBuilder.start(aisleDir, stringDir, charDir);
+        return read(definition.getName(), MultiblockPatternBuilder.start(aisleDir, stringDir, charDir), maxRepeats);
+    }
+
+    private static MultiblockPatternBuilder read(String name, MultiblockPatternBuilder pattern, int maxRepeats) {
         var stream = MultiblockFileReader.class.getClassLoader()
             .getResourceAsStream("data/" + SFTCore.MOD_ID + "/pattern/" + name + ".mbp");
         if (stream == null) {
             throw new RuntimeException("pattern not found: " + name);
         }
-        // read lines from stream
-        try (stream) {
-            var reader = new BufferedReader(new InputStreamReader(stream));
+        try (var reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
+                line = line.strip();
                 if (line.isEmpty()) {
                     continue;
                 }
-                line = line.trim();
-
-                var aisle = new ArrayList<String>();
-                var matcher = REGEX.matcher(line);
-                while (matcher.find()) {
-                    String extracted = matcher.group(1);
-                    aisle.add(extracted);
-                }
-                pattern.slice(aisle.toArray(new String[0]));
+                var rows = REGEX.matcher(line).results().map(match -> match.group(1)).toArray(String[]::new);
+                pattern.sliceRepeatable(1, line.startsWith("*") ? maxRepeats : 1, rows);
             }
-        } catch (Exception e) {
+        } catch (IOException e) {
             throw new RuntimeException("failed to read pattern: " + name, e);
         }
         return pattern;

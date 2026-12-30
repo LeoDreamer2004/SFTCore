@@ -217,7 +217,7 @@ public final class UtilityToolScenes {
         scene.title("tool_paint", "Applying and removing spray paint");
         var d = new ToolDemo(scene, util);
         var glass = util.select().fromTo(d.center.west(), d.center.east());
-        var spray = GTItems.SPRAY_CAN_DYES[DyeColor.BLUE.ordinal()].asStack();
+        var spray = GTItems.SPRAY_CAN_DYES.get(DyeColor.BLUE).asStack();
         scene.world().setBlocks(glass, Blocks.GLASS.defaultBlockState());
         scene.world().showSection(glass, Direction.DOWN);
         scene.focus(d.top, 1.6f);

@@ -8,17 +8,19 @@ import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 import org.leodreamer.sftcore.common.machine.multiblock.part.*;
 import org.leodreamer.sftcore.common.machine.trait.MEInputBuffer;
+import org.leodreamer.sftcore.integration.Integrations;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.DualHatchPartMachine;
+import com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMachine;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
@@ -34,9 +36,12 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties.IS_FORMED;
-import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.*;
-import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.ALL_TIERS;
-import static org.leodreamer.sftcore.common.data.SFTMachines.REGISTRATE;
+import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties.RECIPE_LOGIC_STATUS;
+import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.DUAL_HATCH_TIERS;
+import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.DUAL_INPUT_HATCH_ABILITIES;
+import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.DUAL_OUTPUT_HATCH_ABILITIES;
+import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.MULTI_HATCH_TIERS;
+import static org.leodreamer.sftcore.api.registry.SFTRegistrate.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.machine.MachineUtilities.*;
 import static org.leodreamer.sftcore.common.machine.multiblock.part.ChemicalHatchPartMachine.*;
 
@@ -44,6 +49,26 @@ import static org.leodreamer.sftcore.common.machine.multiblock.part.ChemicalHatc
 @MethodsReturnNonnullByDefault
 @SuppressWarnings("unused")
 public final class SFTPartMachines {
+
+    public static final MachineEntry<MachineDefinition> UHV_PARALLEL_HATCH = REGISTRATE
+        .machine("uhv_parallel_hatch", info -> new ParallelHatchPartMachine(info, UHV))
+        .lang(VNF[UHV] + " Parallel Control Hatch")
+        .tier(UHV)
+        .rotationState(RotationState.ALL)
+        .abilities(PartAbility.PARALLEL_HATCH)
+        .modelProperty(IS_FORMED, false)
+        .modelProperty(RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
+        .model(
+            GTMachineModels.createWorkableTieredHullMachineModel(GTCEu.id("block/machines/parallel_hatch_mk4"))
+                .andThen((ctx, prov, model) -> model.addReplaceableTextures("bottom", "top", "side"))
+        )
+        .tooltips(
+            tips -> tips.component(
+                "machine.gtceu.parallel_hatch.tooltip",
+                GTCommonComponents.formattedNumber(ParallelHatchPartMachine.getMaxParallel(UHV))
+            ).enableSharing().modifiedBySFT()
+        )
+        .register();
 
     public static final MachineEntry<MachineDefinition> WILDCARD_ME_PATTERN_BUFFER_HATCH = REGISTRATE
         .machine("wildcard_me_pattern_buffer_hatch", WildcardMEPatternBufferPartMachine::new)
@@ -58,7 +83,7 @@ public final class SFTPartMachines {
                 .entry(TooltipEntry.SKY, "Each generated pattern has its own inputs and recipe cache")
                 .entry(TooltipEntry.LILAC, "All generated patterns share the catalyst slots")
                 .enableSharing()
-                .textureComeFrom("GregTech Odyssey")
+                .textureComeFrom(Integrations.GTO_NAME)
         )
         .allowCoverOnFront(true)
         .register();
@@ -141,37 +166,33 @@ public final class SFTPartMachines {
     public static final MachineEntry<MachineDefinition>[] KINETIC_INPUT_BOX = registerKineticInputBoxes();
 
     public static final MachineEntry<MachineDefinition>[] CHEMICAL_IMPORT_HATCH = registerChemicalHatches(
-        "chemical_import_hatch", "Chemical Input Hatch", IO.IN, ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_1X, 1,
-        SFTPartAbility.IMPORT_CHEMICALS, SFTPartAbility.IMPORT_CHEMICALS_1X, ALL_TIERS
+        "chemical_import_hatch", "Chemical Input Hatch", IO.IN, INITIAL_TANK_CAPACITY_1X, 1,
+        SFTPartAbility.IMPORT_CHEMICALS_1X
     );
 
     public static final MachineEntry<MachineDefinition>[] CHEMICAL_EXPORT_HATCH = registerChemicalHatches(
-        "chemical_export_hatch", "Chemical Output Hatch", IO.OUT, ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_1X, 1,
-        SFTPartAbility.EXPORT_CHEMICALS, SFTPartAbility.EXPORT_CHEMICALS_1X, ALL_TIERS
+        "chemical_export_hatch", "Chemical Output Hatch", IO.OUT, INITIAL_TANK_CAPACITY_1X, 1,
+        SFTPartAbility.EXPORT_CHEMICALS_1X
     );
 
     public static final MachineEntry<MachineDefinition>[] CHEMICAL_IMPORT_HATCH_4X = registerChemicalHatches(
         "chemical_import_hatch_4x", "Quadruple Chemical Input Hatch", IO.IN,
-        ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_4X, 4, SFTPartAbility.IMPORT_CHEMICALS,
-        SFTPartAbility.IMPORT_CHEMICALS_4X, MULTI_HATCH_TIERS
+        INITIAL_TANK_CAPACITY_4X, 4, SFTPartAbility.IMPORT_CHEMICALS_4X
     );
 
     public static final MachineEntry<MachineDefinition>[] CHEMICAL_EXPORT_HATCH_4X = registerChemicalHatches(
         "chemical_export_hatch_4x", "Quadruple Chemical Output Hatch", IO.OUT,
-        ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_4X, 4, SFTPartAbility.EXPORT_CHEMICALS,
-        SFTPartAbility.EXPORT_CHEMICALS_4X, MULTI_HATCH_TIERS
+        INITIAL_TANK_CAPACITY_4X, 4, SFTPartAbility.EXPORT_CHEMICALS_4X
     );
 
     public static final MachineEntry<MachineDefinition>[] CHEMICAL_IMPORT_HATCH_9X = registerChemicalHatches(
         "chemical_import_hatch_9x", "Nonuple Chemical Input Hatch", IO.IN,
-        ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_9X, 9, SFTPartAbility.IMPORT_CHEMICALS,
-        SFTPartAbility.IMPORT_CHEMICALS_9X, MULTI_HATCH_TIERS
+        INITIAL_TANK_CAPACITY_9X, 9, SFTPartAbility.IMPORT_CHEMICALS_9X
     );
 
     public static final MachineEntry<MachineDefinition>[] CHEMICAL_EXPORT_HATCH_9X = registerChemicalHatches(
         "chemical_export_hatch_9x", "Nonuple Chemical Output Hatch", IO.OUT,
-        ChemicalHatchPartMachine.INITIAL_TANK_CAPACITY_9X, 9, SFTPartAbility.EXPORT_CHEMICALS,
-        SFTPartAbility.EXPORT_CHEMICALS_9X, MULTI_HATCH_TIERS
+        INITIAL_TANK_CAPACITY_9X, 9, SFTPartAbility.EXPORT_CHEMICALS_9X
     );
 
     public static final MachineEntry<MachineDefinition> ME_CHEMICAL_OUTPUT_HATCH = REGISTRATE
@@ -224,12 +245,10 @@ public final class SFTPartMachines {
 
     public static void init() {}
 
-    public static final int[] HUGE_BUS_TIERS = GTValues.tiersBetween(GTValues.ULV, GTValues.UV);
-
     public static final MachineEntry<MachineDefinition>[] HUGE_ITEM_IMPORT_BUS = REGISTRATE.tieredMachines(
         "huge_item_import_bus", (holder, tier) -> new HugeBusPartMachine(holder, tier, IO.IN),
         (tier, builder) -> builder
-            .lang(GTValues.VNF[tier] + " Input Bus")
+            .lang(VNF[tier] + " Huge Input Bus")
             .rotationState(RotationState.ALL)
             .abilities(
                 tier == 0 ? new PartAbility[] { PartAbility.IMPORT_ITEMS, PartAbility.STEAM_IMPORT_ITEMS } :
@@ -246,13 +265,13 @@ public final class SFTPartMachines {
                     .enableSharing()
             )
             .register(),
-        HUGE_BUS_TIERS
+        ALL_TIERS
     );
 
     public static final MachineEntry<MachineDefinition>[] HUGE_ITEM_EXPORT_BUS = REGISTRATE.tieredMachines(
         "huge_item_export_bus", (holder, tier) -> new HugeBusPartMachine(holder, tier, IO.OUT),
         (tier, builder) -> builder
-            .lang(GTValues.VNF[tier] + " Output Bus")
+            .lang(VNF[tier] + " Huge Output Bus")
             .rotationState(RotationState.ALL)
             .abilities(
                 tier == 0 ? new PartAbility[] { PartAbility.EXPORT_ITEMS, PartAbility.STEAM_EXPORT_ITEMS } :
@@ -268,13 +287,13 @@ public final class SFTPartMachines {
                     .enableSharing()
             )
             .register(),
-        HUGE_BUS_TIERS
+        ALL_TIERS
     );
 
     public static final MachineEntry<MachineDefinition>[] HUGE_INPUT_DUAL_HATCH = REGISTRATE.tieredMachines(
         "huge_dual_hatch", HugeDualHatchPartMachine::new,
         (tier, builder) -> builder
-            .lang(GTValues.VNF[tier] + " Huge Input Dual Hatch")
+            .lang(VNF[tier] + " Huge Input Dual Hatch")
             .rotationState(RotationState.ALL)
             .overlayTieredHullModel("dual_input_hatch")
             .abilities(DUAL_INPUT_HATCH_ABILITIES)
@@ -291,7 +310,7 @@ public final class SFTPartMachines {
                     .enableSharing()
             )
             .register(),
-        HUGE_BUS_TIERS
+        ALL_TIERS
     );
 
     public static final MachineEntry<MachineDefinition> ME_IMPORT_BUFFER = registerMEInputBuffer(false);
@@ -337,7 +356,7 @@ public final class SFTPartMachines {
     public static final MachineEntry<MachineDefinition>[] PROGRAMMABLE_HATCH = REGISTRATE.tieredMachines(
         "programmable_hatch", ProgrammableHatchPartMachine::new,
         (tier, builder) -> builder
-            .lang("%s Programmable Hatch".formatted(GTValues.VNF[tier]))
+            .lang("%s Programmable Hatch".formatted(VNF[tier]))
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.IMPORT_ITEMS, PartAbility.IMPORT_FLUIDS)
             .overlayTieredHullModel("dual_input_hatch")
@@ -355,7 +374,7 @@ public final class SFTPartMachines {
     public static final MachineEntry<MachineDefinition>[] PROGRAMMABLE_DUAL_HATCH = REGISTRATE.tieredMachines(
         "programmable_dual_hatch", ProgrammableDualHatchPartMachine::new,
         (tier, builder) -> builder
-            .lang("%s Programmable Dual Hatch".formatted(GTValues.VNF[tier]))
+            .lang("%s Programmable Dual Hatch".formatted(VNF[tier]))
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.IMPORT_ITEMS, PartAbility.IMPORT_FLUIDS)
             .overlayTieredHullModel("dual_input_hatch")
@@ -376,18 +395,12 @@ public final class SFTPartMachines {
         DUAL_HATCH_TIERS
     );
 
-    public static final int[] WIRELESS_ENERGY_TIERS = GTValues.tiersBetween(GTValues.LV, GTValues.UHV);
-
-    public static final int[] WIRELESS_ENERGY_HIGH_TIERS = GTValues.tiersBetween(GTValues.EV, GTValues.UHV);
-
-    public static final int[] WIRELESS_LASER_TIERS = GTValues.tiersBetween(GTValues.IV, GTValues.UV);
-
     public static final MachineEntry<MachineDefinition> WIRELESS_ENERGY_INTERFACE = REGISTRATE
         .machine("wireless_energy_interface", WirelessEnergyInterfacePartMachine::new)
         .lang("Wireless Energy Interface")
         .rotationState(RotationState.ALL)
         .overlayTieredHullModel("energy_input_hatch")
-        .tier(GTValues.IV)
+        .tier(IV)
         .tooltips(
             tips -> tips
                 .entry(TooltipEntry.SKY, "Sends energy received on the front face to the wireless grid")
@@ -404,59 +417,59 @@ public final class SFTPartMachines {
     public static final MachineEntry<MachineDefinition> TEAM_CWU_RECEIVER = registerTeamCWUHatch(false);
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH = registerWirelessEnergyHatch(
-        IO.IN, 2, PartAbility.INPUT_ENERGY, WIRELESS_ENERGY_TIERS
+        IO.IN, 2
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_4A = registerWirelessEnergyHatch(
-        IO.IN, 4, PartAbility.INPUT_ENERGY, WIRELESS_ENERGY_TIERS
+        IO.IN, 4
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_16A = registerWirelessEnergyHatch(
-        IO.IN, 16, PartAbility.INPUT_ENERGY, WIRELESS_ENERGY_TIERS
+        IO.IN, 16
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_INPUT_HATCH_64A = registerWirelessEnergyHatch(
-        IO.IN, 64, PartAbility.INPUT_ENERGY, WIRELESS_ENERGY_HIGH_TIERS
+        IO.IN, 64
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_LASER_INPUT_HATCH_256A = registerWirelessLaserHatch(
-        IO.IN, 256, PartAbility.INPUT_LASER
+        IO.IN, 256
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_LASER_INPUT_HATCH_1024A = registerWirelessLaserHatch(
-        IO.IN, 1024, PartAbility.INPUT_LASER
+        IO.IN, 1024
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_LASER_INPUT_HATCH_4096A = registerWirelessLaserHatch(
-        IO.IN, 4096, PartAbility.INPUT_LASER
+        IO.IN, 4096
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH = registerWirelessEnergyHatch(
-        IO.OUT, 2, PartAbility.OUTPUT_ENERGY, WIRELESS_ENERGY_TIERS
+        IO.OUT, 2
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_4A = registerWirelessEnergyHatch(
-        IO.OUT, 4, PartAbility.OUTPUT_ENERGY, WIRELESS_ENERGY_TIERS
+        IO.OUT, 4
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_16A = registerWirelessEnergyHatch(
-        IO.OUT, 16, PartAbility.OUTPUT_ENERGY, WIRELESS_ENERGY_TIERS
+        IO.OUT, 16
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_ENERGY_OUTPUT_HATCH_64A = registerWirelessEnergyHatch(
-        IO.OUT, 64, PartAbility.OUTPUT_ENERGY, WIRELESS_ENERGY_HIGH_TIERS
+        IO.OUT, 64
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_LASER_OUTPUT_HATCH_256A = registerWirelessLaserHatch(
-        IO.OUT, 256, PartAbility.OUTPUT_LASER
+        IO.OUT, 256
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_LASER_OUTPUT_HATCH_1024A = registerWirelessLaserHatch(
-        IO.OUT, 1024, PartAbility.OUTPUT_LASER
+        IO.OUT, 1024
     );
 
     public static final MachineEntry<MachineDefinition>[] WIRELESS_LASER_OUTPUT_HATCH_4096A = registerWirelessLaserHatch(
-        IO.OUT, 4096, PartAbility.OUTPUT_LASER
+        IO.OUT, 4096
     );
 
     public static final MachineEntry<MachineDefinition> CREATIVE_FLUID_INPUT_HATCH = REGISTRATE
@@ -475,7 +488,7 @@ public final class SFTPartMachines {
                 .creativeOnly()
         )
         .abilities(PartAbility.IMPORT_FLUIDS, PartAbility.IMPORT_FLUIDS_9X)
-        .tier(GTValues.MAX)
+        .tier(MAX)
         .register();
 
     public static final MachineEntry<MachineDefinition> CREATIVE_ITEM_INPUT_BUS = REGISTRATE
@@ -494,7 +507,7 @@ public final class SFTPartMachines {
                 .creativeOnly()
         )
         .abilities(PartAbility.IMPORT_ITEMS)
-        .tier(GTValues.MAX)
+        .tier(MAX)
         .register();
 
     // energy input hatch
@@ -510,7 +523,7 @@ public final class SFTPartMachines {
         )
         .overlayTieredHullModel("energy_input_hatch")
         .abilities(PartAbility.INPUT_ENERGY)
-        .tier(GTValues.MAX)
+        .tier(MAX)
         .register();
 
     // laser input hatch
@@ -526,7 +539,7 @@ public final class SFTPartMachines {
         )
         .overlayTieredHullModel("laser_target_hatch")
         .abilities(PartAbility.INPUT_LASER)
-        .tier(GTValues.MAX)
+        .tier(MAX)
         .register();
 }
 
@@ -545,7 +558,7 @@ final class MachineUtilities {
             .abilities(PartAbility.MAINTENANCE)
             .tooltips(tips -> {
                 tips.autoMaintenance().entry(TooltipEntry.TEAL, cleanroomTooltip).disableSharing();
-                return sterile ? tips.textureComeFrom("GregTech Leisure") : tips;
+                return sterile ? tips.textureComeFrom(Integrations.GTL_NAME) : tips;
             })
             .overlayTieredHullModel(sterile ? "sterile_maintenance_hatch" : "cleaning_maintenance_hatch")
             .tier(ConfigurableCleaningMaintenanceHatchPartMachine.tierFor(type))
@@ -602,9 +615,9 @@ final class MachineUtilities {
     }
 
     static MachineEntry<MachineDefinition>[] registerChemicalHatches(
-        String name, String lang, IO io, long initialCapacity, int slots, PartAbility commonAbility,
-        PartAbility exactAbility, int... tiers
+        String name, String lang, IO io, long initialCapacity, int slots, PartAbility exactAbility
     ) {
+        var commonAbility = io == IO.IN ? SFTPartAbility.IMPORT_CHEMICALS : SFTPartAbility.EXPORT_CHEMICALS;
         var pipeOverlay = slots >= 9 ? GTCEu.id("block/overlay/machine/overlay_pipe_9x") :
             slots >= 4 ? GTCEu.id("block/overlay/machine/overlay_pipe_4x") : null;
         var ioOverlay = SFTCore.id(
@@ -629,7 +642,7 @@ final class MachineUtilities {
                         .chemicalCapacity(slots, getTankCapacity(initialCapacity, tier))
                 )
                 .register(),
-            tiers
+            slots == 1 ? ALL_TIERS : MULTI_HATCH_TIERS
         );
     }
 
@@ -640,7 +653,7 @@ final class MachineUtilities {
             .overlayTieredHullModel("computation_data_hatch")
             .rotationState(RotationState.ALL)
             .abilities(transmitter ? PartAbility.COMPUTATION_DATA_TRANSMISSION : PartAbility.COMPUTATION_DATA_RECEPTION)
-            .tier(GTValues.ZPM)
+            .tier(ZPM)
             .tooltips(
                 tips -> tips
                     .tip(
@@ -663,7 +676,7 @@ final class MachineUtilities {
             .overlayTieredHullModel("computation_data_hatch")
             .rotationState(RotationState.ALL)
             .abilities(transmitter ? PartAbility.COMPUTATION_DATA_TRANSMISSION : PartAbility.COMPUTATION_DATA_RECEPTION)
-            .tier(GTValues.UV)
+            .tier(UV)
             .tooltips(
                 tips -> tips
                     .tip(
@@ -676,28 +689,31 @@ final class MachineUtilities {
             .register();
     }
 
-    static MachineEntry<MachineDefinition>[] registerWirelessEnergyHatch(
-        IO io, int amperage, PartAbility ability, int[] tiers
-    ) {
+    static MachineEntry<MachineDefinition>[] registerWirelessEnergyHatch(IO io, int amperage) {
+        var ability = io == IO.IN ? PartAbility.INPUT_ENERGY : PartAbility.OUTPUT_ENERGY;
+        var tiers = amperage == 64 ? MULTI_HATCH_TIERS : tiersBetween(LV, MAX);
         return registerWirelessHatch(io, amperage, ability, tiers, false);
     }
 
-    static MachineEntry<MachineDefinition>[] registerWirelessLaserHatch(IO io, int amperage, PartAbility ability) {
-        return registerWirelessHatch(io, amperage, ability, SFTPartMachines.WIRELESS_LASER_TIERS, true);
+    static MachineEntry<MachineDefinition>[] registerWirelessLaserHatch(IO io, int amperage) {
+        var ability = io == IO.IN ? PartAbility.INPUT_LASER : PartAbility.OUTPUT_LASER;
+        return registerWirelessHatch(io, amperage, ability, tiersBetween(IV, MAX), true);
     }
 
     private static MachineEntry<MachineDefinition>[] registerWirelessHatch(
         IO io, int amperage, PartAbility ability, int[] tiers, boolean laser
     ) {
-        String voltage = io == IO.IN ? "in" : "out";
-        String name = laser ? (io == IO.IN ? "target" : "source") : voltage + "put";
+        boolean input = io == IO.IN;
+        String name = laser ? (input ? "target" : "source") : (input ? "input" : "output");
+        String overlay = laser ? "wireless_laser_hatch" :
+            "wireless_energy_hatch" + (amperage == 2 ? "" : "_" + amperage + "a");
         String id = amperage + "a_wireless_" + (laser ? "laser_" : "energy_") + name + "_hatch";
         String label = laser ? "A Laser " + FormattingUtil.toEnglishName(name) + " Hatch" :
-            (io == IO.IN ? " Energy Hatch" : " Dynamo Hatch");
+            (input ? " Energy Hatch" : " Dynamo Hatch");
         return REGISTRATE.tieredMachines(
             id, (holder, tier) -> new WirelessEnergyHatchPartMachine(holder, tier, io, amperage, laser),
             (tier, builder) -> builder
-                .lang(GTValues.VNF[tier] + " " + FormattingUtil.formatNumbers(amperage) + label)
+                .lang(VNF[tier] + " " + FormattingUtil.formatNumbers(amperage) + label)
                 .rotationState(RotationState.ALL)
                 .abilities(ability)
                 .tooltips(
@@ -712,19 +728,9 @@ final class MachineUtilities {
                             )
                         )
                 )
-                .overlayTieredHullModel(getRender(amperage))
+                .overlayTieredHullModel(overlay)
                 .register(),
             tiers
         );
-    }
-
-    private static String getRender(int amperage) {
-        return switch (amperage) {
-            case 2 -> "wireless_energy_hatch";
-            case 4 -> "wireless_energy_hatch_4a";
-            case 16 -> "wireless_energy_hatch_16a";
-            case 64 -> "wireless_energy_hatch_64a";
-            default -> "wireless_laser_hatch";
-        };
     }
 }

@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.item.cepattern;
 
-import org.leodreamer.sftcore.integration.IntegrateMods;
+import org.leodreamer.sftcore.integration.Integrations;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -175,7 +175,7 @@ public record CERecipeStep(
 
     private static String titleKey(IRecipeTypeInfo type) {
         var typeId = type.getId();
-        if (!IntegrateMods.CREATE.equals(typeId.getNamespace())) {
+        if (!Integrations.CREATE.equals(typeId.getNamespace())) {
             return typeId.toLanguageKey("recipe_type");
         }
         String name = type instanceof AllRecipeTypes createType ? switch (createType) {
@@ -187,7 +187,7 @@ public record CERecipeStep(
             case HAUNTING -> "fan_haunting";
             default -> createType.getId().getPath();
         } : typeId.getPath();
-        return IntegrateMods.CREATE + ".recipe." + name;
+        return Integrations.CREATE + ".recipe." + name;
     }
 
     private static ItemStack machineIcon(IRecipeTypeInfo type) {

@@ -137,7 +137,7 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
         pose.pushPose();
         try {
             pose.scale(scale, scale, 1);
-            PreviewSkin.headerAndFooter(graphics, controller, title, footerTop);
+            PreviewSkin.background(graphics, controller, title, footerTop);
             scene.draw(graphics, hover, material);
             slots.draw(graphics, target == Target.SLOTS ? x : -1, y);
             pose.translate(0, footerTop, 0);

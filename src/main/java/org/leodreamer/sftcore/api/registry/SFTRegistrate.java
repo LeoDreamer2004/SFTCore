@@ -1,6 +1,9 @@
 package org.leodreamer.sftcore.api.registry;
 
+import org.leodreamer.sftcore.SFTCore;
+
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -8,15 +11,38 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+
+import com.tterrag.registrate.util.nullness.NonNullFunction;
+
 import java.util.function.BiFunction;
 
-/** Creates SFT machine builders on the mod's existing Registrate instance and event bus. */
+/** Creates SFT builders on the mod's existing Registrate instance and event bus. */
 public final class SFTRegistrate {
+
+    public static final SFTRegistrate REGISTRATE = new SFTRegistrate(SFTCore.REGISTRATE);
 
     private final GTRegistrate owner;
 
-    public SFTRegistrate(GTRegistrate owner) {
+    private SFTRegistrate(GTRegistrate owner) {
         this.owner = owner;
+    }
+
+    public SFTItemBuilder.Component item(String name) {
+        return new SFTItemBuilder.Component(owner.item(name, ComponentItem::new));
+    }
+
+    public <T extends Item> SFTItemBuilder.Custom<T> item(String name, NonNullFunction<Item.Properties, T> factory) {
+        return new SFTItemBuilder.Custom<>(owner.item(name, factory));
+    }
+
+    public <B extends Block> SFTBlockBuilder<B> block(
+        String name, NonNullFunction<BlockBehaviour.Properties, B> factory
+    ) {
+        var builder = owner.entry(name, callback -> new SFTBlockBuilder<>(owner, name, callback, factory));
+        return (SFTBlockBuilder<B>) builder;
     }
 
     public <M extends MetaMachine> SFTMachineBuilder<M> machine(String name, MachineInstanceFactory<M> factory) {

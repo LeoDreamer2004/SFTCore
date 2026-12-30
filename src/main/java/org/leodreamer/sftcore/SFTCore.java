@@ -41,6 +41,7 @@ public class SFTCore {
         SFTRecipeConditions.register(bus);
 
         SFTCreativeTabs.init();
+        SFTMaterials.init();
         SFTCovers.init();
         SFTRecipeTypes.init();
         SFTItems.init();

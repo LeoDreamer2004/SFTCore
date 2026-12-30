@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/high_strength_support_mechanical_casing"
+    }
+  }
+}
