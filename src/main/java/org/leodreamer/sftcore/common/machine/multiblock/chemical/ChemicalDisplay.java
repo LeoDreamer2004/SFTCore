@@ -36,15 +36,12 @@ public final class ChemicalDisplay {
     public static final String CONFLICT = "gui.sftcore.chemical.conflict";
     @RegisterLanguage("Missing: %s")
     private static final String MISSING_MODULE = "gui.sftcore.chemical.missing_module";
-    @RegisterLanguage("Standalone operation")
-    private static final String STANDALONE = "gui.sftcore.chemical.standalone";
-    @RegisterLanguage("Linked: −25%% cycle time")
-    private static final String LINKED_BONUS = "gui.sftcore.chemical.linked_bonus";
+    @RegisterLanguage("Control core disabled")
+    private static final String CORE_DISABLED = "gui.sftcore.chemical.core_disabled";
 
     private final ChemicalLink link;
     private @Nullable ChemicalNetwork previous;
     private @Nullable GTRecipe previousFailure;
-    private boolean previousPower;
     private Component text = Component.empty();
 
     private ChemicalDisplay(ChemicalLink link) {
@@ -68,10 +65,9 @@ public final class ChemicalDisplay {
         var network = link.network();
         var failure = link.getMachine() instanceof ChemicalControlCoreMachine core ?
             core.getRecipeLogic().getBestFailureRecipe() : null;
-        if (previous != network || previousFailure != failure || previousPower != network.powered()) {
+        if (previous != network || previousFailure != failure) {
             previous = network;
             previousFailure = failure;
-            previousPower = network.powered();
             text = describe(network, failure);
         }
         return text;
@@ -99,18 +95,15 @@ public final class ChemicalDisplay {
             return display;
         }
         var core = network.core();
-        var display = core == null ? Component.translatable(DISCONNECTED).withStyle(ChatFormatting.YELLOW) :
-            Component.translatable(CONNECTED, Component.translatable(core.getDefinition().getDescriptionId()))
-                .withStyle(ChatFormatting.GREEN)
-                .append("\n")
-                .append(Component.literal(core.getBlockPos().toShortString()).withStyle(ChatFormatting.WHITE));
-        if (link.getMachine() instanceof ChemicalProcessMachine) {
-            display.append("\n").append(
-                network.powered() ? Component.translatable(LINKED_BONUS).withStyle(ChatFormatting.AQUA) :
-                    Component.translatable(STANDALONE).withStyle(ChatFormatting.GRAY)
-            );
+        if (core == null) {
+            return Component.translatable(DISCONNECTED).withStyle(ChatFormatting.YELLOW);
         }
-        return display;
+        var status = network.powered() ?
+            Component.translatable(CONNECTED, Component.translatable(core.getDefinition().getDescriptionId()))
+                .withStyle(ChatFormatting.GREEN) :
+            Component.translatable(CORE_DISABLED).withStyle(ChatFormatting.YELLOW);
+        return status.append("\n")
+            .append(Component.literal(core.getBlockPos().toShortString()).withStyle(ChatFormatting.WHITE));
     }
 
     private static void appendMissing(MutableComponent display, ChemicalNetwork network, GTRecipe recipe) {

@@ -16,7 +16,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
 
 import com.blakebr0.extendedcrafting.init.ModBlocks;
-import com.glodblock.github.extendedae.common.EAESingletons;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.fluids.potion.PotionFluidHandler;
 import mekanism.common.registries.MekanismFluids;
@@ -30,9 +29,10 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLER_RECIPES;
 import static net.minecraft.world.item.Items.END_STONE;
 import static net.minecraft.world.item.Items.GRASS_BLOCK;
 import static net.minecraft.world.item.Items.NETHERRACK;
-import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.FISHBIG_MAKER_RECIPES;
+import static org.leodreamer.sftcore.common.data.SFTBlocks.DEEPSEEK_DOLL;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LARGE_GAS_COLLECTOR_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.OIL_DRILLING_RECIPES;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.WHALE_CULTIVATION_RECIPES;
 
 public final class ExtractionRecipes {
 
@@ -95,8 +95,8 @@ public final class ExtractionRecipes {
     }
 
     private static void mechanicalMining(RecipeOutput provider) {
-        SFTRecipeBuilder.of("fishbig", FISHBIG_MAKER_RECIPES)
-            .outputItems(EAESingletons.FISHBIG)
+        SFTRecipeBuilder.of(DEEPSEEK_DOLL.getId(), WHALE_CULTIVATION_RECIPES)
+            .outputItems(DEEPSEEK_DOLL.asStack())
             .inputItems(MekanismItems.SUPERMASSIVE_QIO_DRIVE)
             .inputItems(Items.LIGHT_BLUE_WOOL, 64)
             .inputItems(AllItems.PRECISION_MECHANISM.get(), 64)
@@ -110,9 +110,9 @@ public final class ExtractionRecipes {
             .inputStress(204800)
             .save(provider);
 
-        SFTRecipeBuilder.of("ore_generator", FISHBIG_MAKER_RECIPES)
+        SFTRecipeBuilder.of("ore_generator", WHALE_CULTIVATION_RECIPES)
             .outputItems(SFTSingleMachines.ORE_REPLICATOR)
-            .notConsumable(EAESingletons.FISHBIG.asItem())
+            .notConsumable(DEEPSEEK_DOLL.asStack())
             .inputItems(MekanismItems.ULTIMATE_CONTROL_CIRCUIT, 4)
             .inputItems(Items.SMOOTH_STONE)
             .inputFluids(GeneratorsFluids.FUSION_FUEL.asStack(4000))
@@ -121,7 +121,7 @@ public final class ExtractionRecipes {
             .inputStress(131072)
             .save(provider);
 
-        SFTRecipeBuilder.of("mechanical_miner", FISHBIG_MAKER_RECIPES)
+        SFTRecipeBuilder.of("mechanical_miner", WHALE_CULTIVATION_RECIPES)
             .inputItems(SFTSingleMachines.ORE_REPLICATOR, 4)
             .inputItems(MekanismItems.TELEPORTATION_CORE, 2)
             .inputItems(MekanismItems.REFINED_OBSIDIAN_INGOT, 16)
@@ -137,7 +137,7 @@ public final class ExtractionRecipes {
         ASSEMBLER_RECIPES
             .recipeBuilder(SFTCore.id("ore_generator"))
             .outputItems(SFTSingleMachines.ORE_REPLICATOR.asStack())
-            .notConsumable(EAESingletons.FISHBIG.asItem())
+            .notConsumable(DEEPSEEK_DOLL.asStack())
             .inputItems(MekanismItems.ULTIMATE_CONTROL_CIRCUIT, 4)
             .inputItems(Items.SMOOTH_STONE)
             .inputFluids(GeneratorsFluids.FUSION_FUEL.asStack(4000))

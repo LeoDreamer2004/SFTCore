@@ -25,7 +25,7 @@ public class AENetworkScenes {
 
     @PonderScene(groups = CONTROLLER, file = "ponder_me_controller")
     public static void controller(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("me_controller_scene", "The Placement of ME Controller");
+        scene.title("me_controller_scene", "Placing an ME Controller");
         var sel = util.select();
         var vec = util.vector();
         var pos = util.grid();
@@ -36,13 +36,13 @@ public class AENetworkScenes {
         scene.idle(20);
         scene.world().showSection(sel.fromTo(0, 1, 1, 1, 1, 1), Direction.DOWN);
         scene.idle(20);
-        scene.text(40, "This is a Controller...");
+        scene.text(40, "This is an ME Controller.");
         scene.idle(60);
 
         scene.overlay()
             .showOutlineWithText(sel.position(0, 1, 1), 60)
             .colored(PonderPalette.GREEN)
-            .text("Controller needs to be powered to function")
+            .text("It requires power to operate.")
             .pointAt(vec.of(0.5, 1.5, 1.5))
             .attachKeyFrame();
 
@@ -54,7 +54,7 @@ public class AENetworkScenes {
             scene.idle(5);
         }
         scene.idle(10);
-        scene.text(60, "A Controller can extend up to 7 blocks in each direction").attachKeyFrame();
+        scene.text(60, "An ME Controller can extend up to 7 blocks along each axis.").attachKeyFrame();
         scene.idle(60);
         scene.idle(30);
         scene.world().showSection(sel.position(8, 1, 1), Direction.DOWN);
@@ -88,7 +88,7 @@ public class AENetworkScenes {
             )
         );
         scene.text(
-            60, "Controllers will turn red and become unusable if they exceed the 7-block limit"
+            60, "Exceeding 7 blocks causes the controller to turn red and shut down."
         );
         scene.rotateCameraY(180);
         scene.idle(80);
@@ -98,19 +98,19 @@ public class AENetworkScenes {
             .showOutlineWithText(sel.fromTo(3, 1, 3, 5, 1, 4), 60)
             .colored(PonderPalette.RED)
             .text(
-                "A network may only have one connected ME Controller, which means you cannot link two different controllers with Cables"
+                "Each network can have only one controller multiblock. Do not link two separate controllers with cables."
             )
             .attachKeyFrame();
         scene.idle(80);
         scene.world().showSection(sel.fromTo(3, 1, 5, 8, 3, 7), Direction.DOWN);
         scene.idle(20);
-        scene.text(60, "Controllers cannot be placed in a cross shape").attachKeyFrame();
+        scene.text(60, "Controllers also cannot be placed in a cross shape.").attachKeyFrame();
         scene.idle(80);
     }
 
     @PonderScene(groups = QUANTUM_BRIDGE, file = "ponder_quantum_network_bridge")
     public static void quantumBridge(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("quantum_network_bridge", "Use Quantum Bridge for Remote Network Transmission");
+        scene.title("quantum_network_bridge", "Remote Networks with a Quantum Bridge");
         var sel = util.select();
         var vec = util.vector();
         var pos = util.grid();
@@ -119,12 +119,12 @@ public class AENetworkScenes {
         scene.idle(20);
         scene.text(
             100,
-            "Quantum Bridge can be used for remote network transmission, even across dimensions. A pair of Quantum Rings can transmit up to 32 channels."
+            "A Quantum Bridge links networks over any distance, even across dimensions, carrying up to 32 channels."
         );
         scene.idle(120);
         scene.text(
             60,
-            "To build a Quantum Ring structure, you need eight Quantum Rings and one Quantum Link"
+            "Build one end with 8 ME Quantum Rings surrounding 1 ME Quantum Link Chamber."
         )
             .attachKeyFrame();
         for (int i = 0; i < 3; i++) {
@@ -161,7 +161,7 @@ public class AENetworkScenes {
         scene.overlay().showOutline(PonderPalette.GREEN, new Object(), sel.position(2, 2, 0), 60);
         scene.text(
             60,
-            "Network can only be connected to the Quantum Ring through the four Quantum Ring blocks surrounding the Quantum Link"
+            "Connect cables only to the four edge blocks adjacent to the Quantum Link Chamber."
         )
             .pointAt(vec.of(1.5, 2.5, 1))
             .attachKeyFrame();
@@ -180,12 +180,12 @@ public class AENetworkScenes {
         }
         scene.text(
             60,
-            "The Quantum Rings are used in pairs, you need to place another Quantum Ring structure at the remote end where you need it"
+            "Quantum Rings work in pairs. Build a matching structure at the remote destination."
         ).attachKeyFrame();
         scene.idle(80);
         scene.text(
             60,
-            "To activate the Quantum Rings, you need to insert a Quantum Entangled Singularity into each of the two Quantum Rings"
+            "Insert a matching Quantum Entangled Singularity into each Quantum Link Chamber to link them."
         );
 
         var singularity = AEItems.QUANTUM_ENTANGLED_SINGULARITY.stack();
@@ -210,11 +210,11 @@ public class AENetworkScenes {
         scene.overlay().showControls(vec.of(5.5, 1.5, 6), Pointing.DOWN, 40).withItem(crystal);
         scene.idle(60);
         scene.text(
-            60, "Quantum Bridge transmits data at a fixed cost of 400 AE/t, regardless of distance"
+            60, "A Quantum Bridge draws a flat 400 AE/t regardless of distance."
         );
         scene.idle(60);
         scene.text(
-            60, "In the same dimension, a more economical solution is the ME Wireless Connector"
+            60, "Within the same dimension, an ME Wireless Connector is usually cheaper."
         );
         scene.idle(60);
     }

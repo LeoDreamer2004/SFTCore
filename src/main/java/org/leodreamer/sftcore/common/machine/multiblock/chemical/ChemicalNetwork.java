@@ -16,18 +16,19 @@ import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachine
 record ChemicalNetwork(
     @Nullable ChemicalControlCoreMachine core,
     Map<MultiblockMachineDefinition, Integer> modules,
-    boolean conflict
+    boolean conflict,
+    boolean powered
 ) {
 
-    static final ChemicalNetwork DISCONNECTED = new ChemicalNetwork(null, Map.of(), false);
-    private static final ChemicalNetwork CONFLICT = new ChemicalNetwork(null, Map.of(), true);
+    static final ChemicalNetwork DISCONNECTED = new ChemicalNetwork(null, Map.of(), false, false);
+    private static final ChemicalNetwork CONFLICT = new ChemicalNetwork(null, Map.of(), true, false);
 
-    boolean powered() {
-        return core != null && core.isWorkingEnabled();
+    ChemicalNetwork withPower(boolean enabled) {
+        return new ChemicalNetwork(core, modules, conflict, enabled);
     }
 
     boolean ready() {
-        return powered() && modules.containsKey(CHEMICAL_RESEARCH_MODULE.get());
+        return powered && modules.containsKey(CHEMICAL_RESEARCH_MODULE.get());
     }
 
     static ChemicalNetwork of(Collection<ChemicalLink> links) {
@@ -49,6 +50,8 @@ record ChemicalNetwork(
                 modules.merge(machine.getDefinition(), 1, Integer::sum);
             }
         }
-        return core == null ? DISCONNECTED : new ChemicalNetwork(core, Collections.unmodifiableMap(modules), false);
+        // A core set to stop after the current batch still runs until it enters SUSPEND.
+        return core == null ? DISCONNECTED :
+            new ChemicalNetwork(core, Collections.unmodifiableMap(modules), false, !core.getRecipeLogic().isSuspend());
     }
 }

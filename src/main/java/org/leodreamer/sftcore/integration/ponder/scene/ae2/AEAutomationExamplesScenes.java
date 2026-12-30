@@ -26,7 +26,7 @@ public class AEAutomationExamplesScenes {
 
     @PonderScene(groups = INFUSING_FACTORY, file = "ponder_infusion_automation")
     public static void metallurgicInfuser(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("automation_metallurgic_infuser", "The Automation of Metallurgic Infuser");
+        scene.title("automation_metallurgic_infuser", "Automating the Metallurgic Infuser");
         var sel = util.select();
         var vec = util.vector();
         var pos = util.grid();
@@ -42,17 +42,17 @@ public class AEAutomationExamplesScenes {
             .showOutlineWithText(sel.position(2, 1, 2), 60)
             .colored(PonderPalette.GREEN)
             .text(
-                "The most challenging part of automating the Metallurgic Infuser is how to get the materials and infusing items into the correct slots"
+                "Automating a Metallurgic Infuser requires routing the base material and infusing agent into separate slots."
             )
             .pointAt(vec.of(2.5, 2, 2.5));
         scene.idle(80);
-        scene.text(60, "Recalling the subnetwork distribution of Pattern Provider...");
+        scene.text(60, "Recall how a Pattern Provider distributes items through a subnetwork.");
         scene.rotateCameraY(180);
         scene.idle(80);
         scene.world().showSection(sel.position(1, 2, 2), Direction.DOWN);
         scene.text(
             80,
-            "We use an Interface to receive items from the Pattern Provider, forming a subnetwork locally"
+            "Place an ME Interface next to the Pattern Provider to start a local subnetwork."
         )
             .pointAt(vec.of(1.5, 2.5, 2.5))
             .attachKeyFrame()
@@ -64,7 +64,7 @@ public class AEAutomationExamplesScenes {
         scene.world().showSection(sel.fromTo(2, 1, 3, 2, 2, 3), Direction.NORTH);
 
         scene.idle(40);
-        scene.text(60, "Don't forget to power the subnetwork with Quartz Fiber")
+        scene.text(60, "Power the subnetwork from the main network with Quartz Fiber.")
             .pointAt(vec.of(1.2, 0.5, 2.5))
             .placeNearTarget();
         scene.overlay()
@@ -78,7 +78,7 @@ public class AEAutomationExamplesScenes {
             .showOutlineWithText(sel.position(2, 1, 3), 80)
             .colored(PonderPalette.GREEN)
             .text(
-                "Two Storage Buses represent different input slots, distributing items within the subnetwork"
+                "Attach two Storage Buses to route items to the two input faces of the infuser."
             )
             .attachKeyFrame();
         scene.idle(100);
@@ -86,7 +86,7 @@ public class AEAutomationExamplesScenes {
         scene.rotateCameraY(90);
         scene.text(
             80,
-            "Setting the output direction of the Pattern Provider to prevent it from distributing materials directly to the adjacent Metallurgic Infuser"
+            "Point the Pattern Provider upward so it pushes only into the interface, not directly into the infuser."
         )
             .attachKeyFrame();
         scene.idle(100);
@@ -105,7 +105,7 @@ public class AEAutomationExamplesScenes {
 
         scene.text(
             100,
-            "Now, we need to program the Pattern Provider with the correct patterns for automation"
+            "Filter each Storage Bus so each ingredient goes to the right face."
         ).attachKeyFrame();
         scene.idle(40);
         scene.overlay()
@@ -116,21 +116,21 @@ public class AEAutomationExamplesScenes {
             .withItem(MekanismItems.ENRICHED_REDSTONE.asStack());
         scene.idle(100);
 
-        scene.text(40, "Open the configuration interface of the Metallurgic Infuser...")
+        scene.text(40, "Open the Metallurgic Infuser's side configuration.")
             .pointAt(vec.of(2.5, 1.5, 2.5))
             .placeNearTarget();
         scene.idle(40);
         scene.overlay()
             .showOutlineWithText(sel.position(2, 2, 2), 60)
             .colored(PonderPalette.GREEN)
-            .text("Set the top to input (red)")
+            .text("Set the top face to Input (red).")
             .pointAt(vec.of(2.5, 2, 2.5))
             .placeNearTarget();
         scene.idle(60);
         scene.overlay()
             .showOutlineWithText(sel.position(2, 1, 3), 60)
             .colored(PonderPalette.GREEN)
-            .text("Set the side to infusing (yellow)")
+            .text("Set the side face to Extra (yellow).")
             .pointAt(vec.of(2, 1, 2.5))
             .placeNearTarget();
         scene.idle(80);
@@ -140,13 +140,13 @@ public class AEAutomationExamplesScenes {
         scene.overlay()
             .showOutlineWithText(sel.position(1, 1, 2), 80)
             .colored(PonderPalette.BLUE)
-            .text("Set the output to Pattern Provider (blue), remember to enable auto-eject")
+            .text("Set the face touching the Pattern Provider to Output (blue) and enable Auto-Eject.")
             .pointAt(vec.of(1.5, 1.5, 2.5))
             .placeNearTarget();
 
         scene.idle(100);
 
-        scene.text(80, "Encoding Pattern: 8 Iron Ingots + 1 Enriched Redstone = 8 Infused Alloys")
+        scene.text(80, "Encode the pattern: 8 Iron Ingots + 1 Enriched Redstone -> 8 Infused Alloys.")
             .pointAt(vec.of(2, 1, 2.5))
             .attachKeyFrame();
         scene.overlay()
@@ -156,7 +156,7 @@ public class AEAutomationExamplesScenes {
 
         scene.text(
             80,
-            "With that, the automation of the Metallurgic Infuser is complete! Note that for different recipes, you need to mark the Storage Bus filter as needed"
+            "Automation is ready! Update the Storage Bus filters as needed when adding other recipes."
         );
         scene.idle(80);
     }

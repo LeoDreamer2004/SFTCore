@@ -27,8 +27,8 @@ public final class ChemicalControlCoreMachine extends ChemicalProcessMachine {
     public void recipeLogicStatusChanged(RecipeLogic.Status oldStatus, RecipeLogic.Status newStatus) {
         super.recipeLogicStatusChanged(oldStatus, newStatus);
         if (oldStatus == RecipeLogic.Status.SUSPEND || newStatus == RecipeLogic.Status.SUSPEND) {
-            // RecipeLogic calls this callback before storing the new status.
-            scheduleForNextServerTick(link::refreshNetwork);
+            // GTM calls this before storing the new status. Stop the modules in the same tick.
+            link.setCoreEnabled(newStatus != RecipeLogic.Status.SUSPEND);
         }
     }
 }

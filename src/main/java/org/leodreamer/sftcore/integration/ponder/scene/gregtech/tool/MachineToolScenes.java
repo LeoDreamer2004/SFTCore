@@ -41,7 +41,7 @@ public final class MachineToolScenes {
 
     @PonderScene(groups = TOOL_WIRE_CUTTER, file = "ponder_gt_base")
     public static void wireCutter(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_wire_cutter", "Connecting and disconnecting cables and wires");
+        scene.title("tool_wire_cutter", "Connecting and Disconnecting Cables and Wires");
         var line = setup(scene, util, LV, LV);
         var joint = TURBINE.west(2);
         var cable = new PonderPipeNetwork(ChemicalHelper.getBlockOrThrow(cableGtSingle, Tin));
@@ -111,7 +111,7 @@ public final class MachineToolScenes {
 
     @PonderScene(groups = TOOL_WRENCH, file = "ponder_gt_base")
     public static void wrench(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_wrench", "Setting the front and output faces");
+        scene.title("tool_wrench", "Setting the Front and Output Faces");
         var d = new ToolDemo(scene, util);
         d.machine(d.center);
         d.zoom();
@@ -152,7 +152,7 @@ public final class MachineToolScenes {
 
     @PonderScene(groups = TOOL_SCREWDRIVER, file = "ponder_gt_base")
     public static void screwdriver(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_screwdriver", "Configuring an output or a machine");
+        scene.title("tool_screwdriver", "Configuring an Output or a Machine");
         var d = new ToolDemo(scene, util);
         d.machine(d.center);
         d.output(d.center, Direction.WEST, false);
@@ -182,7 +182,7 @@ public final class MachineToolScenes {
 
     @PonderScene(groups = TOOL_CROWBAR, file = "ponder_gt_base")
     public static void crowbar(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_crowbar", "Recovering a cover");
+        scene.title("tool_crowbar", "Recovering a Cover");
         var d = new PonderCoverDemo(scene, util, GTItems.CONVEYOR_MODULE_LV, Direction.UP);
         d.machine(GTMachines.MACERATOR[LV]);
         d.attach(d.host, d.item, IO.OUT);
@@ -207,7 +207,7 @@ public final class MachineToolScenes {
 
     @PonderScene(groups = TOOL_SOFT_MALLET, file = "ponder_gt_base")
     public static void mallet(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_mallet", "Stopping and restarting a machine");
+        scene.title("tool_mallet", "Stopping and Restarting a Machine");
         var d = new ToolDemo(scene, util);
         d.machine(d.center);
         d.zoom();
@@ -232,7 +232,7 @@ public final class MachineToolScenes {
 
     @PonderScene(groups = TOOL_HARD_HAMMER, file = "ponder_gt_base")
     public static void hammer(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_hammer", "Muting a running machine");
+        scene.title("tool_hammer", "Muting a Running Machine");
         var d = new ToolDemo(scene, util);
         d.machine(d.center);
         d.zoom();
@@ -254,7 +254,7 @@ public final class MachineToolScenes {
 
     @PonderScene(groups = TOOL_PLUNGER, file = "ponder_gt_base")
     public static void plunger(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_plunger", "Discarding unwanted fluid");
+        scene.title("tool_plunger", "Discarding Unwanted Fluid");
         var d = new PonderCoverDemo(scene, util, GTItems.ELECTRIC_PUMP_LV);
         d.machine(GTMachines.SUPER_TANK[LV]);
         d.volume(d.host, 1500);

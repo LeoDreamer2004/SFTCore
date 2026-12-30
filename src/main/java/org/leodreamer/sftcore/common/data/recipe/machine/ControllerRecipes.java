@@ -57,7 +57,7 @@ public final class ControllerRecipes {
             .arg('C', AEBlocks.CONTROLLER)
             .arg('R', AllBlocks.RAILWAY_CASING.get())
             .arg('U', MekanismBlocks.ULTIMATE_INDUCTION_CELL)
-            .output(FISHBIG_MAKER.asStack())
+            .output(WHALE_CULTIVATION_TANK.asStack())
             .save(provider);
 
         SFTVanillaRecipeHelper.addShapedRecipe("oil_drilling_rig")

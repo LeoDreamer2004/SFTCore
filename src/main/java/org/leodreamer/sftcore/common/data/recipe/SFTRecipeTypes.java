@@ -29,8 +29,9 @@ public final class SFTRecipeTypes {
         .setSound(GTSoundEntries.MINER)
         .register();
 
-    public static final GTRecipeTypeEntry FISHBIG_MAKER_RECIPES = REGISTRATE
+    public static final GTRecipeTypeEntry WHALE_CULTIVATION_RECIPES = REGISTRATE
         .recipeType("fishbig_maker", KINETIC)
+        .lang("Whale Cultivation Tank")
         .setMaxIOSize(9, 1, 3, 0)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
         .setSound(GTSoundEntries.CHEMICAL)

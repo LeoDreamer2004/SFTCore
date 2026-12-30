@@ -1,11 +1,13 @@
 package org.leodreamer.sftcore.integration.ponder.misc;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.SFTTools;
 import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
+import org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
@@ -448,6 +450,17 @@ public enum SFTPonderGroup {
     ELECTRIC_BLAST_FURNACE(GTMultiMachines.ELECTRIC_BLAST_FURNACE),
     DISTILLATION_TOWER(GTMultiMachines.DISTILLATION_TOWER),
     LARGE_CHEMICAL_REACTOR(GTMultiMachines.LARGE_CHEMICAL_REACTOR),
+    CHEMICAL_PLANT(
+        SFTChemicalMachines.CHEMICAL_CONTROL_CORE,
+        SFTChemicalMachines.CHEMICAL_JUNCTION_MODULE,
+        SFTChemicalMachines.CHEMICAL_RESEARCH_MODULE,
+        SFTChemicalMachines.GROUP_SUBSTITUTION_MODULE,
+        SFTChemicalMachines.MOLECULAR_COUPLING_MODULE,
+        SFTChemicalMachines.MOLECULAR_CLEAVAGE_MODULE,
+        SFTChemicalMachines.MOLECULAR_CYCLIZATION_MODULE,
+        SFTChemicalMachines.POLYMERIZATION_MODULE
+    ),
+    CHEMICAL_DOCKING(SFTBlocks.CHEMICAL_DOCKING_PORT, SFTBlocks.CHEMICAL_DOCKING_FRAME, SFTBlocks.CHEMICAL_DISPLAY),
     ASSEMBLY_LINE(GTMultiMachines.ASSEMBLY_LINE),
     FUSION_REACTORS(
         GTMultiMachines.FUSION_REACTOR[GTValues.LuV], GTMultiMachines.FUSION_REACTOR[GTValues.ZPM],
@@ -477,7 +490,7 @@ public enum SFTPonderGroup {
 
     CLEANROOM(GTMultiMachines.CLEANROOM, GTBlocks.FILTER_CASING, GTBlocks.FILTER_CASING_STERILE),
     COMMON_FACTORY(SFTMultiMachines.COMMON_FACTORY),
-    FISHBIG_MAKER(SFTMultiMachines.FISHBIG_MAKER),
+    WHALE_CULTIVATION_TANK(SFTMultiMachines.WHALE_CULTIVATION_TANK),
 
     PARALLEL_HATCHES(PartAbility.PARALLEL_HATCH.getAllBlocks().toArray(ItemLike[]::new)),
     PARALLEL_MACHINES(parallelMachines()),

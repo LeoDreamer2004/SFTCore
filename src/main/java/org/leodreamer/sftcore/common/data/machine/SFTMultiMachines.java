@@ -32,7 +32,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 
 import appeng.core.definitions.AEBlocks;
-import com.glodblock.github.extendedae.common.EAESingletons;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import mekanism.common.registries.MekanismBlocks;
@@ -84,7 +83,7 @@ public final class SFTMultiMachines {
                         .or(abilities(PartAbility.EXPORT_ITEMS).setMinGlobalLimited(1))
                 )
                 .where('C', blocks(AllPaletteBlocks.FRAMED_GLASS.get()))
-                .where('D', blocks(EAESingletons.FISHBIG))
+                .where('D', blocks(DEEPSEEK_DOLL.get()))
                 .where('E', blocks(MekanismBlocks.STEEL_CASING.get()))
                 .where('F', orientedBlock(AllBlocks.GEARBOX.get(), RIGHT))
                 .where('I', blocks(AllBlocks.RAILWAY_CASING.get()))
@@ -99,14 +98,15 @@ public final class SFTMultiMachines {
         .workableCasingModel(SFTCore.id("block/casings/solid/create_brass_casing"), MINER_FACING)
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> FISHBIG_MAKER = REGISTRATE
+    public static final MachineEntry<MultiblockMachineDefinition> WHALE_CULTIVATION_TANK = REGISTRATE
         .multiblock("fishbig_maker", WorkableKineticMultiblockMachine::new)
+        .lang("Whale Cultivation Tank")
         .rotationState(RotationState.ALL)
         .tooltips(
             tips -> tips
                 .entry(TooltipEntry.TEAL, "Use 1 or 2 kinetic input boxes to supply the required speed and stress")
         )
-        .recipeType(SFTRecipeTypes.FISHBIG_MAKER_RECIPES)
+        .recipeType(SFTRecipeTypes.WHALE_CULTIVATION_RECIPES)
         .appearanceBlock(GeneratorsBlocks.FISSION_REACTOR_CASING)
         .pattern(
             definition -> MultiblockFileReader.start(definition)

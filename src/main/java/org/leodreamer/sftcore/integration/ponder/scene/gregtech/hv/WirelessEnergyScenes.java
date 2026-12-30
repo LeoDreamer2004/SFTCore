@@ -362,7 +362,7 @@ public final class WirelessEnergyScenes {
         say("The station consumes a little power itself. Only the remaining EU reaches the grid through the dynamo.");
         scene.overlay().showOutline(PonderPalette.RED, controller, select.position(controller), 95);
         say(
-            "If transfers stop, check the binding shown on the monitor. An invalid station or an empty battery buffer gives a zero limit at the next check."
+            "If transfers stop, check the monitor's binding. An invalid station or empty buffer drops the limit to zero."
         );
     }
 

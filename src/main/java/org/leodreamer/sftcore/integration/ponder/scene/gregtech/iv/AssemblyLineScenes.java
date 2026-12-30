@@ -367,7 +367,7 @@ public final class AssemblyLineScenes {
         reveal(select.position(INTERFACE));
         mark(
             select.fromTo(PROVIDER, INTERFACE), PonderPalette.INPUT,
-            "Place the subnet's ME Interface north of the provider. Leave its configuration slots empty and point the provider only at the interface."
+            "Place the subnet's ME Interface north of the provider, leave its slots empty, and point the provider only at it."
         );
         scene.addKeyframe();
         overview();
@@ -443,7 +443,7 @@ public final class AssemblyLineScenes {
         );
         labels(PRIORITY, true, false);
         say(
-            "These numbers are storage priorities. AE inserts into the highest available priority first. Start at 16 on the bottom item bus and work upwards through 15, 14 and so on."
+            "AE fills the highest storage priority first. Set the bottom item bus to 16 and count down upwards (15, 14...)."
         );
         overview();
         labels(PRIORITY, true, false);

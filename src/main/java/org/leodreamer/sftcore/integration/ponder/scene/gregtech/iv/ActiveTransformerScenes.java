@@ -176,7 +176,7 @@ public final class ActiveTransformerScenes {
             .rightClick().withItem(ToolHelper.get(GTToolType.SOFT_MALLET, GTMaterials.Rubber));
         scene.text(
             110,
-            "Right-click the controller with a soft mallet to stop it before changing hatches. Breaking the structure during a transfer can cause an explosion."
+            "Pause the controller with a soft mallet before changing hatches—breaking it during a transfer can explode."
         )
             .colored(PonderPalette.RED);
         scene.idle(35);

@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.mixin.ponder;
 
+import org.leodreamer.sftcore.integration.ponder.api.PonderSectionBuffers;
 import org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderBloom;
-import org.leodreamer.sftcore.integration.ponder.api.mekanism.MekSectionBuffers;
 
 import com.gregtechceu.gtceu.client.bloom.BloomRenderer;
 import com.gregtechceu.gtceu.client.bloom.BloomShaderManager;
@@ -54,10 +54,10 @@ public abstract class WorldSectionElementMixin extends AnimatedSceneElementBase 
     private boolean sftcore$checkedScene;
 
     @Unique
-    private @Nullable SuperByteBufferCache sftcore$mekCache;
+    private @Nullable SuperByteBufferCache sftcore$localCache;
 
     @Unique
-    private @Nullable MekSectionBuffers sftcore$mekLayers;
+    private @Nullable PonderSectionBuffers sftcore$layers;
 
     @Unique
     private @Nullable SuperByteBuffer sftcore$bloom;
@@ -77,12 +77,12 @@ public abstract class WorldSectionElementMixin extends AnimatedSceneElementBase 
     private SuperByteBufferCache sftcore$sectionCache(SuperByteBufferCache shared, PonderLevel world) {
         if (!sftcore$checkedScene) {
             sftcore$checkedScene = true;
-            if (MekSectionBuffers.appliesTo(world)) {
-                sftcore$mekCache = new SuperByteBufferCache();
-                sftcore$mekCache.registerCompartment(WorldSectionElementImpl.PONDER_WORLD_SECTION);
+            if (PonderSectionBuffers.appliesTo(world)) {
+                sftcore$localCache = new SuperByteBufferCache();
+                sftcore$localCache.registerCompartment(WorldSectionElementImpl.PONDER_WORLD_SECTION);
             }
         }
-        return sftcore$mekCache != null ? sftcore$mekCache : shared;
+        return sftcore$localCache != null ? sftcore$localCache : shared;
     }
 
     // Ponder bypasses the dispatcher's shouldRender check. Mekanism needs it to skip
@@ -113,7 +113,7 @@ public abstract class WorldSectionElementMixin extends AnimatedSceneElementBase 
     ) {
         // Catnip tessellates all layers before filtering. Capture just once per section rebuild.
         if (layer != RenderType.solid()) {
-            return sftcore$mekLayers == null ? original.call(world, layer) : sftcore$mekLayers.build(layer);
+            return sftcore$layers == null ? original.call(world, layer) : sftcore$layers.build(layer);
         }
         sftcore$bloom = null;
         if (!BloomShaderManager.isBloomActive()) {
@@ -139,17 +139,17 @@ public abstract class WorldSectionElementMixin extends AnimatedSceneElementBase 
     private SuperByteBuffer sftcore$buildSection(
         PonderLevel world, RenderType layer, Operation<SuperByteBuffer> original
     ) {
-        if (section == null || sftcore$mekCache == null) {
+        if (section == null || sftcore$localCache == null) {
             return original.call(world, layer);
         }
-        sftcore$mekLayers = new MekSectionBuffers(world, section);
-        return sftcore$mekLayers.build(layer);
+        sftcore$layers = new PonderSectionBuffers(world, section);
+        return sftcore$layers.build(layer);
     }
 
     // Only Ponder's own cache should keep the built buffers, even if some layers were already cached.
     @Inject(method = "renderLast", at = @At("HEAD"))
     private void sftcore$releaseLayers(CallbackInfo ci) {
-        sftcore$mekLayers = null;
+        sftcore$layers = null;
     }
 
     @Override

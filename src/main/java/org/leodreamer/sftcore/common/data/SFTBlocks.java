@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
+import com.glodblock.github.extendedae.common.blocks.BlockMascot;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
@@ -45,6 +46,17 @@ import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public final class SFTBlocks {
+
+    public static final BlockEntry<BlockMascot> DEEPSEEK_DOLL = REGISTRATE
+        .block("deepseek_doll", properties -> new BlockMascot())
+        .lang("Big Fat Blue Fish")
+        .tooltips(tips -> tips.tip("I'm just eating plain rice!"))
+        .blockstate(
+            (ctx, provider) -> provider.horizontalBlock(
+                ctx.getEntry(), provider.models().getExistingFile(BLOCK_TEXTURES.apply(ctx.getName()))
+            )
+        )
+        .register();
 
     public static final BlockEntry<QuestDetectorBlock> ME_QUEST_DETECTOR = REGISTRATE
         .block("me_quest_detector", QuestDetectorBlock::new)

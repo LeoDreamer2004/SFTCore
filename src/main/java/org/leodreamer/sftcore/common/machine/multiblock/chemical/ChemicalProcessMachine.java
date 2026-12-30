@@ -1,22 +1,18 @@
 package org.leodreamer.sftcore.common.machine.multiblock.chemical;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
-import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
-import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 
 import net.minecraft.core.Direction;
 
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.value.sync.PanelSyncManager;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class ChemicalProcessMachine extends WorkableElectricMultiblockMachine {
-
-    private static final ModifierFunction CONNECTED_BONUS = ModifierFunction.builder().durationMultiplier(0.75).build();
 
     final ChemicalLink link = attachTrait(new ChemicalLink());
 
@@ -24,23 +20,20 @@ public class ChemicalProcessMachine extends WorkableElectricMultiblockMachine {
         super(info);
     }
 
-    public static ModifierFunction linkedBoost(MetaMachine machine, GTRecipe recipe) {
-        return machine instanceof ChemicalProcessMachine module && module.link.network().powered() ?
-            CONNECTED_BONUS : ModifierFunction.IDENTITY;
+    @Override
+    public boolean isRecipeLogicAvailable() {
+        return super.isRecipeLogicAvailable() && link.network().powered();
+    }
+
+    @Override
+    public boolean beforeWorking(@Nullable GTRecipe recipe) {
+        return isRecipeLogicAvailable() && super.beforeWorking(recipe);
     }
 
     @Override
     public void onRotated(Direction oldFacing, Direction newFacing) {
         super.onRotated(oldFacing, newFacing);
         link.onRotated();
-    }
-
-    @Override
-    public void recipeLogicStatusChanged(RecipeLogic.Status oldStatus, RecipeLogic.Status newStatus) {
-        super.recipeLogicStatusChanged(oldStatus, newStatus);
-        if (!link.network().powered()) {
-            link.setActive(newStatus == RecipeLogic.Status.WORKING);
-        }
     }
 
     @Override

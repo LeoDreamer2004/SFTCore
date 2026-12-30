@@ -262,7 +262,7 @@ public final class PatternBufferScenes {
         inventory(130);
         scene.text(
             125,
-            "The 27 slots store patterns. A standalone buffer has one work slot. The same pattern can send more inputs, but a different one must wait until the slot is empty."
+            "27 slots hold patterns, sharing one work slot. The same pattern can top up, while other patterns wait until it clears."
         );
         scene.idle(140);
         scene.resetFocus();
@@ -281,7 +281,7 @@ public final class PatternBufferScenes {
         say("A cache hit saves recipe searches. Processing time, power requirements and parallel limits still apply.");
         inventory(105);
         say(
-            "If an order stalls, check the circuit and catalysts. Use the refund button to send leftover inputs back to the network before editing patterns."
+            "If an order stalls, check circuits and catalysts, and click Refund to return leftover inputs before editing patterns."
         );
     }
 

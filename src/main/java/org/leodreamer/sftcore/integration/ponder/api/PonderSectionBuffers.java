@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.integration.ponder.api.mekanism;
+package org.leodreamer.sftcore.integration.ponder.api;
 
 import org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag;
 
@@ -14,16 +14,26 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 /** Temporary builders for the layers of one section during a single Ponder render pass. */
-public final class MekSectionBuffers {
+public final class PonderSectionBuffers {
+
+    public interface Level {
+
+        void sftcore$enableBatchedLayers();
+
+        boolean sftcore$hasBatchedLayers();
+    }
 
     private final Map<RenderType, SuperByteBufferBuilder> layers = new IdentityHashMap<>();
 
     public static boolean appliesTo(PonderLevel world) {
+        if (((Level) world).sftcore$hasBatchedLayers()) {
+            return true;
+        }
         return world.scene != null && world.scene.getTags().stream()
             .anyMatch(tag -> tag != null && SFTPonderTag.MEK_MULTIBLOCK.getRl().equals(tag.getId()));
     }
 
-    public MekSectionBuffers(PonderLevel world, Selection section) {
+    public PonderSectionBuffers(PonderLevel world, Selection section) {
         for (var layer : RenderType.chunkBufferLayers()) {
             var builder = new SuperByteBufferBuilder();
             builder.prepare();

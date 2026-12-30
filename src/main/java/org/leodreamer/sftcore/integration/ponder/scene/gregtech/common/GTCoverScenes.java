@@ -26,7 +26,7 @@ public final class GTCoverScenes {
 
     @PonderScene(groups = SFTPonderGroup.GT_COVERS, file = "ponder_gt_base", order = -1)
     public static void basics(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_basics", "Installing, configuring and removing covers");
+        scene.title("gt_cover_basics", "Installing, Configuring, and Removing Covers");
         var d = new PonderCoverDemo(scene, util, COVER_CONVEYOR.representative(), Direction.UP);
         d.machine(GTMachines.MACERATOR[LV]);
         scene.showTopGrid(d.face.add(0, 0.02, 0), 90);

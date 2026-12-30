@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.common.machine.multiblock.chemical;
 
 import com.gregtechceu.gtceu.api.machine.trait.multiblock.MultiblockMachineTrait;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 
@@ -150,18 +151,22 @@ final class ChemicalLink extends MultiblockMachineTrait {
         while (!pending.isEmpty()) {
             var component = collect(pending.iterator().next());
             pending.removeAll(component);
-            var updated = ChemicalNetwork.of(component);
-            for (var node : component) {
-                node.network = updated;
-                node.onNetworkChanged();
-            }
+            updateNetwork(component, ChemicalNetwork.of(component));
         }
     }
 
-    void refreshNetwork() {
-        for (var node : collect(this)) {
-            node.onNetworkChanged();
+    void setCoreEnabled(boolean enabled) {
+        if (network.core() == getMachine() && network.powered() != enabled) {
+            updateNetwork(collect(this), network.withPower(enabled));
         }
+    }
+
+    private static void updateNetwork(ReferenceSet<ChemicalLink> component, ChemicalNetwork updated) {
+        // A status callback can suspend the core. Publish the whole snapshot before notifying any machine.
+        for (var node : component) {
+            node.network = updated;
+        }
+        component.forEach(ChemicalLink::onNetworkChanged);
     }
 
     private void onNetworkChanged() {
@@ -169,23 +174,23 @@ final class ChemicalLink extends MultiblockMachineTrait {
         if (!(machine.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        boolean active = network.powered();
-        if (machine instanceof ChemicalControlCoreMachine core) {
-            if (!core.isRemoved()) {
-                core.getRecipeLogic().updateTickSubscription();
+        if (machine instanceof ChemicalProcessMachine unit && !unit.isRemoved()) {
+            var logic = unit.getRecipeLogic();
+            boolean suspendingCore = unit == network.core() && !network.powered();
+            if (logic.isWorking() && !suspendingCore && !unit.isRecipeLogicAvailable()) {
+                // Keep the in-flight batch and its inputs. A status change also updates GTM's tick subscription.
+                logic.setStatus(RecipeLogic.Status.WAITING);
+            } else {
+                logic.updateTickSubscription();
             }
-        } else if (machine instanceof ChemicalProcessMachine unit) {
-            // GT may reuse the previous batch without running its modifiers after a pause.
-            unit.getRecipeLogic().markLastRecipeDirty();
-            active |= unit.isFormed() && unit.getRecipeLogic().isWorking();
         }
-        setActive(active);
+        setActive(network.powered());
         for (var panel : panels) {
             panel.update(level, network);
         }
     }
 
-    void setActive(boolean active) {
+    private void setActive(boolean active) {
         var machine = getMachine();
         var render = machine.getRenderState();
         if (!machine.isRemoved() && render.getValue(IS_ACTIVE) != active) {

@@ -6,7 +6,6 @@ import org.leodreamer.sftcore.api.pattern.MultiblockFileReader;
 import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalControlCoreMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalModuleMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalProcessMachine;
-import org.leodreamer.sftcore.integration.Integrations;
 
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
@@ -40,8 +39,8 @@ public final class SFTChemicalMachines {
 
     public static void init() {}
 
-    @RegisterLanguage("Runs standalone; -25%% duration when linked to a core")
-    private static final String LINK_BONUS = "machine.sftcore.chemical_module.link_bonus";
+    @RegisterLanguage("Requires an enabled Chemical Control Core, directly or via a junction")
+    private static final String REQUIRES_CORE = "machine.sftcore.chemical_module.requires_core";
     @RegisterLanguage("Requires a research module and the recipe's process modules")
     private static final String REQUIREMENTS = "machine.sftcore.chemical_control_core.requirements";
 
@@ -96,16 +95,13 @@ public final class SFTChemicalMachines {
                 tips.tip(description);
                 if (!passive) {
                     tips.availableTypes(type).parallelizable().perfectOverlock()
-                        .component(core ? REQUIREMENTS : LINK_BONUS);
+                        .component(core ? REQUIREMENTS : REQUIRES_CORE);
                 }
-                return tips.textureComeFrom(Integrations.GTO_NAME);
+                return tips;
             })
             .modelProperty(IS_ACTIVE, false);
-        if (core) {
+        if (!passive) {
             machine.recipeModifiers(PARALLEL_HATCH, OC_PERFECT_SUBTICK, BATCH_MODE);
-        } else if (!passive) {
-            machine
-                .recipeModifiers(PARALLEL_HATCH, ChemicalProcessMachine::linkedBoost, OC_PERFECT_SUBTICK, BATCH_MODE);
         }
         return machine.model((ctx, provider, builder) -> {
             var parent = provider.models().getExistingFile(GTMachineModels.CUBE_ALL_SIDED_OVERLAY_MODEL);

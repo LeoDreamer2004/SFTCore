@@ -152,7 +152,7 @@ public final class GTMRecipeTitles {
     }
 
     private static void earlyIndustry() {
-        add(FISHBIG_MAKER_RECIPES, PROCESSING, "fishbig", "Precision Assembly of Large Aquatic Organisms");
+        add(WHALE_CULTIVATION_RECIPES, PROCESSING, "deepseek_doll", "Precision Assembly of Large Aquatic Organisms");
 
         var wood = title(HEATING, "wood_distillation", "Wood Pyrolysis");
         var coal = title(HEATING, "coal_distillation", "Coal Carbonization");
