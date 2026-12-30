@@ -1,6 +1,8 @@
 package org.leodreamer.sftcore.common.data;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.registry.SFTItemBuilder;
 import org.leodreamer.sftcore.common.cover.*;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
@@ -125,51 +127,69 @@ public final class SFTItems {
         .mapToObj(ItemUtilities::universalCircuit)
         .toList();
 
-    public static final ItemEntry<ComponentItem> PIEZOELECTRIC_FILM = general("piezoelectric_film");
-    public static final ItemEntry<ComponentItem> ARAMID_FIBER = general("aramid_fiber");
+    public static final ItemEntry<ComponentItem> PIEZOELECTRIC_FILM = general(
+        "piezoelectric_film", "Piezoelectric Film", "Piezoelectric Functional Film"
+    );
+    public static final ItemEntry<ComponentItem> ARAMID_FIBER = general(
+        "aramid_fiber", "Aramid Fiber", "High-Strength Synthetic Fiber"
+    );
 
-    public static final ItemEntry<ComponentItem> VOLTAGE_COIL_UHV = general("uhv_voltage_coil", "UHV Voltage Coil");
+    public static final ItemEntry<ComponentItem> VOLTAGE_COIL_UHV = general(
+        "uhv_voltage_coil", "UHV Voltage Coil", "Ultra Coil"
+    );
 
     public static final ItemEntry<ComponentItem> CATALYST_CARTRIDGE = general(
-        "catalyst_cartridge", "Empty Catalyst Cartridge"
+        "catalyst_cartridge", "Empty Catalyst Cartridge", "Fixed-Bed Catalyst Housing"
     );
     public static final Catalyst ZEOLITE_CATALYST = catalyst(
-        "zeolite_catalyst", "Acidic Zeolite Catalyst Cartridge"
+        "zeolite_catalyst", "Acidic Zeolite Catalyst Cartridge", "Solid Acid Catalyst"
     );
     public static final Catalyst PALLADIUM_CATALYST = catalyst(
-        "palladium_catalyst", "Supported Palladium Catalyst Cartridge"
+        "palladium_catalyst", "Supported Palladium Catalyst Cartridge", "Coupling Catalyst"
     );
     public static final Catalyst TITANIUM_MAGNESIUM_CATALYST = catalyst(
-        "titanium_magnesium_catalyst", "Titanium-Magnesium Catalyst Cartridge"
+        "titanium_magnesium_catalyst", "Titanium-Magnesium Catalyst Cartridge", "Polymerization Catalyst"
     );
     public static final Catalyst VANADIUM_MOLYBDENUM_CATALYST = catalyst(
-        "vanadium_molybdenum_catalyst", "Vanadium-Molybdenum Catalyst Cartridge"
+        "vanadium_molybdenum_catalyst", "Vanadium-Molybdenum Catalyst Cartridge", "Oxidation Catalyst"
     );
 
-    public static final ItemEntry<ComponentItem> FLEXIBLE_CIRCUIT_BOARD = general("flexible_circuit_board");
+    public static final ItemEntry<ComponentItem> FLEXIBLE_CIRCUIT_BOARD = general(
+        "flexible_circuit_board", "Flexible Circuit Board", "Flexible Board"
+    );
     public static final ItemEntry<ComponentItem> FLEXIBLE_PRINTED_CIRCUIT_BOARD = general(
-        "flexible_printed_circuit_board"
+        "flexible_printed_circuit_board", "Flexible Printed Circuit Board", "Flexible Circuit Board"
     );
     public static final ItemEntry<ComponentItem> FERROELECTRIC_MEMORY = general(
-        "ferroelectric_memory", "Ferroelectric Memory Array"
+        "ferroelectric_memory", "Ferroelectric Memory Array", "Non-Volatile Memory Array"
     );
 
-    public static final ItemEntry<ComponentItem> ORGANIC_SEMICONDUCTOR_WAFER = general("organic_semiconductor_wafer");
+    public static final ItemEntry<ComponentItem> ORGANIC_SEMICONDUCTOR_WAFER = general(
+        "organic_semiconductor_wafer", "Organic Semiconductor Wafer", "Raw Organic Circuit"
+    );
     public static final ItemEntry<ComponentItem> MOLECULAR_CPU_WAFER = general(
-        "molecular_cpu_wafer", "Molecular CPU Wafer"
+        "molecular_cpu_wafer", "Molecular CPU Wafer", "Raw Molecular CPU"
     );
     public static final ItemEntry<ComponentItem> MOLECULAR_CPU_CHIP = general(
-        "molecular_cpu_chip", "Molecular CPU Chip"
+        "molecular_cpu_chip", "Molecular CPU Chip", "Molecular Processing Unit"
     );
-    public static final ItemEntry<ComponentItem> MEMORY_CONTROLLER_WAFER = general("memory_controller_wafer");
-    public static final ItemEntry<ComponentItem> MEMORY_CONTROLLER_CHIP = general("memory_controller_chip");
-    public static final ItemEntry<ComponentItem> OPTICAL_INTERCONNECT_WAFER = general("optical_interconnect_wafer");
-    public static final ItemEntry<ComponentItem> OPTICAL_INTERCONNECT_CHIP = general("optical_interconnect_chip");
-    public static final ItemEntry<ComponentItem> MOLECULAR_CPU_PHOTOMASK = general(
+    public static final ItemEntry<ComponentItem> MEMORY_CONTROLLER_WAFER = general(
+        "memory_controller_wafer", "Memory Controller Wafer", "Raw Memory Controller"
+    );
+    public static final ItemEntry<ComponentItem> MEMORY_CONTROLLER_CHIP = general(
+        "memory_controller_chip", "Memory Controller Chip", "Memory Controller IC"
+    );
+    public static final ItemEntry<ComponentItem> OPTICAL_INTERCONNECT_WAFER = general(
+        "optical_interconnect_wafer", "Optical Interconnect Wafer", "Raw Optical Interconnect"
+    );
+    public static final ItemEntry<ComponentItem> OPTICAL_INTERCONNECT_CHIP = general(
+        "optical_interconnect_chip", "Optical Interconnect Chip", "Optical Interconnect IC"
+    );
+    public static final ItemEntry<ComponentItem> MOLECULAR_CPU_PHOTOMASK = photomask(
         "molecular_cpu_photomask", "Molecular CPU Photomask"
     );
-    public static final ItemEntry<ComponentItem> MEMORY_CONTROLLER_PHOTOMASK = general("memory_controller_photomask");
-    public static final ItemEntry<ComponentItem> OPTICAL_INTERCONNECT_PHOTOMASK = general(
+    public static final ItemEntry<ComponentItem> MEMORY_CONTROLLER_PHOTOMASK = photomask("memory_controller_photomask");
+    public static final ItemEntry<ComponentItem> OPTICAL_INTERCONNECT_PHOTOMASK = photomask(
         "optical_interconnect_photomask"
     );
 
@@ -180,7 +200,7 @@ public final class SFTItems {
     public static final ItemEntry<ComponentItem> PRINTED_SMD_TRANSISTOR = printedSmd("transistor");
 
     public static final ItemEntry<ComponentItem> MOLECULAR_ARRAY_PLATE = general(
-        "molecular_array_plate", "Molecular Array Printing Plate"
+        "molecular_array_plate", "Molecular Array Printing Plate", "Reusable Printing Plate"
     );
 
     public static final ItemEntry<ComponentItem> MOLECULAR_PROCESSOR = circuit(
@@ -190,10 +210,12 @@ public final class SFTItems {
         "molecular_processor_assembly", GTValues.UV, "Like a Folded Miniature Star Chart"
     );
     public static final ItemEntry<ComponentItem> MOLECULAR_SUPERCOMPUTER = circuit(
-        "molecular_supercomputer", GTValues.UHV, "A Symphony of Silicon and Molecules"
+        "molecular_supercomputer", "Molecular Processor Supercomputer", GTValues.UHV,
+        "A Symphony of Silicon and Molecules"
     );
     public static final ItemEntry<ComponentItem> MOLECULAR_MAINFRAME = circuit(
-        "molecular_mainframe", GTValues.UEV, "The Ultimate Fusion of Chemistry and Information!"
+        "molecular_mainframe", "Molecular Processor Mainframe", GTValues.UEV,
+        "The Ultimate Fusion of Chemistry and Information!"
     );
 
     public static final ItemEntry<ComponentItem> MEK_TERMINAL = item("mek_terminal")
@@ -258,9 +280,19 @@ public final class SFTItems {
         .register();
 }
 
+@DataGenScanned
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 final class ItemUtilities {
+
+    @RegisterLanguage("Printed Electronic Component")
+    private static final String PRINTED_SMD_INTRO = "sftcore.tooltip.printed_smd";
+
+    @RegisterLanguage("Reusable Lithography Mask")
+    private static final String PHOTOMASK_INTRO = "sftcore.tooltip.photomask";
+
+    @RegisterLanguage("Spent Catalyst, Regenerable")
+    private static final String SPENT_CATALYST_INTRO = "sftcore.tooltip.spent_catalyst";
 
     private ItemUtilities() {}
 
@@ -268,16 +300,20 @@ final class ItemUtilities {
         return REGISTRATE.item(id);
     }
 
-    static ItemEntry<ComponentItem> general(String id) {
-        return item(id).register();
-    }
-
-    static ItemEntry<ComponentItem> general(String id, String name) {
-        return item(id).lang(name).register();
+    static ItemEntry<ComponentItem> general(String id, String name, String description) {
+        return item(id).lang(name).tooltips(tips -> tips.intro(description)).register();
     }
 
     static ItemEntry<ComponentItem> general(String id, String name, SFTTooltipsBuilder tips) {
         return item(id).lang(name).tooltips(tips).register();
+    }
+
+    static ItemEntry<ComponentItem> photomask(String id) {
+        return item(id).tooltips(tips -> tips.description(PHOTOMASK_INTRO)).register();
+    }
+
+    static ItemEntry<ComponentItem> photomask(String id, String name) {
+        return item(id).lang(name).tooltips(tips -> tips.description(PHOTOMASK_INTRO)).register();
     }
 
     static ItemEntry<ComponentItem> superUpgrade(Upgrade upgrade) {
@@ -305,15 +341,19 @@ final class ItemUtilities {
         return entries;
     }
 
-    static SFTItems.Catalyst catalyst(String id, String name) {
+    static SFTItems.Catalyst catalyst(String id, String name, String intro) {
         return new SFTItems.Catalyst(
-            general(id, name, SFTTooltipsBuilder.of().activeCatalyst()),
-            general("spent_" + id, "Spent " + name)
+            item(id).lang(name).tooltips(tips -> tips.intro(intro).activeCatalyst()).register(),
+            item("spent_" + id).lang("Spent " + name).tooltips(tips -> tips.description(SPENT_CATALYST_INTRO))
+                .register()
         );
     }
 
     static ItemEntry<ComponentItem> printedSmd(String part) {
-        return general("printed_smd_" + part, "Printed SMD " + FormattingUtil.toEnglishName(part));
+        return item("printed_smd_" + part)
+            .lang("Printed SMD " + FormattingUtil.toEnglishName(part))
+            .tooltips(tips -> tips.description(PRINTED_SMD_INTRO))
+            .register();
     }
 
     private static SFTItemBuilder.Component circuit(String id, int tier) {
@@ -324,6 +364,13 @@ final class ItemUtilities {
 
     static ItemEntry<ComponentItem> circuit(String id, int tier, String intro) {
         return circuit(id, tier)
+            .tooltips(tips -> tips.intro(intro).circuitTier(tier))
+            .register();
+    }
+
+    static ItemEntry<ComponentItem> circuit(String id, String name, int tier, String intro) {
+        return circuit(id, tier)
+            .lang(name)
             .tooltips(tips -> tips.intro(intro).circuitTier(tier))
             .register();
     }

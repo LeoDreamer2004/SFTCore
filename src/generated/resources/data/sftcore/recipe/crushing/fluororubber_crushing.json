@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/fluororubber"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:fluororubber_dust"
+    }
+  ]
+}
