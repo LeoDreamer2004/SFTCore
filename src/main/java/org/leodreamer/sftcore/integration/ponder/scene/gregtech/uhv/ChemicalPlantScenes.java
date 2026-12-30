@@ -22,9 +22,6 @@ import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelPropertie
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.CHEMICAL_DISPLAY;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.CHEMICAL_DOCKING_PORT;
-import static org.leodreamer.sftcore.common.data.SFTMaterials.PHOTORESIST;
-import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines.GROUP_SUBSTITUTION_MODULE;
-import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines.POLYMERIZATION_MODULE;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.CHEMICAL_DOCKING;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.CHEMICAL_PLANT;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MACHINES;
@@ -37,7 +34,7 @@ public final class ChemicalPlantScenes {
     private static final BlockPos CORE = new BlockPos(22, 3, 30);
     private static final BlockPos JUNCTION = new BlockPos(33, 3, 21);
     private static final BlockPos POLYMERIZATION = new BlockPos(36, 3, 41);
-    private static final BlockPos RESEARCH = new BlockPos(22, 3, 5);
+    private static final BlockPos POLYMERIZATION_LIGHT = new BlockPos(22, 9, 28);
     private static final BlockPos PORT = new BlockPos(13, 3, 23);
     private static final int CAPTION = 100;
 
@@ -53,7 +50,7 @@ public final class ChemicalPlantScenes {
 
     @PonderScene(groups = { CHEMICAL_PLANT, CHEMICAL_DOCKING }, file = "ponder_chemical_plant")
     public static void chemicalPlant(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("uhv_chemical_plant", "Connecting a Chemical Plant");
+        scene.title("uhv_chemical_plant", "Connecting Chemical Modules");
         scene.batchSectionLayers();
         scene.configureBasePlate(0, 0, 43);
         scene.scaleSceneView(.18f);
@@ -64,20 +61,18 @@ public final class ChemicalPlantScenes {
         demo.dock();
         demo.runModule();
         demo.extend();
-        demo.integrate();
         scene.markAsFinished();
     }
 
     private void prepare() {
         // Form everything off screen. Each formation invalidates all visible section meshes.
-        for (var controller : List.of(SUBSTITUTION, CORE, JUNCTION, POLYMERIZATION, RESEARCH)) {
+        for (var controller : List.of(SUBSTITUTION, CORE, JUNCTION, POLYMERIZATION)) {
             PonderMultiblock.form(scene, controller);
         }
-        for (var controller : List.of(JUNCTION, POLYMERIZATION, RESEARCH)) {
+        for (var controller : List.of(JUNCTION, POLYMERIZATION)) {
             scene.world().setMachineProperty(controller, IS_ACTIVE, true);
         }
-        // Restore the captured indicators when the research module appears.
-        scene.world().modifyBlocks(indicators, state -> state.setValue(LIT, false));
+        power(false);
     }
 
     private void dock() {
@@ -116,7 +111,7 @@ public final class ChemicalPlantScenes {
         view(3, 4, 23, 3.3f, -14, 74);
         mark(
             util.select().fromTo(1, 2, 21, 1, 2, 25), PonderPalette.GREEN,
-            "Supply power and ingredients at the module's own hatches. Its normal recipes need no research module."
+            "Use the module's own hatches for power, inputs and outputs."
         );
         view(15, 4, 24, 1.55f, -25, 27);
         power(false);
@@ -144,38 +139,15 @@ public final class ChemicalPlantScenes {
         );
         view(35, 4, 29, 1.75f, -34, -77);
         show(util.select().fromTo(31, 1, 29, 41, 9, 41));
+        scene.world().modifyBlock(POLYMERIZATION_LIGHT, state -> state.setValue(LIT, true));
         mark(
             util.select().fromTo(36, 3, 28, 36, 3, 29), PonderPalette.GREEN,
             "This polymerization module now shares the same core. Connecting a second core stops the entire network."
         );
-    }
-
-    private void integrate() {
-        scene.addKeyframe();
-        view(22, 4, 13, 1.65f, -28, -139);
-        scene.world().restoreBlocks(indicators);
-        show(util.select().fromTo(16, 1, 5, 28, 8, 15));
-        mark(
-            RESEARCH, PonderPalette.INPUT,
-            "To run integrated recipes in the core, connect a Chemical Research Module and the process modules listed in JEI."
-        );
-        view(22, 5, 23, 1.1f, -50, -26);
-        scene.overlay().showControls(new Vec3(7, 9, 23), Pointing.DOWN, CAPTION)
-            .withItem(GROUP_SUBSTITUTION_MODULE.asStack());
-        scene.overlay().showControls(new Vec3(36, 9, 35), Pointing.DOWN, CAPTION)
-            .withItem(POLYMERIZATION_MODULE.asStack());
-        scene.text(CAPTION, "For photoresist, the core needs both Group Substitution and Polymerization.");
-        scene.idle(CAPTION + 10);
         view(22, 6, 29, 2.65f, -13, 13);
         mark(indicators, PonderPalette.GREEN, "The top row shows which process modules are connected.");
-        var energy = util.select().position(20, 1, 30).add(util.select().position(24, 3, 30));
-        mark(energy, PonderPalette.INPUT, "Two UHV Energy Hatches let this core run the UEV photoresist recipe.");
-        scene.overlay().showControls(util.vector().topOf(CORE), Pointing.DOWN, CAPTION)
-            .withItem(PHOTORESIST.value().getBucket().getDefaultInstance());
-        mark(
-            util.select().fromTo(22, 2, 30, 23, 2, 30), PonderPalette.OUTPUT,
-            "Feed the ingredients into the core itself. One integrated batch produces 2,000 mB of Photoresist here."
-        );
+        view(22, 5, 26, 1.1f, -42, -26);
+        scene.idle(25);
     }
 
     private Selection face(BlockPos port) {
@@ -185,6 +157,13 @@ public final class ChemicalPlantScenes {
     private void power(boolean enabled) {
         scene.world().setMachineProperty(CORE, IS_ACTIVE, enabled);
         scene.world().setMachineProperty(SUBSTITUTION, IS_ACTIVE, enabled);
+        if (enabled) {
+            // The schematic includes both process modules, but polymerization docks later.
+            scene.world().restoreBlocks(indicators);
+            scene.world().modifyBlock(POLYMERIZATION_LIGHT, state -> state.setValue(LIT, false));
+        } else {
+            scene.world().modifyBlocks(indicators, state -> state.setValue(LIT, false));
+        }
         scene.world().modifyBlocks(
             util.select().fromTo(19, 4, 25, 25, 7, 29),
             state -> state.is(CHEMICAL_DISPLAY.get()) ? state.setValue(LIT, enabled) : state

@@ -205,7 +205,7 @@ public class GTMechanicalScenes {
         scene.idle(40);
         miner.placeController(scene, util);
         scene.idle(10);
-        scene.text(65, "Place the Big Fat Blue Fish directly behind the controller of the 7×7×10 miner.");
+        scene.text(65, "Place the DeepSeek Fish directly behind the controller of the 7×7×10 miner.");
         scene.idle(75);
         scene.resetFocus();
         miner.build(scene, util, 7, core);

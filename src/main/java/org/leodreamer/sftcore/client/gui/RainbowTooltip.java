@@ -3,7 +3,6 @@ package org.leodreamer.sftcore.client.gui;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -24,28 +23,21 @@ public final class RainbowTooltip {
 
     @SubscribeEvent
     public static void onTooltip(RenderTooltipEvent.GatherComponents event) {
-        // Tooltips are cached at registration, so color only a copy of the line being drawn.
         var lines = event.getTooltipElements();
-        for (int i = lines.size() - 1; i >= 0; i--) {
+        int color = -1;
+        for (int i = 0; i < lines.size(); i++) {
             if (
                 !(lines.get(i).left().orElse(null) instanceof Component line) ||
-                    !(line.getContents() instanceof TranslatableContents text)
+                    !(line.getContents() instanceof TranslatableContents text) ||
+                    !SFTTooltipsBuilder.isRainbow(text.getKey())
             ) {
                 continue;
             }
-            boolean modified = SFTTooltipsBuilder.MODIFIED_BY_SFT.equals(text.getKey());
-            if (!modified && !"block.sftcore.deepseek_doll.tooltip".equals(text.getKey())) {
-                continue;
+            if (color == -1) {
+                float hue = Math.floorMod(Util.getMillis(), CYCLE_MILLIS) / (float) CYCLE_MILLIS;
+                color = Mth.hsvToRgb(hue, 0.65f, 1.0f);
             }
-            float hue = Math.floorMod(Util.getMillis(), CYCLE_MILLIS) / (float) CYCLE_MILLIS;
-            int color = Mth.hsvToRgb(hue, 0.65f, 1.0f);
-            var colored = line.copy().withColor(color);
-            if (modified) {
-                colored = Component.literal(SFTTooltipsBuilder.BULLET).withColor(color)
-                    .append(colored.withStyle(ChatFormatting.BOLD));
-            }
-            lines.set(i, Either.left(colored));
-            return;
+            lines.set(i, Either.left(line.copy().withColor(color)));
         }
     }
 }

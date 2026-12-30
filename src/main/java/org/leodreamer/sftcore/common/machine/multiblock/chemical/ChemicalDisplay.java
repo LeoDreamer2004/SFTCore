@@ -19,8 +19,6 @@ import brachy.modularui.value.sync.GenericSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import org.jetbrains.annotations.Nullable;
 
-import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines.CHEMICAL_RESEARCH_MODULE;
-
 @DataGenScanned
 public final class ChemicalDisplay {
 
@@ -30,8 +28,6 @@ public final class ChemicalDisplay {
     public static final String CONNECTED = "gui.sftcore.chemical.connected";
     @RegisterLanguage("No control core connected")
     public static final String DISCONNECTED = "gui.sftcore.chemical.disconnected";
-    @RegisterLanguage("Connect a research module directly or via a junction")
-    public static final String MISSING_RESEARCH = "gui.sftcore.chemical.missing_research";
     @RegisterLanguage("Conflict: multiple control cores")
     public static final String CONFLICT = "gui.sftcore.chemical.conflict";
     @RegisterLanguage("Missing: %s")
@@ -81,9 +77,6 @@ public final class ChemicalDisplay {
             var modules = network.modules();
             int total = modules.values().stream().mapToInt(Integer::intValue).sum();
             var display = Component.translatable(MODULES, total).withStyle(ChatFormatting.AQUA);
-            if (!modules.containsKey(CHEMICAL_RESEARCH_MODULE.get())) {
-                display.append("\n").append(Component.translatable(MISSING_RESEARCH).withStyle(ChatFormatting.YELLOW));
-            }
             if (failure != null) {
                 appendMissing(display, network, failure);
             }

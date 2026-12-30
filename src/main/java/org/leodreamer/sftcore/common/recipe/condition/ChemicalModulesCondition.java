@@ -30,8 +30,6 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines.CHEMICAL_RESEARCH_MODULE;
-
 @DataGenScanned
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -100,20 +98,15 @@ public final class ChemicalModulesCondition extends RecipeCondition<ChemicalModu
     public RecipeUIModifier modifyUI() {
         return (recipe, widget) -> {
             var row = Flow.row().coverChildrenHeight().child(Text.lang(LINK).asWidget());
-            addModule(row, CHEMICAL_RESEARCH_MODULE.get());
             for (var module : modules) {
-                addModule(row, module);
+                row.child(
+                    RecipeViewerSlotWidget.create(ItemStack.class)
+                        .recipeSlotRole(RecipeSlotRole.RENDER_ONLY)
+                        .value(module.asStack())
+                        .background(IDrawable.EMPTY)
+                );
             }
             widget.textComponents.child(row);
         };
-    }
-
-    private static void addModule(Flow row, MultiblockMachineDefinition module) {
-        row.child(
-            RecipeViewerSlotWidget.create(ItemStack.class)
-                .recipeSlotRole(RecipeSlotRole.RENDER_ONLY)
-                .value(module.asStack())
-                .background(IDrawable.EMPTY)
-        );
     }
 }

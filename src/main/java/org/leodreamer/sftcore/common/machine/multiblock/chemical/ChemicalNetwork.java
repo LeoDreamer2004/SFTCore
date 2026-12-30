@@ -10,8 +10,6 @@ import java.util.Comparator;
 import java.util.Map;
 import java.util.TreeMap;
 
-import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines.CHEMICAL_RESEARCH_MODULE;
-
 /** A snapshot shared by the controllers in one connected component, never saved to disk. */
 record ChemicalNetwork(
     @Nullable ChemicalControlCoreMachine core,
@@ -25,10 +23,6 @@ record ChemicalNetwork(
 
     ChemicalNetwork withPower(boolean enabled) {
         return new ChemicalNetwork(core, modules, conflict, enabled);
-    }
-
-    boolean ready() {
-        return powered && modules.containsKey(CHEMICAL_RESEARCH_MODULE.get());
     }
 
     static ChemicalNetwork of(Collection<ChemicalLink> links) {

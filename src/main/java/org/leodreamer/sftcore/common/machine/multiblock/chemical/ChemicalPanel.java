@@ -41,10 +41,7 @@ record ChemicalPanel(BlockPos pos, Direction front, int index) {
     }
 
     private boolean lit(ChemicalNetwork network) {
-        if (index < 4) {
-            return network.powered();
-        }
-        if (!network.ready()) {
+        if (!network.powered()) {
             return false;
         }
         return switch (index) {

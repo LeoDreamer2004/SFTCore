@@ -49,8 +49,8 @@ public final class SFTBlocks {
 
     public static final BlockEntry<BlockMascot> DEEPSEEK_DOLL = REGISTRATE
         .block("deepseek_doll", properties -> new BlockMascot())
-        .lang("Big Fat Blue Fish")
-        .tooltips(tips -> tips.tip("I'm just eating plain rice!"))
+        .lang("DeepSeek Fish")
+        .tooltips(tips -> tips.rainbow("I'm just eating plain rice!"))
         .blockstate(
             (ctx, provider) -> provider.horizontalBlock(
                 ctx.getEntry(), provider.models().getExistingFile(BLOCK_TEXTURES.apply(ctx.getName()))

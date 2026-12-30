@@ -25,8 +25,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 
@@ -46,6 +48,7 @@ public class SFTTooltipsBuilder {
 
     public static final Object2ObjectArrayMap<String, String> LANG = new Object2ObjectArrayMap<>();
     static final Map<String, TooltipEntry> ENTRIES = new HashMap<>();
+    private static final Set<String> RAINBOW_KEYS = new HashSet<>();
 
     private SFTTooltipsBuilder(@Nullable String translationKey) {
         this.translationKey = translationKey;
@@ -115,6 +118,16 @@ public class SFTTooltipsBuilder {
 
     public SFTTooltipsBuilder tip(String text) {
         return component(registerTooltip("tooltip", text));
+    }
+
+    public SFTTooltipsBuilder rainbow(String text) {
+        String key = registerTooltip("tooltip", text);
+        RAINBOW_KEYS.add(key);
+        return component(key);
+    }
+
+    public static boolean isRainbow(String key) {
+        return RAINBOW_KEYS.contains(key);
     }
 
     public SFTTooltipsBuilder entry(TooltipEntry accent, String text, Object... args) {
@@ -375,9 +388,13 @@ public class SFTTooltipsBuilder {
     }
 
     @RegisterLanguage("Modified By SFT")
-    public static final String MODIFIED_BY_SFT = "sftcore.modified_by_sft";
+    private static final String MODIFIED_BY_SFT = "sftcore.modified_by_sft";
+
+    static {
+        RAINBOW_KEYS.add(MODIFIED_BY_SFT);
+    }
 
     public SFTTooltipsBuilder modifiedBySFT() {
-        return this.component(MODIFIED_BY_SFT);
+        return insert(Component.translatable(MODIFIED_BY_SFT).withStyle(ChatFormatting.BOLD));
     }
 }

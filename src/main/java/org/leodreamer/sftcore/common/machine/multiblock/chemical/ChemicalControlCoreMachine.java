@@ -6,8 +6,6 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 
 import java.util.Map;
 
-import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines.CHEMICAL_RESEARCH_MODULE;
-
 public final class ChemicalControlCoreMachine extends ChemicalProcessMachine {
 
     public ChemicalControlCoreMachine(BlockEntityCreationInfo info) {
@@ -16,11 +14,6 @@ public final class ChemicalControlCoreMachine extends ChemicalProcessMachine {
 
     public Map<MultiblockMachineDefinition, Integer> getConnectedModules() {
         return link.network().modules();
-    }
-
-    @Override
-    public boolean isRecipeLogicAvailable() {
-        return super.isRecipeLogicAvailable() && getConnectedModules().containsKey(CHEMICAL_RESEARCH_MODULE.get());
     }
 
     @Override

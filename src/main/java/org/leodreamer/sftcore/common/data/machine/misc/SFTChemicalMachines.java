@@ -41,7 +41,7 @@ public final class SFTChemicalMachines {
 
     @RegisterLanguage("Requires an enabled Chemical Control Core, directly or via a junction")
     private static final String REQUIRES_CORE = "machine.sftcore.chemical_module.requires_core";
-    @RegisterLanguage("Requires a research module and the recipe's process modules")
+    @RegisterLanguage("Connect the process modules listed for each integrated recipe")
     private static final String REQUIREMENTS = "machine.sftcore.chemical_control_core.requirements";
 
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_CONTROL_CORE = machine(
@@ -50,7 +50,7 @@ public final class SFTChemicalMachines {
     );
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_RESEARCH_MODULE = machine(
         "chemical_research_module", 'R', IRIDIUM_CASING, DUMMY_RECIPES,
-        "Unlocks integrated recipes when linked to a core"
+        "Optional; not required for integrated recipes"
     );
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_JUNCTION_MODULE = machine(
         "chemical_junction_module", 'J', ALUMINUM_2090_CASING, DUMMY_RECIPES,
