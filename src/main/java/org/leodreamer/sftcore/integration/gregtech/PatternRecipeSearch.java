@@ -4,15 +4,12 @@ import org.leodreamer.sftcore.api.feature.IMEPatternBufferCache;
 import org.leodreamer.sftcore.common.machine.trait.SlotRestrictedRecipeHolder;
 
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
-import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 
 /** Checks cached slots first, then tries recipe candidates in GTM's search order. */
 public final class PatternRecipeSearch {
@@ -23,7 +20,7 @@ public final class PatternRecipeSearch {
         buffers = parts.stream().map(Buffer::new).toArray(Buffer[]::new);
     }
 
-    public @Nullable GTRecipe find(RecipeLogic logic, Function<GTRecipe, ActionResult> matchRecipe) {
+    public @Nullable GTRecipe tryCached(RecipeLogic logic) {
         for (var buffer : buffers) {
             var cached = buffer.tryCached(logic);
             if (cached != null) {
@@ -31,25 +28,16 @@ public final class PatternRecipeSearch {
             }
         }
 
-        var candidates = logic.searchRecipe();
-        while (candidates.hasNext()) {
-            var candidate = candidates.next();
-            for (var buffer : buffers) {
-                if (buffer.tryCandidate(logic, candidate)) {
-                    return candidate;
-                }
-            }
-            var match = matchRecipe.apply(candidate);
-            if (!match.isSuccess()) {
-                RecipeLogic.putFailureReason(logic, candidate, match.reason(), match.score());
-                continue;
-            }
-            if (logic.lastFailedMatches == null) {
-                logic.lastFailedMatches = new ArrayList<>();
-            }
-            logic.lastFailedMatches.add(candidate);
-        }
         return null;
+    }
+
+    public boolean tryCandidate(RecipeLogic logic, GTRecipe candidate) {
+        for (var buffer : buffers) {
+            if (buffer.tryCandidate(logic, candidate)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static final class Buffer {
@@ -109,7 +97,9 @@ public final class PatternRecipeSearch {
                 holder = new SlotRestrictedRecipeHolder(machine, handler);
                 holders[slot] = holder;
             }
-            if (!RecipeHelper.matchContents(holder.refresh(), modified).isSuccess()) {
+            var match = RecipeHelper.matchContents(holder.refresh(), modified);
+            if (!match.isSuccess()) {
+                RecipeLogic.putFailureReason(logic, recipe, match.reason(), match.score());
                 return false;
             }
 

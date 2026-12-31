@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "sftcore:block/casings/dual_pulse_distributor_end",
+    "side": "sftcore:block/casings/dual_pulse_distributor"
+  }
+}

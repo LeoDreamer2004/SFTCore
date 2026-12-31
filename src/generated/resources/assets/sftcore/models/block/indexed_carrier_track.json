@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "sftcore:block/casings/indexed_carrier_track_up",
+    "east": "sftcore:block/casings/indexed_carrier_track_east",
+    "north": "sftcore:block/casings/indexed_carrier_track_north",
+    "particle": "sftcore:block/casings/indexed_carrier_track_north",
+    "south": "sftcore:block/casings/indexed_carrier_track_north",
+    "up": "sftcore:block/casings/indexed_carrier_track_up",
+    "west": "sftcore:block/casings/indexed_carrier_track_east"
+  }
+}

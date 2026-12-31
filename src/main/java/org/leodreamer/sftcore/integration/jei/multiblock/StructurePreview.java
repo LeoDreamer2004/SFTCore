@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
-import org.leodreamer.sftcore.client.gui.FittedText;
+import org.leodreamer.sftcore.client.renderer.structure.PreviewScene;
+import org.leodreamer.sftcore.client.renderer.structure.StructureMesh;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenPosition;
@@ -8,7 +9,6 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemStack;
 
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.inputs.IJeiGuiEventListener;
@@ -26,6 +26,7 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
 
     enum Target {
         NONE,
+        STAGE,
         SCENE,
         SLOTS,
         LESS,
@@ -41,8 +42,7 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
     private final ScreenRectangle viewport;
     private final int footerTop;
     private final float scale;
-    private final ItemStack controller;
-    private final FittedText title;
+    private final PreviewHeader header;
     private final PreviewState state;
     private final PreviewScene scene;
     private final PreviewSlots slots;
@@ -53,17 +53,16 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
     private double startY;
     private boolean dragged;
 
-    StructurePreview(ItemStack controller, PreviewState state, ScreenRectangle area, StructureMesh.Cache meshes) {
+    StructurePreview(PreviewState state, ScreenRectangle area, StructureMesh.Cache meshes) {
         this.area = area;
         int height = Math.max(area.height(), MIN_HEIGHT);
         scale = (float) area.height() / height;
         footerTop = height - 16;
         viewport = new ScreenRectangle(5, 22, WIDTH - 10, height - 42);
-        this.controller = controller;
-        title = FittedText.of(controller.getHoverName());
+        header = new PreviewHeader(state);
         this.state = state;
         slots = new PreviewSlots(state, viewport.bottom() - 4);
-        scene = new PreviewScene(state, meshes, viewport, slots.left);
+        scene = new PreviewScene(state, state.plan.front, meshes, viewport, slots.left);
         footer = new PreviewFooter(state, scene.camera);
     }
 
@@ -86,6 +85,9 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
         if (footer.menuOpen() || y >= footerTop) {
             return footer.target(x, y - footerTop);
         }
+        if (header.indexAt(x, y) >= 0) {
+            return Target.STAGE;
+        }
         if (slots.contains(x, y)) {
             return Target.SLOTS;
         }
@@ -107,9 +109,8 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
                 var slot = slots.slotAt(x, y);
                 yield slot == null ? null : slot.part();
             }
-            case SCENE -> partAt(scene.pick(mouseX, mouseY));
-            case NONE -> PreviewSkin.CONTROLLER_ICON.containsPoint(x, y) ?
-                partAt(state.structure.schema.getControllerPos()) : null;
+            case SCENE -> partAt(scene.pick(mouseX, mouseY, state.pinned));
+            case NONE -> PreviewSkin.CONTROLLER_ICON.containsPoint(x, y) ? header.controller() : null;
             default -> null;
         };
     }
@@ -131,14 +132,15 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
         int y = Mth.floor(mouseY);
         var hovered = target(x, y);
         var target = pressed == Target.NONE ? hovered : pressed;
-        hover = target == Target.SCENE && pressed == Target.NONE ? scene.pick(mouseX, mouseY) : null;
+        hover = target == Target.SCENE && pressed == Target.NONE ? scene.pick(mouseX, mouseY, state.pinned) : null;
         var material = target == Target.SLOTS ? slots.highlight(x, y) : state.pinned;
         var pose = graphics.pose();
         pose.pushPose();
         try {
             pose.scale(scale, scale, 1);
-            PreviewSkin.headerAndFooter(graphics, controller, title, footerTop);
-            scene.draw(graphics, hover, material);
+            PreviewSkin.background(graphics, footerTop);
+            scene.draw(graphics, hover, material, state.selected == null ? null : state.selected.pos());
+            header.draw(graphics, hovered == Target.STAGE ? header.indexAt(x, y) : -1);
             slots.draw(graphics, target == Target.SLOTS ? x : -1, y);
             pose.translate(0, footerTop, 0);
             footer.draw(graphics, hovered, x, y - footerTop);
@@ -158,6 +160,7 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
         int y = Mth.floor(mouseY);
         var hit = target(x, y);
         switch (hit) {
+            case STAGE -> header.tooltip(tooltip, header.indexAt(x, y));
             case SLOTS -> slots.tooltip(tooltip, x, y);
             case SCENE -> {
                 if (Screen.hasShiftDown()) {
@@ -198,6 +201,15 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
         }
     }
 
+    private void switchStage(int next) {
+        if (state.switchStage(next)) {
+            hover = null;
+            header.refresh();
+            slots.reset();
+            scene.camera.reset();
+        }
+    }
+
     @Override
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         x /= scale;
@@ -226,8 +238,15 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
             slide(mouseX);
         } else if (!dragged && previous == target(x, y) && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             switch (previous) {
+                case STAGE -> {
+                    int next = header.indexAt(x, y);
+                    if (next == header.indexAt(Mth.floor(startX), Mth.floor(startY))) {
+                        switchStage(next);
+                    }
+                    return true;
+                }
                 case SLOTS -> slots.click(x, y);
-                case SCENE -> state.choose(scene.pick(mouseX, mouseY));
+                case SCENE -> state.choose(scene.pick(mouseX, mouseY, state.pinned));
                 case NONE -> {
                     return false;
                 }
@@ -250,6 +269,7 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
         int steps = scrollY > 0 ? 1 : -1;
         var hit = target(x, y);
         switch (hit) {
+            case STAGE -> switchStage(state.stage - steps);
             case SLOTS -> slots.scroll(x, y, -steps);
             case LESS, MORE, PARAMETER -> {
                 if (state.resize(steps)) {

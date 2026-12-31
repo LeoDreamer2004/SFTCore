@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.common.data.recipe;
 
-import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
-import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
+import org.leodreamer.sftcore.api.machine.kinetics.KineticRecipeHelper;
+import org.leodreamer.sftcore.api.machine.kinetics.WorkableKineticMultiblockMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.CommonFactoryMachine;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -78,7 +78,7 @@ public final class SFTRecipeModifiers {
 
     public static final int MEGA_COIL_TEMP_LEVEL = 1200;
     public static final double MEGA_COIL_EUT_MULTIPLIER = 0.9;
-    public static final double MEGA_COIL_DURATION_MULTIPLIER = 0.85;
+    public static final double MEGA_COIL_DURATION_MULTIPLIER = 0.9;
     public static final RecipeModifier MEGA_COIL_MACHINE_REDUCE = new CoilReductionModifier(
         MEGA_COIL_TEMP_LEVEL, MEGA_COIL_EUT_MULTIPLIER, MEGA_COIL_DURATION_MULTIPLIER
     );

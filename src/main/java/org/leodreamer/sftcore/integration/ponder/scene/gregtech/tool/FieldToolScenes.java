@@ -31,7 +31,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = TOOL_PICKAXE, file = "ponder_gt_base")
     public static void pickaxe(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_pickaxe", "Lighting a mine without switching tools");
+        scene.title("tool_pickaxe", "Lighting a Mine Without Switching Tools");
         var d = new ToolDemo(scene, util);
         var pick = tool(GTToolType.PICKAXE);
         d.place(d.center, Blocks.STONE.defaultBlockState());
@@ -49,7 +49,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = TOOL_MINING_HAMMER, file = "ponder_gt_base")
     public static void miningHammer(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_mining_hammer", "Mining a tunnel or a single block");
+        scene.title("tool_mining_hammer", "Mining a Tunnel or a Single Block");
         area(
             new ToolDemo(scene, util), GTToolType.MINING_HAMMER, Blocks.STONE,
             "Aim at the middle of a stone wall. A mining hammer can clear a 3 by 3 opening."
@@ -58,7 +58,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = TOOL_SPADE, file = "ponder_gt_base")
     public static void spade(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_spade", "Digging out a bank of dirt");
+        scene.title("tool_spade", "Digging Out a Bank of Dirt");
         area(
             new ToolDemo(scene, util), GTToolType.SPADE, Blocks.DIRT,
             "Aim at the center of a dirt bank. A spade can clear a 3 by 3 area of soft blocks."
@@ -67,7 +67,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = TOOL_DRILL, file = "ponder_gt_base")
     public static void drill(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_drill", "Adjusting the drilling area");
+        scene.title("tool_drill", "Adjusting the Drilling Area");
         area(
             new ToolDemo(scene, util), GTToolType.DRILL_LV, Blocks.STONE,
             "Charge the drill first. The LV drill can clear a 3 by 3 face. Higher tiers can drill deeper."
@@ -116,7 +116,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = TOOL_SHOVEL, file = "ponder_gt_base")
     public static void shovel(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_shovel", "Making a dirt path");
+        scene.title("tool_shovel", "Making a Dirt Path");
         var d = new ToolDemo(scene, util);
         var strip = util.select().fromTo(d.center.east(), d.center.west());
         scene.world().setBlocks(strip, Blocks.GRASS_BLOCK.defaultBlockState());
@@ -135,7 +135,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = TOOL_HOE, file = "ponder_gt_base")
     public static void hoe(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_hoe", "Preparing farmland");
+        scene.title("tool_hoe", "Preparing Farmland");
         var d = new ToolDemo(scene, util);
         d.place(d.center, Blocks.DIRT.defaultBlockState());
         d.zoom();
@@ -154,7 +154,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = TOOL_SCYTHE, file = "ponder_gt_base")
     public static void scythe(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_scythe", "Harvesting and replanting crops");
+        scene.title("tool_scythe", "Harvesting and Replanting Crops");
         var d = new ToolDemo(scene, util);
         var field = util.select().fromTo(d.center.north().east(), d.center.south().west());
         var crops = util.select().fromTo(d.center.north().east().above(), d.center.south().west().above());
@@ -181,7 +181,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = TOOL_AXE, file = "ponder_gt_base")
     public static void axe(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_axe", "Stripping logs and felling trees");
+        scene.title("tool_axe", "Stripping Logs and Felling Trees");
         var d = new ToolDemo(scene, util);
         var axe = tool(GTToolType.AXE);
         d.place(d.center, Blocks.OAK_LOG.defaultBlockState());
@@ -196,7 +196,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = TOOL_CHAINSAW, file = "ponder_gt_base")
     public static void chainsaw(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_chainsaw", "Felling trees with a chainsaw");
+        scene.title("tool_chainsaw", "Felling Trees with a Chainsaw");
         var d = new ToolDemo(scene, util);
         var saw = tool(GTToolType.CHAINSAW_LV);
         d.place(d.center, Blocks.ICE.defaultBlockState());
@@ -247,7 +247,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = TOOL_SWORD, file = "ponder_gt_base")
     public static void cobwebs(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_cobweb", "Clearing cobwebs");
+        scene.title("tool_cobweb", "Clearing Cobwebs");
         var d = new ToolDemo(scene, util);
         d.place(d.center, Blocks.COBWEB.defaultBlockState());
         d.zoom();
@@ -261,7 +261,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = TOOL_BUTCHERY_KNIFE, file = "ponder_gt_base")
     public static void looting(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_looting", "Recognizing built-in enchantments");
+        scene.title("tool_looting", "Recognizing Built-In Enchantments");
         var d = new ToolDemo(scene, util);
         d.place(d.center, Blocks.ENCHANTING_TABLE.defaultBlockState());
         d.zoom();
@@ -273,7 +273,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = TOOL_SAW, file = "ponder_gt_base")
     public static void saw(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_saw", "Harvesting ice intact");
+        scene.title("tool_saw", "Harvesting Ice Intact");
         var d = new ToolDemo(scene, util);
         d.place(d.center, Blocks.ICE.defaultBlockState());
         d.zoom();
@@ -287,7 +287,7 @@ public final class FieldToolScenes {
 
     @PonderScene(groups = { TOOL_FILE, TOOL_MORTAR, TOOL_KNIFE, TOOL_BUZZSAW }, file = "ponder_gt_base")
     public static void repair(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_repair", "Restoring tool durability");
+        scene.title("tool_repair", "Restoring Tool Durability");
         var d = new ToolDemo(scene, util);
         d.place(d.center, Blocks.ANVIL.defaultBlockState());
         d.zoom();

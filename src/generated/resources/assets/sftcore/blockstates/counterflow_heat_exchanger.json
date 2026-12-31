@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/counterflow_heat_exchanger"
+    }
+  }
+}

@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.common.data.lang;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.integration.IntegrateMods;
+import org.leodreamer.sftcore.integration.Integrations;
 import org.leodreamer.sftcore.util.RLUtils;
 
 import net.minecraft.ChatFormatting;
@@ -107,8 +107,8 @@ public class MixinTooltips {
 
         var patternEncoders = new Item[] {
             AEParts.PATTERN_ENCODING_TERMINAL.asItem(),
-            RLUtils.getItemById(IntegrateMods.AE2WT, "wireless_pattern_encoding_terminal"),
-            RLUtils.getItemById(IntegrateMods.AE2WT, "wireless_universal_terminal"),
+            RLUtils.getItemById(Integrations.AE2WT, "wireless_pattern_encoding_terminal"),
+            RLUtils.getItemById(Integrations.AE2WT, "wireless_universal_terminal"),
         };
 
         for (var patternEncoder : patternEncoders) {

@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
-import org.leodreamer.sftcore.client.gui.FittedText;
+import org.leodreamer.sftcore.client.renderer.structure.PreviewScene;
 
 import com.gregtechceu.gtceu.GTCEu;
 
@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
@@ -42,24 +41,22 @@ final class PreviewSkin {
         g.blit(image, x, y, w, h, 0, 0, 1, 1, 1, 1);
     }
 
-    static void headerAndFooter(GuiGraphics g, ItemStack controller, FittedText title, int footerTop) {
+    static void background(GuiGraphics g, int footerTop) {
         bevel(g, 3, 3, WIDTH - 6, 14, 0xFFB4F4F8, SHADOW, 0xFFEAFFFF);
         g.fill(4, 4, WIDTH - 4, 5, 0xFF80C9D1);
-        title.draw(g, 19, 6, 0xFF20515E, WIDTH - 49);
-        var pose = g.pose();
-        pose.pushPose();
-        pose.translate(CONTROLLER_ICON.left(), CONTROLLER_ICON.top(), 0);
-        pose.scale(CONTROLLER_ICON.width() / 16f, CONTROLLER_ICON.height() / 16f, 1);
-        g.renderFakeItem(controller, 0, 0);
-        pose.popPose();
+        g.fill(3, 19, WIDTH - 3, footerTop - 2, EDGE);
+        bevel(g, 4, 20, WIDTH - 8, footerTop - 23, PreviewScene.BACKGROUND, 0xFF858CA5, LIGHT);
+        g.fill(3, footerTop, WIDTH - 3, footerTop + 14, EDGE);
+        bevel(g, 4, footerTop + 1, WIDTH - 8, 12, 0xFFB6BACC, LIGHT, 0xFF878FA5);
+    }
+
+    static void logo(GuiGraphics g) {
         // Deliberately sample only the top of the large logo, without stretching it into the title bar.
         RenderSystem.enableBlend();
         g.setColor(1, 1, 1, 0.42f);
         g.blit(LOGO, WIDTH - 25, 5, 19, 11, 0, 0, 19, 11, 19, 19);
         g.setColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
-        g.fill(3, footerTop, WIDTH - 3, footerTop + 14, EDGE);
-        bevel(g, 4, footerTop + 1, WIDTH - 8, 12, 0xFFB6BACC, LIGHT, 0xFF878FA5);
     }
 
     static void panel(GuiGraphics g, int x, int y, int width, int height) {

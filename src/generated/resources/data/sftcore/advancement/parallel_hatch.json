@@ -40,6 +40,16 @@
         ]
       },
       "trigger": "minecraft:inventory_changed"
+    },
+    "has_sftcore_uhv_parallel_hatch": {
+      "conditions": {
+        "items": [
+          {
+            "items": "sftcore:uhv_parallel_hatch"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "display": {
@@ -60,7 +70,8 @@
       "has_gtceu_iv_parallel_hatch",
       "has_gtceu_luv_parallel_hatch",
       "has_gtceu_zpm_parallel_hatch",
-      "has_gtceu_uv_parallel_hatch"
+      "has_gtceu_uv_parallel_hatch",
+      "has_sftcore_uhv_parallel_hatch"
     ]
   ],
   "sends_telemetry_event": true

@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static org.leodreamer.sftcore.integration.IntegrateMods.*;
+import static org.leodreamer.sftcore.integration.Integrations.*;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -54,7 +54,6 @@ public final class SFTRecipeRemovals {
             consumer, EAE,
             "assembler/wireless_connector",
             "cobblestone_cell",
-            "fishbig",
             "water_cell"
         );
         remove(consumer, MEK, "sps_casing");

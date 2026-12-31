@@ -11,7 +11,7 @@ import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 
-import static org.leodreamer.sftcore.common.data.SFTMachines.REGISTRATE;
+import static org.leodreamer.sftcore.api.registry.SFTRegistrate.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 
 public final class SFTSingleMachines {

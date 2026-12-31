@@ -1,5 +1,6 @@
 {
   "values": [
+    "sftcore:molecular_supercomputer",
     "sftcore:uhv_universal_circuit"
   ]
 }

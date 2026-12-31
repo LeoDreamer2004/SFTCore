@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/heat_sink_casing"
+    }
+  }
+}

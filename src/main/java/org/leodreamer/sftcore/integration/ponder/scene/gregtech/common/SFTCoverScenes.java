@@ -38,7 +38,7 @@ public final class SFTCoverScenes {
 
     @PonderScene(groups = COVER_WIRELESS_ITEMS, file = "ponder_gt_base")
     public static void wirelessItems(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_wireless_items", "Sending items to a bound inventory");
+        scene.title("gt_cover_wireless_items", "Sending Items to a Bound Inventory");
         var d = new PonderCoverDemo(scene, util, COVER_WIRELESS_ITEMS.representative());
         wireless(d, false, false);
         scene.markAsFinished();
@@ -46,7 +46,7 @@ public final class SFTCoverScenes {
 
     @PonderScene(groups = COVER_SORTED_ITEMS, file = "ponder_gt_base")
     public static void sortedItems(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_sorted_items", "Routing items to different inventories");
+        scene.title("gt_cover_sorted_items", "Routing Items to Different Inventories");
         var d = new PonderCoverDemo(scene, util, COVER_SORTED_ITEMS.representative());
         wireless(d, false, true);
         scene.markAsFinished();
@@ -54,7 +54,7 @@ public final class SFTCoverScenes {
 
     @PonderScene(groups = COVER_WIRELESS_FLUIDS, file = "ponder_gt_base")
     public static void wirelessFluids(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_wireless_fluids", "Sending fluids to a bound tank");
+        scene.title("gt_cover_wireless_fluids", "Sending Fluids to a Bound Tank");
         var d = new PonderCoverDemo(scene, util, COVER_WIRELESS_FLUIDS.representative());
         wireless(d, true, false);
         scene.markAsFinished();
@@ -62,7 +62,7 @@ public final class SFTCoverScenes {
 
     @PonderScene(groups = COVER_SORTED_FLUIDS, file = "ponder_gt_base")
     public static void sortedFluids(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_sorted_fluids", "Routing fluids to different tanks");
+        scene.title("gt_cover_sorted_fluids", "Routing Fluids to Different Tanks");
         var d = new PonderCoverDemo(scene, util, COVER_SORTED_FLUIDS.representative());
         wireless(d, true, true);
         scene.markAsFinished();
@@ -112,7 +112,7 @@ public final class SFTCoverScenes {
 
     @PonderScene(groups = COVER_RECEIVER, file = "ponder_gt_base")
     public static void receiver(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_receiver", "Receiving wireless EU");
+        scene.title("gt_cover_receiver", "Receiving Wireless EU");
         var d = new PonderCoverDemo(scene, util, COVER_RECEIVER.representative());
         receiver(d, false);
         scene.markAsFinished();
@@ -120,7 +120,7 @@ public final class SFTCoverScenes {
 
     @PonderScene(groups = COVER_RECEIVER_4A, file = "ponder_gt_base")
     public static void receiver4A(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_receiver_4a", "Receiving up to four amps");
+        scene.title("gt_cover_receiver_4a", "Receiving up to Four Amps");
         var d = new PonderCoverDemo(scene, util, COVER_RECEIVER_4A.representative());
         receiver(d, true);
         scene.markAsFinished();
@@ -152,7 +152,7 @@ public final class SFTCoverScenes {
 
     @PonderScene(groups = COVER_ACCELERATOR, file = "ponder_gt_base")
     public static void accelerate(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_accelerator", "Speeding up processing");
+        scene.title("gt_cover_accelerator", "Speeding Up Processing");
         var d = new PonderCoverDemo(scene, util, COVER_ACCELERATOR.representative());
         d.machine(GTMachines.MACERATOR[LV]);
         d.install("One accelerator per compatible machine speeds up processing. Generator recipes are excluded.");
@@ -174,7 +174,7 @@ public final class SFTCoverScenes {
 
     @PonderScene(groups = COVER_PROGRAMMABLE, file = "ponder_gt_base")
     public static void programmable(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_programmable", "Changing circuits between orders");
+        scene.title("gt_cover_programmable", "Changing Circuits Between Orders");
         var d = new PonderCoverDemo(scene, util, COVER_PROGRAMMABLE.representative());
         d.machine(GTMachines.WIREMILL[LV]);
         d.install("A programmable cover lets the circuit slot accept virtual catalysts sent with an order.");
@@ -204,7 +204,7 @@ public final class SFTCoverScenes {
 
     @PonderScene(groups = COVER_CREATIVE, file = "ponder_gt_base")
     public static void creative(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_creative", "Powering a test machine");
+        scene.title("gt_cover_creative", "Powering a Test Machine");
         var d = new PonderCoverDemo(scene, util, COVER_CREATIVE.representative());
         d.machine(GTMachines.MACERATOR[LV]);
         d.install("Use this creative-only cover to supply a test machine without building a power network.");

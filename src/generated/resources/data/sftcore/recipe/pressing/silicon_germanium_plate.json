@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/silicon_germanium"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:silicon_germanium_plate"
+    }
+  ]
+}

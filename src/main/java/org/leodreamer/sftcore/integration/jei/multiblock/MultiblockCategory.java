@@ -1,10 +1,14 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
+import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
+import org.leodreamer.sftcore.client.renderer.structure.StructureMesh;
+
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.integration.recipeviewer.jei.MultiblockInfoJeiCategory;
 
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -115,7 +119,7 @@ public final class MultiblockCategory implements IRecipeCategory<MultiblockMachi
             return;
         }
         var state = new PreviewState(plan);
-        var preview = new StructurePreview(definition.asStack(), state, area, meshes);
+        var preview = new StructurePreview(state, area, meshes);
         builder.addWidget(preview);
         builder.addGuiEventListener(preview);
         if (builder instanceof IRecipeLayoutDrawable<?> layout) {
@@ -125,10 +129,24 @@ public final class MultiblockCategory implements IRecipeCategory<MultiblockMachi
 
     public static Map<Item, Integer> orderInputs(MultiblockMachineDefinition definition, IRecipeSlotsView slots) {
         var state = PREVIEWS.get(slots);
-        if (state == null || state.structure.controller != definition.getBlock()) {
+        if (state == null || state.plan.definition != definition) {
             return Map.of();
         }
-        return state.structure.orderInputs();
+        return state.structure.orderInputs(state.stage != 0);
+    }
+
+    /** Distinguish upgrade orders for the same controller in AE without changing the controller item. */
+    public static ItemStack orderTarget(MultiblockMachineDefinition definition, IRecipeSlotsView slots) {
+        var state = PREVIEWS.get(slots);
+        if (state == null || state.plan.definition != definition || state.stage == 0) {
+            return definition.asStack();
+        }
+        var target = state.stages.machine(state.stage).asStack();
+        if (state.stages.numbered()) {
+            var level = Component.translatable(StructureText.TIER, state.stage + 1);
+            target.set(DataComponents.ITEM_NAME, target.getHoverName().copy().append(" ").append(level));
+        }
+        return target;
     }
 
     @Nullable

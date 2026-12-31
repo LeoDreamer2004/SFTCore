@@ -9,34 +9,24 @@ import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroup;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroupColor;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
-import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
 public final class RecipeHandlerCache {
 
-    private final EnumMap<IO, Groups> groups = new EnumMap<>(IO.class);
+    private final EnumMap<IO, Routes> byIO = new EnumMap<>(IO.class);
 
     public void clear() {
-        groups.clear();
-    }
-
-    public HashMap<RecipeHandlerGroup, List<RecipeHandlerList>> getGroups(IO io, List<RecipeHandlerList> handlers) {
-        var known = groups.get(io);
-        if (known == null || !known.matches(handlers, false)) {
-            // Ordinary GTM callers only need groups. Avoid building flat routes until one is requested.
-            known = new Groups(handlers, false);
-            groups.put(io, known);
-        }
-        return known.grouped();
+        byIO.clear();
     }
 
     /** Only ordinary, undyed groups can share a single route. Inventory contents are never cached. */
@@ -48,40 +38,40 @@ public final class RecipeHandlerCache {
         }
         var cache = cached.sftcore$getRecipeHandlerCache();
         var current = holder.getCapabilitiesForIO(io);
-        var known = cache.groups.get(io);
-        if (known != null && known.routesChecked) {
+        var known = cache.byIO.get(io);
+        if (known != null) {
             // A single pattern slot or distinct bus still rules out a flat route. GTM will check the full groups.
             if (known.blocked(current)) {
                 return null;
             }
-            if (known.matches(current, sort)) {
-                return known.routes;
+            if (known.matches(current)) {
+                return known.routes(sort);
             }
         }
-        if (sort && current.size() > 1) {
-            current.sort(RecipeHandlerList.COMPARATOR.reversed());
-        }
         // An outer attempt may still be using the previous layout when a handler re-enters recipe processing.
-        var next = new Groups(current, true);
-        cache.groups.put(io, next);
-        return next.routes;
+        var next = new Routes(current);
+        cache.byIO.put(io, next);
+        return next.routes(sort);
     }
 
-    private static final class Groups {
+    private static final class Routes {
+
+        private static final Comparator<Port> OUTPUT_ORDER = Comparator
+            .comparing((Port port) -> port.list, RecipeHandlerList.COMPARATOR.reversed())
+            .thenComparingInt(port -> port.index);
 
         private final Port[] ports;
-        private final boolean routesChecked;
         private final int specialPort;
         private final @Nullable Map<RecipeCapability<?>, List<IRecipeHandler<?>>> routes;
-        private @Nullable HashMap<RecipeHandlerGroup, List<RecipeHandlerList>> grouped;
+        private Port @Nullable [] ordered;
+        private @Nullable Map<RecipeCapability<?>, List<IRecipeHandler<?>>> orderedRoutes;
 
-        private Groups(List<RecipeHandlerList> current, boolean checkRoutes) {
-            routesChecked = checkRoutes;
+        private Routes(List<RecipeHandlerList> current) {
             ports = new Port[current.size()];
             int special = -1;
-            boolean collect = checkRoutes;
+            boolean collect = true;
             for (int i = 0; i < ports.length; i++) {
-                var port = new Port(current.get(i), collect);
+                var port = new Port(current.get(i), i, collect);
                 ports[i] = port;
                 if (collect && port.bindings == null) {
                     special = i;
@@ -89,7 +79,31 @@ public final class RecipeHandlerCache {
                 }
             }
             specialPort = special;
-            routes = collect ? collectRoutes() : null;
+            routes = collect ? collectRoutes(ports) : null;
+        }
+
+        // GTM sorts only non-tick outputs. Keep the holder's registration order intact for all other operations.
+        private @Nullable Map<RecipeCapability<?>, List<IRecipeHandler<?>>> routes(boolean sort) {
+            if (!sort || ports.length < 2 || routes == null) {
+                return routes;
+            }
+            if (ordered == null) {
+                ordered = ports.clone();
+            } else if (inOrder(ordered)) {
+                return orderedRoutes;
+            }
+            Arrays.sort(ordered, OUTPUT_ORDER);
+            orderedRoutes = Arrays.equals(ports, ordered) ? routes : collectRoutes(ordered);
+            return orderedRoutes;
+        }
+
+        private static boolean inOrder(Port[] order) {
+            for (int i = 1; i < order.length; i++) {
+                if (OUTPUT_ORDER.compare(order[i - 1], order[i]) > 0) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         private boolean blocked(List<RecipeHandlerList> current) {
@@ -97,7 +111,7 @@ public final class RecipeHandlerCache {
                 ports[specialPort].matches(current.get(specialPort));
         }
 
-        private @Nullable Map<RecipeCapability<?>, List<IRecipeHandler<?>>> collectRoutes() {
+        private static @Nullable Map<RecipeCapability<?>, List<IRecipeHandler<?>>> collectRoutes(Port[] ports) {
             var result = new IdentityHashMap<RecipeCapability<?>, List<IRecipeHandler<?>>>();
             var seen = Collections.newSetFromMap(new IdentityHashMap<IRecipeHandler<?>, Boolean>());
             for (var port : ports) {
@@ -119,27 +133,12 @@ public final class RecipeHandlerCache {
             return Collections.unmodifiableMap(result);
         }
 
-        private HashMap<RecipeHandlerGroup, List<RecipeHandlerList>> grouped() {
-            if (grouped == null) {
-                grouped = new HashMap<>();
-                for (var port : ports) {
-                    RecipeHelper.addToRecipeHandlerMap(port.key, port.list, grouped);
-                }
-            }
-            return grouped;
-        }
-
-        private boolean matches(List<RecipeHandlerList> current, boolean sort) {
+        private boolean matches(List<RecipeHandlerList> current) {
             if (ports.length != current.size()) {
                 return false;
             }
             for (int i = 0; i < ports.length; i++) {
-                var port = current.get(i);
-                if (!ports[i].matches(port)) {
-                    return false;
-                }
-                // Lock priority and the empty/non-empty tie breaker can change without a re-form.
-                if (sort && i > 0 && RecipeHandlerList.COMPARATOR.compare(ports[i - 1].list, port) < 0) {
+                if (!ports[i].matches(current.get(i))) {
                     return false;
                 }
             }
@@ -150,12 +149,14 @@ public final class RecipeHandlerCache {
     private static final class Port {
 
         private final RecipeHandlerList list;
+        private final int index;
         private final RecipeHandlerGroup key;
         private final boolean bypass;
         private final Binding @Nullable [] bindings;
 
-        private Port(RecipeHandlerList list, boolean collectBindings) {
+        private Port(RecipeHandlerList list, int index, boolean collectBindings) {
             this.list = list;
+            this.index = index;
             key = list.getGroup();
             bypass = list.doesCapabilityBypassDistinct();
             if (!collectBindings || !simple()) {

@@ -56,7 +56,7 @@ public enum SFTPonderTag {
             .addToIndex()
             .item(AEBlocks.CONTROLLER)
             .title("Networks in Applied Energistics 2")
-            .description("Building a powerful ME Network starts from here")
+            .description("Build your ME network from the ground up")
             .register();
 
         iHelper
@@ -95,7 +95,7 @@ public enum SFTPonderTag {
             .addToIndex()
             .item(AEBlocks.PATTERN_PROVIDER, true, false)
             .title("Automation with Applied Energistics 2")
-            .description("Get rid of the pain of Manual Crafting from now on")
+            .description("Automate crafting and leave manual work behind")
             .register();
 
         iHelper
@@ -116,7 +116,7 @@ public enum SFTPonderTag {
             .addToIndex()
             .item(MekanismBlocks.METALLURGIC_INFUSER, true, false)
             .title("Automation Examples in Applied Energistics 2")
-            .description("To master AE2 automation")
+            .description("Practical setups to master AE2 automation")
             .register();
 
         SFTPonderGroup.AE_AUTOMATION_EXAMPLES.representatives()
@@ -135,7 +135,7 @@ public enum SFTPonderTag {
         helper
             .registerTag(GT_MACHINES.rl)
             .addToIndex()
-            .item(SFTMultiMachines.FISHBIG_MAKER, true, false)
+            .item(SFTMultiMachines.WHALE_CULTIVATION_TANK, true, false)
             .title("GregTech Machines")
             .description("Build machines, supply power and start production")
             .register();
@@ -157,6 +157,9 @@ public enum SFTPonderTag {
             .add(GTMultiMachines.ASSEMBLY_LINE)
             .add(SFTPonderGroup.FUSION_REACTORS.representative());
         SFTPonderGroup.GT_RESEARCH.representatives().forEach(machines::add);
+        for (var machine : SFTPonderGroup.CHEMICAL_PLANT.getComponents()) {
+            machines.add(machine);
+        }
         machines
             .add(SFTPonderGroup.WIRELESS_POWER.representative())
             .add(SFTSingleMachines.WIRELESS_ENERGY_MONITOR)
@@ -176,7 +179,7 @@ public enum SFTPonderTag {
             .add(GTItems.ROBOT_ARM_LV)
             .add(GTItems.ELECTRIC_PUMP_LV)
             .add(GTItems.ITEM_FILTER)
-            .add(SFTMultiMachines.FISHBIG_MAKER)
+            .add(SFTMultiMachines.WHALE_CULTIVATION_TANK)
             .add(SFTMultiMachines.MECHANICAL_MINER)
             .add(SFTItems.ORDER)
             .add(SFTItems.WILDCARD_PATTERN)

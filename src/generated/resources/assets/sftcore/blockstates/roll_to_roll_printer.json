@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "facing=east,upwards_facing=down": {
+      "gtceu:z": 180,
+      "model": "sftcore:block/machine/roll_to_roll_printer",
+      "y": 90
+    },
+    "facing=east,upwards_facing=east": {
+      "model": "sftcore:block/machine/roll_to_roll_printer"
+    },
+    "facing=east,upwards_facing=north": {
+      "gtceu:z": 270,
+      "model": "sftcore:block/machine/roll_to_roll_printer",
+      "y": 90
+    },
+    "facing=east,upwards_facing=south": {
+      "gtceu:z": 90,
+      "model": "sftcore:block/machine/roll_to_roll_printer",
+      "y": 90
+    },
+    "facing=east,upwards_facing=up": {
+      "model": "sftcore:block/machine/roll_to_roll_printer",
+      "y": 90
+    },
+    "facing=east,upwards_facing=west": {
+      "model": "sftcore:block/machine/roll_to_roll_printer"
+    },
+    "facing=north,upwards_facing=down": {
+      "gtceu:z": 180,
+      "model": "sftcore:block/machine/roll_to_roll_printer"
+    },
+    "facing=north,upwards_facing=east": {
+      "gtceu:z": 90,
+      "model": "sftcore:block/machine/roll_to_roll_printer"
+    },
+    "facing=north,upwards_facing=north": {
+      "model": "sftcore:block/machine/roll_to_roll_printer"
+    },
+    "facing=north,upwards_facing=south": {
+      "model": "sftcore:block/machine/roll_to_roll_printer"
+    },
+    "facing=north,upwards_facing=up": {
+      "model": "sftcore:block/machine/roll_to_roll_printer"
+    },
+    "facing=north,upwards_facing=west": {
+      "gtceu:z": 270,
+      "model": "sftcore:block/machine/roll_to_roll_printer"
+    },
+    "facing=south,upwards_facing=down": {
+      "gtceu:z": 180,
+      "model": "sftcore:block/machine/roll_to_roll_printer",
+      "y": 180
+    },
+    "facing=south,upwards_facing=east": {
+      "gtceu:z": 270,
+      "model": "sftcore:block/machine/roll_to_roll_printer",
+      "y": 180
+    },
+    "facing=south,upwards_facing=north": {
+      "model": "sftcore:block/machine/roll_to_roll_printer"
+    },
+    "facing=south,upwards_facing=south": {
+      "model": "sftcore:block/machine/roll_to_roll_printer"
+    },
+    "facing=south,upwards_facing=up": {
+      "model": "sftcore:block/machine/roll_to_roll_printer",
+      "y": 180
+    },
+    "facing=south,upwards_facing=west": {
+      "gtceu:z": 90,
+      "model": "sftcore:block/machine/roll_to_roll_printer",
+      "y": 180
+    },
+    "facing=west,upwards_facing=down": {
+      "gtceu:z": 180,
+      "model": "sftcore:block/machine/roll_to_roll_printer",
+      "y": 270
+    },
+    "facing=west,upwards_facing=east": {
+      "model": "sftcore:block/machine/roll_to_roll_printer"
+    },
+    "facing=west,upwards_facing=north": {
+      "gtceu:z": 90,
+      "model": "sftcore:block/machine/roll_to_roll_printer",
+      "y": 270
+    },
+    "facing=west,upwards_facing=south": {
+      "gtceu:z": 270,
+      "model": "sftcore:block/machine/roll_to_roll_printer",
+      "y": 270
+    },
+    "facing=west,upwards_facing=up": {
+      "model": "sftcore:block/machine/roll_to_roll_printer",
+      "y": 270
+    },
+    "facing=west,upwards_facing=west": {
+      "model": "sftcore:block/machine/roll_to_roll_printer"
+    }
+  }
+}

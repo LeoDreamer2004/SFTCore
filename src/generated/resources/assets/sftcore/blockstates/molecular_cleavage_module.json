@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/machine/molecular_cleavage_module",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/molecular_cleavage_module"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/molecular_cleavage_module",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/molecular_cleavage_module",
+      "y": 270
+    }
+  }
+}

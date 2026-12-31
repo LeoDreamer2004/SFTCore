@@ -35,7 +35,7 @@ public final class SFTCovers {
 
     public static void init() {}
 
-    public static final int[] WIRELESS_COVER_TIERS = GTValues.tiersBetween(GTValues.LV, GTValues.UV);
+    public static final int[] WIRELESS_COVER_TIERS = GTValues.tiersBetween(GTValues.LV, GTValues.UHV);
 
     public static final Holder<CoverDefinition> CREATIVE_ENERGY = REGISTRATE.cover(
         "creative_energy", CreativeEnergyCover::new,

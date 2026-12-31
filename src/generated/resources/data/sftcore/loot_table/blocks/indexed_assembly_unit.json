@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sftcore:indexed_assembly_unit"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "sftcore:blocks/indexed_assembly_unit"
+}

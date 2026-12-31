@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.data.lang;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.kinetics.KineticRecipeHelper;
+import org.leodreamer.sftcore.api.machine.kinetics.KineticRecipeHelper;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 import org.leodreamer.sftcore.common.machine.multiblock.part.ConfigurableAutoMaintenanceHatchPartMachine;
 
@@ -25,8 +25,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 
@@ -39,17 +41,17 @@ public class SFTTooltipsBuilder {
     public static final String INDENT = "\u2009 ";
     public static final String DETAIL = "§7" + INDENT;
 
-    private final List<Component> tooltips;
-    private int nextLine;
+    private final List<Component> tooltips = new ArrayList<>();
     @Nullable
-    private final ResourceLocation id;
+    private final String translationKey;
+    private int nextLine;
 
     public static final Object2ObjectArrayMap<String, String> LANG = new Object2ObjectArrayMap<>();
     static final Map<String, TooltipEntry> ENTRIES = new HashMap<>();
+    private static final Set<String> RAINBOW_KEYS = new HashSet<>();
 
-    SFTTooltipsBuilder(@Nullable ResourceLocation id) {
-        tooltips = new ArrayList<>();
-        this.id = id;
+    private SFTTooltipsBuilder(@Nullable String translationKey) {
+        this.translationKey = translationKey;
     }
 
     public static SFTTooltipsBuilder of() {
@@ -57,7 +59,15 @@ public class SFTTooltipsBuilder {
     }
 
     public static SFTTooltipsBuilder machine(ResourceLocation id) {
-        return new SFTTooltipsBuilder(id);
+        return new SFTTooltipsBuilder(id.toLanguageKey("machine"));
+    }
+
+    public static SFTTooltipsBuilder block(ResourceLocation id) {
+        return new SFTTooltipsBuilder(id.toLanguageKey("block"));
+    }
+
+    public static SFTTooltipsBuilder item(ResourceLocation id) {
+        return new SFTTooltipsBuilder(id.toLanguageKey("item"));
     }
 
     public static MutableComponent bullet(Component text) {
@@ -92,18 +102,32 @@ public class SFTTooltipsBuilder {
     }
 
     private String registerTooltip(String suffix, String text) {
-        if (id == null) {
-            throw new IllegalStateException("Cannot insert a tooltip line without a machine");
+        if (translationKey == null) {
+            throw new IllegalStateException("Inline tooltips require a registered item, block or machine");
         }
-        String key = id.toLanguageKey("machine", suffix);
+        String key = translationKey + "." + suffix;
         while (LANG.putIfAbsent(key, text) != null) {
-            key = id.toLanguageKey("machine", "tooltip." + nextLine++);
+            key = translationKey + ".tooltip." + nextLine++;
         }
         return key;
     }
 
+    public SFTTooltipsBuilder intro(String text) {
+        return description(registerTooltip("tooltip", text));
+    }
+
     public SFTTooltipsBuilder tip(String text) {
         return component(registerTooltip("tooltip", text));
+    }
+
+    public SFTTooltipsBuilder rainbow(String text) {
+        String key = registerTooltip("tooltip", text);
+        RAINBOW_KEYS.add(key);
+        return component(key);
+    }
+
+    public static boolean isRainbow(String key) {
+        return RAINBOW_KEYS.contains(key);
     }
 
     public SFTTooltipsBuilder entry(TooltipEntry accent, String text, Object... args) {
@@ -238,6 +262,14 @@ public class SFTTooltipsBuilder {
     }
 
     @Accent(LILAC)
+    @RegisterLanguage("Use a regular input bus, not a catalyst slot")
+    private static final String ACTIVE_CATALYST = "sftcore.tooltip.active_catalyst";
+
+    public SFTTooltipsBuilder activeCatalyst() {
+        return component(ACTIVE_CATALYST);
+    }
+
+    @Accent(LILAC)
     @RegisterLanguage("Catalyst slots supply only ingredients that recipes do not consume")
     private static final String CATALYST_SLOTS = "machine.sftcore.huge_item_bus.catalyst_slots";
 
@@ -334,8 +366,11 @@ public class SFTTooltipsBuilder {
     static final String UNIVERSAL_CIRCUIT_TIER = "item.sftcore.universal_circuit.tooltip.1";
 
     public SFTTooltipsBuilder universalCircuit(int tier) {
-        return description(UNIVERSAL_CIRCUIT_INTRO)
-            .component(UNIVERSAL_CIRCUIT_TIER, GTValues.VN[tier]);
+        return description(UNIVERSAL_CIRCUIT_INTRO).circuitTier(tier);
+    }
+
+    public SFTTooltipsBuilder circuitTier(int tier) {
+        return component(UNIVERSAL_CIRCUIT_TIER, GTValues.VN[tier]);
     }
 
     @RegisterLanguage("Textures come from: %s")
@@ -353,9 +388,13 @@ public class SFTTooltipsBuilder {
     }
 
     @RegisterLanguage("Modified By SFT")
-    public static final String MODIFIED_BY_SFT = "sftcore.modified_by_sft";
+    private static final String MODIFIED_BY_SFT = "sftcore.modified_by_sft";
+
+    static {
+        RAINBOW_KEYS.add(MODIFIED_BY_SFT);
+    }
 
     public SFTTooltipsBuilder modifiedBySFT() {
-        return this.component(MODIFIED_BY_SFT);
+        return insert(Component.translatable(MODIFIED_BY_SFT).withStyle(ChatFormatting.BOLD));
     }
 }

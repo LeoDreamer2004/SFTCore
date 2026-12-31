@@ -1,35 +1,48 @@
 package org.leodreamer.sftcore.common.data.machine;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
-import org.leodreamer.sftcore.api.pattern.MultiblockFileReader;
+import org.leodreamer.sftcore.api.machine.kinetics.WorkableKineticMultiblockMachine;
+import org.leodreamer.sftcore.api.machine.modular.ModularPattern;
+import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
 import org.leodreamer.sftcore.client.renderer.CrystalReactorRenderer;
+import org.leodreamer.sftcore.client.renderer.LargeFusionReactorRenderer;
+import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.data.machine.ui.SFTMachineDisplays;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
 import org.leodreamer.sftcore.common.item.cepattern.CECompiledRecipe;
+import org.leodreamer.sftcore.common.machine.multiblock.AdvancedAssemblyLineMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.CommonFactoryMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.LargeFusionReactorMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.LargeImplosionCompressorMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalBoxMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalMinerMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.RollToRollPrinterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
+import org.leodreamer.sftcore.integration.Integrations;
 
+import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
-import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
+import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
+import com.gregtechceu.gtceu.common.block.FusionCasingBlock;
 import com.gregtechceu.gtceu.common.data.*;
+import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
+import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 
 import appeng.core.definitions.AEBlocks;
-import com.glodblock.github.extendedae.common.EAESingletons;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import mekanism.common.registries.MekanismBlocks;
@@ -38,14 +51,17 @@ import mekanism.generators.common.registries.GeneratorsBlocks;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.*;
+import static com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection.*;
 import static com.gregtechceu.gtceu.common.data.GCYMBlocks.*;
 import static com.gregtechceu.gtceu.common.data.GTBlocks.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.*;
-import static org.leodreamer.sftcore.api.pattern.RelativeBlockInfo.orientedBlock;
+import static org.leodreamer.sftcore.api.machine.pattern.RelativeBlockInfo.orientedBlock;
 import static org.leodreamer.sftcore.api.registry.SFTMultiblockMachineBuilder.*;
-import static org.leodreamer.sftcore.common.data.SFTBlocks.MULTI_FUNCTIONAL_CASING;
-import static org.leodreamer.sftcore.common.data.SFTMachines.REGISTRATE;
+import static org.leodreamer.sftcore.api.registry.SFTRegistrate.REGISTRATE;
+import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers.*;
+import static org.leodreamer.sftcore.common.machine.multiblock.RollToRollPrinterMachine.MAX_STATIONS;
+import static org.leodreamer.sftcore.common.machine.multiblock.RollToRollPrinterMachine.PRINT_HEAD;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -70,9 +86,7 @@ public final class SFTMultiMachines {
         .alwaysTryModifyRecipe(true)
         .appearanceBlock(AllBlocks.BRASS_CASING)
         .pattern(
-            definition -> MultiblockFileReader.start(
-                definition, RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.RIGHT
-            )
+            definition -> MultiblockFileReader.start(definition, BACK, UP, RIGHT)
                 .where('B', controller(definition))
                 .where(
                     'A', blocks(AllBlocks.BRASS_CASING.get())
@@ -80,29 +94,30 @@ public final class SFTMultiMachines {
                         .or(abilities(PartAbility.EXPORT_ITEMS).setMinGlobalLimited(1))
                 )
                 .where('C', blocks(AllPaletteBlocks.FRAMED_GLASS.get()))
-                .where('D', blocks(EAESingletons.FISHBIG))
+                .where('D', blocks(DEEPSEEK_DOLL.get()))
                 .where('E', blocks(MekanismBlocks.STEEL_CASING.get()))
-                .where('F', orientedBlock(AllBlocks.GEARBOX.get(), RelativeDirection.RIGHT))
+                .where('F', orientedBlock(AllBlocks.GEARBOX.get(), RIGHT))
                 .where('I', blocks(AllBlocks.RAILWAY_CASING.get()))
-                .where('J', orientedBlock(AllBlocks.SHAFT.get(), RelativeDirection.UP))
-                .where('K', orientedBlock(AllBlocks.LARGE_COGWHEEL.get(), RelativeDirection.FRONT))
-                .where('L', orientedBlock(AllBlocks.MECHANICAL_DRILL.get(), RelativeDirection.DOWN))
+                .where('J', orientedBlock(AllBlocks.SHAFT.get(), UP))
+                .where('K', orientedBlock(AllBlocks.LARGE_COGWHEEL.get(), FRONT))
+                .where('L', orientedBlock(AllBlocks.MECHANICAL_DRILL.get(), DOWN))
                 .where('O', blocks(AllBlocks.BRASS_CASING.get()))
-                .where('Q', orientedBlock(AllBlocks.COGWHEEL.get(), RelativeDirection.FRONT))
-                .where('T', orientedBlock(AllBlocks.SHAFT.get(), RelativeDirection.FRONT))
+                .where('Q', orientedBlock(AllBlocks.COGWHEEL.get(), FRONT))
+                .where('T', orientedBlock(AllBlocks.SHAFT.get(), FRONT))
                 .build()
         )
-        .workableCasingModel(SFTCore.id("block/casings/solid/create_brass_casing"), MINER_FACING)
+        .workableCasingModel(SFTCore.id("block/casings/create_brass_casing"), MINER_FACING)
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> FISHBIG_MAKER = REGISTRATE
+    public static final MachineEntry<MultiblockMachineDefinition> WHALE_CULTIVATION_TANK = REGISTRATE
         .multiblock("fishbig_maker", WorkableKineticMultiblockMachine::new)
+        .lang("Whale Cultivation Tank")
         .rotationState(RotationState.ALL)
         .tooltips(
             tips -> tips
                 .entry(TooltipEntry.TEAL, "Use 1 or 2 kinetic input boxes to supply the required speed and stress")
         )
-        .recipeType(SFTRecipeTypes.FISHBIG_MAKER_RECIPES)
+        .recipeType(SFTRecipeTypes.WHALE_CULTIVATION_RECIPES)
         .appearanceBlock(GeneratorsBlocks.FISSION_REACTOR_CASING)
         .pattern(
             definition -> MultiblockFileReader.start(definition)
@@ -135,7 +150,7 @@ public final class SFTMultiMachines {
                 .where('T', blocks(GeneratorsBlocks.FUSION_REACTOR_PORT.get()))
                 .build()
         )
-        .workableCasingModel(SFTCore.id("block/casings/solid/mek_fission_reactor_casing"), GCYM_FACING)
+        .workableCasingModel(SFTCore.id("block/casings/mek_fission_reactor_casing"), GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> MECHANICAL_BOX = REGISTRATE
@@ -185,7 +200,7 @@ public final class SFTMultiMachines {
                 )
                 .build()
         )
-        .workableCasingModel(SFTCore.id("block/casings/solid/create_brass_casing"), GCYM_FACING)
+        .workableCasingModel(SFTCore.id("block/casings/create_brass_casing"), GCYM_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> CRYSTAL_REACTOR = REGISTRATE
@@ -284,7 +299,7 @@ public final class SFTMultiMachines {
                 .where('R', blocks(GeneratorsBlocks.CONTROL_ROD_ASSEMBLY.get()))
                 .build()
         )
-        .workableCasingModel(SFTCore.id("block/casings/solid/mek_fusion_reactor_frame"), PLASMA_TURBINE_FACING)
+        .workableCasingModel(SFTCore.id("block/casings/mek_fusion_reactor_frame"), PLASMA_TURBINE_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> COMMON_MEKANISM_PROCESS_FACTORY = REGISTRATE
@@ -316,7 +331,7 @@ public final class SFTMultiMachines {
                 .where('D', blocks(GeneratorsBlocks.ELECTROMAGNETIC_COIL.get()))
                 .build()
         )
-        .workableCasingModel(SFTCore.id("block/casings/solid/mek_sps_casing"), FUSION_REACTOR_FACING)
+        .workableCasingModel(SFTCore.id("block/casings/mek_sps_casing"), FUSION_REACTOR_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> COMMON_FACTORY = REGISTRATE
@@ -330,7 +345,7 @@ public final class SFTMultiMachines {
                 .entry(TooltipEntry.ROSE, "Parallel limit: 4 with Cupronickel, plus 4 per higher coil tier")
                 .energyMultiplier(0.9)
                 .timeMultiplier(0.8)
-                .structureComeFrom("GregTech Leisure")
+                .structureComeFrom(Integrations.GTL_NAME)
         )
         .recipeModifiers(
             SFTRecipeModifiers::commonFactoryParallel,
@@ -739,4 +754,335 @@ public final class SFTMultiMachines {
         )
         .workableCasingModel(GCYM_FACING)
         .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> ADVANCED_ASSEMBLY_LINE = REGISTRATE
+        .multiblock("advanced_assembly_line", AdvancedAssemblyLineMachine::new)
+        .lang("Advanced Assembly Line")
+        .rotationState(RotationState.NON_Y_AXIS)
+        .allowExtendedFacing(false)
+        .recipeType(GTRecipeTypes.ASSEMBLY_LINE_RECIPES)
+        .alwaysTryModifyRecipe(true)
+        .recipeModifiers(
+            DEFAULT_ENVIRONMENT_REQUIREMENT, AdvancedAssemblyLineMachine::assemble,
+            AdvancedAssemblyLineMachine::overclock,
+            new SimpleMultiplierModifier(AdvancedAssemblyLineMachine.POWER, AdvancedAssemblyLineMachine.DURATION)
+        )
+        .tooltips(
+            tips -> tips.parallelizable()
+                .availableTypes(GTRecipeTypes.ASSEMBLY_LINE_RECIPES)
+                .energyMultiplier(AdvancedAssemblyLineMachine.POWER)
+                .timeMultiplier(AdvancedAssemblyLineMachine.DURATION)
+                .entry(TooltipEntry.SKY, "Load one item type per bus in recipe order, starting at the controller")
+                .entry(TooltipEntry.TEAL, "Default parallel limit: %s", AdvancedAssemblyLineMachine.BASE_PARALLELS)
+                .entry(TooltipEntry.TEAL, "II: A parallel control hatch overrides the default limit")
+                .entry(TooltipEntry.TEAL, "II: Low-loss overclocking for recipes up to UV")
+                .entry(TooltipEntry.TEAL, "III: Laser inputs on the outer extensions")
+        )
+        .appearanceBlock(CASING_STEEL_SOLID)
+        .pattern(
+            definition -> ModularPattern.fromFiles(
+                definition, 3, pattern -> pattern
+                    .where('S', controller(definition))
+                    .where('d', blocks(CASING_STEEL_SOLID.get()))
+                    .where('W', blocks(CASING_ASSEMBLY_CONTROL.get()))
+                    .where('u', blocks(INDEXED_ASSEMBLY_UNIT.get()))
+                    .where('D', blocks(INDEXED_CARRIER_TRACK.get()))
+                    .where('G', blocks(LAMINAR_FLOW_GLASS.get()))
+                    .where('g', blocks(DRIVE_GRILLE.get()))
+                    .where('v', blocks(BUS_COVER.get()))
+                    .where('h', blocks(LIGHT_GUIDE_RAIL.get()))
+                    .where('t', blocks(LINE_SHROUD.get()))
+                    .where('A', blocks(LOAD_BEAM.get()))
+                    .where('E', blocks(LINEAR_MOTOR_STATOR.get()))
+                    .where('b', blocks(FLIP_CHIP_BONDER.get()))
+                    .where('L', blocks(OPTICAL_TRUNK.get()))
+                    .where('C', blocks(PRECISION_SERVO_CASING.get()))
+                    .where('N', blocks(FIELD_WINDING.get()))
+                    .where('I', orientedBlock(SFTPartMachines.HUGE_ITEM_IMPORT_BUS[GTValues.ULV].getBlock(), UP))
+                    .where('i', abilities(PartAbility.IMPORT_FLUIDS))
+                    .where('O', abilities(PartAbility.EXPORT_ITEMS))
+                    .where('Y', blocks(DRIVE_GRILLE.get()).and(dataHatchPredicate()))
+                    .where('e', abilities(PartAbility.INPUT_ENERGY))
+                    .where('P', blocks(DRIVE_GRILLE.get()).and(autoAbilities(false, false, true)))
+                    .where('z', blocks(DRIVE_GRILLE.get()).and(abilities(PartAbility.INPUT_LASER).setPreviewCount(1)))
+            )
+        )
+        .workableCasingModel(
+            SFTCore.id("block/casings/advanced_line_controller_north"),
+            SFTCore.id("block/machines/advanced_assembly_line")
+        )
+        .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> LARGE_FUSION_REACTOR = REGISTRATE
+        .multiblock("large_fusion_reactor", LargeFusionReactorMachine::new)
+        .lang("Large Fusion Reactor")
+        .rotationState(RotationState.NON_Y_AXIS)
+        .allowExtendedFacing(false)
+        .recipeType(GTRecipeTypes.FUSION_RECIPES)
+        .recipeModifiers(
+            DEFAULT_ENVIRONMENT_REQUIREMENT, LargeFusionReactorMachine::checkFusion,
+            PARALLEL_HATCH, ELECTRIC_OVERCLOCK.apply(FusionReactorMachine.FUSION_OC), BATCH_MODE
+        )
+        .tooltips(
+            tips -> tips.parallelizable()
+                .availableTypes(GTRecipeTypes.FUSION_RECIPES)
+                .entry(TooltipEntry.TEAL, "Modules I / II / III: MK-I / II / III (160 / 320 / 640 MEU)")
+                .entry(TooltipEntry.SAND, "Power: 1–2 energy or laser hatches")
+                .component("machine.gtceu.fusion_reactor.overclocking")
+        )
+        .appearanceBlock(FUSION_MAGNET_CASING)
+        .pattern(
+            definition -> ModularPattern.fromFiles(
+                definition, 3, pattern -> pattern
+                    .where('S', controller(definition))
+                    .where('#', air())
+                    .where('G', blocks(FUSION_GLASS.get()))
+                    .where('V', blocks(CRYOGENIC_RADIATOR_CASING.get()))
+                    .where('r', blocks(PRECISION_PROCESSING_CASING.get()))
+                    .where('l', blocks(ALUMINUM_2090_CASING.get()))
+                    .where('h', blocks(HEAT_SINK_CASING.get()))
+                    .where('R', blocks(PRECISION_SERVO_CASING.get()))
+                    .where('L', blocks(CRYOGENIC_INSULATION_CASING.get()))
+                    .where('H', blocks(COUNTERFLOW_HEAT_EXCHANGER.get()))
+                    .where('D', blocks(FUSION_MAGNET_CASING.get()))
+                    .where('T', blocks(MACHINE_CASING_LuV.get()))
+                    .where('W', blocks(IRIDIUM_CASING.get()))
+                    .where('B', blocks(HERMETIC_CASING_LuV.get()))
+                    .where('P', blocks(SUPERCONDUCTING_BUSBAR.get()))
+                    .where('C', blocks(COIL_NAQUADAH.get()))
+                    .where('M', blocks(FUSION_MONITOR_PANEL.get()))
+                    .where('F', blocks(FUSION_CASING.get()))
+                    .where(
+                        'E', blocks(FUSION_MAGNET_CASING.get())
+                            .and(
+                                abilities(PartAbility.INPUT_ENERGY, PartAbility.INPUT_LASER)
+                                    .setGlobalMinMax(1, 2).setPreviewCount(1).setPriority(1)
+                            )
+                            .and(abilities(PartAbility.IMPORT_FLUIDS).setPreviewCount(2))
+                            .and(abilities(PartAbility.EXPORT_FLUIDS).setPreviewCount(1))
+                            .and(autoAbilities(true, false, true))
+                    )
+                    .where('K', blocks(SUPERCONDUCTING_COIL.get()))
+                    .where('d', blocks(FUSION_MAGNET_CASING_MK2.get()))
+                    .where('t', blocks(MACHINE_CASING_ZPM.get()))
+                    .where('w', blocks(NAQUADAH_ALLOY_CASING.get()))
+                    .where('b', blocks(HERMETIC_CASING_ZPM.get()))
+                    .where('p', blocks(SUPERCONDUCTING_BUSBAR_MK2.get()))
+                    .where('c', blocks(COIL_TRINIUM.get()))
+                    .where('f', blocks(FUSION_CASING_MK2.get()))
+                    .where('k', blocks(FUSION_COIL.get()))
+                    .where('A', blocks(FUSION_MAGNET_CASING_MK3.get()))
+                    .where('U', blocks(MACHINE_CASING_UV.get()))
+                    .where('N', blocks(EXTREME_STRENGTH_TRITANIUM_CASING.get()))
+                    .where('Q', blocks(HERMETIC_CASING_UV.get()))
+                    .where('X', blocks(SUPERCONDUCTING_BUSBAR_MK3.get()))
+                    .where('Y', blocks(COIL_TRITANIUM.get()))
+                    .where('J', blocks(FUSION_CASING_MK3.get()))
+            )
+        )
+        .workableCasingModel(FusionCasingBlock.CasingType.FUSION_CASING.getTexture(), FUSION_REACTOR_FACING)
+        .dynamicModel(model -> model.addDynamicRenderer(LargeFusionReactorRenderer::new))
+        .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> LARGE_IMPLOSION_COMPRESSOR = REGISTRATE
+        .multiblock("large_implosion_compressor", LargeImplosionCompressorMachine::new)
+        .lang("Large Implosion Compressor")
+        .rotationState(RotationState.NON_Y_AXIS)
+        .allowExtendedFacing(false)
+        .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+        .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
+        .tooltips(SFTTooltipsBuilder::parallelizable)
+        .appearanceBlock(CASING_TUNGSTENSTEEL_ROBUST)
+        .partAppearance((controller, part, side) -> {
+            var machine = (LargeImplosionCompressorMachine) controller;
+            return switch (machine.getDefaultStructurePattern().symbolAt(machine, part.getBlockPos())) {
+                case 'f' -> NAQUADAH_ALLOY_CASING.getDefaultState();
+                case 'U', 'L' -> EXTREME_STRENGTH_TRITANIUM_CASING.getDefaultState();
+                default -> CASING_TUNGSTENSTEEL_ROBUST.getDefaultState();
+            };
+        })
+        .pattern(
+            definition -> ModularPattern.fromFiles(
+                definition, 3, pattern -> pattern
+                    .where('S', controller(definition))
+                    .where('#', air())
+                    .where(
+                        'F', blocks(CASING_TUNGSTENSTEEL_ROBUST.get())
+                            .or(autoAbilities(GTRecipeTypes.IMPLOSION_RECIPES.get()))
+                            .or(autoAbilities(true, true, false))
+                    )
+                    .where('Y', blocks(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING.get()))
+                    .where('A', blocks(TUNGSTENSTEEL_IMPACT_ANVIL.get()))
+                    .where('G', blocks(TUNGSTENSTEEL_SHOCKPROOF_GLASS.get()))
+                    .where('P', blocks(CASING_TUNGSTENSTEEL_PIPE.get()))
+                    .where(
+                        'f', blocks(NAQUADAH_ALLOY_CASING.get())
+                            .or(abilities(PartAbility.INPUT_ENERGY, PartAbility.MUFFLER))
+                            .or(autoAbilities(false, false, true))
+                    )
+                    .where('J', blocks(DUAL_PULSE_DISTRIBUTOR.get()))
+                    .where('y', blocks(FUSION_MAGNET_CASING_MK2.get()))
+                    .where('D', blocks(CRYOGENIC_RADIATOR_CASING.get()))
+                    .where('B', blocks(SUPERCONDUCTING_BUSBAR_MK2.get()))
+                    .where('H', blocks(COUNTERFLOW_HEAT_EXCHANGER.get()))
+                    .where('C', blocks(COIL_TRINIUM.get()))
+                    .where(
+                        'U', blocks(EXTREME_STRENGTH_TRITANIUM_CASING.get())
+                            .or(abilities(PartAbility.INPUT_ENERGY, PartAbility.MUFFLER))
+                    )
+                    .where('X', blocks(FUSION_MAGNET_CASING_MK3.get()))
+                    .where('d', blocks(TUNGSTEN_ALLOY_RADIATION_SHIELDING_CASING.get()))
+                    .where('b', blocks(SUPERCONDUCTING_BUSBAR_MK3.get()))
+                    .where('c', blocks(COIL_TRITANIUM.get()))
+                    .where('K', blocks(FOCUSING_CRYSTAL_CONDUIT.get()))
+                    .where('L', abilities(PartAbility.INPUT_LASER))
+            )
+        )
+        .modelProperty(LargeImplosionCompressorMachine.FRONT, 1)
+        .model((ctx, provider, builder) -> {
+            var casing = GTCEu.id("block/casings/solid/machine_casing_robust_tungstensteel");
+            var parent = provider.models().getExistingFile(GTMachineModels.CUBE_ALL_SIDED_OVERLAY_MODEL);
+            builder.addTextureOverride("all", casing);
+            for (int tier : LargeImplosionCompressorMachine.FRONT.getPossibleValues()) {
+                var front = tier == 1 ? GTCEu.id("block/multiblock/implosion_compressor/overlay_front") :
+                    SFTCore.id("block/machines/large_implosion_compressor/overlay_front_" + tier);
+                var model = provider.models().nested().parent(parent).texture("all", casing)
+                    .texture("overlay_front", front)
+                    .texture("overlay_front_emissive", front.withSuffix("_emissive"));
+                builder.partialState().with(LargeImplosionCompressorMachine.FRONT, tier).setModel(model);
+            }
+        })
+        .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> ROLL_TO_ROLL_PRINTER = REGISTRATE
+        .multiblock("roll_to_roll_printer", RollToRollPrinterMachine::new)
+        .lang("Roll-to-Roll Electronics Printer")
+        .rotationState(RotationState.NON_Y_AXIS)
+        .recipeType(SFTRecipeTypes.ROLL_TO_ROLL_RECIPES)
+        .recipeModifiers(OC_NON_PERFECT, RollToRollPrinterMachine::stationSpeed, BATCH_MODE)
+        .tooltips(
+            tips -> tips
+                .tip("Prints flexible circuits and thin-film components")
+                .entry(TooltipEntry.MINT, "Speed scales with station count, up to %s×", MAX_STATIONS)
+        )
+        .appearanceBlock(CASING_LARGE_SCALE_ASSEMBLING)
+        .pattern(
+            definition -> MultiblockFileReader.start(definition, BACK, UP, RIGHT, MAX_STATIONS)
+                .where('K', controller(definition))
+                .where(
+                    'B',
+                    blocks(CASING_LARGE_SCALE_ASSEMBLING.get())
+                        .setMinGlobalLimited(24)
+                        .or(autoAbilities(definition.getRecipeTypes()))
+                        .or(autoAbilities(true, false, false))
+                )
+                .where('W', blocks(CASING_STAINLESS_CLEAN.get()))
+                .where('T', blocks(ALUMINUM_2090_CASING.get()))
+                .where('G', blocks(CASING_TITANIUM_GEARBOX.get()))
+                .where('P', blocks(CASING_TITANIUM_PIPE.get()))
+                .where('L', blocks(CASING_LAMINATED_GLASS.get()))
+                .where('I', blocks(CASING_ASSEMBLY_CONTROL.get()))
+                .where('R', blocks(CASING_GRATE.get()))
+                .where(PRINT_HEAD, blocks(CASING_ASSEMBLY_LINE.get()))
+                .where('U', blocks(MACHINE_CASING_UV.get()))
+                .where('#', air())
+                .build()
+        )
+        .workableCasingModel(GCYM_FACING)
+        .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> WAFER_FABRICATION_CENTER = REGISTRATE
+        .multiblock("wafer_fabrication_center", WorkableElectricMultiblockMachine::new)
+        .lang("Wafer Fabrication Center")
+        .rotationState(RotationState.NON_Y_AXIS)
+        .recipeType(SFTRecipeTypes.WAFER_FABRICATION_RECIPES)
+        .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
+        .tooltips(
+            tips -> tips
+                .tip("One-step lithography and dicing with reusable photomasks")
+                .parallelizable()
+        )
+        .appearanceBlock(PRECISION_PROCESSING_CASING)
+        .pattern(
+            definition -> MultiblockFileReader.start(definition, RIGHT, UP, BACK)
+                .where('K', controller(definition))
+                .where('B', serviceRing(definition, PRECISION_PROCESSING_CASING.get(), 20))
+                .where('L', blocks(CASING_LASER_SAFE_ENGRAVING.get()))
+                .where('G', blocks(LAMINAR_FLOW_GLASS.get()))
+                .where('S', blocks(PRECISION_SERVO_CASING.get()))
+                .where('A', blocks(CASING_ASSEMBLY_CONTROL.get()))
+                .where('O', blocks(FUSION_GLASS.get()))
+                .where('F', blocks(FILTER_CASING.get()))
+                .where('H', blocks(HIGH_POWER_CASING.get()))
+                .where('#', air())
+                .build()
+        )
+        .workableCasingModel(SFTCore.id("block/machines/wafer_fabrication_center"))
+        .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> COMPONENT_WORKSHOP = REGISTRATE
+        .multiblock("component_workshop", WorkableElectricMultiblockMachine::new)
+        .lang("Flexible Component Workshop")
+        .rotationState(RotationState.NON_Y_AXIS)
+        .recipeType(SFTRecipeTypes.COMPONENT_WORKSHOP_RECIPES)
+        .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
+        .tooltips(
+            tips -> tips
+                .tip("High-yield batch component assembly")
+                .parallelizable()
+                .allowLaser()
+        )
+        .appearanceBlock(CASING_LARGE_SCALE_ASSEMBLING)
+        .pattern(
+            definition -> MultiblockFileReader.start(definition, RIGHT, UP, BACK)
+                .where('K', controller(definition))
+                .where(
+                    'B', serviceRing(definition, CASING_LARGE_SCALE_ASSEMBLING.get(), 8)
+                        .or(abilities(PartAbility.INPUT_LASER).setMaxGlobalLimited(1))
+                )
+                .where('P', blocks(PRECISION_SERVO_CASING.get()))
+                .where('G', blocks(LAMINAR_FLOW_GLASS.get()))
+                .where('T', blocks(POWER_TRANSMISSION_CASING.get()))
+                .where('C', blocks(CASING_ASSEMBLY_CONTROL.get()))
+                .where('R', blocks(CASING_GRATE.get()))
+                .where('D', blocks(CASING_TUNGSTENSTEEL_GEARBOX.get()))
+                .where('A', blocks(CASING_ASSEMBLY_LINE.get()))
+                .where('#', air())
+                .build()
+        )
+        .workableCasingModel(GCYM_FACING)
+        .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> CRYOGENIC_RECOVERY = REGISTRATE
+        .multiblock("cryogenic_recovery", WorkableElectricMultiblockMachine::new)
+        .lang("Cryogenic Recovery Station")
+        .rotationState(RotationState.NON_Y_AXIS)
+        .recipeType(SFTRecipeTypes.CRYOGENIC_RECOVERY_RECIPES)
+        .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
+        .tooltips(
+            tips -> tips
+                .tip("Batch cryogenic freezing with coolant recovery")
+                .parallelizable()
+        )
+        .appearanceBlock(CASING_ALUMINIUM_FROSTPROOF)
+        .pattern(
+            definition -> MultiblockFileReader.start(definition, RIGHT, UP, BACK)
+                .where('K', controller(definition))
+                .where('B', serviceRing(definition, CASING_ALUMINIUM_FROSTPROOF.get(), 6))
+                .where('F', blocks(CRYOGENIC_INSULATION_CASING.get()))
+                .where('H', blocks(COUNTERFLOW_HEAT_EXCHANGER.get()))
+                .where('P', blocks(PRESSURE_CONTAINMENT_CASING.get()))
+                .where('C', blocks(COOLANT_PIPE_CASING.get()))
+                .where('R', blocks(HEAT_SINK_CASING.get()))
+                .where('G', blocks(CASING_LAMINATED_GLASS.get()))
+                .build()
+        )
+        .workableCasingModel(GCYM_FACING)
+        .register();
+
+    private static MultiPredicate serviceRing(MultiblockMachineDefinition definition, Block casing, int minimum) {
+        return blocks(casing).setMinGlobalLimited(minimum)
+            .or(autoAbilities(definition.getRecipeTypes()))
+            .or(autoAbilities(true, false, true));
+    }
 }

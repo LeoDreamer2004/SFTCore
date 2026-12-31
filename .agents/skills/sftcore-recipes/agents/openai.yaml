@@ -1,0 +1,4 @@
+interface:
+  display_name: "SFTCore 配方制作"
+  short_description: "编写和审查 SFTCore 配方，核对系列升级规律、合金来源、贴片替代与批量换算"
+  default_prompt: "使用 $sftcore-recipes 制作或调整这组配方，遇到系列物品先对照前几级的配方，再核对原料、产量、耗时和可用机器。"

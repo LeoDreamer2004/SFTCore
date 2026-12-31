@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/electric_power_transmission_casing"
+    }
+  }
+}

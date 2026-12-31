@@ -1,0 +1,88 @@
+package org.leodreamer.sftcore.common.data.recipe.resource;
+
+import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.data.SFTItems;
+import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
+
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+
+import appeng.core.definitions.AEItems;
+import com.simibubi.create.AllItems;
+import mekanism.common.registries.MekanismItems;
+
+import static com.gregtechceu.gtceu.api.GTValues.*;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.Lava;
+import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.CHEMICAL_BATH_RECIPES;
+import static mekanism.common.resource.PrimaryResource.*;
+import static mekanism.common.resource.ResourceType.INGOT;
+
+public final class BasicResourceRecipes {
+
+    private BasicResourceRecipes() {}
+
+    public static void init(RecipeOutput provider) {
+        netherResources(provider);
+        uuMatter(provider);
+    }
+
+    private static void netherResources(RecipeOutput provider) {
+        SFTVanillaRecipeHelper.addShapedRecipe("nether_star")
+            .pattern("HHH", "SSS", " S ")
+            .arg('H', Items.WITHER_SKELETON_SKULL)
+            .arg('S', Items.SOUL_SAND)
+            .output(Items.NETHER_STAR)
+            .save(provider);
+
+        CHEMICAL_BATH_RECIPES.recipeBuilder(SFTCore.id("soul_sand_gt"))
+            .outputItems(Items.SOUL_SAND)
+            .inputItems(Items.SAND)
+            .inputFluids(Lava.getFluid(50))
+            .duration(20)
+            .EUt(VA[LV])
+            .save(provider);
+    }
+
+    @SuppressWarnings("ConstantConditions")
+    private static void uuMatter(RecipeOutput provider) {
+        CHEMICAL_BATH_RECIPES
+            .recipeBuilder(SFTCore.id("uu_matter"))
+            .outputItems(SFTItems.UU_MATTER)
+            .inputItems(Items.COBBLESTONE, 2)
+            .inputFluids(Lava.getFluid(100))
+            .duration(40)
+            .EUt(VA[ULV])
+            .save(provider);
+
+        uu(provider, Items.COAL, 2, "   ", " U ", "   ");
+        uu(provider, Items.IRON_INGOT, 3, " U ", " U ", " U ");
+        uu(provider, Items.GOLD_INGOT, 3, "   ", "   ", "UUU");
+        uu(provider, Items.COPPER_INGOT, 6, "  U", "   ", "U  ");
+        uu(provider, Items.REDSTONE, 12, "   ", "U U", "   ");
+        uu(provider, Items.GLOWSTONE_DUST, 4, "U  ", "  U", "   ");
+        uu(provider, Items.LAPIS_LAZULI, 16, " U ", "U U", " U ");
+        uu(provider, Items.QUARTZ, 8, "  U", "  U", "U  ");
+        uu(provider, Items.EMERALD, 2, "UUU", "   ", "UUU");
+        uu(provider, Items.DIAMOND, 1, "U U", " U ", "U U");
+        uu(provider, Items.NETHERITE_SCRAP, 1, "UUU", "U U", "UUU");
+        uu(provider, AllItems.ZINC_INGOT.asItem(), 3, "U  ", " U ", "  U");
+        uu(provider, AEItems.SKY_DUST.asItem(), 6, "  U", " U ", "  U");
+
+        var mek = MekanismItems.PROCESSED_RESOURCES;
+        uu(provider, mek.get(INGOT, OSMIUM).get(), 3, " U ", "  U", "U  ");
+        uu(provider, mek.get(INGOT, LEAD).get(), 3, "   ", " U ", "U U");
+        uu(provider, mek.get(INGOT, TIN).get(), 4, "   ", "U U", " U ");
+        uu(provider, mek.get(INGOT, URANIUM).get(), 10, " U ", "UUU", "   ");
+        uu(provider, MekanismItems.FLUORITE_GEM.get(), 8, "   ", "UUU", " U ");
+    }
+
+    private static void uu(RecipeOutput provider, Item output, int amount, String... pattern) {
+        String name = output.getDescriptionId().replace('.', '_');
+        SFTVanillaRecipeHelper.addShapedRecipe("uu/" + name)
+            .pattern(pattern)
+            .arg('U', SFTItems.UU_MATTER)
+            .output(output, amount)
+            .save(provider);
+    }
+}

@@ -1,7 +1,5 @@
 package org.leodreamer.sftcore.integration.ponder.scene.gregtech.steam;
 
-import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
@@ -18,6 +16,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
@@ -30,7 +29,6 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
-import com.glodblock.github.extendedae.common.EAESingletons;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.belt.BeltBlock;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
@@ -45,21 +43,22 @@ import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 
-import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.FISHBIG_MAKER;
+import static org.leodreamer.sftcore.common.data.SFTBlocks.DEEPSEEK_DOLL;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.ORE_PRODUCTION;
+import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.WHALE_CULTIVATION_TANK;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MACHINES;
 
 @PonderSceneScanned
 @WithPonderTags(GT_MACHINES)
 public class GTMechanicalScenes {
 
-    @PonderScene(groups = FISHBIG_MAKER, file = "ponder_gt_base")
-    public static void fishbigMaker(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("fishbig_maker", "Assembling the FishBig Maker");
+    @PonderScene(groups = WHALE_CULTIVATION_TANK, file = "ponder_gt_base")
+    public static void whaleCultivationTank(SFTSceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("fishbig_maker", "Building the Whale Cultivation Tank");
         var select = util.select();
         var front = Direction.NORTH;
         var maker = new PonderMultiblock(
-            SFTMultiMachines.FISHBIG_MAKER.get(), util.grid().at(2, 1, 2), front,
+            SFTMultiMachines.WHALE_CULTIVATION_TANK.get(), util.grid().at(2, 1, 2), front,
             GeneratorsBlocks.FISSION_REACTOR_CASING.get()
         );
         var controller = maker.getController();
@@ -77,8 +76,8 @@ public class GTMechanicalScenes {
 
         scene.addKeyframe();
         scene.overlay().showControls(face, Pointing.DOWN, 45).rightClick().whileSneaking()
-            .withItem(SFTItems.ADVANCED_TERMINAL.asStack());
-        scene.text(85, "Sneak and right-click with the Advanced Terminal to build using materials from your inventory.")
+            .withItem(GTItems.TERMINAL.asStack());
+        scene.text(85, "Scan the controller, then sneak-right-click to build.")
             .pointAt(face).placeNearTarget();
         scene.idle(45);
         maker.build(scene, util, 8);
@@ -132,7 +131,7 @@ public class GTMechanicalScenes {
         scene.idle(95);
 
         scene.addKeyframe();
-        var panel = new PonderGTRecipePanel(SFTRecipeTypes.FISHBIG_MAKER_RECIPES, SFTCore.id("fishbig"));
+        var panel = new PonderGTRecipePanel(SFTRecipeTypes.WHALE_CULTIVATION_RECIPES, DEEPSEEK_DOLL.getId());
         maker.focus(scene, select.fromTo(3, 2, 2, 9, 4, 2));
         var item = ItemRecipeCapability.CAP;
         var fluid = FluidRecipeCapability.CAP;
@@ -170,7 +169,7 @@ public class GTMechanicalScenes {
         scene.world().setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, front));
         scene.world().showSection(select.position(chest), Direction.DOWN);
         scene.idle(20);
-        var fish = new ItemStack(EAESingletons.FISHBIG.asItem());
+        var fish = DEEPSEEK_DOLL.asStack();
         scene.world().modifyBlockEntity(chest, ChestBlockEntity.class, box -> box.setItem(0, fish.copy()));
         scene.effects().indicateSuccess(chest);
         scene.overlay().showControls(util.vector().blockSurface(chest, Direction.UP), Pointing.DOWN, 50)
@@ -197,15 +196,16 @@ public class GTMechanicalScenes {
         scene.setSceneOffsetY(-3.5f);
         scene.scaleSceneView(0.49f);
         scene.showBasePlate(11, 10);
-        miner.placeController(scene, util);
-        scene.focus(Vec3.atCenterOf(controller), 2.2f);
-        scene.idle(15);
-        scene.world().setBlock(core, EAESingletons.FISHBIG.defaultBlockState());
+        var doll = DEEPSEEK_DOLL.getDefaultState().setValue(BlockStateProperties.HORIZONTAL_FACING, front);
+        scene.world().setBlock(core, doll);
         scene.world().showSection(select.position(core), Direction.DOWN);
-        scene.idle(15);
-        scene.overlay().showControls(Vec3.atCenterOf(core), Pointing.DOWN, 55)
-            .withItem(new ItemStack(EAESingletons.FISHBIG.asItem()));
-        scene.text(65, "Place FishBig directly behind the controller of the 7×7×10 miner.");
+        scene.focus(Vec3.atCenterOf(core).relative(front, 0.5), 2.8f);
+        scene.overlay().showControls(util.vector().blockSurface(core, Direction.UP), Pointing.DOWN, 35)
+            .withItem(DEEPSEEK_DOLL.asStack());
+        scene.idle(40);
+        miner.placeController(scene, util);
+        scene.idle(10);
+        scene.text(65, "Place the DeepSeek Fish directly behind the controller of the 7×7×10 miner.");
         scene.idle(75);
         scene.resetFocus();
         miner.build(scene, util, 7, core);

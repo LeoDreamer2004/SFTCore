@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/hafnium_high_entropy_alloy"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:hafnium_high_entropy_alloy_dust"
+    }
+  ]
+}

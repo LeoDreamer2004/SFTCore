@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:wafer_fabrication_center",
+  "texture_overrides": {
+    "all": "sftcore:block/casings/precision_processing_mechanical_casing"
+  },
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/precision_processing_mechanical_casing",
+          "overlay_front": "sftcore:block/machines/wafer_fabrication_center/overlay_front"
+        }
+      }
+    },
+    "recipe_logic_status=suspend": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/precision_processing_mechanical_casing",
+          "overlay_front": "sftcore:block/machines/wafer_fabrication_center/overlay_front_paused"
+        }
+      }
+    },
+    "recipe_logic_status=waiting": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/precision_processing_mechanical_casing",
+          "overlay_front": "sftcore:block/machines/wafer_fabrication_center/overlay_front_active"
+        }
+      }
+    },
+    "recipe_logic_status=working": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/precision_processing_mechanical_casing",
+          "overlay_front": "sftcore:block/machines/wafer_fabrication_center/overlay_front_active"
+        }
+      }
+    }
+  }
+}

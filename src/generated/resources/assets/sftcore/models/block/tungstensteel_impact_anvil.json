@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "sftcore:block/casings/tungstensteel_impact_anvil_end",
+    "side": "sftcore:block/casings/tungstensteel_impact_anvil"
+  }
+}

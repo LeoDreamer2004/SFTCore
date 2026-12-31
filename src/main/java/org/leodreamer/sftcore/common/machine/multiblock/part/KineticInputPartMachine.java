@@ -1,8 +1,8 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
-import org.leodreamer.sftcore.api.kinetics.IKineticConsumer;
-import org.leodreamer.sftcore.api.kinetics.IKineticInput;
-import org.leodreamer.sftcore.api.kinetics.KineticPartHelper;
+import org.leodreamer.sftcore.api.machine.kinetics.IKineticConsumer;
+import org.leodreamer.sftcore.api.machine.kinetics.IKineticInput;
+import org.leodreamer.sftcore.api.machine.kinetics.KineticPartHelper;
 import org.leodreamer.sftcore.common.machine.trait.NotifiableStressTrait;
 
 import com.gregtechceu.gtceu.api.GTValues;

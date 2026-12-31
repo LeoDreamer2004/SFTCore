@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.block;
 
-import org.leodreamer.sftcore.api.kinetics.IKineticConsumer;
+import org.leodreamer.sftcore.api.machine.kinetics.IKineticConsumer;
 
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;

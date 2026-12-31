@@ -112,11 +112,11 @@ public final class GTMRewriteTooltips {
 
     @Accent(SAND)
     @RegisterLanguage("Shareable: ✔")
-    private static final String ENABLE_SHARING = "multiblock.gtceu.part_sharing.enabled";
+    private static final String ENABLE_SHARING = "gui.gtceu.multiblock.part_sharing.enabled";
 
     @Accent(SAND)
     @RegisterLanguage("Shareable: ✘")
-    static final String DISABLE_SHARING = "multiblock.gtceu.part_sharing.disabled";
+    static final String DISABLE_SHARING = "gui.gtceu.multiblock.part_sharing.disabled";
 
     @Accent(PEACH)
     @RegisterLanguage("Perfect overclock")
@@ -321,7 +321,7 @@ public final class GTMRewriteTooltips {
         private static final String MULTIPLE_RECIPEMAPS = "gui.gtceu.machine.machine_mode.tooltip";
 
         @RegisterLanguage(POINT + "Leave §f1 block §7of air in front of the muffler")
-        private static final String UNIVERSAL_MUFFLER_OBSTRUCTED = "gui.gtceu.machine.muffler_obstructed.tooltip";
+        private static final String UNIVERSAL_MUFFLER_OBSTRUCTED = "gui.gtceu.machine.muffler.obstructed.tooltip";
 
         @Accent(PEACH)
         @RegisterLanguage("Perfect overclock")
@@ -1466,7 +1466,7 @@ public final class GTMRewriteTooltips {
         @RegisterLanguage(POINT + "Never loses durability")
         private static final String NEUTRON_REFLECTOR = "item.gtceu.neutron_reflector.tooltip";
 
-        @RegisterLanguage(POINT + "§eShift + right-click §7a controller to build the multiblock")
+        @RegisterLanguage(POINT + "§eRight-click §7a controller to scan and preview")
         private static final String TERMINAL = "item.gtceu.terminal.tooltip";
 
         @RegisterLanguage(POINT + "Install in the §frotor holder §7of a large turbine")
@@ -1901,31 +1901,31 @@ public final class GTMRewriteTooltips {
     private static final class Fluids {
 
         @RegisterLanguage(POINT + "Requires metal freezing")
-        private static final String FLUID_REQUIRES_METAL_FREEZING = "material.gtceu.fluid_requires_metal_freezing";
+        private static final String FLUID_REQUIRES_METAL_FREEZING = "gtceu.material.fluid_requires_metal_freezing";
 
         @Accent(MINT)
         @RegisterLanguage("State: Gas")
-        private static final String FLUID_STATE_GAS = "material.gtceu.fluid_state.gas";
+        private static final String FLUID_STATE_GAS = "gtceu.material.fluid_state.gas";
 
         @Accent(MINT)
         @RegisterLanguage("State: Liquid")
-        private static final String FLUID_STATE_LIQUID = "material.gtceu.fluid_state.liquid";
+        private static final String FLUID_STATE_LIQUID = "gtceu.material.fluid_state.liquid";
 
         @Accent(MINT)
         @RegisterLanguage("State: Plasma")
-        private static final String FLUID_STATE_PLASMA = "material.gtceu.fluid_state.plasma";
+        private static final String FLUID_STATE_PLASMA = "gtceu.material.fluid_state.plasma";
 
         @Accent(ROSE)
         @RegisterLanguage("Temperature: %s")
-        private static final String FLUID_TEMPERATURE = "material.gtceu.fluid_property.temperature";
+        private static final String FLUID_TEMPERATURE = "gtceu.material.fluid_property.temperature";
 
         @Accent(TEAL)
         @RegisterLanguage("Cryogenic fluid")
-        private static final String FLUID_TEMPERATURE_CRYOGENIC = "material.gtceu.fluid_property.cryogenic";
+        private static final String FLUID_TEMPERATURE_CRYOGENIC = "gtceu.material.fluid_property.cryogenic";
 
         @Accent(PEACH)
         @RegisterLanguage("Acidic fluid")
-        private static final String FLUID_TYPE_ACID = "material.gtceu.fluid_property.acid";
+        private static final String FLUID_TYPE_ACID = "gtceu.material.fluid_property.acid";
 
         @Accent(SKY)
         @RegisterLanguage("Contents: %1$s / %2$s mB · %3$s")
@@ -2049,16 +2049,16 @@ public final class GTMRewriteTooltips {
 
         @Accent(MINT)
         @RegisterLanguage("Antidote · Hold Shift for details")
-        private static final String GTCEU_ANTIDOTE_DESCRIPTION = "antidote.gtceu.description";
+        private static final String GTCEU_ANTIDOTE_DESCRIPTION = "item.gtceu.antidote.description";
 
         @Accent(MINT)
         @RegisterLanguage("Treats")
-        private static final String GTCEU_ANTIDOTE_DESCRIPTION_SHIFT = "antidote.gtceu.description_shift";
+        private static final String GTCEU_ANTIDOTE_DESCRIPTION_SHIFT = "item.gtceu.antidote.description_shift";
 
         @RegisterLanguage(POINT + "Reduce the buildup of these conditions by §a%s%%")
-        private static final String GTCEU_ANTIDOTE_DESCRIPTION_EFFECT_REMOVED = "antidote.gtceu.description.effect_removed";
+        private static final String GTCEU_ANTIDOTE_DESCRIPTION_EFFECT_REMOVED = "item.gtceu.antidote.description.effect_removed";
 
         @RegisterLanguage(POINT + "Clear all buildup of these conditions")
-        private static final String GTCEU_ANTIDOTE_DESCRIPTION_EFFECT_REMOVED_ALL = "antidote.gtceu.description.effect_removed.all";
+        private static final String GTCEU_ANTIDOTE_DESCRIPTION_EFFECT_REMOVED_ALL = "item.gtceu.antidote.description.effect_removed.all";
     }
 }

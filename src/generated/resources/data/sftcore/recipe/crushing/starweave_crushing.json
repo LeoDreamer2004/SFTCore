@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/starweave"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:starweave_dust"
+    }
+  ]
+}

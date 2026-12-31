@@ -46,10 +46,9 @@ public final class GTMultimachineTweaks {
         register(GTMRewriteTooltips::steamMiner, STEAM_MINER.first(), STEAM_MINER.second());
         register(of().perfectOverlock()::addTo, LARGE_CHEMICAL_REACTOR);
 
-        register(
-            processing(of().halfPerfectOverlock(), OC_HALF_PERFECT),
-            ASSEMBLY_LINE, IMPLOSION_COMPRESSOR, PYROLYSE_OVEN, VACUUM_FREEZER
-        );
+        // Keep batch mode on the assembly line with standard overclocking.
+        register(processing(of(), OC_NON_PERFECT), ASSEMBLY_LINE);
+        register(processing(of().halfPerfectOverlock(), OC_HALF_PERFECT), IMPLOSION_COMPRESSOR, PYROLYSE_OVEN);
 
         var large = processing(
             of().gcymReduce().halfPerfectOverlock(),

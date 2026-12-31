@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/polyimide"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:polyimide_dust"
+    }
+  ]
+}

@@ -40,6 +40,11 @@ public class SFTSceneBuilder extends CreateSceneBuilder {
         return overlay().showText(duration).text(text);
     }
 
+    /** Tessellate a large structure once per rebuild and keep its meshes local to this lesson. */
+    public void batchSectionLayers() {
+        addInstruction(ponder -> ((PonderSectionBuffers.Level) ponder.getWorld()).sftcore$enableBatchedLayers());
+    }
+
     public void showBasePlate(int size, int height) {
         configureBasePlate(0, 0, size);
         addInstruction(ponder -> ponder.getWorld().setBounds(new BoundingBox(0, 0, 0, size - 1, height, size - 1)));

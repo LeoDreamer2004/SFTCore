@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/tantalum_hafnium_carbide"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:tantalum_hafnium_carbide_dust"
+    }
+  ]
+}

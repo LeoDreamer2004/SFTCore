@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "sftcore:block/casings/chemical_docking_port",
+    "side": "sftcore:block/casings/naquadah_alloy_casing",
+    "top": "sftcore:block/casings/naquadah_alloy_casing"
+  }
+}

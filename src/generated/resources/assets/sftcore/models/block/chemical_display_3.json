@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "sftcore:block/casings/chemical_display_3",
+    "side": "sftcore:block/casings/three_proof_computer_casing",
+    "top": "sftcore:block/casings/three_proof_computer_casing"
+  }
+}

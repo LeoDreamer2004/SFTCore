@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.cover;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
+import org.leodreamer.sftcore.integration.Integrations;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
@@ -98,6 +99,6 @@ public class AccelerateCover extends DetectorCover {
             .description(DESCRIPTION)
             .component(TOOLTIP, bonusPercent)
             .component(INSTALLATION)
-            .textureComeFrom("Thermal Expansion");
+            .textureComeFrom(Integrations.THERMAL_EXPANSION_NAME);
     }
 }

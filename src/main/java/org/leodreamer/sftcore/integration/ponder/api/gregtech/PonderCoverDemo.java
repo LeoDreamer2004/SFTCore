@@ -164,7 +164,7 @@ public final class PonderCoverDemo {
 
     public void direction(IO io) {
         attach(host, item, io);
-        readout(face, Component.translatable(io.getTooltip()));
+        readout(face, io.getName());
     }
 
     public void volume(BlockPos tank, int amount) {

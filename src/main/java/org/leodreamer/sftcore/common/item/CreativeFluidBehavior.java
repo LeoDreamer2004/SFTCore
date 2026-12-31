@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.misc.CreativeFluidHandlerItemStack;
+import org.leodreamer.sftcore.api.machine.transfer.CreativeFluidHandlerItemStack;
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 

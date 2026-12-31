@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.mixin.fusion;
 
 import org.leodreamer.sftcore.common.config.SFTStartupConfig;
-import org.leodreamer.sftcore.integration.IntegrateMods;
+import org.leodreamer.sftcore.integration.Integrations;
 import org.leodreamer.sftcore.integration.rechiseled.RechiseledPackResources;
 
 import com.google.gson.JsonObject;
@@ -30,7 +30,7 @@ public abstract class ConnectionPredicateRegistryMixin {
         if (
             type != null && type.isJsonPrimitive() &&
                 ("fusion:match_block".equals(type.getAsString()) || "fusion:match_state".equals(type.getAsString())) &&
-                ModList.get().isLoaded(IntegrateMods.RECHISELED) &&
+                ModList.get().isLoaded(Integrations.RECHISELED) &&
                 !SFTStartupConfig.ENABLE_RECHISELED_STAIRS_AND_SLABS.getAsBoolean()
         ) {
             cir.setReturnValue(DefaultConnectionPredicates.never());

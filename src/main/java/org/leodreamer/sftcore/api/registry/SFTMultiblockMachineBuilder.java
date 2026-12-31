@@ -22,7 +22,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.mui.factory.PanelFactory;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
@@ -180,14 +180,14 @@ public final class SFTMultiblockMachineBuilder<M extends MultiblockControllerMac
     }
 
     @Override
-    public SFTMultiblockMachineBuilder<M> pattern(Function<MultiblockMachineDefinition, IBlockPattern> pattern) {
+    public SFTMultiblockMachineBuilder<M> pattern(Function<MultiblockMachineDefinition, StructurePattern> pattern) {
         super.pattern(pattern);
         return this;
     }
 
     @Override
     public SFTMultiblockMachineBuilder<M> pattern(
-        String structureName, Function<MultiblockMachineDefinition, IBlockPattern> pattern
+        String structureName, Function<MultiblockMachineDefinition, StructurePattern> pattern
     ) {
         super.pattern(structureName, pattern);
         return this;

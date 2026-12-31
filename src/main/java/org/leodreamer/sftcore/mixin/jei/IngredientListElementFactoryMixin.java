@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.mixin.jei;
 
-import org.leodreamer.sftcore.integration.IntegrateMods;
+import org.leodreamer.sftcore.integration.Integrations;
 
 import net.minecraft.world.item.ItemStack;
 
@@ -37,7 +37,7 @@ public abstract class IngredientListElementFactoryMixin {
     ) {
         var ingredients = original.call(ingredientManager, ingredientType);
         if (
-            ingredientType != VanillaTypes.ITEM_STACK || !ModList.get().isLoaded(IntegrateMods.AE2_JEI) ||
+            ingredientType != VanillaTypes.ITEM_STACK || !ModList.get().isLoaded(Integrations.AE2_JEI) ||
                 AEConfig.instance().isEnableFacadesInRecipeViewer()
         ) {
             return ingredients;

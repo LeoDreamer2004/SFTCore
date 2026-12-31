@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.integration.jech;
 import me.towdium.jecharacters.utils.Match;
 import net.neoforged.fml.ModList;
 
-import static org.leodreamer.sftcore.integration.IntegrateMods.JECH;
+import static org.leodreamer.sftcore.integration.Integrations.JECH;
 
 public final class JECHSearch {
 

@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/silver_zirconium_copper"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:silver_zirconium_copper_dust"
+    }
+  ]
+}

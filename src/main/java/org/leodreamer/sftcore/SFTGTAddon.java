@@ -21,6 +21,11 @@ public class SFTGTAddon implements IGTAddon {
     }
 
     @Override
+    public boolean requiresHighTier() {
+        return true;
+    }
+
+    @Override
     public void removeRecipes(Consumer<ResourceLocation> consumer) {
         SFTRecipeRemovals.init(consumer);
     }

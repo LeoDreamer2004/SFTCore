@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/inconel_625_pipe"
+    }
+  }
+}

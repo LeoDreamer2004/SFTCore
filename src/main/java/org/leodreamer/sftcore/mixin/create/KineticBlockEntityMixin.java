@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.mixin.create;
 
-import org.leodreamer.sftcore.api.kinetics.KineticPartHelper;
+import org.leodreamer.sftcore.api.machine.kinetics.KineticPartHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;

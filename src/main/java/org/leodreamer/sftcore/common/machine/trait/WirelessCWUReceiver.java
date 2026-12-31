@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.machine.trait;
 
-import org.leodreamer.sftcore.api.wireless.cwu.WirelessCWUContainer;
+import org.leodreamer.sftcore.api.machine.wireless.cwu.WirelessCWUContainer;
 
 import com.gregtechceu.gtceu.api.capability.IOpticalComputationProvider;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -11,8 +11,9 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 public final class WirelessCWUReceiver extends NotifiableComputationContainer {
@@ -30,28 +31,36 @@ public final class WirelessCWUReceiver extends NotifiableComputationContainer {
     }
 
     @Override
-    public int requestCWUt(int cwut, boolean simulate, Collection<IOpticalComputationProvider> seen) {
+    public int requestCWUt(
+        int cwut, boolean simulate, Set<IOpticalComputationProvider> seen,
+        Map<IOpticalComputationProvider, Object> simulationState
+    ) {
         seen.add(this);
         var provider = source.get();
         if (provider == null || seen.contains(provider)) {
             return 0;
         }
         return provider instanceof WirelessCWUContainer team ?
-            team.requestCWUt(cwut, simulate, seen, getMachine()) : provider.requestCWUt(cwut, simulate, seen);
+            team.requestCWUt(cwut, simulate, seen, simulationState, getMachine()) :
+            provider.requestCWUt(cwut, simulate, seen, simulationState);
     }
 
     @Override
-    public int getMaxCWUt(Collection<IOpticalComputationProvider> seen) {
+    public int getMaxCWUt(
+        Set<IOpticalComputationProvider> seen, Map<IOpticalComputationProvider, Object> simulationState
+    ) {
         seen.add(this);
         var provider = source.get();
-        return provider == null || seen.contains(provider) ? 0 : provider.getMaxCWUt(seen);
+        return provider == null || seen.contains(provider) ? 0 : provider.getMaxCWUt(seen, simulationState);
     }
 
     @Override
-    public boolean canBridge(Collection<IOpticalComputationProvider> seen) {
+    public boolean canBridge(
+        Set<IOpticalComputationProvider> seen, Map<IOpticalComputationProvider, Object> simulationState
+    ) {
         seen.add(this);
         var provider = source.get();
-        return provider == null || !seen.contains(provider) && provider.canBridge(seen);
+        return provider == null || !seen.contains(provider) && provider.canBridge(seen, simulationState);
     }
 
     // GTM's base implementation looks for an adjacent optical pipe even for wireless receivers.

@@ -38,7 +38,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_CONVEYOR, file = "ponder_gt_base")
     public static void conveyor(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_conveyor", "Moving items with a conveyor");
+        scene.title("gt_cover_conveyor", "Moving Items with a Conveyor");
         var d = new PonderCoverDemo(scene, util, COVER_CONVEYOR.representative());
         d.machine(GTMachines.STEEL_CRATE);
         d.install("A conveyor actively moves items between its host and the inventory touching this face.");
@@ -61,7 +61,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_ROBOT_ARM, file = "ponder_gt_base")
     public static void arm(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_robot_arm", "Delivering exact item counts");
+        scene.title("gt_cover_robot_arm", "Delivering Exact Item Counts");
         var d = new PonderCoverDemo(scene, util, COVER_ROBOT_ARM.representative());
         d.machine(GTMachines.STEEL_CRATE);
         d.install("A robot arm can move exact batches. Set the batch size to 4 copper ingots.");
@@ -88,7 +88,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_PUMP, file = "ponder_gt_base")
     public static void pump(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_pump", "Moving fluids with a pump");
+        scene.title("gt_cover_pump", "Moving Fluids with a Pump");
         var d = new PonderCoverDemo(scene, util, COVER_PUMP.representative());
         d.machine(GTMachines.STEEL_DRUM);
         d.install("A drum can store water without pushing it out. Put the pump on the face where water should leave.");
@@ -109,7 +109,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_REGULATOR, file = "ponder_gt_base")
     public static void regulator(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_regulator", "Metering fluids");
+        scene.title("gt_cover_regulator", "Metering Fluids");
         var d = new PonderCoverDemo(scene, util, COVER_REGULATOR.representative());
         d.machine(GTMachines.STEEL_DRUM);
         d.install("A fluid regulator can meter a batch. Choose Exact and set a dose of 250 mB.");
@@ -130,7 +130,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_ITEMS, file = "ponder_gt_base")
     public static void itemFilter(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_items", "Filtering individual items");
+        scene.title("gt_cover_items", "Filtering Individual Items");
         var d = new PonderCoverDemo(scene, util, COVER_ITEMS.representative());
         itemGate(
             d, "Whitelist copper ingots. The filter checks items crossing this face but cannot move them itself.",
@@ -144,7 +144,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_ITEM_TAG, file = "ponder_gt_base")
     public static void itemTag(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_item_tag", "Filtering by item tag");
+        scene.title("gt_cover_item_tag", "Filtering by Item Tag");
         var d = new PonderCoverDemo(scene, util, COVER_ITEM_TAG.representative());
         itemGate(
             d, "Use the tag c:ingots to accept ingots of many metals without listing every item.",
@@ -157,7 +157,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_SMART, file = "ponder_gt_base")
     public static void smart(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_smart", "Sorting items by recipe");
+        scene.title("gt_cover_smart", "Sorting Items by Recipe");
         var d = new PonderCoverDemo(scene, util, COVER_SMART.representative());
         itemGate(
             d, "Choose a recipe type. In sifter mode only items with a sifter recipe pass.",
@@ -171,7 +171,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_COMPOSITE_ITEMS, file = "ponder_gt_base")
     public static void combinedItems(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_composite_items", "Combining item filters");
+        scene.title("gt_cover_composite_items", "Combining Item Filters");
         var d = new PonderCoverDemo(scene, util, COVER_COMPOSITE_ITEMS.representative());
         itemGate(
             d, "Combine up to nine item filters. A match in any one of them lets the item pass.",
@@ -203,7 +203,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_FLUIDS, file = "ponder_gt_base")
     public static void fluidFilter(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_fluids", "Filtering individual fluids");
+        scene.title("gt_cover_fluids", "Filtering Individual Fluids");
         var d = new PonderCoverDemo(scene, util, COVER_FLUIDS.representative());
         fluidGate(d, "Select water in the whitelist. This face now rejects other fluids even when the drum is empty.");
         scene.markAsFinished();
@@ -211,7 +211,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_FLUID_TAG, file = "ponder_gt_base")
     public static void fluidTag(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_fluid_tag", "Filtering by fluid tag");
+        scene.title("gt_cover_fluid_tag", "Filtering by Fluid Tag");
         var d = new PonderCoverDemo(scene, util, COVER_FLUID_TAG.representative());
         fluidGate(d, "Use the fluid tag minecraft:water to accept water and reject fluids outside the tag.");
         scene.markAsFinished();
@@ -234,7 +234,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_COMPOSITE_FLUIDS, file = "ponder_gt_base")
     public static void combinedFluids(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_composite_fluids", "Combining fluid filters");
+        scene.title("gt_cover_composite_fluids", "Combining Fluid Filters");
         var d = new PonderCoverDemo(scene, util, COVER_COMPOSITE_FLUIDS.representative());
         d.machine(GTMachines.STEEL_DRUM);
         d.caption("Sneak and right-click the filter in the air. Combine fluid filters for water and milk.");
@@ -252,7 +252,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_WATER, file = "ponder_gt_base")
     public static void water(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_water", "Supplying water on site");
+        scene.title("gt_cover_water", "Supplying Water on Site");
         var d = new PonderCoverDemo(scene, util, COVER_WATER.representative());
         d.machine(GTMachines.STEEL_DRUM);
         d.install("An infinite water cover supplies its own tank with up to 16 buckets of water each second.");
@@ -268,7 +268,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_VOID_ITEMS, file = "ponder_gt_base")
     public static void voidItems(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_void_items", "Removing unwanted items");
+        scene.title("gt_cover_void_items", "Removing Unwanted Items");
         var d = new PonderCoverDemo(scene, util, COVER_VOID_ITEMS.representative());
         voiding(d, false, false);
         scene.markAsFinished();
@@ -276,7 +276,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_OVERFLOW_ITEMS, file = "ponder_gt_base")
     public static void overflowItems(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_overflow_items", "Keeping an item reserve");
+        scene.title("gt_cover_overflow_items", "Keeping an Item Reserve");
         var d = new PonderCoverDemo(scene, util, COVER_OVERFLOW_ITEMS.representative());
         voiding(d, false, true);
         scene.markAsFinished();
@@ -284,7 +284,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_VOID_FLUIDS, file = "ponder_gt_base")
     public static void voidFluids(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_void_fluids", "Removing unwanted fluids");
+        scene.title("gt_cover_void_fluids", "Removing Unwanted Fluids");
         var d = new PonderCoverDemo(scene, util, COVER_VOID_FLUIDS.representative());
         voiding(d, true, false);
         scene.markAsFinished();
@@ -292,7 +292,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_OVERFLOW_FLUIDS, file = "ponder_gt_base")
     public static void overflowFluids(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_overflow_fluids", "Keeping a fluid reserve");
+        scene.title("gt_cover_overflow_fluids", "Keeping a Fluid Reserve");
         var d = new PonderCoverDemo(scene, util, COVER_OVERFLOW_FLUIDS.representative());
         voiding(d, true, true);
         scene.markAsFinished();
@@ -347,7 +347,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_ENDER_ITEMS, file = "ponder_gt_base")
     public static void enderItems(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_ender_items", "Linking inventories by channel");
+        scene.title("gt_cover_ender_items", "Linking Inventories by Channel");
         var d = new PonderCoverDemo(scene, util, COVER_ENDER_ITEMS.representative());
         d.machine(GTMachines.STEEL_CRATE);
         d.install(
@@ -363,7 +363,7 @@ public final class CoverTransportScenes {
 
     @PonderScene(groups = COVER_ENDER_FLUIDS, file = "ponder_gt_base")
     public static void enderFluids(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_ender_fluids", "Linking tanks by channel");
+        scene.title("gt_cover_ender_fluids", "Linking Tanks by Channel");
         var d = new PonderCoverDemo(scene, util, COVER_ENDER_FLUIDS.representative());
         d.machine(GTMachines.STEEL_DRUM);
         d.install(

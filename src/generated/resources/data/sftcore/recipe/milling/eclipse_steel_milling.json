@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/eclipse_steel"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:eclipse_steel_dust"
+    }
+  ]
+}

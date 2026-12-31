@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:group_substitution_module",
+  "texture_overrides": {
+    "all": "sftcore:block/casings/pressure_containment_casing"
+  },
+  "variants": {
+    "active=false": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/pressure_containment_casing",
+          "overlay_front": "sftcore:block/machines/group_substitution_module"
+        }
+      }
+    },
+    "active=true": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/pressure_containment_casing",
+          "overlay_front": "sftcore:block/machines/group_substitution_module_active"
+        }
+      }
+    }
+  }
+}

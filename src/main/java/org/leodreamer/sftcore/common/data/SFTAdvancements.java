@@ -7,6 +7,7 @@ import org.leodreamer.sftcore.common.advancement.trigger.WireBurnedTrigger;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
@@ -551,7 +552,7 @@ public final class SFTAdvancements {
             "Parallelization",
             "Build a parallel hatch and put it on a large machine"
         )
-        .obtain(registeredItems(GCYMMachines.PARALLEL_HATCH))
+        .obtain(PartAbility.PARALLEL_HATCH.getAllBlocks())
         .buildAndRegister();
 
     public static final AdvancementHolder LARGE_MACHINE = SFTAdvancementBuilder.create("large_machine")

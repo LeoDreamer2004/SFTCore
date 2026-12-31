@@ -1,11 +1,13 @@
 package org.leodreamer.sftcore.integration.ponder.misc;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.SFTTools;
 import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
+import org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
@@ -14,6 +16,7 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -24,7 +27,6 @@ import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
-import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
@@ -347,10 +349,13 @@ public enum SFTPonderGroup {
     TOOL_PROSPECTOR(GT_TOOLS, GTItems.PROSPECTOR_LV, GTItems.PROSPECTOR_HV, GTItems.PROSPECTOR_LuV),
     TOOL_MAGNET(GT_TOOLS, GTItems.ITEM_MAGNET_LV, GTItems.ITEM_MAGNET_HV),
     TOOL_TERMINAL(GT_TOOLS, GTItems.TERMINAL),
-    TOOL_ADVANCED_TERMINAL(GT_TOOLS, SFTItems.ADVANCED_TERMINAL),
     TOOL_VAJRA(GT_TOOLS, tools(SFTTools.VAJRA)),
     TOOL_MEMORY_CARD(GT_TOOLS, GTItems.MACHINE_MEMORY_CARD),
-    TOOL_PAINT(GT_TOOLS, concat(new ItemLike[] { GTItems.SPRAY_SOLVENT }, GTItems.SPRAY_CAN_DYES)),
+    TOOL_PAINT(
+        GT_TOOLS,
+        Stream.concat(Stream.of(GTItems.SPRAY_SOLVENT), GTItems.SPRAY_CAN_DYES.values().stream())
+            .toArray(ItemLike[]::new)
+    ),
     TOOL_LIGHTER(
         GT_TOOLS, GTItems.TOOL_MATCHES, GTItems.TOOL_MATCHBOX, GTItems.TOOL_LIGHTER_INVAR, GTItems.TOOL_LIGHTER_PLATINUM
     ),
@@ -444,6 +449,17 @@ public enum SFTPonderGroup {
     ELECTRIC_BLAST_FURNACE(GTMultiMachines.ELECTRIC_BLAST_FURNACE),
     DISTILLATION_TOWER(GTMultiMachines.DISTILLATION_TOWER),
     LARGE_CHEMICAL_REACTOR(GTMultiMachines.LARGE_CHEMICAL_REACTOR),
+    CHEMICAL_PLANT(
+        SFTChemicalMachines.CHEMICAL_CONTROL_CORE,
+        SFTChemicalMachines.CHEMICAL_JUNCTION_MODULE,
+        SFTChemicalMachines.CHEMICAL_RESEARCH_MODULE,
+        SFTChemicalMachines.GROUP_SUBSTITUTION_MODULE,
+        SFTChemicalMachines.MOLECULAR_COUPLING_MODULE,
+        SFTChemicalMachines.MOLECULAR_CLEAVAGE_MODULE,
+        SFTChemicalMachines.MOLECULAR_CYCLIZATION_MODULE,
+        SFTChemicalMachines.POLYMERIZATION_MODULE
+    ),
+    CHEMICAL_DOCKING(SFTBlocks.CHEMICAL_DOCKING_PORT, SFTBlocks.CHEMICAL_DOCKING_FRAME, SFTBlocks.CHEMICAL_DISPLAY),
     ASSEMBLY_LINE(GTMultiMachines.ASSEMBLY_LINE),
     FUSION_REACTORS(
         GTMultiMachines.FUSION_REACTOR[GTValues.LuV], GTMultiMachines.FUSION_REACTOR[GTValues.ZPM],
@@ -473,9 +489,9 @@ public enum SFTPonderGroup {
 
     CLEANROOM(GTMultiMachines.CLEANROOM, GTBlocks.FILTER_CASING, GTBlocks.FILTER_CASING_STERILE),
     COMMON_FACTORY(SFTMultiMachines.COMMON_FACTORY),
-    FISHBIG_MAKER(SFTMultiMachines.FISHBIG_MAKER),
+    WHALE_CULTIVATION_TANK(SFTMultiMachines.WHALE_CULTIVATION_TANK),
 
-    PARALLEL_HATCHES(Arrays.stream(GCYMMachines.PARALLEL_HATCH).filter(Objects::nonNull).toArray(ItemLike[]::new)),
+    PARALLEL_HATCHES(PartAbility.PARALLEL_HATCH.getAllBlocks().toArray(ItemLike[]::new)),
     PARALLEL_MACHINES(parallelMachines()),
 
     ME_PORTS(),
@@ -600,7 +616,8 @@ final class GroupUtilities {
         var special = Stream.of(
             GTMultiMachines.MULTI_SMELTER,
             SFTMultiMachines.MECHANICAL_BOX, SFTMultiMachines.COMMON_FACTORY,
-            SFTMultiMachines.LARGE_GAS_COLLECTOR, SFTMultiMachines.ORE_PROCESSOR
+            SFTMultiMachines.LARGE_GAS_COLLECTOR, SFTMultiMachines.ORE_PROCESSOR,
+            SFTMultiMachines.ADVANCED_ASSEMBLY_LINE
         ).map(DeferredHolder::get);
         return Stream.concat(standard, special).distinct().toArray(ItemLike[]::new);
     }

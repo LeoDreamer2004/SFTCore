@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.api.gui.monitor;
 
-import org.leodreamer.sftcore.api.wireless.WirelessStats;
+import org.leodreamer.sftcore.api.machine.wireless.WirelessStats;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;

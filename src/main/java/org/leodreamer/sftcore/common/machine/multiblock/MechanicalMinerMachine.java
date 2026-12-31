@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.machine.multiblock;
 
-import org.leodreamer.sftcore.api.kinetics.WorkableKineticMultiblockMachine;
+import org.leodreamer.sftcore.api.machine.kinetics.WorkableKineticMultiblockMachine;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
 import org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder;
 

@@ -21,8 +21,10 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 import static org.leodreamer.sftcore.api.recipe.RecipeTitle.Category.*;
+import static org.leodreamer.sftcore.common.data.SFTItems.ORGANIC_SEMICONDUCTOR_WAFER;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.*;
 
-/** Recipe titles shared by SFT recipe builders and the client-side lookup for GTM recipes. */
+/** Localized titles indexed by the final recipe IDs of GTM and SFT recipes. */
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public final class GTMRecipeTitles {
@@ -30,32 +32,24 @@ public final class GTMRecipeTitles {
     public static final Map<String, String> LANG = new HashMap<>();
     private static final Map<ResourceLocation, RecipeTitle> TITLES = new HashMap<>();
 
-    public static final RecipeTitle SILICON_BOULE = title(CIRCUIT, "silicon_boule", "Silicon Crystal Growth");
-    public static final RecipeTitle PHOSPHORUS_BOULE = title(
-        CIRCUIT, "phosphorus_boule", "N-Type Semiconductor Doping"
-    );
-    public static final RecipeTitle NAQUADAH_BOULE = title(CIRCUIT, "naquadah_boule", "Superheavy Element Doping");
-    public static final RecipeTitle NEUTRONIUM_BOULE = title(CIRCUIT, "neutronium_boule", "Neutronium Doping");
-    public static final RecipeTitle FISHBIG = title(
-        PROCESSING, "fishbig", "Precision Assembly of Large Aquatic Organisms"
-    );
-    public static final RecipeTitle ADSORPTIVE_DESULFURIZATION = title(
-        CHEMISTRY, "adsorptive_desulfurization", "Adsorptive Desulfurization"
-    );
-
     static {
+        earlyIndustry();
         metallurgy();
         mineralExtraction();
         platinumGroup();
         rareEarths();
         naquadah();
-        atmosphere();
+
+        gases();
         industrialChemistry();
         petrochemistry();
         polymers();
-        semiconductors();
-        circuits();
         nuclearProcesses();
+
+        boules();
+        wafers();
+        circuitBoards();
+        circuits();
     }
 
     private GTMRecipeTitles() {}
@@ -64,7 +58,102 @@ public final class GTMRecipeTitles {
         return TITLES.get(id);
     }
 
-    private static void metallurgy() {
+    private static RecipeTitle title(RecipeTitle.Category category, String id, String english) {
+        String key = SFTCore.id(id).toLanguageKey("recipe_title");
+        LANG.put(key, english);
+        return new RecipeTitle(category, key);
+    }
+
+    private static void add(ResourceLocation typeId, RecipeTitle title, String... names) {
+        for (String name : names) {
+            TITLES.put(typeId.withSuffix("/" + name), title);
+        }
+    }
+
+    private static void add(GTRecipeTypeEntry type, RecipeTitle title, String... names) {
+        add(type.getId(), title, names);
+    }
+
+    private static void add(GTRecipeTypeEntry type, RecipeTitle.Category category, String id, String english) {
+        add(type, title(category, id, english), id);
+    }
+
+    // SFT recipes running in GTM machines keep the SFT namespace.
+    private static void addSft(GTRecipeTypeEntry type, RecipeTitle title, String... names) {
+        add(SFTCore.id(type.getId().getPath()), title, names);
+    }
+
+    private static void chemical(RecipeTitle title, String... names) {
+        add(CHEMICAL_RECIPES, title, names);
+        add(LARGE_CHEMICAL_RECIPES, title, names);
+    }
+
+    private static void chemical(String id, String english, String... names) {
+        chemical(title(CHEMISTRY, id, english), names);
+    }
+
+    private static void electrolyze(MaterialRegistryEntry mineral, String id, String english) {
+        add(ELECTROLYZER_RECIPES, title(CHEMISTRY, id, english), "decomposition_electrolyzing_" + mineral.getName());
+    }
+
+    private static void centrifuge(MaterialRegistryEntry mineral, String id, String english) {
+        // GTM's centrifuge decomposition prefix already ends with an underscore before the material suffix.
+        add(CENTRIFUGE_RECIPES, title(PROCESSING, id, english), "decomposition_centrifuging__" + mineral.getName());
+    }
+
+    private static void airProcessing(String gas, String grade) {
+        String suffix = "_" + grade.toLowerCase(Locale.ROOT);
+
+        var separation = title(PROCESSING, "air_separation" + suffix, "Atmospheric Separation " + grade);
+        var liquefaction = title(PROCESSING, "liquefaction" + suffix, "Cryogenic Liquefaction " + grade);
+        var cryogenic = title(PROCESSING, "cryogenic_separation" + suffix, "Cryogenic Air Separation " + grade);
+        add(CENTRIFUGE_RECIPES, separation, gas + "_separation");
+        add(VACUUM_RECIPES, liquefaction, "liquid_" + gas);
+        add(DISTILLATION_RECIPES, cryogenic, "distill_liquid_" + gas);
+    }
+
+    private static void cut(RecipeTitle title, String... materials) {
+        for (String material : materials) {
+            String name = "cut_" + material;
+            add(CUTTER_RECIPES, title, name, name + "_water", name + "_distilled_water");
+        }
+    }
+
+    private static void engrave(RecipeTitle title, String wafer, String... chips) {
+        for (String chip : chips) {
+            add(LASER_ENGRAVER_RECIPES, title, "engrave_" + chip + "_" + wafer);
+        }
+    }
+
+    private record CircuitSeries(String id, String name) {
+
+        private RecipeTitle grade(String rank) {
+            return title(CIRCUIT, id + "_" + rank.toLowerCase(Locale.ROOT), name + " " + rank);
+        }
+
+        private void assemble(String rank, String... recipes) {
+            var title = grade(rank);
+            for (String recipe : recipes) {
+                add(CIRCUIT_ASSEMBLER_RECIPES, title, recipe, recipe + "_soldering_alloy");
+            }
+        }
+
+        private void assembleSft(String rank, String recipe) {
+            addSft(CIRCUIT_ASSEMBLER_RECIPES, grade(rank), recipe, recipe + "_soldering_alloy");
+        }
+
+        private void line(String rank, String recipe) {
+            add(ASSEMBLY_LINE_RECIPES, grade(rank), recipe);
+        }
+
+        private void lineSft(String rank, String recipe) {
+            addSft(ASSEMBLY_LINE_RECIPES, grade(rank), recipe);
+        }
+    }
+
+    private static void earlyIndustry() {
+        add(WHALE_CULTIVATION_RECIPES, PROCESSING, "deepseek_doll", "Precision Assembly of Large Aquatic Organisms");
+
         var wood = title(HEATING, "wood_distillation", "Wood Pyrolysis");
         var coal = title(HEATING, "coal_distillation", "Coal Carbonization");
         add(COKE_OVEN_RECIPES, wood, "log_to_charcoal");
@@ -81,7 +170,9 @@ public final class GTMRecipeTitles {
             "coal_block_to_coke_creosote_nitrogen", "coal_to_coal_gas", "coal_block_to_coal_gas",
             "coal_to_coal_tar"
         );
+    }
 
+    private static void metallurgy() {
         var carburization = title(HEATING, "carburization", "Carburization");
         for (String fuel : List.of("coal", "charcoal", "coke")) {
             for (String form : List.of("gem", "dust", "block")) {
@@ -90,7 +181,6 @@ public final class GTMRecipeTitles {
             }
         }
         add(BLAST_RECIPES, title(HEATING, "steel", "Oxygen Steelmaking"), "steel_from_iron", "steel_from_wrought_iron");
-        chemical("vulcanization", "Rubber Vulcanization", "rubber", "styrene_butadiene_rubber");
         add(BLAST_RECIPES, title(HEATING, "rutile", "Iron and Titanium Separation"), "rutile_from_ilmenite");
         chemical("chlorination", "Fluidized Bed Chlorination", "titanium_tetrachloride");
         add(BLAST_RECIPES, title(HEATING, "kroll", "Kroll Process"), "titanium_from_tetrachloride");
@@ -110,10 +200,7 @@ public final class GTMRecipeTitles {
             String base = "aluminium_from_" + gem.getName();
             add(BLAST_RECIPES, aluminium, base + "_dust", base + "_gem");
         }
-        add(
-            ELECTROLYZER_RECIPES, title(CHEMISTRY, "bauxite_electrolysis", "Bauxite Electrolysis"),
-            "bauxite_electrolysis"
-        );
+        add(ELECTROLYZER_RECIPES, CHEMISTRY, "bauxite_electrolysis", "Bauxite Electrolysis");
         add(
             LARGE_CHEMICAL_RECIPES, title(CHEMISTRY, "wet_aluminium", "Aluminium Hydrometallurgy"),
             "bauxite_sludge_from_slurry"
@@ -137,6 +224,9 @@ public final class GTMRecipeTitles {
         centrifuge(Cinnabar, "mercury", "Mercury from Cinnabar");
         centrifuge(Stibnite, "antimony", "Antimony from Stibnite");
         centrifuge(VanadiumMagnetite, "vanadium", "Vanadium and Iron Separation");
+
+        add(CHEMICAL_PLANT_RECIPES, CHEMISTRY, "zirconium_hafnium_separation", "Crown Ether Extraction");
+        add(CLEAVAGE_RECIPES, CHEMISTRY, "rhenium_recovery", "Rhenium from Flue Gas");
     }
 
     private static void platinumGroup() {
@@ -182,27 +272,16 @@ public final class GTMRecipeTitles {
         add(BLAST_RECIPES, title(HEATING, "trinium", "Zinc Reduction of Trinium"), "trinium_sulfide_separation");
     }
 
-    private static void atmosphere() {
-        atmosphere("air", "I");
-        atmosphere("nether_air", "II");
-        atmosphere("ender_air", "III");
+    private static void gases() {
+        airProcessing("air", "I");
+        airProcessing("nether_air", "II");
+        airProcessing("ender_air", "III");
         add(EXTRACTOR_RECIPES, title(PROCESSING, "helium", "Helium from Rare Earths"), "monazite_extraction");
         add(
             LARGE_CHEMICAL_RECIPES, title(CHEMISTRY, "radon", "Radon from Uranium and Plutonium"),
             "radon_from_uranium_238"
         );
-        add(VACUUM_RECIPES, title(PROCESSING, "liquid_helium", "Ultra-Low Temperature Refrigeration"), "liquid_helium");
-    }
-
-    private static void atmosphere(String gas, String grade) {
-        String suffix = "_" + grade.toLowerCase(Locale.ROOT);
-
-        var separation = title(PROCESSING, "air_separation" + suffix, "Atmospheric Separation " + grade);
-        var liquefaction = title(PROCESSING, "liquefaction" + suffix, "Cryogenic Liquefaction " + grade);
-        var cryogenic = title(PROCESSING, "cryogenic_separation" + suffix, "Cryogenic Air Separation " + grade);
-        add(CENTRIFUGE_RECIPES, separation, gas + "_separation");
-        add(VACUUM_RECIPES, liquefaction, "liquid_" + gas);
-        add(DISTILLATION_RECIPES, cryogenic, "distill_liquid_" + gas);
+        add(VACUUM_RECIPES, PROCESSING, "liquid_helium", "Ultra-Low Temperature Refrigeration");
     }
 
     private static void industrialChemistry() {
@@ -217,12 +296,17 @@ public final class GTMRecipeTitles {
         chemical("methanol", "Methanol from Syngas", "methanol_from_monoxide");
         chemical("carbonylation", "Methanol Carbonylation", "acetic_acid_from_methanol");
         chemical("hydroformylation", "Hydroformylation", "butraldehyde");
+        add(CYCLIZATION_RECIPES, CHEMISTRY, "crown_ether", "Macrocycle Templating");
     }
 
     private static void petrochemistry() {
         add(
             DISTILLATION_RECIPES, title(CHEMISTRY, "oil_distillation", "Atmospheric Distillation"),
             "distill_oil", "distill_light_oil", "distill_heavy_oil", "distill_raw_oil"
+        );
+        add(
+            DESULFURIZE_RECIPES, title(CHEMISTRY, "adsorptive_desulfurization", "Adsorptive Desulfurization"),
+            "heavy_fuel", "light_fuel", "naphtha", "gas"
         );
         chemical(
             "hydrodesulfurization", "Hydrodesulfurization", "desulfurize_heavy_fuel", "desulfurize_light_fuel",
@@ -267,6 +351,7 @@ public final class GTMRecipeTitles {
     }
 
     private static void polymers() {
+        chemical("vulcanization", "Rubber Vulcanization", "rubber", "styrene_butadiene_rubber");
         var polyethylene = title(CHEMISTRY, "ethylene_polymerization", "Ethylene Polymerization");
         var pvc = title(CHEMISTRY, "vinyl_chloride", "Vinyl Chloride Radical Polymerization");
         var ptfe = title(CHEMISTRY, "fluoropolymer", "Fluoropolymer Synthesis");
@@ -288,120 +373,7 @@ public final class GTMRecipeTitles {
         chemical("beckmann", "Beckmann Rearrangement", "caprolactam");
         add(BLAST_RECIPES, title(HEATING, "nylon", "Nylon 6 Ring Opening"), "polycaprolactam");
         chemical("pbi", "Aromatic Heterocycle Polymerization", "polybenzimidazole");
-    }
-
-    private static void semiconductors() {
-        add(BLAST_RECIPES, SILICON_BOULE, "silicon_boule");
-        add(BLAST_RECIPES, PHOSPHORUS_BOULE, "phosphorus_boule");
-        cut(
-            title(CIRCUIT, "slicing", "Boule Slicing"), "silicon_boule", "phosphorus_boule", "naquadah_boule",
-            "neutronium_boule"
-        );
-        cut(
-            title(CIRCUIT, "dicing", "Wafer Dicing"), "hasoc", "asoc", "soc", "ssoc", "ram", "qbit_cpu", "ulpic",
-            "lpic", "pic", "hpic",
-            "uhpic", "nor", "nand", "cpu", "ilc", "nano_cpu"
-        );
-
-        var lithography = title(CIRCUIT, "lithography", "Wafer Lithography");
-        for (String wafer : List.of("silicon", "phosphorus", "naquadah", "neutronium")) {
-            engrave(lithography, wafer, "ilc", "ram", "cpu", "ulpic", "lpic", "ssoc");
-        }
-        for (String wafer : List.of("phosphorus", "naquadah", "neutronium")) {
-            engrave(lithography, wafer, "nand", "nor", "pic", "soc");
-        }
-        engrave(lithography, "naquadah", "asoc");
-        engrave(lithography, "neutronium", "asoc", "hasoc");
-        chemical(title(CIRCUIT, "power_wafer", "Power Wafer Enhancement"), "hpic_wafer", "uhpic_wafer");
-        chemical(title(CIRCUIT, "nano_wafer", "Nanoscale Wafer Integration"), "nano_cpu_wafer");
-        chemical(title(CIRCUIT, "qubit", "Qubit Engineering"), "qbit_cpu_wafer_quantum_eye", "qbit_cpu_wafer_radon");
-        add(
-            AUTOCLAVE_RECIPES, title(CIRCUIT, "crystal_growth", "Seed Crystal Growth"), "raw_crystal_chip_emerald",
-            "raw_crystal_chip_olivine",
-            "raw_crystal_chip_from_part_europium", "raw_crystal_chip_from_part_mutagen",
-            "raw_crystal_chip_from_part_bacterial_sludge"
-        );
-        add(
-            BLAST_RECIPES, title(CIRCUIT, "crystal_imprint", "Crystal Imprinting"),
-            "engraved_crystal_chip_from_emerald",
-            "engraved_crystal_chip_from_olivine"
-        );
-        add(
-            LASER_ENGRAVER_RECIPES, title(CIRCUIT, "crystal_logic", "Crystal Logic Lithography"), "crystal_cpu",
-            "crystal_soc"
-        );
-
-        var lamination = title(CIRCUIT, "board_lamination", "Copper Clad Lamination");
-        add(ASSEMBLER_RECIPES, lamination, "basic_circuit_board");
-        add(ASSEMBLER_RECIPES, title(CIRCUIT, "phenolic_board", "Phenolic Board Pressing"), "phenolic_board");
-        chemical(
-            lamination, "plastic_board_polyethylene", "plastic_board_pvc", "plastic_board_ptfe",
-            "plastic_board_pbi", "fiber_board"
-        );
-        chemical(title(CIRCUIT, "foil_lamination", "Gold Clad Lamination"), "epoxy_board");
-        chemical(title(CIRCUIT, "multilayer_board", "Multilayer Lamination"), "multilayer_fiber_board");
-
-        var etching = title(CIRCUIT, "etching", "Chemical Etching");
-        for (String grade : List.of("good", "plastic", "advanced", "extreme", "elite", "wetware")) {
-            chemical(etching, grade + "_circuit_board_iron3", grade + "_circuit_board_persulfate");
-        }
-        add(CIRCUIT_ASSEMBLER_RECIPES, title(CIRCUIT, "wetware_board", "Bioelectronic Interface"), "wetware_board");
-        add(CIRCUIT_ASSEMBLER_RECIPES, title(CIRCUIT, "neuro_processor", "Neural Integration"), "neuro_processor");
-    }
-
-    private static void circuits() {
-        var electronic = new CircuitSeries("electronic", "Discrete Integration");
-        electronic.assemble("I", "electronic_circuit_lv");
-        electronic.assemble("II", "electronic_circuit_mv");
-
-        var integrated = new CircuitSeries("integrated", "Logic Integration");
-        integrated.assemble("I", "integrated_circuit_lv");
-        integrated.assemble("II", "integrated_circuit_mv");
-        integrated.assemble("III", "integrated_circuit_hv");
-
-        var nand = new CircuitSeries("nand", "NAND Integration");
-        nand.assemble("Ia", "nand_chip_ulv_good_board");
-        nand.assemble("Ib", "nand_chip_ulv_plastic_board");
-
-        var microprocessor = new CircuitSeries("microprocessor", "Microprocessor Integration");
-        microprocessor.assemble("Ia", "microprocessor_lv");
-        microprocessor.assemble("Ib", "microprocessor_lv_soc");
-
-        // SoCs increase yield (Ib). Advanced SMDs only shorten the cycle and keep the same grade.
-        var processor = new CircuitSeries("processor", "Microscale Integration");
-        processor.assemble("Ia", "processor_mv");
-        processor.assemble("Ib", "processor_mv_soc");
-        processor.assemble("II", "processor_assembly_hv");
-        processor.assemble("III", "workstation_ev");
-        processor.assemble("IV", "mainframe_iv", "mainframe_iv_asmd");
-
-        var nano = new CircuitSeries("nano", "Nanoscale Integration");
-        nano.assemble("Ia", "nano_processor_hv", "nano_processor_hv_asmd");
-        nano.assemble("Ib", "nano_processor_hv_soc");
-        nano.assemble("II", "nano_processor_assembly_ev", "nano_processor_assembly_ev_asmd");
-        nano.assemble("III", "nano_computer_iv", "nano_computer_iv_asmd");
-        nano.assemble("IV", "nano_mainframe_luv", "nano_mainframe_luv_asmd");
-
-        var quantum = new CircuitSeries("quantum", "Quantum Integration");
-        quantum.assemble("Ia", "quantum_processor_ev", "quantum_processor_ev_asmd");
-        quantum.assemble("Ib", "quantum_processor_ev_soc");
-        quantum.assemble("II", "quantum_assembly_iv", "quantum_assembly_iv_asmd");
-        quantum.assemble("III", "quantum_computer_luv", "quantum_computer_luv_asmd");
-        quantum.assemble("IV", "quantum_mainframe_zpm", "quantum_mainframe_zpm_asmd");
-
-        var crystal = new CircuitSeries("crystal", "Crystal Integration");
-        crystal.assemble("Ia", "crystal_processor_iv");
-        crystal.assemble("Ib", "crystal_processor_iv_soc");
-        crystal.assemble("II", "crystal_assembly_luv");
-        crystal.assemble("III", "crystal_computer_zpm");
-        crystal.line("IV", "crystal_mainframe_uv");
-
-        var wetware = new CircuitSeries("wetware", "Artificial Neural Network");
-        wetware.assemble("Ia", "wetware_processor_luv");
-        wetware.assemble("Ib", "wetware_processor_luv_soc");
-        wetware.assemble("II", "wetware_processor_assembly_zpm");
-        wetware.line("III", "wetware_super_computer_uv");
-        wetware.line("IV", "wetware_mainframe_uhv");
+        add(CHEMICAL_PLANT_RECIPES, CHEMISTRY, "integrated_polyimide", "One-Pot Imidization");
     }
 
     private static void nuclearProcesses() {
@@ -425,8 +397,7 @@ public final class GTMRecipeTitles {
         );
         add(
             FUSION_RECIPES, title(HEATING, "americium", "Americium Transmutation"),
-            "lutenium_and_chromium_to_americium_plasma",
-            "plutonium_241_and_hydrogen_gas_to_americium_plasma"
+            "lutenium_and_chromium_to_americium_plasma", "plutonium_241_and_hydrogen_gas_to_americium_plasma"
         );
         add(
             FUSION_RECIPES, title(HEATING, "darmstadtium", "Superheavy Element Synthesis"),
@@ -438,64 +409,156 @@ public final class GTMRecipeTitles {
         );
     }
 
-    private static RecipeTitle title(RecipeTitle.Category category, String id, String english) {
-        String key = SFTCore.id(id).toLanguageKey("recipe_title");
-        LANG.put(key, english);
-        return new RecipeTitle(category, key);
+    private static void boules() {
+        var silicon = title(CIRCUIT, "silicon_boule", "Silicon Crystal Growth");
+        var phosphorus = title(CIRCUIT, "phosphorus_boule", "N-Type Semiconductor Doping");
+        var naquadah = title(CIRCUIT, "naquadah_boule", "Superheavy Element Doping");
+        var neutronium = title(CIRCUIT, "neutronium_boule", "Neutronium Doping");
+
+        add(BLAST_RECIPES, silicon, "silicon_boule");
+        add(BLAST_RECIPES, phosphorus, "phosphorus_boule");
+        add(SEMICONDUCTOR_BLAST_RECIPES, silicon, "semiconductor/boule");
+        add(SEMICONDUCTOR_BLAST_RECIPES, phosphorus, "semiconductor/phosphorus_boule");
+        add(SEMICONDUCTOR_BLAST_RECIPES, naquadah, "semiconductor/naquadah_boule");
+        add(SEMICONDUCTOR_BLAST_RECIPES, neutronium, "semiconductor/neutronium_boule");
     }
 
-    private static void add(GTRecipeTypeEntry type, RecipeTitle title, String... names) {
-        for (String name : names) {
-            TITLES.put(type.getId().withSuffix("/" + name), title);
+    private static void wafers() {
+        cut(
+            title(CIRCUIT, "slicing", "Boule Slicing"), "silicon_boule", "phosphorus_boule", "naquadah_boule",
+            "neutronium_boule"
+        );
+        cut(
+            title(CIRCUIT, "dicing", "Wafer Dicing"), "hasoc", "asoc", "soc", "ssoc", "ram", "qbit_cpu", "ulpic",
+            "lpic", "pic", "hpic", "uhpic", "nor", "nand", "cpu", "ilc", "nano_cpu"
+        );
+
+        var lithography = title(CIRCUIT, "lithography", "Wafer Lithography");
+        for (String wafer : List.of("silicon", "phosphorus", "naquadah", "neutronium")) {
+            engrave(lithography, wafer, "ilc", "ram", "cpu", "ulpic", "lpic", "ssoc");
         }
-    }
-
-    private static void chemical(String id, String english, String... names) {
-        chemical(title(CHEMISTRY, id, english), names);
-    }
-
-    private static void chemical(RecipeTitle title, String... names) {
-        add(CHEMICAL_RECIPES, title, names);
-        add(LARGE_CHEMICAL_RECIPES, title, names);
-    }
-
-    private static void electrolyze(MaterialRegistryEntry mineral, String id, String english) {
-        add(ELECTROLYZER_RECIPES, title(CHEMISTRY, id, english), "decomposition_electrolyzing_" + mineral.getName());
-    }
-
-    private static void centrifuge(MaterialRegistryEntry mineral, String id, String english) {
-        // GTM's centrifuge decomposition prefix already ends with an underscore before the material suffix.
-        add(CENTRIFUGE_RECIPES, title(PROCESSING, id, english), "decomposition_centrifuging__" + mineral.getName());
-    }
-
-    private static void cut(RecipeTitle title, String... materials) {
-        for (String material : materials) {
-            String name = "cut_" + material;
-            add(CUTTER_RECIPES, title, name, name + "_water", name + "_distilled_water");
+        for (String wafer : List.of("phosphorus", "naquadah", "neutronium")) {
+            engrave(lithography, wafer, "nand", "nor", "pic", "soc");
         }
+        engrave(lithography, "naquadah", "asoc");
+        engrave(lithography, "neutronium", "asoc", "hasoc");
+        chemical(title(CIRCUIT, "power_wafer", "Power Wafer Enhancement"), "hpic_wafer", "uhpic_wafer");
+        chemical(title(CIRCUIT, "nano_wafer", "Nanoscale Wafer Integration"), "nano_cpu_wafer");
+        chemical(title(CIRCUIT, "qubit", "Qubit Engineering"), "qbit_cpu_wafer_quantum_eye", "qbit_cpu_wafer_radon");
+        add(
+            AUTOCLAVE_RECIPES, title(CIRCUIT, "crystal_growth", "Seed Crystal Growth"),
+            "raw_crystal_chip_emerald", "raw_crystal_chip_olivine", "raw_crystal_chip_from_part_europium",
+            "raw_crystal_chip_from_part_mutagen", "raw_crystal_chip_from_part_bacterial_sludge"
+        );
+        add(
+            BLAST_RECIPES, title(CIRCUIT, "crystal_imprint", "Crystal Imprinting"),
+            "engraved_crystal_chip_from_emerald", "engraved_crystal_chip_from_olivine"
+        );
+        add(
+            LASER_ENGRAVER_RECIPES, title(CIRCUIT, "crystal_logic", "Crystal Logic Lithography"),
+            "crystal_cpu", "crystal_soc"
+        );
+
+        var coating = title(CIRCUIT, "organic_wafer_coating", "Organic Semiconductor Coating");
+        String organicWafer = ORGANIC_SEMICONDUCTOR_WAFER.getId().getPath();
+        addSft(CHEMICAL_RECIPES, coating, organicWafer);
+        addSft(LARGE_CHEMICAL_RECIPES, coating, organicWafer);
+        add(ROLL_TO_ROLL_RECIPES, coating, organicWafer);
     }
 
-    private static void engrave(RecipeTitle title, String wafer, String... chips) {
-        for (String chip : chips) {
-            add(LASER_ENGRAVER_RECIPES, title, "engrave_" + chip + "_" + wafer);
+    private static void circuitBoards() {
+        var lamination = title(CIRCUIT, "board_lamination", "Copper Clad Lamination");
+        add(ASSEMBLER_RECIPES, lamination, "basic_circuit_board");
+        add(ASSEMBLER_RECIPES, CIRCUIT, "phenolic_board", "Phenolic Board Pressing");
+        chemical(
+            lamination, "plastic_board_polyethylene", "plastic_board_pvc", "plastic_board_ptfe",
+            "plastic_board_pbi", "fiber_board"
+        );
+        chemical(title(CIRCUIT, "foil_lamination", "Gold Clad Lamination"), "epoxy_board");
+        chemical(title(CIRCUIT, "multilayer_board", "Multilayer Lamination"), "multilayer_fiber_board");
+
+        var etching = title(CIRCUIT, "etching", "Chemical Etching");
+        for (String grade : List.of("good", "plastic", "advanced", "extreme", "elite", "wetware")) {
+            chemical(etching, grade + "_circuit_board_iron3", grade + "_circuit_board_persulfate");
         }
+        add(CIRCUIT_ASSEMBLER_RECIPES, CIRCUIT, "wetware_board", "Bioelectronic Interface");
+        add(CIRCUIT_ASSEMBLER_RECIPES, CIRCUIT, "neuro_processor", "Neural Integration");
     }
 
-    private record CircuitSeries(String id, String name) {
+    private static void circuits() {
+        var electronic = new CircuitSeries("electronic", "Discrete Integration");
+        electronic.assemble("I", "electronic_circuit_lv");
+        electronic.assemble("II", "electronic_circuit_mv");
 
-        private RecipeTitle grade(String rank) {
-            return title(CIRCUIT, id + "_" + rank.toLowerCase(Locale.ROOT), name + " " + rank);
-        }
+        var integrated = new CircuitSeries("integrated", "Logic Integration");
+        integrated.assemble("I", "integrated_circuit_lv");
+        integrated.assemble("II", "integrated_circuit_mv");
+        integrated.assemble("III", "integrated_circuit_hv");
 
-        private void assemble(String rank, String... recipes) {
-            var title = grade(rank);
-            for (String recipe : recipes) {
-                add(CIRCUIT_ASSEMBLER_RECIPES, title, recipe, recipe + "_soldering_alloy");
-            }
-        }
+        var nand = new CircuitSeries("nand", "NAND Integration");
+        nand.assemble("Ia", "nand_chip_ulv_good_board");
+        nand.assemble("Ib", "nand_chip_ulv_plastic_board");
 
-        private void line(String rank, String recipe) {
-            add(ASSEMBLY_LINE_RECIPES, grade(rank), recipe);
-        }
+        var microprocessor = new CircuitSeries("microprocessor", "Microprocessor Integration");
+        microprocessor.assemble("Ia", "microprocessor_lv");
+        microprocessor.assemble("Ib", "microprocessor_lv_soc");
+
+        // SoCs increase yield (Ib). Faster SMD variants keep the original grade.
+        var processor = new CircuitSeries("processor", "Microscale Integration");
+        processor.assemble("Ia", "processor_mv");
+        processor.assemble("Ib", "processor_mv_soc");
+        processor.assemble("II", "processor_assembly_hv");
+        processor.assemble("III", "workstation_ev");
+        processor.assemble("IV", "mainframe_iv", "mainframe_iv_asmd");
+
+        var nano = new CircuitSeries("nano", "Nanoscale Integration");
+        nano.assemble("Ia", "nano_processor_hv", "nano_processor_hv_asmd");
+        nano.assembleSft("Ia", "nano_processor_hv_psmd");
+        nano.assemble("Ib", "nano_processor_hv_soc");
+        nano.assemble("II", "nano_processor_assembly_ev", "nano_processor_assembly_ev_asmd");
+        nano.assembleSft("II", "nano_processor_assembly_ev_psmd");
+        nano.assemble("III", "nano_computer_iv", "nano_computer_iv_asmd");
+        nano.assembleSft("III", "nano_computer_iv_psmd");
+        nano.assemble("IV", "nano_mainframe_luv", "nano_mainframe_luv_asmd");
+        nano.assembleSft("IV", "nano_mainframe_luv_psmd");
+
+        var quantum = new CircuitSeries("quantum", "Quantum Integration");
+        quantum.assemble("Ia", "quantum_processor_ev", "quantum_processor_ev_asmd");
+        quantum.assembleSft("Ia", "quantum_processor_ev_psmd");
+        quantum.assemble("Ib", "quantum_processor_ev_soc");
+        quantum.assemble("II", "quantum_assembly_iv", "quantum_assembly_iv_asmd");
+        quantum.assembleSft("II", "quantum_assembly_iv_psmd");
+        quantum.assemble("III", "quantum_computer_luv", "quantum_computer_luv_asmd");
+        quantum.assembleSft("III", "quantum_computer_luv_psmd");
+        quantum.assemble("IV", "quantum_mainframe_zpm", "quantum_mainframe_zpm_asmd");
+        quantum.assembleSft("IV", "quantum_mainframe_zpm_psmd");
+
+        var crystal = new CircuitSeries("crystal", "Crystal Integration");
+        crystal.assemble("Ia", "crystal_processor_iv");
+        crystal.assembleSft("Ia", "crystal_processor_iv_psmd");
+        crystal.assemble("Ib", "crystal_processor_iv_soc");
+        crystal.assemble("II", "crystal_assembly_luv");
+        crystal.assembleSft("II", "crystal_assembly_luv_psmd");
+        crystal.assemble("III", "crystal_computer_zpm");
+        crystal.line("IV", "crystal_mainframe_uv");
+        crystal.lineSft("IV", "crystal_mainframe_uv_psmd");
+
+        var wetware = new CircuitSeries("wetware", "Artificial Neural Network");
+        wetware.assemble("Ia", "wetware_processor_luv");
+        wetware.assembleSft("Ia", "wetware_processor_luv_psmd");
+        wetware.assemble("Ib", "wetware_processor_luv_soc");
+        wetware.assemble("II", "wetware_processor_assembly_zpm");
+        wetware.assembleSft("II", "wetware_processor_assembly_zpm_psmd");
+        wetware.line("III", "wetware_super_computer_uv");
+        wetware.lineSft("III", "wetware_super_computer_uv_psmd");
+        wetware.line("IV", "wetware_mainframe_uhv");
+        wetware.lineSft("IV", "wetware_mainframe_uhv_psmd");
+
+        var molecular = new CircuitSeries("molecular", "Molecular Mainframe Series");
+        molecular.assembleSft("Ia", "molecular_processor_zpm");
+        add(ROLL_TO_ROLL_RECIPES, molecular.grade("Ib"), "molecular_processor_zpm_array");
+        molecular.lineSft("II", "molecular_processor_assembly_uv");
+        molecular.lineSft("III", "molecular_supercomputer_uhv");
+        molecular.lineSft("IV", "molecular_mainframe_uev");
     }
 }

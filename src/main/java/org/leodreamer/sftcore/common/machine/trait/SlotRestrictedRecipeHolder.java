@@ -7,6 +7,8 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.IRecipeCapabilityHolder;
 import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapabilityVersions;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroup;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 
 import lombok.Getter;
@@ -23,6 +25,9 @@ public final class SlotRestrictedRecipeHolder implements IRecipeCapabilityHolder
     @Getter
     private final RecipeHandlerList selectedInputSlot;
     private final RecipeHandlerCache handlerCache = new RecipeHandlerCache();
+    private final RecipeCapabilityVersions recipeVersions = new RecipeCapabilityVersions();
+    private int originalTopology;
+    private RecipeHandlerGroup selectedGroup;
     private final Map<IO, List<RecipeHandlerList>> originalHandlers = new EnumMap<>(IO.class);
     private final Map<IO, Map<RecipeCapability<?>, List<IRecipeHandler<?>>>> originalFlatMaps = new EnumMap<>(IO.class);
     private final Map<RecipeHandlerList, Boolean> bypass = new IdentityHashMap<>();
@@ -42,7 +47,10 @@ public final class SlotRestrictedRecipeHolder implements IRecipeCapabilityHolder
 
     public SlotRestrictedRecipeHolder refresh() {
         var proxies = original.getCapabilitiesProxy();
-        if (proxies.size() != originalHandlers.size()) {
+        if (
+            originalTopology != original.getRecipeVersions().topologyVersion ||
+                selectedGroup != selectedInputSlot.getGroup() || proxies.size() != originalHandlers.size()
+        ) {
             rebuild();
             return this;
         }
@@ -71,6 +79,10 @@ public final class SlotRestrictedRecipeHolder implements IRecipeCapabilityHolder
     }
 
     private void rebuild() {
+        originalTopology = original.getRecipeVersions().topologyVersion;
+        selectedGroup = selectedInputSlot.getGroup();
+        recipeVersions.topologyVersion++;
+        handlerCache.clear();
         capabilitiesProxy.clear();
         capabilitiesFlat.clear();
         originalHandlers.clear();
@@ -83,19 +95,38 @@ public final class SlotRestrictedRecipeHolder implements IRecipeCapabilityHolder
 
             for (var handlerList : entry.getValue()) {
                 bypass.put(handlerList, handlerList.doesCapabilityBypassDistinct());
-                if (io == IO.IN) {
-                    if (handlerList == selectedInputSlot || handlerList.doesCapabilityBypassDistinct()) {
-                        addHandlerList(handlerList);
-                    }
-                } else {
-                    addHandlerList(handlerList);
+                if (io != IO.IN || handlerList == selectedInputSlot || handlerList.doesCapabilityBypassDistinct()) {
+                    include(handlerList);
                 }
             }
         }
 
         if (!capabilitiesProxy.getOrDefault(IO.IN, List.of()).contains(selectedInputSlot)) {
-            addHandlerList(selectedInputSlot);
+            include(selectedInputSlot);
         }
+    }
+
+    // The machine owns these lists. addHandlerList would redirect their version tracking and subscribe again.
+    private void include(RecipeHandlerList list) {
+        if (list == RecipeHandlerList.NO_DATA) {
+            return;
+        }
+        var io = list.getHandlerIO();
+        capabilitiesProxy.computeIfAbsent(io, ignored -> new ArrayList<>()).add(list);
+        var flat = capabilitiesFlat.computeIfAbsent(io, ignored -> new IdentityHashMap<>());
+        list.getHandlerMap().forEach(
+            (cap, handlers) -> flat.computeIfAbsent(cap, ignored -> new ArrayList<>())
+                .addAll(handlers)
+        );
+    }
+
+    @Override
+    public RecipeCapabilityVersions getRecipeVersions() {
+        // Contents are shared, but GTM's cached groups belong to this slot alone.
+        var source = original.getRecipeVersions();
+        recipeVersions.inputVersion = source.inputVersion;
+        recipeVersions.outputVersion = source.outputVersion;
+        return recipeVersions;
     }
 
     @Override

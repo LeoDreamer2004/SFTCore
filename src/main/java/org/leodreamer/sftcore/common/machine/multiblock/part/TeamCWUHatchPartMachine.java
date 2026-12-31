@@ -1,8 +1,8 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
-import org.leodreamer.sftcore.api.wireless.IBindable;
-import org.leodreamer.sftcore.api.wireless.WirelessNetworks;
-import org.leodreamer.sftcore.api.wireless.cwu.WirelessCWUContainer;
+import org.leodreamer.sftcore.api.machine.wireless.IBindable;
+import org.leodreamer.sftcore.api.machine.wireless.WirelessNetworks;
+import org.leodreamer.sftcore.api.machine.wireless.cwu.WirelessCWUContainer;
 import org.leodreamer.sftcore.common.machine.trait.WirelessCWUReceiver;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;

@@ -3,10 +3,8 @@ package org.leodreamer.sftcore.integration.ftbquests;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.SFTBlockEntities;
-import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -24,54 +22,21 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import org.jetbrains.annotations.Nullable;
 
-import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
-
 @DataGenScanned
 public final class QuestDetectorBlock extends Block implements EntityBlock {
 
-    @RegisterLanguage("ME Quest Detector")
-    private static final String NAME = "block.sftcore.me_quest_detector";
-
-    @RegisterLanguage("Checks ME storage and intermediate crafting results for your team")
-    private static final String DETECTION = NAME + ".detection";
-
-    @Accent(TEAL)
-    @RegisterLanguage("Only unlocked, non-consuming tasks count, and amounts do not accumulate")
-    private static final String RULES = NAME + ".rules";
-
-    @Accent(SKY)
-    @RegisterLanguage("Any amount of the matching fluid counts for bucket tasks")
-    private static final String BUCKETS = NAME + ".buckets";
-
-    @Accent(ROSE)
-    @RegisterLanguage("Only one detector can be installed per ME network")
-    private static final String LIMIT = NAME + ".limit";
-
-    @Accent(SAND)
-    @RegisterLanguage("Right-click with an empty hand: Check the bound team")
-    private static final String CHECK_TEAM = NAME + ".check_team";
+    private static final String PREFIX = "block.sftcore.me_quest_detector";
 
     @RegisterLanguage("Only one quest detector is allowed per ME network.")
-    static final String CONFLICT = NAME + ".conflict";
+    static final String CONFLICT = PREFIX + ".conflict";
     @RegisterLanguage("Bound team: %s")
-    static final String TEAM = NAME + ".team";
+    static final String TEAM = PREFIX + ".team";
     @RegisterLanguage("Team unavailable. Place the detector again to bind it.")
-    static final String UNBOUND = NAME + ".unbound";
+    static final String UNBOUND = PREFIX + ".unbound";
 
     public QuestDetectorBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(BlockStateProperties.LIT, false));
-    }
-
-    public static Component[] tooltips() {
-        return SFTTooltipsBuilder.of()
-            .description(DETECTION)
-            .component(RULES)
-            .component(BUCKETS)
-            .component(LIMIT)
-            .component(CHECK_TEAM)
-            .textureComeFrom("AE2 Ftbquest Detector Neo")
-            .array();
     }
 
     @Override

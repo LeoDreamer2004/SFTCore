@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
-import org.leodreamer.sftcore.api.misc.UnlimitedItemStackTransfer;
+import org.leodreamer.sftcore.api.machine.transfer.UnlimitedItemStackTransfer;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;

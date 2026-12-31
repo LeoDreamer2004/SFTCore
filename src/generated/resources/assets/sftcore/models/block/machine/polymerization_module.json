@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:polymerization_module",
+  "texture_overrides": {
+    "all": "sftcore:block/casings/zirconia_ceramic_high_strength_bending_resistance_mechanical_block"
+  },
+  "variants": {
+    "active=false": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/zirconia_ceramic_high_strength_bending_resistance_mechanical_block",
+          "overlay_front": "sftcore:block/machines/polymerization_module"
+        }
+      }
+    },
+    "active=true": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/zirconia_ceramic_high_strength_bending_resistance_mechanical_block",
+          "overlay_front": "sftcore:block/machines/polymerization_module_active"
+        }
+      }
+    }
+  }
+}

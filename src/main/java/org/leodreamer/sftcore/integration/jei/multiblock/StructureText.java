@@ -2,6 +2,8 @@ package org.leodreamer.sftcore.integration.jei.multiblock;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
+import org.leodreamer.sftcore.common.data.lang.StructureLabels;
 
 import com.gregtechceu.gtceu.api.multiblock.predicates.SettingsHolder;
 
@@ -54,6 +56,12 @@ final class StructureText {
     static final String LAYER = "gui.sftcore.structure.layer";
     @RegisterLanguage("All %s layers")
     static final String ALL = "gui.sftcore.structure.all_layers";
+    @RegisterLanguage("Module tier %s")
+    static final String TIER = "gui.sftcore.structure.tier";
+    @RegisterLanguage("Base structure")
+    static final String BASE = "gui.sftcore.structure.base";
+    @RegisterLanguage("Order added blocks only")
+    static final String ORDER_ADDED = "gui.sftcore.structure.order_added";
     @RegisterLanguage("Reset view")
     static final String RESET = "gui.sftcore.structure.reset";
     @RegisterLanguage("No structure preview available")
@@ -89,14 +97,14 @@ final class StructureText {
 
     static Component group(String family, Component fallback) {
         String key = switch (family) {
-            case "HeatingCoils" -> "sftcore.adv_terminal.blockmap.heating_coils";
-            case "CleanroomFilters" -> "sftcore.adv_terminal.blockmap.cleanroom_filters";
-            case "RotorHolder" -> "sftcore.adv_terminal.blockmap.rotor_hatch";
-            case "PSS-Batteries" -> "sftcore.adv_terminal.blockmap.batteries";
+            case "HeatingCoils" -> StructureLabels.COILS;
+            case "CleanroomFilters" -> StructureLabels.FILTERS;
+            case "RotorHolder" -> StructureLabels.ROTOR;
+            case "PSS-Batteries" -> StructureLabels.BATTERIES;
             case "Frames" -> FRAMES;
             case "FramedPipes" -> PIPES;
             case "maintenance" -> "machine.gtceu.maintenance_hatch";
-            case "muffler" -> "sftcore.adv_terminal.blockmap.muffler_hatch";
+            case "muffler" -> StructureLabels.MUFFLER;
             case "export_fluids_1x" -> SINGLE_FLUID_OUT;
             case "import_fluids_1x" -> SINGLE_FLUID_IN;
             default -> "sftcore.jade.structure." + family;

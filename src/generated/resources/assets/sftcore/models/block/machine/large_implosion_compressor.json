@@ -1,0 +1,40 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:large_implosion_compressor",
+  "texture_overrides": {
+    "all": "gtceu:block/casings/solid/machine_casing_robust_tungstensteel"
+  },
+  "variants": {
+    "implosion_front=1": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "gtceu:block/casings/solid/machine_casing_robust_tungstensteel",
+          "overlay_front": "gtceu:block/multiblock/implosion_compressor/overlay_front",
+          "overlay_front_emissive": "gtceu:block/multiblock/implosion_compressor/overlay_front_emissive"
+        }
+      }
+    },
+    "implosion_front=2": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "gtceu:block/casings/solid/machine_casing_robust_tungstensteel",
+          "overlay_front": "sftcore:block/machines/large_implosion_compressor/overlay_front_2",
+          "overlay_front_emissive": "sftcore:block/machines/large_implosion_compressor/overlay_front_2_emissive"
+        }
+      }
+    },
+    "implosion_front=3": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "gtceu:block/casings/solid/machine_casing_robust_tungstensteel",
+          "overlay_front": "sftcore:block/machines/large_implosion_compressor/overlay_front_3",
+          "overlay_front_emissive": "sftcore:block/machines/large_implosion_compressor/overlay_front_3_emissive"
+        }
+      }
+    }
+  }
+}

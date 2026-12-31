@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.integration.ponder.scene.gregtech.tool;
 
-import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.SFTTools;
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderScene;
@@ -35,28 +34,8 @@ public final class UtilityToolScenes {
 
     @PonderScene(groups = TOOL_TERMINAL, file = "ponder_gt_base")
     public static void terminal(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_terminal", "Building a coke oven with the terminal");
-        buildOven(
-            scene, util, GTItems.TERMINAL.asStack(),
-            "Right-click the controller with the terminal to load its structure.",
-            "Right-click in the air to review the design. Gather the required blocks before building."
-        );
-    }
-
-    @PonderScene(groups = TOOL_ADVANCED_TERMINAL, file = "ponder_gt_base")
-    public static void advancedTerminal(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_advanced_terminal", "Previewing and building with the advanced terminal");
-        buildOven(
-            scene, util, SFTItems.ADVANCED_TERMINAL.asStack(),
-            "Right-click in the air to choose building options. Leave dismantling disabled.",
-            "Right-click the controller to preview the structure. Check the space around it."
-        );
-    }
-
-    private static void buildOven(
-        SFTSceneBuilder scene, SceneBuildingUtil util, ItemStack terminal,
-        String first, String second
-    ) {
+        scene.title("tool_terminal", "Building a Coke Oven with the Terminal");
+        var terminal = GTItems.TERMINAL.asStack();
         var d = new ToolDemo(scene, util);
         var oven = new PonderMultiblock(
             GTMultiMachines.COKE_OVEN.get(), util.grid().at(2, 1, 2),
@@ -64,19 +43,18 @@ public final class UtilityToolScenes {
         );
         var face = util.vector().blockSurface(oven.getController(), Direction.NORTH);
         var air = face.add(0, 1.5, 0);
-        boolean advanced = terminal.is(SFTItems.ADVANCED_TERMINAL.get());
         oven.placeController(scene, util);
         scene.idle(10);
-        scene.text(49, first);
-        d.use(advanced ? air : face, terminal).rightClick();
+        scene.text(49, "Right-click the controller with the terminal to scan and preview.");
+        d.use(face, terminal).rightClick();
         scene.idle(55);
         scene.addKeyframe();
-        scene.text(56, second);
-        d.use(advanced ? face : air, terminal).rightClick();
+        scene.text(56, "Right-click in the air to configure the structure.");
+        d.use(air, terminal).rightClick();
         scene.idle(23);
         oven.preview(scene, util, 26);
         scene.addKeyframe();
-        scene.text(52, "Sneak and right-click the matching controller to build from your inventory.");
+        scene.text(52, "Sneak and right-click the controller to build or dismantle.");
         d.use(face, terminal).rightClick().whileSneaking();
         scene.idle(20);
         oven.build(scene, util, 8);
@@ -87,7 +65,7 @@ public final class UtilityToolScenes {
 
     @PonderScene(groups = TOOL_VAJRA, file = "ponder_gt_base")
     public static void vajra(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_vajra", "One tool for excavation and machine setup");
+        scene.title("tool_vajra", "One Tool for Excavation and Machine Setup");
         var d = new ToolDemo(scene, util);
         var vajra = SFTTools.getVajra();
         d.place(d.center.east(), Blocks.STONE.defaultBlockState());
@@ -113,7 +91,7 @@ public final class UtilityToolScenes {
 
     @PonderScene(groups = TOOL_MEMORY_CARD, file = "ponder_gt_base")
     public static void memory(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_memory", "Copying a machine configuration");
+        scene.title("tool_memory", "Copying a Machine Configuration");
         var d = new ToolDemo(scene, util);
         var source = d.center.east();
         var target = d.center.west();
@@ -138,7 +116,7 @@ public final class UtilityToolScenes {
 
     @PonderScene(groups = TOOL_SCANNER, file = "ponder_gt_base")
     public static void scanner(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_scanner", "Reading machine diagnostics");
+        scene.title("tool_scanner", "Reading Machine Diagnostics");
         var d = new ToolDemo(scene, util);
         var scanner = GTItems.PORTABLE_SCANNER.asStack();
         d.machine(d.center);
@@ -162,7 +140,7 @@ public final class UtilityToolScenes {
 
     @PonderScene(groups = TOOL_PROSPECTOR, file = "ponder_gt_base")
     public static void prospector(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_prospector", "Looking for an ore vein");
+        scene.title("tool_prospector", "Looking for an Ore Vein");
         var d = new ToolDemo(scene, util);
         var bed = util.select().fromTo(1, 1, 1, 5, 1, 5);
         var vein = util.select().fromTo(1, 1, 2, 2, 1, 3);
@@ -189,7 +167,7 @@ public final class UtilityToolScenes {
 
     @PonderScene(groups = TOOL_MAGNET, file = "ponder_gt_base")
     public static void magnet(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_magnet", "Controlling item pickup");
+        scene.title("tool_magnet", "Controlling Item Pickup");
         var d = new ToolDemo(scene, util);
         var magnet = GTItems.ITEM_MAGNET_LV.asStack();
         var drop = new ItemStack(Items.RAW_COPPER);
@@ -214,10 +192,10 @@ public final class UtilityToolScenes {
 
     @PonderScene(groups = TOOL_PAINT, file = "ponder_gt_base")
     public static void paint(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_paint", "Applying and removing spray paint");
+        scene.title("tool_paint", "Applying and Removing Spray Paint");
         var d = new ToolDemo(scene, util);
         var glass = util.select().fromTo(d.center.west(), d.center.east());
-        var spray = GTItems.SPRAY_CAN_DYES[DyeColor.BLUE.ordinal()].asStack();
+        var spray = GTItems.SPRAY_CAN_DYES.get(DyeColor.BLUE).asStack();
         scene.world().setBlocks(glass, Blocks.GLASS.defaultBlockState());
         scene.world().showSection(glass, Direction.DOWN);
         scene.focus(d.top, 1.6f);
@@ -236,7 +214,7 @@ public final class UtilityToolScenes {
 
     @PonderScene(groups = TOOL_LIGHTER, file = "ponder_gt_base")
     public static void campfire(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("tool_campfire", "Relighting a campfire");
+        scene.title("tool_campfire", "Relighting a Campfire");
         var d = new ToolDemo(scene, util);
         var fire = Blocks.CAMPFIRE.defaultBlockState();
         d.place(d.center, fire.setValue(CampfireBlock.LIT, false));

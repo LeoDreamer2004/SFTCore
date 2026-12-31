@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.client.gui.tooltip;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.integration.IntegrateMods;
+import org.leodreamer.sftcore.integration.Integrations;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.util.FastColor;
@@ -38,10 +38,10 @@ enum TooltipTheme {
 
     static TooltipTheme of(String namespace) {
         return switch (namespace) {
-            case IntegrateMods.GTM, SFTCore.MOD_ID -> GREGTECH;
-            case IntegrateMods.CREATE -> CREATE;
-            case IntegrateMods.AE -> AE2;
-            case IntegrateMods.MEK, IntegrateMods.MEK_GENERATORS -> MEKANISM;
+            case Integrations.GTM, SFTCore.MOD_ID -> GREGTECH;
+            case Integrations.CREATE -> CREATE;
+            case Integrations.AE -> AE2;
+            case Integrations.MEK, Integrations.MEK_GENERATORS -> MEKANISM;
             default -> PLAIN;
         };
     }

@@ -33,7 +33,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_CONTROLLER, file = "ponder_gt_base")
     public static void controller(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_controller", "Switching a machine with redstone");
+        scene.title("gt_cover_controller", "Switching a Machine with Redstone");
         var d = new PonderCoverDemo(scene, util, COVER_CONTROLLER.representative());
         d.machine(GTMachines.MACERATOR[LV]);
         scene.world().setMachineWorking(d.host, true);
@@ -53,7 +53,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_SHUTTER, file = "ponder_gt_base")
     public static void shutter(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_shutter", "Opening and closing a port");
+        scene.title("gt_cover_shutter", "Opening and Closing a Port");
         var d = new PonderCoverDemo(scene, util, COVER_SHUTTER.representative());
         d.machine(GTMachines.STEEL_CRATE);
         d.install("A closed shutter blocks item and fluid access on this face. Other faces remain usable.");
@@ -74,7 +74,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_ENDER_SIGNAL, file = "ponder_gt_base")
     public static void enderSignal(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_ender_signal", "Sending redstone by channel");
+        scene.title("gt_cover_ender_signal", "Sending Redstone by Channel");
         var d = new PonderCoverDemo(scene, util, COVER_ENDER_SIGNAL.representative());
         d.machine(GTMachines.STEEL_CRATE);
         d.install("An ender redstone link carries a redstone signal between two covers without a wire.");
@@ -94,7 +94,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_ACTIVITY, file = "ponder_gt_base")
     public static void activity(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_activity", "Detecting a running machine");
+        scene.title("gt_cover_activity", "Detecting a Running Machine");
         var d = new PonderCoverDemo(scene, util, COVER_ACTIVITY.representative());
         d.machine(GTMachines.MACERATOR[LV]);
         d.install("The activity detector outputs strength 15 while a recipe runs and 0 when idle.");
@@ -116,7 +116,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_PROGRESS, file = "ponder_gt_base")
     public static void progress(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_progress", "Measuring recipe progress");
+        scene.title("gt_cover_progress", "Measuring Recipe Progress");
         var d = new PonderCoverDemo(scene, util, COVER_PROGRESS.representative());
         d.machine(GTMachines.MACERATOR[LV]);
         d.install("The advanced activity detector reports recipe progress. Its signal rises as the batch finishes.");
@@ -138,7 +138,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_INVENTORY, file = "ponder_gt_base")
     public static void inventory(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_inventory", "Reading an inventory");
+        scene.title("gt_cover_inventory", "Reading an Inventory");
         var d = new PonderCoverDemo(scene, util, COVER_INVENTORY.representative());
         d.machine(GTMachines.STEEL_CRATE);
         d.install(
@@ -150,7 +150,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_TANK, file = "ponder_gt_base")
     public static void tank(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_tank", "Reading a tank");
+        scene.title("gt_cover_tank", "Reading a Tank");
         var d = new PonderCoverDemo(scene, util, COVER_TANK.representative());
         d.machine(GTMachines.STEEL_DRUM);
         d.install("The fluid detector measures how full the tank is. The signal falls as fluid is drained.");
@@ -160,7 +160,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_ENERGY, file = "ponder_gt_base")
     public static void energy(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_energy", "Reading stored energy");
+        scene.title("gt_cover_energy", "Reading Stored Energy");
         var d = new PonderCoverDemo(scene, util, COVER_ENERGY.representative());
         d.machine(GTMachines.MACERATOR[LV]);
         d.install("The energy detector reads stored EU. It does not measure the power flowing through a cable.");
@@ -187,7 +187,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_ITEM_LIMITS, file = "ponder_gt_base")
     public static void itemLimits(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_item_limits", "Setting item thresholds");
+        scene.title("gt_cover_item_limits", "Setting Item Thresholds");
         var d = new PonderCoverDemo(scene, util, COVER_ITEM_LIMITS.representative());
         d.machine(GTMachines.STEEL_CRATE);
         d.install("Filter for copper and set the limits to 8 and 32. Other items will not affect the reading.");
@@ -197,7 +197,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_FLUID_LIMITS, file = "ponder_gt_base")
     public static void fluidLimits(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_fluid_limits", "Setting fluid thresholds");
+        scene.title("gt_cover_fluid_limits", "Setting Fluid Thresholds");
         var d = new PonderCoverDemo(scene, util, COVER_FLUID_LIMITS.representative());
         d.machine(GTMachines.STEEL_DRUM);
         d.install("Choose water, then set the low and high marks to 1,000 and 4,000 mB.");
@@ -207,7 +207,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_ENERGY_LIMITS, file = "ponder_gt_base")
     public static void energyLimits(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_energy_limits", "Switching at two charge levels");
+        scene.title("gt_cover_energy_limits", "Switching at Two Charge Levels");
         var d = new PonderCoverDemo(scene, util, COVER_ENERGY_LIMITS.representative());
         d.machine(GTMachines.MACERATOR[LV]);
         d.install("Set a low charge of 20%% and a high charge of 80%%. You can also enter limits in EU.");
@@ -239,7 +239,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_MAINTENANCE, file = "ponder_gt_base")
     public static void maintenance(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_maintenance", "Signalling maintenance problems");
+        scene.title("gt_cover_maintenance", "Signaling Maintenance Problems");
         var d = new PonderCoverDemo(scene, util, COVER_MAINTENANCE.representative());
         d.machine(GTMachines.MAINTENANCE_HATCH);
         d.install("When maintenance is enabled, fit this detector to the maintenance hatch of a multiblock.");
@@ -256,7 +256,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_MONITOR, file = "ponder_gt_base")
     public static void monitor(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_monitor", "Displaying live machine data");
+        scene.title("gt_cover_monitor", "Displaying Live Machine Data");
         var d = new PonderCoverDemo(scene, util, COVER_MONITOR.representative());
         d.machine(GTMachines.MACERATOR[LV]);
         d.install("A computer monitor shows formatted text on the machine. Use placeholders for live readings.");
@@ -276,7 +276,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_TRANSMITTER, file = "ponder_gt_base")
     public static void transmitter(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_transmitter", "Linking a remote display");
+        scene.title("gt_cover_transmitter", "Linking a Remote Display");
         var d = new PonderCoverDemo(scene, util, COVER_TRANSMITTER.representative());
         d.machine(GTMachines.MACERATOR[LV]);
         d.install("A wireless transmitter identifies this machine and face for a remote monitor.");
@@ -296,7 +296,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_STORAGE, file = "ponder_gt_base")
     public static void storage(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_storage", "Keeping tools on a machine");
+        scene.title("gt_cover_storage", "Keeping Tools on a Machine");
         var d = new PonderCoverDemo(scene, util, COVER_STORAGE.representative());
         d.machine(GTMachines.LATHE[LV]);
         d.install("Add an 18-slot storage compartment to a machine. Only one storage cover fits per machine.");
@@ -310,7 +310,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_FACADE, file = "ponder_gt_base")
     public static void facade(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_facade", "Disguising a machine face");
+        scene.title("gt_cover_facade", "Disguising a Machine Face");
         var d = new PonderCoverDemo(scene, util, COVER_FACADE.representative());
         d.machine(GTMachines.MACERATOR[LV]);
         d.install("A facade gives just one face the appearance of a block. Here the machine matches a brick wall.");
@@ -327,7 +327,7 @@ public final class CoverControlScenes {
 
     @PonderScene(groups = COVER_SOLAR, file = "ponder_gt_base")
     public static void solar(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("gt_cover_solar", "Generating EU from sunlight");
+        scene.title("gt_cover_solar", "Generating EU from Sunlight");
         var d = new PonderCoverDemo(scene, util, COVER_SOLAR.representative(), Direction.UP);
         d.machine(GTMachines.MACERATOR[LV]);
         d.install("Solar panels go on top of a machine that accepts energy. Match the panel voltage to the machine.");

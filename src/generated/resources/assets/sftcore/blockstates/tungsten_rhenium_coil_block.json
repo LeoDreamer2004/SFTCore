@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "sftcore:block/tungsten_rhenium_coil_block"
+    },
+    "active=true": {
+      "model": "sftcore:block/tungsten_rhenium_coil_block_active"
+    }
+  }
+}

@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.misc.UnlimitedItemStackTransfer;
+import org.leodreamer.sftcore.api.machine.transfer.UnlimitedItemStackTransfer;
 import org.leodreamer.sftcore.common.machine.trait.CatalystItemStackHandler;
 
 import com.gregtechceu.gtceu.api.GTValues;
@@ -82,8 +82,6 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
     @RegisterLanguage("Common items can be automatically input by placing a container in front of the input bus")
     public static final String SHARE_INVENTORY_DESC_2 = "gui.sftcore.share_inventory.desc.2";
 
-    public static final int INV_MULTIPLE = 2;
-
     @Getter
     @SaveField
     protected final NotifiableItemStackHandler inventory;
@@ -120,7 +118,7 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
     }
 
     public static int getInventorySize(int tier) {
-        return (tier + 1) * (tier < GTValues.EV ? 1 : INV_MULTIPLE);
+        return (tier + 1) * (tier < GTValues.EV ? 1 : 2);
     }
 
     protected NotifiableItemStackHandler createInventory(IO io) {

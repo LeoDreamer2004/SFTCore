@@ -36,7 +36,7 @@ public class AEAutomationScenes {
 
         scene.world().showSection(sel.layer(0), Direction.DOWN);
         scene.idle(20);
-        scene.text(40, "There are some rules to build a CPU...");
+        scene.text(40, "A Crafting CPU must follow a few structural rules.");
         scene.idle(60);
         scene.world().showSection(sel.position(1, 1, 1), Direction.DOWN);
         scene.idle(10);
@@ -44,7 +44,7 @@ public class AEAutomationScenes {
         scene.idle(10);
         scene.world().showSection(sel.fromTo(6, 1, 1, 7, 2, 1), Direction.DOWN);
         scene.idle(10);
-        scene.text(40, "The shape of CPU must be a cuboid");
+        scene.text(40, "The CPU must be a solid cuboid.");
         scene.idle(60);
         scene.rotateCameraY(90);
         scene.idle(20);
@@ -54,7 +54,7 @@ public class AEAutomationScenes {
         scene.idle(10);
         scene.world().showSection(sel.fromTo(7, 1, 3, 8, 2, 4), Direction.DOWN);
         scene.idle(20);
-        scene.text(40, "A CPU that is not a cuboid will not appear in a formed state");
+        scene.text(40, "A non-cuboid structure will not form.");
         scene.idle(60);
         scene.world().showSection(sel.fromTo(1, 1, 6, 2, 2, 7), Direction.DOWN);
         scene.idle(20);
@@ -62,7 +62,7 @@ public class AEAutomationScenes {
             .showOutlineWithText(sel.fromTo(1, 1, 6, 2, 2, 7), 40)
             .colored(PonderPalette.RED)
             .text(
-                "CPU structure must contain at least one Crafting Storage, with total storage equal to the sum of all Crafting Storages"
+                "Include at least one Crafting Storage. Total capacity is the sum of all storages."
             )
             .pointAt(vec.of(2, 3, 7));
         scene.idle(100);
@@ -72,7 +72,7 @@ public class AEAutomationScenes {
             .showOutlineWithText(sel.fromTo(4, 1, 6, 5, 2, 7), 40)
             .colored(PonderPalette.GREEN)
             .text(
-                "The rest can be filled with Crafting Units, Crafting Monitors, Crafting Storages, and Crafting Accelerators"
+                "Fill the remaining spaces with Crafting Units, Monitors, Storages, or Co-Processing Units."
             )
             .pointAt(vec.of(5, 3, 7));
         scene.idle(80);
@@ -80,7 +80,7 @@ public class AEAutomationScenes {
 
     @PonderScene(groups = INTERFACE, file = "ponder_ae_interface")
     public static void interfaceBasic(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("interface", "The Interface to Communicate with Outside World");
+        scene.title("interface", "Using the ME Interface");
         var sel = util.select();
         var vec = util.vector();
         var pos = util.grid();
@@ -93,7 +93,7 @@ public class AEAutomationScenes {
         scene.overlay()
             .showOutlineWithText(sel.position(3, 1, 2), 60)
             .colored(PonderPalette.GREEN)
-            .text("The ME Interface is the interface between the network and the outside world")
+            .text("The ME Interface connects the network to external pipes, machines, and inventories.")
             .pointAt(vec.of(3.5, 2, 2.5))
             .placeNearTarget();
 
@@ -108,7 +108,7 @@ public class AEAutomationScenes {
         scene.idle(15);
         scene.world().killEntity(entity);
         scene.idle(10);
-        scene.text(60, "You can directly input items into the network from the ME Interface")
+        scene.text(60, "Items piped or pushed into an ME Interface enter the network directly.")
             .pointAt(vec.of(3.5, 2, 2.5))
             .placeNearTarget();
         scene.idle(70);
@@ -117,7 +117,7 @@ public class AEAutomationScenes {
         scene.overlay()
             .showOutlineWithText(sel.position(3, 1, 2), 40)
             .colored(PonderPalette.GREEN)
-            .text("Configuring the slots of the ME Interface")
+            .text("Set items in the top configuration slots.")
             .pointAt(vec.of(3.5, 2, 2.5))
             .placeNearTarget();
         scene.idle(40);
@@ -127,7 +127,7 @@ public class AEAutomationScenes {
         scene.world().showSection(sel.position(3, 1, 1), Direction.SOUTH);
         scene.idle(20);
         scene
-            .text(60, "It will fill itself with items to the amount you set")
+            .text(60, "The interface keeps its lower slots stocked to the configured amounts.")
             .pointAt(vec.of(3.5, 2, 2.5))
             .placeNearTarget();
         scene.world().flapFunnel(pos.at(3, 1, 1), true);
@@ -137,7 +137,7 @@ public class AEAutomationScenes {
 
     @PonderScene(groups = ANNIHILATION_PLANE, file = "ponder_annihilation_plane")
     public static void annihilationPlane(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("annihilation_plane", "The Usage for Annihilation Plane");
+        scene.title("annihilation_plane", "Using the Annihilation Plane");
         var sel = util.select();
         var vec = util.vector();
         var pos = util.grid();
@@ -149,7 +149,7 @@ public class AEAutomationScenes {
         scene.idle(20);
         scene.text(
             60,
-            "If the network can still store items, the Annihilation Plane will collect blocks or item entities in front of it into the network"
+            "As long as the network has storage space, an Annihilation Plane breaks blocks and collects drops in front of it."
         );
         scene.idle(60);
         scene.world().setBlocks(
@@ -176,7 +176,7 @@ public class AEAutomationScenes {
     @PonderScene(groups = ANNIHILATION_PLANE, file = "ponder_annihilation_plane_filter", order = 1)
     public static void annihilationPlaneFilter(SFTSceneBuilder scene, SceneBuildingUtil util) {
         scene.title(
-            "annihilation_plane_filter", "Break or Collect Special Items with Annihilation Plane"
+            "annihilation_plane_filter", "Filtering the Annihilation Plane"
         );
         var sel = util.select();
         var vec = util.vector();
@@ -196,25 +196,25 @@ public class AEAutomationScenes {
         scene.overlay()
             .showOutlineWithText(sel.position(2, 2, 1), 60)
             .colored(PonderPalette.RED)
-            .text("You will find that the Annihilation Plane collects all items in front of it...")
+            .text("By default, an Annihilation Plane breaks and collects everything in front of it.")
             .pointAt(vec.of(2.5, 2.5, 1.5))
             .attachKeyFrame();
         scene.idle(80);
-        scene.text(60, "To address this, you can configure your network to only accept certain items");
+        scene.text(60, "To filter it, restrict what its network is allowed to store.");
         scene.idle(80);
         scene.world().hideSection(sel.fromTo(1, 1, 2, 0, 1, 2), Direction.UP);
         scene.idle(20);
         scene.world().showSection(sel.fromTo(4, 1, 2, 5, 1, 2), Direction.DOWN);
         scene.idle(20);
         var point = vec.of(4.75, 1.5, 2.5);
-        scene.text(60, "Configuring the storage bus filter...")
+        scene.text(60, "Set the desired items in the Storage Bus filter.")
             .pointAt(point)
             .placeNearTarget()
             .attachKeyFrame();
         scene.overlay().showOutline(PonderPalette.GREEN, new Object(), sel.position(4, 1, 2), 60);
         scene.idle(60);
         scene
-            .text(50, "Set up the entire production as a sub-network without placing any drives")
+            .text(50, "Keep the plane on an isolated subnetwork with no ME Drives.")
             .pointAt(point);
         scene.idle(60);
         var crystal = AEItems.CERTUS_QUARTZ_CRYSTAL.stack();
@@ -235,16 +235,16 @@ public class AEAutomationScenes {
         scene.idle(60);
         scene.text(
             60,
-            "It is important to note that blocks without drops will be destroyed by the Annihilation Plane regardless"
+            "Note that blocks with no drops are always broken regardless of storage filters."
         );
         scene.idle(80);
-        scene.text(60, "Perhaps you can consider enchanting the Annihilation Plane with Silk Touch");
+        scene.text(60, "You can enchant an Annihilation Plane with Silk Touch or Fortune.");
         scene.idle(60);
     }
 
     @PonderScene(groups = FORMATION_PLANE, file = "ponder_formation_plane")
     public static void formationPlane(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("formation_plane", "The Usage for Formation Plane");
+        scene.title("formation_plane", "Using the Formation Plane");
         var sel = util.select();
         var vec = util.vector();
 
@@ -256,11 +256,11 @@ public class AEAutomationScenes {
         scene.world().showSection(sel.fromTo(0, 1, 0, 6, 1, 6), Direction.DOWN);
         scene.idle(20);
         scene.text(
-            60, "Formation Planes can output items from the network as either blocks or item entities"
+            60, "A Formation Plane outputs items entering the network as placed blocks or dropped items."
         );
         scene.idle(80);
         scene.world().showSection(sel.position(3, 2, 1), Direction.DOWN);
-        scene.text(60, "When in block mode...").attachKeyFrame();
+        scene.text(60, "In Block Mode:").attachKeyFrame();
         scene.idle(80);
 
         var qb = AEBlocks.QUARTZ_BLOCK;
@@ -273,13 +273,13 @@ public class AEAutomationScenes {
         scene.overlay()
             .showOutlineWithText(sel.position(2, 1, 1), 60)
             .colored(PonderPalette.GREEN)
-            .text("Formation Plane will place the block in front of it")
+            .text("The Formation Plane places blocks directly in front of it.")
             .pointAt(vec.of(2.5, 1.5, 1.5))
             .placeNearTarget();
 
         scene.idle(80);
         scene.world().hideSection(sel.position(2, 1, 1), Direction.UP);
-        scene.text(60, "When in item entity mode...").attachKeyFrame();
+        scene.text(60, "In Drop Item Mode:").attachKeyFrame();
         scene.idle(80);
 
         item = scene.world().createItemEntity(drop, qb.stack());
@@ -290,12 +290,12 @@ public class AEAutomationScenes {
         scene.overlay()
             .showOutlineWithText(sel.position(2, 1, 1), 60)
             .colored(PonderPalette.GREEN)
-            .text("Formation Plane will drop the item entity in front of it")
+            .text("The Formation Plane drops items as entities in front of it.")
             .pointAt(vec.of(2.5, 1.5, 1.5));
         scene.idle(80);
         scene.text(
             60,
-            "Configuring the filter options of the Formation Plane allows it to only output items within the filter"
+            "Set its filter to output only specific items."
         )
             .attachKeyFrame();
         scene.idle(80);
@@ -318,7 +318,7 @@ public class AEAutomationScenes {
 
     @PonderScene(groups = MOLECULAR_ASSEMBLER, file = "ponder_molecular_assembler")
     public static void molecularAssembler(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("molecular_assembler", "Molecular Assembling");
+        scene.title("molecular_assembler", "Using the Molecular Assembler");
         var sel = util.select();
         var vec = util.vector();
 
@@ -328,26 +328,26 @@ public class AEAutomationScenes {
         scene.world().showSection(sel.fromTo(0, 1, 0, 3, 1, 0), Direction.DOWN);
         scene.world().showSection(sel.fromTo(2, 1, 1, 2, 2, 2), Direction.DOWN);
         scene.world().showSection(sel.fromTo(1, 1, 1, 1, 1, 1), Direction.DOWN);
-        scene.text(60, "To use the Molecular Assembler...");
+        scene.text(60, "To use a Molecular Assembler:");
         scene.idle(80);
         scene.world().showSection(sel.fromTo(1, 1, 2, 1, 1, 2), Direction.DOWN);
-        scene.text(60, "You need to place it together with the Pattern Provider")
+        scene.text(60, "Place it adjacent to a Pattern Provider.")
             .pointAt(vec.of(1.5, 2, 2.5))
             .attachKeyFrame();
         scene.idle(80);
         scene.text(
             60,
-            "Molecular Assembler can automate crafting, stonecutting, and smithing table recipes, sending the products back to the Pattern Provider"
+            "It automates crafting, stonecutting, and smithing recipes and returns outputs to the Pattern Provider."
         );
         scene.idle(80);
-        scene.text(60, "Both the Pattern Provider and Molecular Assembler can transfer the network...");
+        scene.text(60, "Both Pattern Providers and Molecular Assemblers pass network connections.");
         scene.idle(80);
         scene.world().showSection(sel.fromTo(0, 1, 1, 1, 2, 2), Direction.DOWN);
-        scene.text(60, "So you can build a structure like this");
+        scene.text(60, "Stack them in a checkerboard for compact, high-speed crafting.");
         scene.idle(80);
         scene.text(
             60,
-            "Later on, you can replace the Molecular Assembler with the more efficient Assembler Matrix"
+            "Later, you can upgrade to an Assembler Matrix for far higher throughput."
         );
         scene.idle(80);
     }
@@ -357,7 +357,7 @@ public class AEAutomationScenes {
         file = "ponder_pattern_provider"
     )
     public static void craftingPrinciple(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("crafting_principle", "Crafting Principles");
+        scene.title("crafting_principle", "How Pattern Providers Work");
         var sel = util.select();
         var vec = util.vector();
         var pos = util.grid();
@@ -373,7 +373,7 @@ public class AEAutomationScenes {
         scene.idle(10);
         scene.world().showSection(sel.fromTo(4, 2, 1, 4, 3, 3), Direction.UP);
         scene.idle(20);
-        scene.text(40, "This is a Pattern Provider").pointAt(vec.of(2.5, 2.5, 3.5)).attachKeyFrame();
+        scene.text(40, "This is a Pattern Provider.").pointAt(vec.of(2.5, 2.5, 3.5)).attachKeyFrame();
         scene.idle(60);
         scene.overlay()
             .showControls(vec.of(2.5, 3, 3.5), Pointing.DOWN, 20)
@@ -387,11 +387,11 @@ public class AEAutomationScenes {
                 false
             );
         scene.idle(20);
-        scene.text(40, "Click the Pattern Provider with a Wrench to set its direction")
+        scene.text(40, "Right-click with a Wrench to restrict its output direction.")
             .pointAt(vec.of(2.5, 3, 3.5))
             .attachKeyFrame();
         scene.idle(60);
-        scene.text(40, "When the network sends a crafting request...").attachKeyFrame();
+        scene.text(40, "When the network starts a crafting job:").attachKeyFrame();
         scene.idle(20);
         scene.world()
             .createItemOnBelt(pos.at(2, 1, 3), Direction.DOWN, new ItemStack(Items.IRON_INGOT));
@@ -406,12 +406,12 @@ public class AEAutomationScenes {
             .world()
             .createItemEntity(vec.of(5, 2, 3.5), vec.of(0.2, 0.25, 0), AllItems.IRON_SHEET.asStack());
         scene.idle(20);
-        scene.text(40, "The Pattern Provider outputs the ingredients to adjacent inventories")
+        scene.text(40, "The Pattern Provider pushes ingredients into adjacent inventories.")
             .pointAt(vec.of(2.5, 1.5, 3.5));
         scene.overlay().showOutline(PonderPalette.GREEN, new Object(), sel.position(2, 1, 3), 40);
         scene.idle(80);
         scene.addKeyframe();
-        scene.text(40, "To complete a craft, the items need to be returned to the network")
+        scene.text(40, "To finish the job, the crafted output must return to the network.")
             .pointAt(vec.of(2.5, 2.5, 3.5));
         scene.idle(60);
         scene.rotateCameraY(-180);
@@ -421,7 +421,7 @@ public class AEAutomationScenes {
         scene.idle(20);
         scene.text(
             120,
-            "Thus you need to build a return system, or you can also use other Interfaces or Providers to return items to the network"
+            "Route products back to this provider, or return them through any ME Interface or Import Bus."
         );
         scene.idle(120);
     }
@@ -432,7 +432,7 @@ public class AEAutomationScenes {
         order = 1
     )
     public static void craftingSystem(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("ae_crafting_system", "The Crafting System in AE2");
+        scene.title("ae_crafting_system", "AE2 Autocrafting Overview");
         var sel = util.select();
         var vec = util.vector();
 
@@ -440,24 +440,24 @@ public class AEAutomationScenes {
         scene.idle(20);
         scene.world().showSection(sel.fromTo(2, 1, 1, 2, 1, 3), Direction.DOWN);
         scene.idle(20);
-        scene.text(40, "To set up an automated crafting system...");
+        scene.text(40, "To set up autocrafting:");
         scene.idle(60);
         scene.world().showSection(sel.fromTo(0, 1, 1, 1, 1, 3), Direction.DOWN);
         scene.idle(20);
-        scene.text(40, "You need a Crafting CPU multiblock").pointAt(vec.of(0.5, 2, 2.5));
+        scene.text(40, "You need a Crafting CPU multiblock.").pointAt(vec.of(0.5, 2, 2.5));
         scene.overlay()
             .showOutline(PonderPalette.GREEN, new Object(), sel.fromTo(0, 1, 1, 0, 1, 3), 40);
         scene.idle(60);
         scene.world().showSection(sel.fromTo(4, 1, 2, 3, 1, 0), Direction.DOWN);
         scene.idle(20);
-        scene.text(40, "as well as a Pattern Provider and an Output Destination")
+        scene.text(40, "You also need a Pattern Provider and a target machine or assembler.")
             .pointAt(vec.of(4.5, 2, 1));
         scene.overlay()
             .showOutline(PonderPalette.GREEN, new Object(), sel.fromTo(4, 1, 0, 4, 1, 1), 40);
         scene.idle(80);
         scene.text(
             80,
-            "By writing patterns with the Pattern Encoding Terminal and placing them into the Pattern Provider, you can start ordering crafts"
+            "Encode patterns in a Pattern Encoding Terminal, place them in the provider, and order crafts from any terminal."
         )
             .pointAt(vec.of(4, 2.5, 1))
             .attachKeyFrame();
@@ -474,7 +474,7 @@ public class AEAutomationScenes {
         order = 2
     )
     public static void craftingParallel(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("crafting_parallel", "Crafting Parallel");
+        scene.title("crafting_parallel", "Parallel Autocrafting");
         scene.scaleSceneView(0.6f);
         scene.setSceneOffsetY(0.5f);
         var sel = util.select();
@@ -497,28 +497,28 @@ public class AEAutomationScenes {
         scene.idle(40);
         scene.text(
             60,
-            "Multiple Pattern Providers executing the same pattern can achieve parallelism across multiple machines"
+            "Placing the same pattern in multiple Pattern Providers splits jobs across several machines in parallel."
         )
             .attachKeyFrame();
         scene.idle(80);
         scene.text(
             60,
-            "Memory Cards can copy machine configurations and apply them to other machines, and Pattern Providers are no exception."
+            "Use a Memory Card to copy a Pattern Provider's settings and patterns to other providers."
         );
         scene.idle(80);
-        scene.text(60, "Use the Memory Card to right-click the Pattern Provider while sneaking...");
+        scene.text(60, "Sneak and right-click the source Pattern Provider with a Memory Card.");
         scene.idle(20);
         scene.overlay()
             .showControls(vec.of(1.5, 2, 3.5), Pointing.DOWN, 40)
             .whileSneaking()
             .withItem(memoryCard);
         scene.idle(60);
-        scene.text(60, "The Pattern Provider will store the pattern information into the Memory Card");
+        scene.text(60, "The Memory Card saves both its settings and encoded patterns.");
         scene.idle(60);
         scene.world().showSection(sel.fromTo(2, 1, 3, 2, 1, 5), Direction.DOWN);
         scene.idle(20);
         scene.world().showSection(sel.position(2, 3, 4), Direction.DOWN);
-        scene.text(60, "Then, use the Memory Card to right-click the target Pattern Provider...")
+        scene.text(60, "Right-click another Pattern Provider to paste them.")
             .attachKeyFrame();
         scene.idle(40);
         scene.overlay().showControls(vec.of(2.5, 2, 3.5), Pointing.DOWN, 40).withItem(memoryCard);
@@ -532,11 +532,11 @@ public class AEAutomationScenes {
         scene.idle(40);
         scene.text(
             40,
-            "The Memory Card will consume a Blank Pattern from your inventory and copy the pattern into the target Pattern Provider"
+            "Blank Patterns from your inventory are consumed to duplicate the saved patterns."
         )
             .attachKeyFrame();
         scene.idle(60);
-        scene.text(80, "Repeat the process to build parallelism");
+        scene.text(80, "Repeat across more machines to scale up parallel crafting.");
         scene.idle(20);
         for (int index = 1; index <= 5; index++) {
             scene.world().showSection(sel.fromTo(2 + index, 1, 3, 2 + index, 1, 5), Direction.DOWN);
@@ -580,7 +580,7 @@ public class AEAutomationScenes {
         order = 3
     )
     public static void providerSubnetwork(SFTSceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("pattern_provider_interaction", "Subnetwork Assigning");
+        scene.title("pattern_provider_interaction", "Distributing Through a Subnetwork");
         var sel = util.select();
         var vec = util.vector();
 
@@ -594,7 +594,7 @@ public class AEAutomationScenes {
             .showOutlineWithText(sel.fromTo(1, 1, 1, 2, 1, 1), 40)
             .colored(PonderPalette.GREEN)
             .text(
-                "ME Interface is also an inventory, when the Pattern Provider is adjacent to an ME Interface..."
+                "An ME Interface acts as an inventory. Place a Pattern Provider directly against it."
             )
             .pointAt(vec.of(2, 1.5, 1.5));
         scene.idle(60);
@@ -606,12 +606,12 @@ public class AEAutomationScenes {
         scene.idle(20);
         scene.text(
             60,
-            "The Pattern Provider will directly input the ingredients into the network where the ME Interface is located"
+            "The Pattern Provider pushes ingredients straight into the interface's subnetwork for distribution."
         );
         scene.idle(80);
         scene.text(
             80,
-            "This is important for some complex machine mechanisms, you can refer to the Metallurgic Infuser's ponder information."
+            "This technique is essential for multi-input machines. See the Metallurgic Infuser scene for an example."
         );
         scene.idle(80);
     }

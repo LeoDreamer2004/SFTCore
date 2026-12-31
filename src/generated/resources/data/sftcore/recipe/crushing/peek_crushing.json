@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/peek"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:peek_dust"
+    }
+  ]
+}

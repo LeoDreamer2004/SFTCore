@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.mixin.rechiseled;
 
 import org.leodreamer.sftcore.common.config.SFTStartupConfig;
-import org.leodreamer.sftcore.integration.IntegrateMods;
+import org.leodreamer.sftcore.integration.Integrations;
 import org.leodreamer.sftcore.integration.rechiseled.RechiseledPackResources;
 
 import net.minecraft.server.packs.PackLocationInfo;
@@ -29,7 +29,7 @@ public abstract class PathResourcesSupplierMixin {
     @Inject(method = "openPrimary", at = @At("HEAD"), cancellable = true)
     private void sftcore$filterShapes(PackLocationInfo location, CallbackInfoReturnable<PackResources> cir) {
         if (
-            ("mod/" + IntegrateMods.RECHISELED).equals(location.id()) &&
+            ("mod/" + Integrations.RECHISELED).equals(location.id()) &&
                 !SFTStartupConfig.ENABLE_RECHISELED_STAIRS_AND_SLABS.getAsBoolean()
         ) {
             cir.setReturnValue(new RechiseledPackResources(location, content));

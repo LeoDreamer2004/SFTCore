@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/pressure_containment_casing"
+    }
+  }
+}

@@ -3,9 +3,9 @@ package org.leodreamer.sftcore.common.data;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorSettings;
 import org.leodreamer.sftcore.common.cover.WirelessTransferTarget;
-import org.leodreamer.sftcore.common.item.advterminal.AdvTerminalSettings;
 import org.leodreamer.sftcore.common.item.cepattern.CEPatternData;
 import org.leodreamer.sftcore.common.item.mekterminal.MekTerminalData;
+import org.leodreamer.sftcore.common.item.terminal.TerminalSettings;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternData;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -46,8 +46,8 @@ public final class SFTDataComponents {
             "creative_fluid_capacity", builder -> builder.persistent(ExtraCodecs.POSITIVE_INT)
                 .networkSynchronized(ByteBufCodecs.VAR_INT)
         );
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<AdvTerminalSettings>> ADV_TERMINAL = register(
-        "adv_terminal", AdvTerminalSettings.CODEC
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<TerminalSettings>> TERMINAL_SETTINGS = register(
+        "terminal_settings", TerminalSettings.CODEC
     );
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<WirelessMonitorSettings>> WIRELESS_MONITOR = register(
         "wireless_monitor", WirelessMonitorSettings.CODEC

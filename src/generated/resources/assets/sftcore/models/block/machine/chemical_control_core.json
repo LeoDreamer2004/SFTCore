@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:chemical_control_core",
+  "texture_overrides": {
+    "all": "sftcore:block/casings/three_proof_computer_casing"
+  },
+  "variants": {
+    "active=false": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/three_proof_computer_casing",
+          "overlay_front": "sftcore:block/machines/chemical_control_core"
+        }
+      }
+    },
+    "active=true": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/three_proof_computer_casing",
+          "overlay_front": "sftcore:block/machines/chemical_control_core_active"
+        }
+      }
+    }
+  }
+}

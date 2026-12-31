@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.mixin.rechiseled;
 
 import org.leodreamer.sftcore.common.config.SFTStartupConfig;
-import org.leodreamer.sftcore.integration.IntegrateMods;
+import org.leodreamer.sftcore.integration.Integrations;
 
 import com.supermartijn642.rechiseled.api.blocks.RechiseledBlockBuilder;
 import com.supermartijn642.rechiseled.registration.RechiseledBlockBuilderImpl;
@@ -24,7 +24,7 @@ public abstract class RechiseledBlockBuilderMixin implements RechiseledBlockBuil
     @Inject(method = "<init>", at = @At("RETURN"))
     private void sftcore$checkOwner(RechiseledRegistrationImpl registration, String identifier, CallbackInfo ci) {
         // Other mods can use the same builder for their own blocks.
-        sftcore$skipShapes = IntegrateMods.RECHISELED.equals(registration.getModid()) &&
+        sftcore$skipShapes = Integrations.RECHISELED.equals(registration.getModid()) &&
             !SFTStartupConfig.ENABLE_RECHISELED_STAIRS_AND_SLABS.getAsBoolean();
     }
 

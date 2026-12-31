@@ -11,6 +11,7 @@ import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -20,7 +21,8 @@ import static org.leodreamer.sftcore.client.molecule.MoleculeDiagram.SKELETON;
 /**
  * Compiles the tables in assets/sftcore/molecules.json on the resource reload worker.
  * An atom is [x, y, optional label, optional side] in GUI pixels. Omit the label for skeletal carbon,
- * use two * endpoints for a repeat unit, or R for an unspecified substituent. The side positions H or charge.
+ * use two * endpoints for a repeat unit, or R for an unspecified substituent. A third * on the bond between
+ * two comonomers separates their m and n brackets. The side positions H or charge.
  * Bonds are [first, second, optional order] using zero-based indices. Each aromatic ring lists its
  * six indices in perimeter order and uses the double bonds already defined in the bond table.
  */
@@ -30,6 +32,8 @@ final class MoleculeLayout {
 
     private static final Pattern LABEL = Pattern.compile("([A-Z][a-z]?)(H[2-9]?)?([2-9]?[+-])?");
     private static final float SCRIPT = 0.75f;
+    private static final int PADDING = 3;
+    private static final int COMPONENT_GAP = 10;
 
     private final List<Stroke> bonds = new ArrayList<>();
     private final List<Stroke> alternating = new ArrayList<>();
@@ -44,9 +48,75 @@ final class MoleculeLayout {
 
     private MoleculeLayout() {}
 
+    // A mixture lists rows of structure IDs. Keep each component's repeat brackets and aromatic alternatives local.
+    static MoleculeDiagram mixture(JsonArray rows, Map<String, MoleculeDiagram> structures) {
+        if (rows.isEmpty() || rows.size() > 4) {
+            throw new IllegalArgumentException("Expected 1 to 4 component rows");
+        }
+        var layout = new MoleculeLayout();
+        int y = 0;
+        for (var row : rows) {
+            var ids = row.getAsJsonArray();
+            if (ids.isEmpty() || ids.size() > 6) {
+                throw new IllegalArgumentException("Expected 1 to 6 components per row");
+            }
+            var parts = new ArrayList<MoleculeDiagram>(ids.size());
+            int width = (ids.size() - 1) * COMPONENT_GAP;
+            int height = 0;
+            for (var id : ids) {
+                var part = structures.get(id.getAsString());
+                if (part == null) {
+                    throw new IllegalArgumentException("Unknown component " + id);
+                }
+                parts.add(part);
+                width += part.width();
+                height = Math.max(height, part.height());
+            }
+            int x = -width / 2;
+            for (int i = 0; i < parts.size(); i++) {
+                if (i > 0) {
+                    layout.text("+", x + COMPONENT_GAP / 2f, y + height / 2f, 1, SKELETON);
+                    x += COMPONENT_GAP;
+                }
+                var part = parts.get(i);
+                layout.place(part, x, y + (height - part.height()) / 2);
+                x += part.width();
+            }
+            y += height + 4;
+        }
+        return layout.finish();
+    }
+
+    private void place(MoleculeDiagram part, int x, int y) {
+        include(x + PADDING, y + PADDING, 0, 0);
+        include(x + part.width() - PADDING, y + part.height() - PADDING, 0, 0);
+        float dx = x - part.left();
+        float dy = y - part.top();
+        translate(part.bonds(), bonds, dx, dy);
+        translate(part.alternating(), alternating, dx, dy);
+        translate(part.circles(), circles, dx, dy);
+        for (var label : part.labels()) {
+            text(label.text(), label.x() + dx, label.y() + dy, label.scale(), label.color());
+        }
+    }
+
+    private static void translate(List<Stroke> source, List<Stroke> target, float dx, float dy) {
+        for (var line : source) {
+            target.add(line.offset(dx, dy));
+        }
+    }
+
     static MoleculeDiagram compile(JsonObject source) {
         var layout = new MoleculeLayout();
         var atoms = layout.readAtoms(GsonHelper.getAsJsonArray(source, "atoms"));
+        // A delocalized charge belongs outside the repeat bracket, not on a particular atom.
+        if (source.has("charge")) {
+            String charge = GsonHelper.getAsString(source, "charge");
+            if (!"+".equals(charge) && !"-".equals(charge)) {
+                throw new IllegalArgumentException("Expected a positive or negative charge");
+            }
+            layout.text(charge, layout.right, layout.top, SCRIPT, SKELETON);
+        }
         var orders = readBonds(GsonHelper.getAsJsonArray(source, "bonds"), atoms.length);
         if (source.has("rings")) {
             layout.aromaticRings(GsonHelper.getAsJsonArray(source, "rings"), atoms, orders);
@@ -85,10 +155,7 @@ final class MoleculeLayout {
             atoms[i] = new Atom(x, y, gap);
         }
         if (!ends.isEmpty()) {
-            if (ends.size() != 2) {
-                throw new IllegalArgumentException("A repeat unit needs two ends");
-            }
-            brackets(Math.min(ends.getFirst(), ends.getLast()) + 5, Math.max(ends.getFirst(), ends.getLast()) - 5);
+            brackets(ends);
         }
         return atoms;
     }
@@ -198,15 +265,27 @@ final class MoleculeLayout {
         }
     }
 
-    private void brackets(float start, float end) {
-        if (end - start < 8) {
-            throw new IllegalArgumentException("Repeat unit too narrow");
+    private void brackets(List<Float> ends) {
+        if (ends.size() < 2 || ends.size() > 3) {
+            throw new IllegalArgumentException("Expected two endpoints and at most one copolymer junction");
         }
+        ends.sort(Float::compare);
         top -= 3;
         bottom += 3;
-        bracket(start, 4);
-        bracket(end, -4);
-        text("n", end + 4, bottom + 2, SCRIPT, SKELETON);
+        for (int i = 1; i < ends.size(); i++) {
+            float start = ends.get(i - 1) + 5;
+            float end = ends.get(i) - 5;
+            if (end - start < 8) {
+                throw new IllegalArgumentException("Repeat unit too narrow");
+            }
+            bracket(start, 4);
+            bracket(end, -4);
+        }
+        float baseline = bottom + 2;
+        if (ends.size() == 3) {
+            text("m", ends.get(1) - 1, baseline, SCRIPT, SKELETON);
+        }
+        text("n", ends.getLast() - 1, baseline, SCRIPT, SKELETON);
     }
 
     private void bracket(float x, int tick) {
@@ -286,7 +365,8 @@ final class MoleculeLayout {
 
     private MoleculeDiagram finish() {
         return new MoleculeDiagram(
-            left - 3, top - 3, (int) Math.ceil(right - left) + 6, (int) Math.ceil(bottom - top) + 6,
+            left - PADDING, top - PADDING, (int) Math.ceil(right - left) + 2 * PADDING,
+            (int) Math.ceil(bottom - top) + 2 * PADDING,
             List.copyOf(bonds), List.copyOf(alternating), List.copyOf(circles), List.copyOf(labels)
         );
     }
