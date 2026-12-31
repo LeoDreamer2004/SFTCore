@@ -36,85 +36,85 @@ public final class SFTMaterials {
     // Use the animated liquid texture and inherit solid parts from GT's dull icon set.
     private static final Holder<MaterialIconSet> MOLECULE = REGISTRATE.materialIconSet("molecule");
 
-    public static final MaterialRegistryEntry PHENYLENEDIAMINE = liquid(
+    public static final MaterialRegistryEntry PHENYLENEDIAMINE = molecule(
         "phenylenediamine", "p-Phenylenediamine", 0xCB8A82, "C6H8N2"
     );
-    public static final MaterialRegistryEntry HYDROQUINONE = liquid(
+    public static final MaterialRegistryEntry HYDROQUINONE = molecule(
         "hydroquinone", "Hydroquinone", 0x86D0B8, "C6H6O2"
     );
-    public static final MaterialRegistryEntry DIPHENYL_SULFONE = liquid(
+    public static final MaterialRegistryEntry DIPHENYL_SULFONE = molecule(
         "diphenyl_sulfone", "Diphenyl Sulfone", 0xC0ACDC, "C12H10O2S"
     );
-    public static final MaterialRegistryEntry CHLOROBENZOYL_CHLORIDE = liquid(
+    public static final MaterialRegistryEntry CHLOROBENZOYL_CHLORIDE = molecule(
         "chlorobenzoyl_chloride", "4-Chlorobenzoyl Chloride", 0x76B38D, "C7H4Cl2O"
     );
-    public static final MaterialRegistryEntry DICHLOROBENZOPHENONE = liquid(
+    public static final MaterialRegistryEntry DICHLOROBENZOPHENONE = molecule(
         "dichlorobenzophenone", "4,4'-Dichlorobenzophenone", 0x83B947, "C13H8Cl2O"
     );
-    public static final MaterialRegistryEntry PEEK_SUSPENSION = liquid(
+    public static final MaterialRegistryEntry PEEK_SUSPENSION = molecule(
         "peek_suspension", "PEEK Suspension", 0x9A765A, null
     );
-    public static final MaterialRegistryEntry WET_DIPHENYL_SULFONE = liquid(
+    public static final MaterialRegistryEntry WET_DIPHENYL_SULFONE = molecule(
         "wet_diphenyl_sulfone", "Wet Diphenyl Sulfone", 0x81729E, null
     );
-    public static final MaterialRegistryEntry HYDROQUINONE_MONOACETATE = liquid(
+    public static final MaterialRegistryEntry HYDROQUINONE_MONOACETATE = molecule(
         "hydroquinone_monoacetate", "Hydroquinone Monoacetate", 0xE8D486, "C8H8O3"
     );
-    public static final MaterialRegistryEntry DURENE = liquid(
+    public static final MaterialRegistryEntry DURENE = molecule(
         "durene", "Durene", 0xE0AB76, "C10H14"
     );
-    public static final MaterialRegistryEntry PYROMELLITIC_ACID = liquid(
+    public static final MaterialRegistryEntry PYROMELLITIC_ACID = molecule(
         "pyromellitic_acid", "Pyromellitic Acid", 0xD5A79F, "C10H6O8"
     );
-    public static final MaterialRegistryEntry PYROMELLITIC_DIANHYDRIDE = liquid(
+    public static final MaterialRegistryEntry PYROMELLITIC_DIANHYDRIDE = molecule(
         "pyromellitic_dianhydride", "Pyromellitic Dianhydride", 0xF0D5B2, "C10H2O6"
     );
-    public static final MaterialRegistryEntry IMIDIZATION_CONDENSATE = liquid(
+    public static final MaterialRegistryEntry IMIDIZATION_CONDENSATE = molecule(
         "imidization_condensate", "Imidization Condensate", 0xB76846, null
     );
-    public static final MaterialRegistryEntry TEREPHTHALALDEHYDE = liquid(
+    public static final MaterialRegistryEntry TEREPHTHALALDEHYDE = molecule(
         "terephthalaldehyde", "Terephthalaldehyde", 0xF7E58D, "C8H6O2"
     );
-    public static final MaterialRegistryEntry TEREPHTHALOYL_CHLORIDE = liquid(
+    public static final MaterialRegistryEntry TEREPHTHALOYL_CHLORIDE = molecule(
         "terephthaloyl_chloride", "Terephthaloyl Chloride", 0xDABE42, "C8H4Cl2O2"
     );
-    public static final MaterialRegistryEntry POLYAMIC_ACID = liquid(
+    public static final MaterialRegistryEntry POLYAMIC_ACID = molecule(
         "polyamic_acid", "Polyamic Acid", 0xED9F43, "(C16H10N2O6)n"
     );
-    public static final MaterialRegistryEntry CHLORODIFLUOROETHANE = liquid(
+    public static final MaterialRegistryEntry CHLORODIFLUOROETHANE = molecule(
         "chlorodifluoroethane", "1-Chloro-1,1-difluoroethane", 0x7AABC9, "C2H3ClF2"
     );
-    public static final MaterialRegistryEntry VINYLIDENE_FLUORIDE = liquid(
+    public static final MaterialRegistryEntry VINYLIDENE_FLUORIDE = molecule(
         "vinylidene_fluoride", "Vinylidene Fluoride", 0xA9EEF9, "C2H2F2"
     );
-    public static final MaterialRegistryEntry TRIFLUOROETHYLENE_CUT = liquid(
+    public static final MaterialRegistryEntry TRIFLUOROETHYLENE_CUT = molecule(
         "trifluoroethylene_cut", "Crude Trifluoroethylene", 0x69A1AE, null
     );
-    public static final MaterialRegistryEntry TRIFLUOROETHYLENE = liquid(
+    public static final MaterialRegistryEntry TRIFLUOROETHYLENE = molecule(
         "trifluoroethylene", "Trifluoroethylene", 0x72C9DF, "C2HF3"
     );
-    public static final MaterialRegistryEntry FLUOROOLEFIN_CUT = liquid(
+    public static final MaterialRegistryEntry FLUOROOLEFIN_CUT = molecule(
         "fluoroolefin_cut", "Fluoroolefin Cracking Fraction", 0x667793, null
     );
-    public static final MaterialRegistryEntry HEXAFLUOROPROPYLENE = liquid(
+    public static final MaterialRegistryEntry HEXAFLUOROPROPYLENE = molecule(
         "hexafluoropropylene", "Hexafluoropropylene", 0x8CA0FC, "C3F6"
     );
-    public static final MaterialRegistryEntry HEXAFLUOROPROPYLENE_OXIDE = liquid(
+    public static final MaterialRegistryEntry HEXAFLUOROPROPYLENE_OXIDE = molecule(
         "hexafluoropropylene_oxide", "Hexafluoropropylene Oxide", 0xBCADF4, "C3F6O"
     );
-    public static final MaterialRegistryEntry THIOPHENE = liquid(
+    public static final MaterialRegistryEntry THIOPHENE = molecule(
         "thiophene", "Thiophene", 0xB88DDC, "C4H4S"
     );
-    public static final MaterialRegistryEntry ETHYLENEDIOXYTHIOPHENE = liquid(
+    public static final MaterialRegistryEntry ETHYLENEDIOXYTHIOPHENE = molecule(
         "ethylenedioxythiophene", "3,4-Ethylenedioxythiophene", 0x6562CB, "C6H6O2S"
     );
-    public static final MaterialRegistryEntry HEXYLTHIOPHENE = liquid(
+    public static final MaterialRegistryEntry HEXYLTHIOPHENE = molecule(
         "hexylthiophene", "3-Hexylthiophene", 0xD07352, "C10H16S"
     );
-    public static final MaterialRegistryEntry DICHLOROHEXYLTHIOPHENE = liquid(
+    public static final MaterialRegistryEntry DICHLOROHEXYLTHIOPHENE = molecule(
         "dichlorohexylthiophene", "2,5-Dichloro-3-hexylthiophene", 0xA39230, "C10H14Cl2S"
     );
-    public static final MaterialRegistryEntry ETHYLENE_GLYCOL = liquid(
+    public static final MaterialRegistryEntry ETHYLENE_GLYCOL = molecule(
         "ethylene_glycol", "Ethylene Glycol", 0x8DBB74, "C2H6O2"
     );
 
@@ -130,7 +130,7 @@ public final class SFTMaterials {
             .components(Carbon, 19, Hydrogen, 12, Oxygen, 3)
             .formula("(C19H12O3)n")
     );
-    public static final MaterialRegistryEntry ARAMID = liquid(
+    public static final MaterialRegistryEntry ARAMID = molecule(
         "aramid", "Aramid", 0xF5CF31, "(C14H10N2O2)n"
     );
 
@@ -139,56 +139,56 @@ public final class SFTMaterials {
             .color(0x428989).flags(GENERATE_RING, GENERATE_FOIL)
             .formula("(C2H2F2)m(C3F6)n")
     );
-    public static final MaterialRegistryEntry PFPE = liquid(
+    public static final MaterialRegistryEntry PFPE = molecule(
         "pfpe", "Perfluoropolyether", 0x4FB3E5, "(C3F6O)n"
     );
-    public static final MaterialRegistryEntry FERROELECTRIC_POLYMER = liquid(
+    public static final MaterialRegistryEntry FERROELECTRIC_POLYMER = molecule(
         "ferroelectric_polymer", "Ferroelectric Copolymer", 0xF66EAB, "(C2H2F2)m(C2HF3)n"
     );
-    public static final MaterialRegistryEntry P3HT = liquid(
+    public static final MaterialRegistryEntry P3HT = molecule(
         "p3ht", "Poly(3-hexylthiophene)", 0x8D3758, "(C10H14S)n"
     );
-    public static final MaterialRegistryEntry PEDOT_PSS = liquid(
+    public static final MaterialRegistryEntry PEDOT_PSS = molecule(
         "pedot_pss", "PEDOT:PSS Dispersion", 0x282F65, null
     );
 
-    public static final MaterialRegistryEntry CONDUCTIVE_INK = liquid(
+    public static final MaterialRegistryEntry CONDUCTIVE_INK = molecule(
         "conductive_ink", "Conductive Polymer Ink", 0x4B5D95, null
     );
-    public static final MaterialRegistryEntry SEMICONDUCTOR_INK = liquid(
+    public static final MaterialRegistryEntry SEMICONDUCTOR_INK = molecule(
         "semiconductor_ink", "Organic Semiconductor Ink", 0xB14370, null
     );
-    public static final MaterialRegistryEntry DICHLOROMETHANE = liquid(
+    public static final MaterialRegistryEntry DICHLOROMETHANE = molecule(
         "dichloromethane", "Dichloromethane", 0xBCDFB4, "CH2Cl2"
     );
-    public static final MaterialRegistryEntry MALONONITRILE = liquid(
+    public static final MaterialRegistryEntry MALONONITRILE = molecule(
         "malononitrile", "Malononitrile", 0x93ADCD, "C3H2N2"
     );
-    public static final MaterialRegistryEntry FLUORANIL = liquid(
+    public static final MaterialRegistryEntry FLUORANIL = molecule(
         "fluoranil", "Fluoranil", 0xE9C940, "C6F4O2"
     );
-    public static final MaterialRegistryEntry F4TCNQ = liquid(
+    public static final MaterialRegistryEntry F4TCNQ = molecule(
         "f4tcnq", "F4TCNQ", 0xE78A38, "C12F4N4"
     );
-    public static final MaterialRegistryEntry DOPED_SEMICONDUCTOR_INK = liquid(
+    public static final MaterialRegistryEntry DOPED_SEMICONDUCTOR_INK = molecule(
         "doped_semiconductor_ink", "P-Doped Semiconductor Ink", 0x309E90, null
     );
-    public static final MaterialRegistryEntry GERMANOSILICATE_SOL = liquid(
+    public static final MaterialRegistryEntry GERMANOSILICATE_SOL = molecule(
         "germanosilicate_sol", "Germanosilicate Sol", 0xE691BA, null
     );
-    public static final MaterialRegistryEntry DIELECTRIC_INK = liquid(
+    public static final MaterialRegistryEntry DIELECTRIC_INK = molecule(
         "dielectric_ink", "Dielectric Ink", 0xDBC5F9, null
     );
-    public static final MaterialRegistryEntry PHOTORESIST_RESIN = liquid(
+    public static final MaterialRegistryEntry PHOTORESIST_RESIN = molecule(
         "photoresist_resin", "Photoresist Resin", 0xD49A54, null
     );
-    public static final MaterialRegistryEntry PHOTORESIST = liquid(
+    public static final MaterialRegistryEntry PHOTORESIST = molecule(
         "photoresist", "Photoresist", 0xBF4335, null
     );
-    public static final MaterialRegistryEntry ELECTRONIC_GRADE_SOLVENT = liquid(
+    public static final MaterialRegistryEntry ELECTRONIC_GRADE_SOLVENT = molecule(
         "electronic_grade_solvent", "Electronic-Grade Solvent", 0xD8F7E4, "C3H6O"
     );
-    public static final MaterialRegistryEntry CROWN_ETHER = liquid(
+    public static final MaterialRegistryEntry CROWN_ETHER = molecule(
         "crown_ether", "18-Crown-6", 0x38DACB, "C12H24O6"
     );
 
@@ -197,20 +197,20 @@ public final class SFTMaterials {
             .flags(GENERATE_PLATE, DISABLE_DECOMPOSITION)
             .components(Zirconium, 1, Oxygen, 2)
     );
-    public static final MaterialRegistryEntry ZIRCONIUM_HAFNIUM_LIQUOR = liquid(
+    public static final MaterialRegistryEntry ZIRCONIUM_HAFNIUM_LIQUOR = molecule(
         "zirconium_hafnium_liquor", "Zirconium-Hafnium Leachate", 0x7DADBE, "(Zr,Hf)Cl4(aq)"
     );
-    public static final MaterialRegistryEntry HAFNIUM_EXTRACT = liquid(
+    public static final MaterialRegistryEntry HAFNIUM_EXTRACT = molecule(
         "hafnium_extract", "Hafnium-Rich Extract", 0x479E9F, null
     );
     public static final MaterialRegistryEntry RHENIUM_RICH_FLUE_GAS = REGISTRATE.material(
         "rhenium_rich_flue_gas", builder -> builder.lang("Rhenium-Rich Flue Gas")
             .gas().color(0xBF985A).formula("Re2O7·(SO2)x")
     );
-    public static final MaterialRegistryEntry GERMANIUM_TETRACHLORIDE = liquid(
+    public static final MaterialRegistryEntry GERMANIUM_TETRACHLORIDE = molecule(
         "germanium_tetrachloride", "Germanium Tetrachloride", 0xBABFED, "GeCl4"
     );
-    public static final MaterialRegistryEntry SPENT_EXTRACTANT = liquid(
+    public static final MaterialRegistryEntry SPENT_EXTRACTANT = molecule(
         "spent_extractant", "Spent Extractant", 0x755039, null
     );
 
@@ -320,7 +320,7 @@ public final class SFTMaterials {
         );
     }
 
-    private static MaterialRegistryEntry liquid(String id, String name, int color, @Nullable String formula) {
+    private static MaterialRegistryEntry molecule(String id, String name, int color, @Nullable String formula) {
         return REGISTRATE.material(id, builder -> {
             builder.lang(name).liquid().iconSet(MOLECULE).color(color);
             return formula == null ? builder : builder.formula(formula);

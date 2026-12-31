@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.integration.jei.multiblock;
+package org.leodreamer.sftcore.api.machine.pattern;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
@@ -25,24 +25,25 @@ import java.util.function.IntSupplier;
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
 /** An isolated set of dimensions for GTM's default pattern. No terminal or world preferences are changed. */
-final class StructurePlan {
+public final class StructurePlan {
 
-    record Parameter(int index, RelativeDirection direction, Direction.Axis axis, IntSupplier minimum, int max) {
+    public record Parameter(int index, RelativeDirection direction, Direction.Axis axis, IntSupplier minimum, int max) {
 
-        int min() {
+        public int min() {
             return minimum.getAsInt();
         }
     }
 
-    final Direction front;
-    final List<Parameter> parameters;
+    public final MultiblockMachineDefinition definition;
+    public final Direction front;
+    public final List<Parameter> parameters;
     private final PatternOrientation orientation;
     private final MultiblockSchemaInfo info;
-    private final StructurePattern pattern;
+    public final StructurePattern pattern;
     private final StructureHelper helper;
 
     @Nullable
-    static StructurePlan create(MultiblockMachineDefinition definition) {
+    public static StructurePlan create(MultiblockMachineDefinition definition) {
         var lookup = definition.getStructurePatterns().get(DEFAULT_STRUCTURE);
         if (lookup == null) {
             return null;
@@ -60,10 +61,26 @@ final class StructurePlan {
         return null;
     }
 
-    private StructurePlan(MultiblockMachineDefinition definition, StructurePattern pattern, List<IntIntPair> bounds) {
+    public StructurePlan(MultiblockMachineDefinition definition, StructurePattern pattern, List<IntIntPair> bounds) {
+        this(definition, pattern, bounds, PatternOrientation.of(definition, false));
+    }
+
+    public StructurePlan facing(Direction direction) {
+        return new StructurePlan(
+            definition, pattern, List.of(), new PatternOrientation(direction, Direction.UP, false)
+        );
+    }
+
+    private StructurePlan(
+        MultiblockMachineDefinition definition,
+        StructurePattern pattern,
+        List<IntIntPair> bounds,
+        PatternOrientation orientation
+    ) {
+        this.definition = definition;
         this.pattern = pattern;
         info = new MultiblockSchemaInfo(definition);
-        orientation = info.getOrientation();
+        this.orientation = orientation;
         front = orientation.front();
         var adjustable = new ArrayList<Parameter>();
         if (pattern instanceof BlockPattern fixed) {
@@ -102,12 +119,16 @@ final class StructurePlan {
         }
     }
 
-    int value(Parameter parameter) {
+    public int repeats(int index) {
+        return info.getUserSliceRepeats().get(index);
+    }
+
+    public int value(Parameter parameter) {
         return pattern instanceof BlockPattern ? info.getUserSliceRepeats().get(parameter.index) :
             info.getUserDimensions().getInt(parameter.index);
     }
 
-    boolean adjust(Parameter parameter, int delta) {
+    public boolean adjust(Parameter parameter, int delta) {
         int value = value(parameter);
         int next = Math.clamp((long) value + delta, parameter.min(), parameter.max);
         if (next == value) {
@@ -122,7 +143,7 @@ final class StructurePlan {
     }
 
     /** Only JEI's ingredient index needs counts for the minimum layout, independent of the displayed size. */
-    static Map<Block, Integer> minimumMaterials(MultiblockMachineDefinition definition) {
+    public static Map<Block, Integer> minimumMaterials(MultiblockMachineDefinition definition) {
         var plan = create(definition);
         if (plan == null) {
             return Map.of();
@@ -135,7 +156,7 @@ final class StructurePlan {
         return Map.copyOf(counts);
     }
 
-    MultiblockSchemaInfo populate() {
+    public MultiblockSchemaInfo populate() {
         var blocks = info.getStructureBlocks();
         blocks.clear();
         helper.populate(info, blocks, pattern, info.getUserGlobalBlockPreferences(), orientation);
@@ -145,7 +166,17 @@ final class StructurePlan {
     }
 
     @Nullable
-    MultiPredicate ruleAt(BlockPos pos) {
+    public MultiPredicate ruleAt(BlockPos pos) {
         return helper.getPredicateFromPos(pattern, pos, orientation);
+    }
+
+    public BlockPos controllerPos() {
+        var pos = helper.findControllerPos(info.getStructureBlocks());
+        return pos == null ? BlockPos.ZERO : pos;
+    }
+
+    @Nullable
+    public Character symbolAt(BlockPos pos) {
+        return helper.getPredicateCharFromPos(pattern, pos, orientation);
     }
 }

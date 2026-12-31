@@ -1,4 +1,6 @@
-package org.leodreamer.sftcore.common.item.advterminal;
+package org.leodreamer.sftcore.common.item.terminal;
+
+import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -30,11 +32,13 @@ final class MaterialSource {
     @Nullable
     private final IItemHandler inventory;
 
-    MaterialSource(Player player, boolean useAE) {
+    MaterialSource(Player player, ItemStack tool, boolean useAE) {
         this.player = player;
         source = IActionSource.ofPlayer(player);
         inventory = player.getCapability(Capabilities.ItemHandler.ENTITY);
-        network = useAE && inventory != null ? findNetwork(inventory) : null;
+        var grid = useAE ? AutobuildHelper.AEWrapper.getLinkedGrid(tool, player.level()) : null;
+        network = grid != null ? grid.getStorageService().getInventory() :
+            useAE && inventory != null ? findNetwork(inventory) : null;
     }
 
     @Nullable

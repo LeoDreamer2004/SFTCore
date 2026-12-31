@@ -1,6 +1,8 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
+import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
 import org.leodreamer.sftcore.client.gui.FittedText;
+import org.leodreamer.sftcore.client.renderer.structure.PreviewCamera;
 import org.leodreamer.sftcore.integration.jei.multiblock.StructurePreview.Target;
 
 import net.minecraft.client.gui.GuiGraphics;

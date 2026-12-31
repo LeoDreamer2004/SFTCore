@@ -152,9 +152,9 @@ public final class ElementRecipes {
         FUSION_RECIPES.recipeBuilder(SFTCore.id("eclipsium"))
             .inputFluids(Duranium, L)
             .inputFluids(Helium3, 1000)
-            .outputFluids(ECLIPSIUM.getFluid(L))
-            .duration(480).EUt(VA[UV])
-            .fusionStartEU(560_000_000)
+            .outputFluids(ECLIPSIUM.getFluid(2 * L))
+            .duration(1440).EUt(VA[ZPM])
+            .fusionStartEU(280_000_000)
             .save(provider);
     }
 }

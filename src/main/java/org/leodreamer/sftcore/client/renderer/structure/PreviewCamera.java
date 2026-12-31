@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.integration.jei.multiblock;
+package org.leodreamer.sftcore.client.renderer.structure;
 
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.core.Direction;
@@ -15,7 +15,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /** Orthographic coordinates are local to the recipe. Picking inverts the same transform, without a GPU readback. */
-final class PreviewCamera {
+public final class PreviewCamera {
 
     private static final float PITCH = 0.44f;
     private final float centerX;
@@ -40,7 +40,7 @@ final class PreviewCamera {
         reset();
     }
 
-    void reset() {
+    public void reset() {
         projectedBounds = null;
         yaw = initialYaw;
         pitch = PITCH;
@@ -49,7 +49,7 @@ final class PreviewCamera {
         panY = 0;
     }
 
-    void drag(double x, double y, boolean pan) {
+    public void drag(double x, double y, boolean pan) {
         projectedBounds = null;
         if (pan) {
             panX = Mth.clamp(panX + (float) x, -54, 54);
@@ -60,7 +60,7 @@ final class PreviewCamera {
         }
     }
 
-    void zoom(double amount) {
+    public void zoom(double amount) {
         projectedBounds = null;
         zoom = Mth.clamp(zoom * (float) Math.pow(1.12, amount), 0.5f, 3.0f);
     }

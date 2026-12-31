@@ -1,6 +1,6 @@
 {
   "values": [
-    "sftcore:zpm_universal_circuit",
-    "sftcore:molecular_processor"
+    "sftcore:molecular_processor",
+    "sftcore:zpm_universal_circuit"
   ]
 }

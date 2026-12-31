@@ -26,6 +26,11 @@ public final class ModularPattern extends BlockPattern {
 
     private final List<BlockPattern> modules;
 
+    /** Complete layouts in build order, starting with the base. */
+    public List<BlockPattern> getModules() {
+        return modules;
+    }
+
     /** The base uses the machine ID. Each expansion adds a numbered file, e.g. _2.mbp. */
     public static ModularPattern fromFiles(
         MultiblockMachineDefinition definition, int levels, Consumer<MultiblockPatternBuilder> palette

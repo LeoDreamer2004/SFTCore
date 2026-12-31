@@ -1,7 +1,7 @@
-package org.leodreamer.sftcore.common.item.advterminal;
+package org.leodreamer.sftcore.common.item.terminal;
 
 import org.leodreamer.sftcore.api.machine.pattern.RelativeBlockInfo;
-import org.leodreamer.sftcore.common.item.advterminal.AdvTerminalSettings.Option;
+import org.leodreamer.sftcore.common.item.terminal.TerminalSettings.Option;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
@@ -20,14 +20,14 @@ import java.util.function.Predicate;
 
 final class BlockSelector {
 
-    private final AdvTerminalSettings settings;
+    private final TerminalSettings settings;
     private final Direction front;
     private final Direction up;
     private final boolean flipped;
     private final Map<MultiPredicate, Choices> cache = new IdentityHashMap<>();
     private final Object2IntOpenHashMap<SettingsHolder<?>> totals = new Object2IntOpenHashMap<>();
 
-    BlockSelector(AdvTerminalSettings settings, Direction front, Direction up, boolean flipped) {
+    BlockSelector(TerminalSettings settings, Direction front, Direction up, boolean flipped) {
         this.settings = settings;
         this.front = front;
         this.up = up;
@@ -42,14 +42,29 @@ final class BlockSelector {
         return cache.computeIfAbsent(predicate, this::resolve);
     }
 
+    Map<TierBlockCategory, List<Block>> options(Collection<MultiPredicate> predicates) {
+        var result = new EnumMap<TierBlockCategory, List<Block>>(TierBlockCategory.class);
+        for (var category : TierBlockCategory.values()) {
+            var valid = new HashSet<Block>();
+            for (var predicate : predicates) {
+                var all = choices(predicate).all();
+                var blocks = category.getBlocks().stream().filter(all::containsKey).toList();
+                if (blocks.size() > 1) {
+                    valid.addAll(blocks);
+                }
+            }
+            if (!valid.isEmpty()) {
+                result.put(category, category.getBlocks().stream().filter(valid::contains).toList());
+            }
+        }
+        return result;
+    }
+
     private Choices resolve(MultiPredicate predicate) {
         var all = new LinkedHashMap<Block, Candidate>();
         collect(predicate, new ArrayList<>(), all);
         var allowed = new ArrayList<>(all.values());
-        if (
-            settings.enabled(Option.NO_HATCH) &&
-                all.keySet().stream().anyMatch(block -> !SFTPartAbility.isPartBlock(block))
-        ) {
+        if (all.keySet().stream().anyMatch(block -> !SFTPartAbility.isPartBlock(block))) {
             allowed.removeIf(candidate -> SFTPartAbility.isPartBlock(candidate.state().getBlock()));
         }
         allowed.removeIf(candidate -> {
@@ -58,6 +73,12 @@ final class BlockSelector {
             var selected = category == null ? null : settings.selected(category);
             return selected != null && selected != block && all.containsKey(selected);
         });
+        // A casing may also match the same symbol as glass. Prefer the chosen block within each limit rank.
+        allowed.sort(Comparator.comparing(candidate -> {
+            var block = candidate.state().getBlock();
+            var category = TierBlockCategory.of(block);
+            return category == null || settings.selected(category) != block;
+        }));
         return new Choices(all, allowed);
     }
 

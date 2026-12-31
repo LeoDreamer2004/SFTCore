@@ -1466,7 +1466,7 @@ public final class GTMRewriteTooltips {
         @RegisterLanguage(POINT + "Never loses durability")
         private static final String NEUTRON_REFLECTOR = "item.gtceu.neutron_reflector.tooltip";
 
-        @RegisterLanguage(POINT + "§eShift + right-click §7a controller to build the multiblock")
+        @RegisterLanguage(POINT + "§eRight-click §7a controller to scan and preview")
         private static final String TERMINAL = "item.gtceu.terminal.tooltip";
 
         @RegisterLanguage(POINT + "Install in the §frotor holder §7of a large turbine")

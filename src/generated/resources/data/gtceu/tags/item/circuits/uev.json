@@ -1,6 +1,6 @@
 {
   "values": [
-    "sftcore:uev_universal_circuit",
-    "sftcore:molecular_mainframe"
+    "sftcore:molecular_mainframe",
+    "sftcore:uev_universal_circuit"
   ]
 }

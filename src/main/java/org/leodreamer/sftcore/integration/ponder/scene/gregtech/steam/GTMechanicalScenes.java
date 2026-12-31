@@ -1,6 +1,5 @@
 package org.leodreamer.sftcore.integration.ponder.scene.gregtech.steam;
 
-import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
@@ -17,6 +16,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
@@ -76,8 +76,8 @@ public class GTMechanicalScenes {
 
         scene.addKeyframe();
         scene.overlay().showControls(face, Pointing.DOWN, 45).rightClick().whileSneaking()
-            .withItem(SFTItems.ADVANCED_TERMINAL.asStack());
-        scene.text(85, "Sneak and right-click with the Advanced Terminal to build using materials from your inventory.")
+            .withItem(GTItems.TERMINAL.asStack());
+        scene.text(85, "Scan the controller, then sneak-right-click to build.")
             .pointAt(face).placeNearTarget();
         scene.idle(45);
         maker.build(scene, util, 8);

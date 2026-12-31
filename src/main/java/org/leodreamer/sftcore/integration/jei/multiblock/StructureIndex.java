@@ -1,8 +1,11 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
+import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
+import org.leodreamer.sftcore.client.renderer.structure.PreviewScene;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
+import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 
 import net.minecraft.core.BlockPos;
@@ -39,25 +42,45 @@ final class StructureIndex {
 
     record Material(PreviewPart part, List<BlockPos> positions, @Nullable Component limit) {}
 
-    record View(List<BlockPos> positions, List<Material> materials, BoundingBox bounds) {}
+    record View(List<BlockPos> positions, List<BlockPos> context, List<Material> materials, BoundingBox bounds)
+        implements PreviewScene.View {
+
+        @Override
+        public List<BlockPos> positions(Block block) {
+            for (var entry : materials) {
+                if (entry.part().block() == block) {
+                    return entry.positions();
+                }
+            }
+            return List.of();
+        }
+    }
 
     private record Family(String name, List<StructureText.Limit> limits, int branch) {}
 
     private final Map<BlockState, PreviewPart> parts = new IdentityHashMap<>();
     private final Map<MultiPredicate, List<Group>> groups = new IdentityHashMap<>();
     private final Map<BlockPos, Cell> cells = new HashMap<>();
+    private final List<BlockPos> context;
     private final Map<Integer, View> views = new HashMap<>();
     private @Nullable Map<Item, Integer> orderInputs;
 
     final MutableSchema schema;
     final BoundingBox bounds;
     final Block controller;
+    final BlockPos origin;
 
-    StructureIndex(StructurePlan plan) {
-        var info = plan.populate();
-        controller = info.getDefinition().getBlock();
-        var states = new Long2ReferenceOpenHashMap<BlockState>(info.getStructureBlocks().size());
-        info.getStructureBlocks().forEach((pos, block) -> {
+    StructureIndex(StructurePlan plan, Map<BlockPos, BlockInfo> blocks, Map<BlockPos, BlockInfo> retained) {
+        controller = plan.definition.getBlock();
+        origin = plan.controllerPos();
+        context = List.copyOf(retained.keySet());
+        var states = new Long2ReferenceOpenHashMap<BlockState>(blocks.size());
+        retained.forEach((pos, block) -> states.put(pos.asLong(), block.getBlockState()));
+        // Reference blocks provide context only. They must not appear in picks, materials or JEI transfers.
+        blocks.forEach((pos, block) -> {
+            if (retained.containsKey(pos)) {
+                return;
+            }
             var state = block.getBlockState();
             var rule = plan.ruleAt(pos);
             var choices = rule == null ? List.<Group>of() : groups.computeIfAbsent(rule, this::resolve);
@@ -66,7 +89,8 @@ final class StructureIndex {
             states.put(pos.asLong(), state);
         });
         schema = new MutableSchema(states);
-        bounds = BoundingBox.encapsulatingPositions(cells.keySet()).orElseGet(() -> new BoundingBox(BlockPos.ZERO));
+        var extent = schema.getBounds();
+        bounds = BoundingBox.fromCorners(extent.getFirst(), extent.getSecond());
     }
 
     private List<Group> resolve(MultiPredicate rule) {
@@ -128,13 +152,14 @@ final class StructureIndex {
     }
 
     // A slice only affects drawing. Resizing creates a new index and therefore a new bill of materials.
-    Map<Item, Integer> orderInputs() {
+    Map<Item, Integer> orderInputs(boolean additions) {
         if (orderInputs == null) {
             var counts = new LinkedHashMap<Item, Integer>();
             for (var material : view(0).materials()) {
                 var block = material.part().block();
                 var item = block.asItem();
-                if (item != Items.AIR && (block == controller || !SFTPartAbility.isPartBlock(block))) {
+                // Standard builds omit sample hatches. An extension is an exact list, including dedicated ports.
+                if (item != Items.AIR && (additions || block == controller || !SFTPartAbility.isPartBlock(block))) {
                     counts.merge(item, material.positions().size(), Integer::sum);
                 }
             }
@@ -169,13 +194,20 @@ final class StructureIndex {
                 .thenComparingInt(m -> -m.positions.size())
                 .thenComparing(m -> BuiltInRegistries.BLOCK.getKey(m.part.block()))
         );
+        var background = layer == 0 ? context :
+            context.stream().filter(pos -> pos.getY() == bounds.minY() + layer - 1).toList();
         var extent = layer == 0 ? bounds : BoundingBox.encapsulatingPositions(positions).orElse(bounds);
-        return new View(positions, materials, extent);
+        if (layer != 0 && !background.isEmpty()) {
+            extent = new BoundingBox(
+                bounds.minX(), bounds.minY() + layer - 1, bounds.minZ(),
+                bounds.maxX(), bounds.minY() + layer - 1, bounds.maxZ()
+            );
+        }
+        return new View(positions, background, materials, extent);
     }
 
     @Nullable
     Cell initialSelection(Direction front) {
-        var origin = schema.getControllerPos();
         Cell best = null;
         for (var cell : cells.values()) {
             if (cell.groups.size() <= 1 || cells.containsKey(cell.pos.relative(front))) {

@@ -61,12 +61,20 @@ final class PreviewSlots {
         choices.layout(start, current == null ? 0 : current.choices().size(), bottom - start);
     }
 
+    void reset() {
+        materials.page = 0;
+        choices.page = 0;
+        groups.page = 0;
+        lastGroup = null;
+        refresh();
+    }
+
     @Nullable
     private Grid at(int x, int y) {
         if (x < left - 2 || x >= left + width + 2) {
             return null;
         }
-        if (y >= TOP - 2 && y < materials.bottom() + 2) {
+        if (materials.total > 0 && y >= TOP - 2 && y < materials.bottom() + 2) {
             return materials;
         }
         if (choices.total > 0 && y >= groups.top - 2 && y < choices.bottom() + 2) {
@@ -111,8 +119,10 @@ final class PreviewSlots {
     }
 
     void draw(GuiGraphics g, int mouseX, int mouseY) {
-        PreviewSkin.panel(g, left - 2, TOP - 2, width + 4, materials.bottom() - TOP + 4);
-        drawGrid(g, materials, mouseX, mouseY);
+        if (materials.total > 0) {
+            PreviewSkin.panel(g, left - 2, TOP - 2, width + 4, materials.bottom() - TOP + 4);
+            drawGrid(g, materials, mouseX, mouseY);
+        }
         if (choices.total > 0) {
             PreviewSkin.panel(g, left - 2, groups.top - 2, width + 4, choices.bottom() - groups.top + 4);
             drawGrid(g, groups, mouseX, mouseY);

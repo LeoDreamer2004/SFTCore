@@ -178,12 +178,6 @@ public final class SFTItems {
         .attach(new MekTerminalBehavior())
         .register();
 
-    public static final ItemEntry<ComponentItem> ADVANCED_TERMINAL = item("advanced_terminal")
-        .lang("§bAdvanced Terminal")
-        .stacksTo(1)
-        .attach(new AdvancedTerminalBehavior())
-        .register();
-
     public static final ItemEntry<ComponentItem> WIRELESS_ENERGY_TERMINAL = item("wireless_energy_terminal")
         .stacksTo(1)
         .attach(new WirelessEnergyTerminalBehavior(), new WirelessEnergyBindingToolBehavior())

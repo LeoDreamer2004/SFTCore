@@ -92,7 +92,7 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
             var error = checkProcessingSlots(menu, materials.size(), 1);
             if (error == null && doTransfer) {
                 var order = SFTItems.ORDER.asStack();
-                OrderBehavior.setTarget(order, definition.asStack());
+                OrderBehavior.setTarget(order, MultiblockCategory.orderTarget(definition, slots));
                 var inputs = materials.entrySet().stream()
                     .map(entry -> List.of(new GenericStack(AEItemKey.of(entry.getKey()), entry.getValue()))).toList();
                 clearGTRecipe(menu);

@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.integration.jei.multiblock;
+package org.leodreamer.sftcore.api.machine.pattern;
 
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;

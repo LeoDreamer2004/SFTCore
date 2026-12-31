@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.integration.jei.multiblock;
+package org.leodreamer.sftcore.client.renderer.structure;
 
 import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 

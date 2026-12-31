@@ -1,6 +1,6 @@
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-package org.leodreamer.sftcore.common.item.advterminal;
+package org.leodreamer.sftcore.client.renderer.structure;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 

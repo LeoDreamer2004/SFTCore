@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.common.item.advterminal;
+package org.leodreamer.sftcore.common.item.terminal;
 
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
 
@@ -13,34 +13,34 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-public record AdvTerminalSettings(int repeats, Set<Option> options, Map<String, Integer> tiers) {
+public record TerminalSettings(List<Integer> dimensions, Set<Option> options, Map<String, Integer> tiers) {
 
-    static final int MAX_REPEATS = 1000;
-    private static final AdvTerminalSettings DEFAULT = new AdvTerminalSettings(0, Set.of(Option.NO_HATCH), Map.of());
+    private static final TerminalSettings DEFAULT = new TerminalSettings(List.of(), Set.of(), Map.of());
 
-    public static final Codec<AdvTerminalSettings> CODEC = RecordCodecBuilder.create(
+    public static final Codec<TerminalSettings> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-            Codec.intRange(0, MAX_REPEATS).fieldOf("repeats").forGetter(AdvTerminalSettings::repeats),
+            ExtraCodecs.NON_NEGATIVE_INT.listOf().fieldOf("dimensions").forGetter(TerminalSettings::dimensions),
             StringRepresentable.fromEnum(Option::values).listOf()
                 .xmap(Set::copyOf, options -> options.stream().sorted().toList())
-                .fieldOf("options").forGetter(AdvTerminalSettings::options),
+                .fieldOf("options").forGetter(TerminalSettings::options),
             Codec.unboundedMap(Codec.STRING, ExtraCodecs.POSITIVE_INT).fieldOf("tiers")
-                .forGetter(AdvTerminalSettings::tiers)
-        ).apply(instance, AdvTerminalSettings::new)
+                .forGetter(TerminalSettings::tiers)
+        ).apply(instance, TerminalSettings::new)
     );
 
-    public AdvTerminalSettings {
+    public TerminalSettings {
+        dimensions = List.copyOf(dimensions);
         options = Set.copyOf(options);
         tiers = Map.copyOf(tiers);
     }
 
     public enum Option implements StringRepresentable {
 
-        NO_HATCH,
         REPLACE,
         USE_AE,
         FLIP,
@@ -52,17 +52,14 @@ public record AdvTerminalSettings(int repeats, Set<Option> options, Map<String, 
         }
     }
 
-    static AdvTerminalSettings read(ItemStack stack) {
-        return stack.getOrDefault(SFTDataComponents.ADV_TERMINAL, DEFAULT);
+    static TerminalSettings read(ItemStack stack) {
+        return stack.getOrDefault(SFTDataComponents.TERMINAL_SETTINGS, DEFAULT);
     }
 
-    static void setRepeats(ItemStack stack, int count) {
+    static void setDimensions(ItemStack stack, List<Integer> dimensions) {
         var current = read(stack);
-        stack.set(
-            SFTDataComponents.ADV_TERMINAL, new AdvTerminalSettings(
-                Math.clamp(count, 0, MAX_REPEATS), current.options, current.tiers
-            )
-        );
+        stack
+            .set(SFTDataComponents.TERMINAL_SETTINGS, new TerminalSettings(dimensions, current.options, current.tiers));
     }
 
     boolean enabled(Option option) {
@@ -78,7 +75,7 @@ public record AdvTerminalSettings(int repeats, Set<Option> options, Map<String, 
         } else {
             modes.remove(option);
         }
-        stack.set(SFTDataComponents.ADV_TERMINAL, new AdvTerminalSettings(current.repeats, modes, current.tiers));
+        stack.set(SFTDataComponents.TERMINAL_SETTINGS, new TerminalSettings(current.dimensions, modes, current.tiers));
     }
 
     int tier(TierBlockCategory category) {
@@ -100,6 +97,7 @@ public record AdvTerminalSettings(int repeats, Set<Option> options, Map<String, 
         } else {
             tiers.remove(category.getId());
         }
-        stack.set(SFTDataComponents.ADV_TERMINAL, new AdvTerminalSettings(current.repeats, current.options, tiers));
+        stack
+            .set(SFTDataComponents.TERMINAL_SETTINGS, new TerminalSettings(current.dimensions, current.options, tiers));
     }
 }

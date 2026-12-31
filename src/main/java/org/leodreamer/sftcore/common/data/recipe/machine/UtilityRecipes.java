@@ -10,7 +10,6 @@ import org.leodreamer.sftcore.util.RLUtils;
 
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
@@ -28,7 +27,6 @@ import static com.gregtechceu.gtceu.common.data.GTItems.CARBON_FIBER_PLATE;
 import static com.gregtechceu.gtceu.common.data.GTItems.EMITTER_HV;
 import static com.gregtechceu.gtceu.common.data.GTItems.FIELD_GENERATOR_HV;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
-import static net.minecraft.world.item.Items.DIAMOND;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.HURRY_UP_RECIPES;
 
 public final class UtilityRecipes {
@@ -48,15 +46,6 @@ public final class UtilityRecipes {
             .arg('A', AllItems.PRECISION_MECHANISM)
             .arg('B', AEParts.TERMINAL)
             .output(GTItems.TERMINAL.asStack())
-            .save(provider);
-
-        SFTVanillaRecipeHelper.addShapedRecipe("advanced_terminal")
-            .pattern("AAD", "CBC", "AAD")
-            .arg('A', DIAMOND)
-            .arg('B', GTItems.TERMINAL)
-            .arg('C', CustomTags.ULV_CIRCUITS)
-            .arg('D', plate, Steel)
-            .output(SFTItems.ADVANCED_TERMINAL.asStack())
             .save(provider);
     }
 

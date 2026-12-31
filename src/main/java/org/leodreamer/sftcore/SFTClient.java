@@ -3,6 +3,7 @@ package org.leodreamer.sftcore;
 import org.leodreamer.sftcore.client.gui.StagePlaque;
 import org.leodreamer.sftcore.client.gui.WirelessHudOverlay;
 import org.leodreamer.sftcore.client.renderer.CrystalReactorRenderer;
+import org.leodreamer.sftcore.client.renderer.LargeFusionReactorRenderer;
 import org.leodreamer.sftcore.common.config.SFTClientConfig;
 import org.leodreamer.sftcore.integration.mek.render.TransmitterVisual;
 import org.leodreamer.sftcore.integration.mek.render.WindGeneratorVisual;
@@ -26,6 +27,7 @@ public final class SFTClient {
 
     public SFTClient(IEventBus bus, ModContainer container) {
         DynamicRenderManager.register(SFTCore.id("crystal_reactor"), CrystalReactorRenderer.TYPE);
+        DynamicRenderManager.register(SFTCore.id("large_fusion_reactor"), LargeFusionReactorRenderer.TYPE);
         container.registerConfig(ModConfig.Type.CLIENT, SFTClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         bus.addListener(this::registerHud);

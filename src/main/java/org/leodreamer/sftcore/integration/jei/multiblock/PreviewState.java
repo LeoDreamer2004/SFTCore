@@ -1,5 +1,10 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
+import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
+import org.leodreamer.sftcore.client.renderer.structure.PreviewScene;
+
+import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -8,10 +13,27 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import org.jetbrains.annotations.Nullable;
 
-/** Selection and slicing are local to a single JEI layout. Only resizing replaces the underlying structure. */
-final class PreviewState {
+/** Each JEI layout owns its stage, dimensions, selection and slice. */
+final class PreviewState implements PreviewScene.Source {
+
+    @Override
+    public MutableSchema schema() {
+        return structure.schema;
+    }
+
+    @Override
+    public StructureIndex.View view() {
+        return view;
+    }
+
+    @Override
+    public boolean whole() {
+        return layer == 0;
+    }
 
     final StructurePlan plan;
+    final StructureStages stages;
+    int stage;
     StructureIndex structure;
     StructureIndex.View view;
     @Nullable
@@ -24,6 +46,8 @@ final class PreviewState {
 
     PreviewState(StructurePlan plan) {
         this.plan = plan;
+        stages = new StructureStages(plan);
+        stage = stages.initial();
         // Give opposing walls some room around the controller, even when a one-block interior is legal.
         if (plan.parameters.size() == 1) {
             plan.adjust(plan.parameters.getFirst(), 2);
@@ -35,9 +59,21 @@ final class PreviewState {
                 }
             }
         }
-        structure = new StructureIndex(plan);
+        structure = stages.build(stage);
         view = structure.view(0);
-        select(structure.initialSelection(plan.front), false);
+        select(stage == 0 ? structure.initialSelection(plan.front) : null, false);
+    }
+
+    boolean switchStage(int next) {
+        if (next < 0 || next >= stages.size() || stage == next) {
+            return false;
+        }
+        structure = stages.build(next);
+        stage = next;
+        layer = 0;
+        view = structure.view(0);
+        select(next == 0 ? structure.initialSelection(plan.front) : null, false);
+        return true;
     }
 
     boolean spansAxis(StructurePlan.Parameter parameter) {
@@ -108,7 +144,7 @@ final class PreviewState {
             return false;
         }
         var old = structure;
-        structure = new StructureIndex(plan);
+        structure = stages.build(stage);
         if (layer > 0) {
             layer = layer == old.bounds.getYSpan() ? structure.bounds.getYSpan() :
                 Math.min(layer, structure.bounds.getYSpan());
@@ -131,8 +167,8 @@ final class PreviewState {
 
     // Keep the moving outer wall selected. Interior cells follow the controller, including negative coordinates.
     private BlockPos relocate(BlockPos pos, StructureIndex old) {
-        var origin = old.schema.getControllerPos();
-        var offset = structure.schema.getControllerPos().subtract(origin);
+        var origin = old.origin;
+        var offset = structure.origin.subtract(origin);
         var next = pos.offset(offset);
         for (var axis : Direction.Axis.values()) {
             int value = pos.get(axis);

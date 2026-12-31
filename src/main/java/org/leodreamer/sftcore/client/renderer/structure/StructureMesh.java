@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.integration.jei.multiblock;
+package org.leodreamer.sftcore.client.renderer.structure;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,11 +25,11 @@ import java.util.List;
 import java.util.Map;
 
 /** A CPU mesh for the current slice. JEI has no widget disposal hook, so never own a persistent GL buffer here. */
-final class StructureMesh {
+public final class StructureMesh {
 
     // A single whole-model entry for returning from a slice or reopening the preview. The key uses every
     // placed state, including its orientation. Block entities and levels always belong to the current widget.
-    static final class Cache {
+    public static final class Cache {
 
         @Nullable
         private BakedModel generation;
@@ -39,7 +39,7 @@ final class StructureMesh {
         private Map<RenderType, SuperByteBuffer> geometry = Map.of();
 
         private Map<RenderType, SuperByteBuffer> whole(
-            BakedModel generation, StructureIndex.View view, StructureLevel level
+            BakedModel generation, PreviewScene.View view, StructureLevel level
         ) {
             if (
                 this.generation != generation || !view.bounds().equals(bounds) || !Arrays.equals(states, level.states)
@@ -57,13 +57,12 @@ final class StructureMesh {
     private final BakedModel generation;
     private final Map<RenderType, SuperByteBuffer> layers;
     private final List<BlockEntity> entities = new ArrayList<>();
-    final StructureIndex.View view;
+    final PreviewScene.View view;
 
-    StructureMesh(PreviewState state, @Nullable StructureIndex.Material focus, Cache cache) {
-        view = state.view;
-        var positions = focus == null ? view.positions() : focus.positions();
-        var bounds = focus == null ? view.bounds() : BoundingBox.encapsulatingPositions(positions).orElseThrow();
-        level = new StructureLevel(state.structure.schema, bounds, positions);
+    StructureMesh(PreviewScene.Source state, List<BlockPos> positions, @Nullable Cache cache) {
+        view = state.view();
+        var bounds = cache != null ? view.bounds() : BoundingBox.encapsulatingPositions(positions).orElseThrow();
+        level = new StructureLevel(state.schema(), bounds, positions);
 
         var dispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
         for (var pos : positions) {
@@ -79,7 +78,7 @@ final class StructureMesh {
         }
 
         generation = Minecraft.getInstance().getModelManager().getMissingModel();
-        layers = focus == null && state.layer == 0 ? cache.whole(generation, view, level) : bake(level, positions);
+        layers = cache != null && state.whole() ? cache.whole(generation, view, level) : bake(level, positions);
     }
 
     boolean current() {

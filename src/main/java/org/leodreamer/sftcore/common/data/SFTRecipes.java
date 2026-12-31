@@ -37,6 +37,7 @@ public final class SFTRecipes {
         CasingRecipes.init(provider);
         ControllerRecipes.init(provider);
         ChemicalPlantConstructionRecipes.init(provider);
+        FusionConstructionRecipes.init(provider);
         IOHatchRecipes.init(provider);
         FunctionalHatchRecipes.init(provider);
         WirelessRecipes.init(provider);

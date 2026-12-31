@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.integration.jade.provider;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.common.data.lang.StructureLabels;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 
 import com.gregtechceu.gtceu.api.GTCEuAPI;
@@ -75,8 +76,8 @@ record StructureIssue(Component message, BlockPos pos) {
         entry(PartAbility.IMPORT_FLUIDS, IMPORT_FLUIDS),
         entry(PartAbility.EXPORT_FLUIDS, EXPORT_FLUIDS),
         entry(PartAbility.MAINTENANCE, "machine.gtceu.maintenance_hatch"),
-        entry(PartAbility.MUFFLER, "sftcore.adv_terminal.blockmap.muffler_hatch"),
-        entry(PartAbility.ROTOR_HOLDER, "sftcore.adv_terminal.blockmap.rotor_hatch"),
+        entry(PartAbility.MUFFLER, StructureLabels.MUFFLER),
+        entry(PartAbility.ROTOR_HOLDER, StructureLabels.ROTOR),
         entry(PartAbility.DATA_ACCESS, "machine.gtceu.data_access_hatch"),
         entry(PartAbility.PARALLEL_HATCH, PARALLEL_HATCH),
         entry(PartAbility.STEAM, STEAM),

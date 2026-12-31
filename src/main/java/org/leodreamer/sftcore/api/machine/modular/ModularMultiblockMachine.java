@@ -112,7 +112,9 @@ public class ModularMultiblockMachine extends WorkableElectricMultiblockMachine 
 
     /** Only complete modules are tracked by GTM. New construction is picked up on demand. */
     public void recheckModules() {
-        if (!(getLevel() instanceof ServerLevel serverLevel) || isRemoved() || serverLevel.getGameTime() < nextRecheck) {
+        if (
+            !(getLevel() instanceof ServerLevel serverLevel) || isRemoved() || serverLevel.getGameTime() < nextRecheck
+        ) {
             return;
         }
         nextRecheck = serverLevel.getGameTime() + 10;

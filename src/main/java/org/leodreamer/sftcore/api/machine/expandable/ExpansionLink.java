@@ -13,10 +13,14 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceSet;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties.IS_ACTIVE;
@@ -44,6 +48,21 @@ public class ExpansionLink extends MultiblockMachineTrait {
 
     private boolean isEndpoint() {
         return !isCore() && !(getMachine() instanceof ExpansionModuleMachine module && module.isJunction());
+    }
+
+    public final Block dockingPort() {
+        return dockingPort;
+    }
+
+    public final List<BlockPos> connectedPorts() {
+        var result = new ArrayList<BlockPos>();
+        ports.forEach((port, side) -> {
+            var other = port.relative(side);
+            if (neighbors.stream().anyMatch(link -> link.ports.get(other) == side.getOpposite())) {
+                result.add(port);
+            }
+        });
+        return result;
     }
 
     public final ExpansionNetwork network() {
@@ -118,14 +137,23 @@ public class ExpansionLink extends MultiblockMachineTrait {
                 continue;
             }
             var pos = BlockPos.of(entry.getLongKey());
-            for (var side : Direction.Plane.HORIZONTAL) {
-                if (!cache.containsKey(pos.relative(side).asLong())) {
-                    ports.put(pos, side);
-                    onPortLocated(level, pos, state, side);
-                    break;
-                }
+            var side = exposedSide(pos, adjacent -> cache.containsKey(adjacent.asLong()));
+            if (side != null) {
+                ports.put(pos, side);
+                onPortLocated(level, pos, state, side);
             }
         }
+    }
+
+    /** The open side of the docking frame, independent of its block's initial facing. */
+    @Nullable
+    public static Direction exposedSide(BlockPos port, Predicate<BlockPos> occupied) {
+        for (var side : Direction.Plane.HORIZONTAL) {
+            if (!occupied.test(port.relative(side))) {
+                return side;
+            }
+        }
+        return null;
     }
 
     protected void onStructureBlock(PatternState pattern, long pos, BlockState state) {}
