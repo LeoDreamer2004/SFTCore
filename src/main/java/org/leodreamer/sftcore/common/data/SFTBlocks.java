@@ -82,8 +82,10 @@ public final class SFTBlocks {
         DRIVE_GRILLE = casing("drive_grille"),
         BUS_COVER = casing("bus_cover"),
         LIGHT_GUIDE_RAIL = casing("light_guide_rail"),
-        // INDEXED_CARRIER_TRACK = createAssemblyCasing("indexed_carrier_track", "_up", "_east"),
-        // FLIP_CHIP_BONDER = createAssemblyCasing("flip_chip_bonder", "_down", "_up"),
+        INDEXED_CARRIER_TRACK = assemblyCasing("indexed_carrier_track", "_up", "_east"),
+        FLIP_CHIP_BONDER = assemblyCasing("flip_chip_bonder", "_down", "_up"),
+        OPTICAL_TRUNK = casing("optical_trunk"),
+        INDEXED_ASSEMBLY_UNIT = casing("indexed_assembly_unit"),
         FUSION_MAGNET_CASING = casing("fusion_magnet_casing", "Fusion Magnet Casing"),
         FUSION_MAGNET_CASING_MK2 = casing("fusion_magnet_casing_mk2", "Fusion Magnet Casing MK II"),
         FUSION_MAGNET_CASING_MK3 = casing("fusion_magnet_casing_mk3", "Fusion Magnet Casing MK III"),
@@ -98,10 +100,6 @@ public final class SFTBlocks {
         DUAL_PULSE_DISTRIBUTOR = columnCasing("dual_pulse_distributor"),
         TUNGSTENSTEEL_SHOCKPROOF_GLASS = glassCasing("tungstensteel_shockproof_glass"),
         FOCUSING_CRYSTAL_CONDUIT = glassCasing("focusing_crystal_conduit");
-
-    // public static final BlockEntry<ActiveBlock>
-    //     OPTICAL_TRUNK = createActiveCasing("optical_trunk"),
-    //     INDEXED_ASSEMBLY_UNIT = createActiveCasing("indexed_assembly_unit");
 
     public static final BlockEntry<CoilBlock> COIL_TUNGSTEN_RHENIUM = coil(SFTMaterials.TUNGSTEN_RHENIUM, 12_600, 16, 16, 8);
     // spotless:on
@@ -345,39 +343,23 @@ final class BlockUtilities {
         );
     }
 
-    /*
-     * static BlockEntry<ActiveBlock> createActiveCasing(String name) {
-     * return REGISTRATE.block(name, ActiveBlock::new)
-     * .tooltips(UnaryOperator.identity())
-     * .initialProperties(() -> Blocks.IRON_BLOCK)
-     * .addLayer(() -> RenderType::cutoutMipped)
-     * .blockstate((ctx, provider) -> {
-     * var model = provider.models().cubeAll(name, CASING_TEXTURES.apply(name));
-     * var active = provider.models().cubeAll(name + "_active", CASING_TEXTURES.apply(name + "_active"));
-     * provider.getVariantBuilder(ctx.getEntry())
-     * .partialState().with(GTBlockStateProperties.ACTIVE, false).modelForState().modelFile(model).addModel()
-     * .partialState().with(GTBlockStateProperties.ACTIVE, true).modelForState().modelFile(active).addModel();
-     * })
-     * .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
-     * .register();
-     * }
-     * static BlockEntry<Block> createAssemblyCasing(String name, String bottom, String side) {
-     * return REGISTRATE.block(name, Block::new)
-     * .tooltips(UnaryOperator.identity())
-     * .initialProperties(() -> Blocks.IRON_BLOCK)
-     * .blockstate((ctx, provider) -> {
-     * var face = CASING_TEXTURES.apply(name);
-     * var end = face.withSuffix("_north");
-     * var edge = face.withSuffix(side);
-     * var model = provider.models().cube(
-     * name, face.withSuffix(bottom), face.withSuffix("_up"), end, end, edge, edge
-     * ).texture("particle", end);
-     * provider.simpleBlock(ctx.getEntry(), model);
-     * })
-     * .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
-     * .register();
-     * }
-     */
+    static BlockEntry<Block> assemblyCasing(String name, String bottom, String side) {
+        return REGISTRATE.block(name, Block::new)
+            .tooltips(UnaryOperator.identity())
+            .initialProperties(() -> Blocks.IRON_BLOCK)
+            .properties(p -> p.isValidSpawn((state, level, pos, ent) -> false))
+            .blockstate((ctx, provider) -> {
+                var face = CASING_TEXTURES.apply(name);
+                var end = face.withSuffix("_north");
+                var edge = face.withSuffix(side);
+                var model = provider.models().cube(
+                    name, face.withSuffix(bottom), face.withSuffix("_up"), end, end, edge, edge
+                ).texture("particle", end);
+                provider.simpleBlock(ctx.getEntry(), model);
+            })
+            .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
+            .register();
+    }
 
     static BlockEntry<Block> casing(
         String name, UnaryOperator<SFTTooltipsBuilder> tooltips

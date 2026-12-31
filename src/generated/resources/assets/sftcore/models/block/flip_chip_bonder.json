@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "sftcore:block/casings/flip_chip_bonder_down",
+    "east": "sftcore:block/casings/flip_chip_bonder_up",
+    "north": "sftcore:block/casings/flip_chip_bonder_north",
+    "particle": "sftcore:block/casings/flip_chip_bonder_north",
+    "south": "sftcore:block/casings/flip_chip_bonder_north",
+    "up": "sftcore:block/casings/flip_chip_bonder_up",
+    "west": "sftcore:block/casings/flip_chip_bonder_up"
+  }
+}

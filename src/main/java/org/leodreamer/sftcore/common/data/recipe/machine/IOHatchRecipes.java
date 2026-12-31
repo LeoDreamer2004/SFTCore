@@ -234,6 +234,15 @@ public final class IOHatchRecipes {
     }
 
     private static void hugeHatches(RecipeOutput provider) {
+        // Super chests start at LV, but the assembly line needs a single-slot bus.
+        ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("huge_item_import_bus_ulv"))
+            .inputItems(ITEM_IMPORT_BUS[ULV])
+            .inputItems(SUPER_CHEST[LV])
+            .inputFluids(SolderingAlloy, L)
+            .outputItems(SFTPartMachines.HUGE_ITEM_IMPORT_BUS[ULV])
+            .duration(200).EUt(VA[LV])
+            .save(provider);
+
         for (int tier : ELECTRIC_TIERS) {
             for (var io : List.of(IO.IN, IO.OUT)) {
                 boolean input = io == IO.IN;

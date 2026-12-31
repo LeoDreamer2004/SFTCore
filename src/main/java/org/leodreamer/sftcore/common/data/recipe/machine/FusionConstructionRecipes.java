@@ -38,7 +38,7 @@ public final class FusionConstructionRecipes {
             .inputItems(FIELD_GENERATOR_UV, 4)
             .inputItems(SENSOR_UV, 4)
             .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 64)
-            .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 64)
+            .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT_WAFER, 32)
             .inputItems(wireGtDouble, RutheniumTriniumAmericiumNeutronate, 32)
             .inputItems(bolt, Neutronium, 32)
             .inputFluids(SolderingAlloy, 32 * L)

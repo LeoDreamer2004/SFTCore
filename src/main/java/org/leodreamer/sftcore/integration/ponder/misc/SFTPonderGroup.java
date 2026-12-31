@@ -616,7 +616,8 @@ final class GroupUtilities {
         var special = Stream.of(
             GTMultiMachines.MULTI_SMELTER,
             SFTMultiMachines.MECHANICAL_BOX, SFTMultiMachines.COMMON_FACTORY,
-            SFTMultiMachines.LARGE_GAS_COLLECTOR, SFTMultiMachines.ORE_PROCESSOR
+            SFTMultiMachines.LARGE_GAS_COLLECTOR, SFTMultiMachines.ORE_PROCESSOR,
+            SFTMultiMachines.ADVANCED_ASSEMBLY_LINE
         ).map(DeferredHolder::get);
         return Stream.concat(standard, special).distinct().toArray(ItemLike[]::new);
     }

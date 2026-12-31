@@ -22,7 +22,9 @@ import static org.leodreamer.sftcore.common.data.recipe.component.ComponentRecip
 record PolymerComponentRecipes(RecipeOutput provider, boolean workshop) {
 
     void register() {
-        drives();
+        motor();
+        pump();
+        conveyor();
         piston();
         arm();
         instrument(true);
@@ -30,21 +32,21 @@ record PolymerComponentRecipes(RecipeOutput provider, boolean workshop) {
         fieldGenerator();
     }
 
-    private GTRecipeBuilder component(ItemEntry<ComponentItem>[] parts, int computation, int duration) {
+    private GTRecipeBuilder component(ItemEntry<ComponentItem>[] parts, int computation) {
         var output = parts[UHV];
         if (workshop) {
-            return batch(output, UIV, duration * 2);
+            return batch(output, UIV, 1200);
         }
         return ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id(output.getId().getPath()))
             .stationResearch(b -> b.researchStack(parts[UV].asStack()).CWUt(computation).EUt(VA[UV]))
             .outputItems(output)
-            .duration(duration)
+            .duration(600)
             .EUt(VA[UHV]);
     }
 
     // Keep the initial drives independent of printed electronics and the new heating coil.
-    private void drives() {
-        var motor = component(ELECTRIC_MOTORS, 64, 600)
+    private void motor() {
+        var motor = component(ELECTRIC_MOTORS, 64)
             .inputItems(rodLong, SamariumMagnetic, 2);
         if (workshop) {
             motor.inputItems(plate, POLYIMIDE, 8)
@@ -55,20 +57,20 @@ record PolymerComponentRecipes(RecipeOutput provider, boolean workshop) {
                 .inputItems(ring, ECLIPSIUM, 8)
                 .inputItems(round, ECLIPSIUM, 16)
                 .inputItems(wireFine, STARWEAVE, 64)
-                .inputItems(wireFine, STARWEAVE, 64)
-                .inputItems(wireFine, STARWEAVE, 32)
-                .inputItems(foil, POLYIMIDE, 16);
+                .inputItems(wireGtSingle, STARWEAVE, 24);
         }
         motor.inputItems(wireGtDouble, RutheniumTriniumAmericiumNeutronate, 4)
             .inputItems(cableGtSingle, STARWEAVE, 2)
             .inputFluids(SolderingAlloy, 8 * L)
             .inputFluids(PFPE, 2000);
         if (!workshop) {
-            motor.inputFluids(POLYIMIDE, 4 * L);
+            motor.inputFluids(POLYIMIDE, 8 * L);
         }
         motor.save(provider);
+    }
 
-        var pump = component(ELECTRIC_PUMPS, 64, 600)
+    private void pump() {
+        var pump = component(ELECTRIC_PUMPS, 64)
             .inputItems(ELECTRIC_MOTOR_UHV)
             .inputItems(pipeHugeFluid, Neutronium);
         if (workshop) {
@@ -79,18 +81,21 @@ record PolymerComponentRecipes(RecipeOutput provider, boolean workshop) {
         } else {
             pump.inputItems(plate, ECLIPSIUM, 2)
                 .inputItems(screw, ECLIPSIUM, 8)
-                .inputItems(gear, PEEK, 2)
                 .inputItems(ring, FLUORORUBBER, 32)
                 .inputItems(rotor, ECLIPSIUM)
-                .inputItems(spring, EVERBURN_ALLOY, 4)
-                .inputFluids(PEEK, 4 * L);
+                .inputItems(spring, EVERBURN_ALLOY, 4);
         }
         pump.inputItems(cableGtSingle, STARWEAVE, 2)
             .inputFluids(SolderingAlloy, 8 * L)
-            .inputFluids(PFPE, 2000)
-            .save(provider);
+            .inputFluids(PFPE, 2000);
+        if (!workshop) {
+            pump.inputFluids(PEEK, 12 * L);
+        }
+        pump.save(provider);
+    }
 
-        var conveyor = component(CONVEYOR_MODULES, 64, 600)
+    private void conveyor() {
+        var conveyor = component(CONVEYOR_MODULES, 64)
             .inputItems(ELECTRIC_MOTOR_UHV, 2);
         if (workshop) {
             conveyor.inputItems(plateDouble, STARWEAVE, 2)
@@ -115,7 +120,7 @@ record PolymerComponentRecipes(RecipeOutput provider, boolean workshop) {
     }
 
     private void piston() {
-        var piston = component(ELECTRIC_PISTONS, 96, 800)
+        var piston = component(ELECTRIC_PISTONS, 96)
             .inputItems(ELECTRIC_MOTOR_UHV);
         if (workshop) {
             piston.inputItems(plate, PEEK, 8)
@@ -127,10 +132,10 @@ record PolymerComponentRecipes(RecipeOutput provider, boolean workshop) {
             piston.inputItems(plate, ECLIPSIUM, 4)
                 .inputItems(ring, ECLIPSIUM, 4)
                 .inputItems(round, ECLIPSIUM, 16)
-                .inputItems(gear, PEEK, 2)
                 .inputItems(rod, ECLIPSIUM, 4)
                 .inputItems(gear, ECLIPSE_STEEL)
                 .inputItems(gearSmall, ECLIPSE_STEEL, 2)
+                .inputItems(gear, PEEK, 2)
                 .inputItems(spring, EVERBURN_ALLOY, 4)
                 .inputItems(ring, FLUORORUBBER, 8);
         }
@@ -144,7 +149,7 @@ record PolymerComponentRecipes(RecipeOutput provider, boolean workshop) {
     }
 
     private void arm() {
-        var arm = component(ROBOT_ARMS, 128, 1000)
+        var arm = component(ROBOT_ARMS, 128)
             .inputItems(rodLong, ECLIPSIUM, 4)
             .inputItems(gear, ECLIPSIUM)
             .inputItems(gearSmall, ECLIPSIUM, 3)
@@ -170,7 +175,7 @@ record PolymerComponentRecipes(RecipeOutput provider, boolean workshop) {
     }
 
     private void instrument(boolean sensor) {
-        var instrument = component(sensor ? SENSORS : EMITTERS, 96, 600)
+        var instrument = component(sensor ? SENSORS : EMITTERS, 96)
             .inputItems(frameGt, ECLIPSE_STEEL)
             .inputItems(ELECTRIC_MOTOR_UHV)
             .inputItems(sensor ? plate : rodLong, ASTERIUM, 4)
@@ -180,7 +185,7 @@ record PolymerComponentRecipes(RecipeOutput provider, boolean workshop) {
             instrument.inputFluids(PHASE_SILICIDE, 24 * L);
         } else {
             instrument.inputItems(foil, PHASE_SILICIDE, 64)
-                .inputItems(foil, PHASE_SILICIDE, 32);
+                .inputItems(plate, PHASE_SILICIDE, 8);
         }
         instrument.inputItems(PIEZOELECTRIC_FILM, 16)
             .inputItems(FLEXIBLE_PRINTED_CIRCUIT_BOARD, 2)
@@ -193,7 +198,7 @@ record PolymerComponentRecipes(RecipeOutput provider, boolean workshop) {
     }
 
     private void fieldGenerator() {
-        var field = component(FIELD_GENERATORS, 144, 1200)
+        var field = component(FIELD_GENERATORS, 144)
             .inputItems(frameGt, ECLIPSE_STEEL)
             .inputItems(plate, ECLIPSE_STEEL, 6)
             .inputItems(GRAVI_STAR, 2)

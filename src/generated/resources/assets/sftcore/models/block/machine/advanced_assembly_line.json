@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:advanced_assembly_line",
+  "texture_overrides": {
+    "all": "sftcore:block/casings/advanced_line_controller_north"
+  },
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/advanced_line_controller_north",
+          "overlay_front": "sftcore:block/machines/advanced_assembly_line/overlay_front"
+        }
+      }
+    },
+    "recipe_logic_status=suspend": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/advanced_line_controller_north",
+          "overlay_front": "sftcore:block/machines/advanced_assembly_line/overlay_front"
+        }
+      }
+    },
+    "recipe_logic_status=waiting": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/advanced_line_controller_north",
+          "overlay_front": "sftcore:block/machines/advanced_assembly_line/overlay_front_active"
+        }
+      }
+    },
+    "recipe_logic_status=working": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/advanced_line_controller_north",
+          "overlay_front": "sftcore:block/machines/advanced_assembly_line/overlay_front_active"
+        }
+      }
+    }
+  }
+}

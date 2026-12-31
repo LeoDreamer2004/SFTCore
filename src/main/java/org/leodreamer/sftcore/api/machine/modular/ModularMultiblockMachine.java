@@ -6,6 +6,7 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
@@ -42,6 +43,10 @@ public class ModularMultiblockMachine extends WorkableElectricMultiblockMachine 
 
     public ModularMultiblockMachine(BlockEntityCreationInfo info) {
         super(info);
+    }
+
+    protected ModularMultiblockMachine(BlockEntityCreationInfo info, RecipeLogic recipeLogic) {
+        super(info, recipeLogic);
     }
 
     /** Zero when unformed, otherwise the highest contiguous level built around this controller. */

@@ -12,6 +12,7 @@ import org.leodreamer.sftcore.common.data.machine.ui.SFTMachineDisplays;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
 import org.leodreamer.sftcore.common.item.cepattern.CECompiledRecipe;
+import org.leodreamer.sftcore.common.machine.multiblock.AdvancedAssemblyLineMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.CommonFactoryMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.LargeFusionReactorMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.LargeImplosionCompressorMachine;
@@ -22,6 +23,7 @@ import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 import org.leodreamer.sftcore.integration.Integrations;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
@@ -753,44 +755,63 @@ public final class SFTMultiMachines {
         .workableCasingModel(GCYM_FACING)
         .register();
 
-    // Deferred until ordered assembly inputs are supported.
-    /*
-     * public static final MachineEntry<MultiblockMachineDefinition> ADVANCED_ASSEMBLY_LINE = REGISTRATE
-     * .multiblock("advanced_assembly_line", ModularMultiblockMachine::new)
-     * .lang("Advanced Assembly Line")
-     * .rotationState(RotationState.NON_Y_AXIS)
-     * .recipeType(GTRecipeTypes.DUMMY_RECIPES)
-     * .appearanceBlock(CASING_STEEL_SOLID)
-     * .pattern(def -> ModularPattern.fromFiles(def, 3, pattern -> pattern
-     * .where('S', controller(def))
-     * .where('d', blocks(CASING_STEEL_SOLID.get()))
-     * .where('W', blocks(CASING_ASSEMBLY_CONTROL.get()))
-     * .where('u', blocks(INDEXED_ASSEMBLY_UNIT.get()))
-     * .where('D', blocks(INDEXED_CARRIER_TRACK.get()))
-     * .where('G', blocks(LAMINAR_FLOW_GLASS.get()))
-     * .where('g', blocks(DRIVE_GRILLE.get()))
-     * .where('v', blocks(BUS_COVER.get()))
-     * .where('h', blocks(LIGHT_GUIDE_RAIL.get()))
-     * .where('t', blocks(LINE_SHROUD.get()))
-     * .where('A', blocks(LOAD_BEAM.get()))
-     * .where('E', blocks(LINEAR_MOTOR_STATOR.get()))
-     * .where('b', blocks(FLIP_CHIP_BONDER.get()))
-     * .where('L', blocks(OPTICAL_TRUNK.get()))
-     * .where('C', blocks(PRECISION_SERVO_CASING.get()))
-     * .where('N', blocks(FIELD_WINDING.get()))
-     * .where('I', orientedBlock(GTMachines.ITEM_IMPORT_BUS[ZPM].getBlock(), UP))
-     * .where('O', orientedBlock(GTMachines.ITEM_EXPORT_BUS[ZPM].getBlock(), LEFT))
-     * .where('i', orientedBlock(GTMachines.FLUID_IMPORT_HATCH[ZPM].getBlock(), UP))
-     * .where('o', orientedBlock(GTMachines.FLUID_EXPORT_HATCH[ZPM].getBlock(), LEFT))
-     * .where('Y', blocks(GTResearchMachines.DATA_HATCH_RECEIVER.getBlock()))
-     * .where('e', orientedBlock(GTMachines.ENERGY_INPUT_HATCH[ZPM].getBlock(), UP))
-     * .where('a', orientedBlock(GTMachines.ENERGY_INPUT_HATCH[UV].getBlock(), UP))
-     * .where('c', orientedBlock(GTMachines.ENERGY_INPUT_HATCH[UHV].getBlock(), UP))
-     * ))
-     * .workableCasingModel(SFTCore.id("block/casings/advanced_line_controller_north"),
-     * SFTCore.id("block/machines/advanced_assembly_line"))
-     * .register();
-     */
+    public static final MachineEntry<MultiblockMachineDefinition> ADVANCED_ASSEMBLY_LINE = REGISTRATE
+        .multiblock("advanced_assembly_line", AdvancedAssemblyLineMachine::new)
+        .lang("Advanced Assembly Line")
+        .rotationState(RotationState.NON_Y_AXIS)
+        .allowExtendedFacing(false)
+        .recipeType(GTRecipeTypes.ASSEMBLY_LINE_RECIPES)
+        .alwaysTryModifyRecipe(true)
+        .recipeModifiers(
+            DEFAULT_ENVIRONMENT_REQUIREMENT, AdvancedAssemblyLineMachine::assemble,
+            AdvancedAssemblyLineMachine::overclock,
+            new SimpleMultiplierModifier(AdvancedAssemblyLineMachine.POWER, AdvancedAssemblyLineMachine.DURATION)
+        )
+        .tooltips(
+            tips -> tips.parallelizable()
+                .availableTypes(GTRecipeTypes.ASSEMBLY_LINE_RECIPES)
+                .energyMultiplier(AdvancedAssemblyLineMachine.POWER)
+                .timeMultiplier(AdvancedAssemblyLineMachine.DURATION)
+                .entry(TooltipEntry.SKY, "Load one item type per bus in recipe order, starting at the controller")
+                .entry(TooltipEntry.TEAL, "Default parallel limit: %s", AdvancedAssemblyLineMachine.BASE_PARALLELS)
+                .entry(TooltipEntry.TEAL, "II: A parallel control hatch overrides the default limit")
+                .entry(TooltipEntry.TEAL, "II: Low-loss overclocking for recipes up to UV")
+                .entry(TooltipEntry.TEAL, "III: Laser inputs on the outer extensions")
+        )
+        .appearanceBlock(CASING_STEEL_SOLID)
+        .pattern(
+            definition -> ModularPattern.fromFiles(
+                definition, 3, pattern -> pattern
+                    .where('S', controller(definition))
+                    .where('d', blocks(CASING_STEEL_SOLID.get()))
+                    .where('W', blocks(CASING_ASSEMBLY_CONTROL.get()))
+                    .where('u', blocks(INDEXED_ASSEMBLY_UNIT.get()))
+                    .where('D', blocks(INDEXED_CARRIER_TRACK.get()))
+                    .where('G', blocks(LAMINAR_FLOW_GLASS.get()))
+                    .where('g', blocks(DRIVE_GRILLE.get()))
+                    .where('v', blocks(BUS_COVER.get()))
+                    .where('h', blocks(LIGHT_GUIDE_RAIL.get()))
+                    .where('t', blocks(LINE_SHROUD.get()))
+                    .where('A', blocks(LOAD_BEAM.get()))
+                    .where('E', blocks(LINEAR_MOTOR_STATOR.get()))
+                    .where('b', blocks(FLIP_CHIP_BONDER.get()))
+                    .where('L', blocks(OPTICAL_TRUNK.get()))
+                    .where('C', blocks(PRECISION_SERVO_CASING.get()))
+                    .where('N', blocks(FIELD_WINDING.get()))
+                    .where('I', orientedBlock(SFTPartMachines.HUGE_ITEM_IMPORT_BUS[GTValues.ULV].getBlock(), UP))
+                    .where('i', abilities(PartAbility.IMPORT_FLUIDS))
+                    .where('O', abilities(PartAbility.EXPORT_ITEMS))
+                    .where('Y', blocks(DRIVE_GRILLE.get()).and(dataHatchPredicate()))
+                    .where('e', abilities(PartAbility.INPUT_ENERGY))
+                    .where('P', blocks(DRIVE_GRILLE.get()).and(autoAbilities(false, false, true)))
+                    .where('z', blocks(DRIVE_GRILLE.get()).and(abilities(PartAbility.INPUT_LASER).setPreviewCount(1)))
+            )
+        )
+        .workableCasingModel(
+            SFTCore.id("block/casings/advanced_line_controller_north"),
+            SFTCore.id("block/machines/advanced_assembly_line")
+        )
+        .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_FUSION_REACTOR = REGISTRATE
         .multiblock("large_fusion_reactor", LargeFusionReactorMachine::new)
