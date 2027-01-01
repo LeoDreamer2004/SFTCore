@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.block;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.SFTBlockEntities;
+import org.leodreamer.sftcore.common.data.lang.TooltipEntry.Accent;
 import org.leodreamer.sftcore.common.optics.OpticalNetwork;
 
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
@@ -38,12 +39,17 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
 
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.SAND;
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.SKY;
+
 @DataGenScanned
 public final class OpticalFiberBlock extends RotatedPillarBlock implements EntityBlock {
 
-    @RegisterLanguage("IR range: %s m. Range doubles per band")
+    @Accent(SKY)
+    @RegisterLanguage("IR range: %s m, doubles per band")
     public static final String RANGE_HINT = "sftcore.optics.fiber.range";
-    @RegisterLanguage("Wrench: window · Wire cutter: gauge")
+    @Accent(SAND)
+    @RegisterLanguage("Right-click with wrench for glass, wire cutter for gauge")
     public static final String WINDOW_HINT = "sftcore.optics.window.hint";
 
     public static final MapCodec<OpticalFiberBlock> CODEC = simpleCodec(OpticalFiberBlock::new);

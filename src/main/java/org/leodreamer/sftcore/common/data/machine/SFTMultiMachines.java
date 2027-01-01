@@ -768,15 +768,19 @@ public final class SFTMultiMachines {
             new SimpleMultiplierModifier(AdvancedAssemblyLineMachine.POWER, AdvancedAssemblyLineMachine.DURATION)
         )
         .tooltips(
-            tips -> tips.parallelizable()
+            tips -> tips
+                .intro("Still not a multiblock assembler!")
+                .parallelizable()
                 .availableTypes(GTRecipeTypes.ASSEMBLY_LINE_RECIPES)
                 .energyMultiplier(AdvancedAssemblyLineMachine.POWER)
                 .timeMultiplier(AdvancedAssemblyLineMachine.DURATION)
-                .entry(TooltipEntry.SKY, "Load one item type per bus in recipe order, starting at the controller")
-                .entry(TooltipEntry.TEAL, "Default parallel limit: %s", AdvancedAssemblyLineMachine.BASE_PARALLELS)
-                .entry(TooltipEntry.TEAL, "II: A parallel control hatch overrides the default limit")
-                .entry(TooltipEntry.TEAL, "II: Low-loss overclocking for recipes up to UV")
-                .entry(TooltipEntry.TEAL, "III: Up to one laser hatch on either outer extension")
+                .entry(TooltipEntry.SKY, "Load one item type per bus in recipe order from the controller")
+                .entry(
+                    TooltipEntry.TEAL, "Base parallel: %s (overridden by a parallel hatch at Module II)",
+                    AdvancedAssemblyLineMachine.BASE_PARALLELS
+                )
+                .entry(TooltipEntry.LILAC, "Module II: Low-loss overclocking for recipes up to UV")
+                .entry(TooltipEntry.PEACH, "Module III: Supports a laser hatch")
         )
         .appearanceBlock(CASING_STEEL_SOLID)
         .pattern(
@@ -824,10 +828,11 @@ public final class SFTMultiMachines {
             PARALLEL_HATCH, ELECTRIC_OVERCLOCK.apply(FusionReactorMachine.FUSION_OC), BATCH_MODE
         )
         .tooltips(
-            tips -> tips.parallelizable()
+            tips -> tips
+                .intro("Modular thermonuclear containment")
+                .parallelizable()
                 .availableTypes(GTRecipeTypes.FUSION_RECIPES)
                 .entry(TooltipEntry.TEAL, "Modules I / II / III: MK-I / II / III (160 / 320 / 640 MEU)")
-                .entry(TooltipEntry.SAND, "Power: 1–2 input hatches in total, at most one laser hatch")
                 .component("machine.gtceu.fusion_reactor.overclocking")
         )
         .appearanceBlock(FUSION_CASING)
@@ -894,14 +899,14 @@ public final class SFTMultiMachines {
         .recipeType(SFTRecipeTypes.FUSION_GENERATION_RECIPES)
         .tooltips(
             tips -> tips
+                .intro("Direct plasma-to-grid power extraction")
                 .entry(
                     TooltipEntry.TEAL,
                     "Install %s blocks in front of the reactor controller, one block lower, facing the same way",
                     FusionGeneratorMachine.SPACING
                 )
-                .entry(TooltipEntry.SAND, "Requires a formed Large Fusion Reactor of equal or higher module tier")
-                .entry(TooltipEntry.TEAL, "18 positions: one dynamo hatch, one laser source hatch, or both")
-                .entry(TooltipEntry.SAND, "All heating coils must match across the entire generator")
+                .entry(TooltipEntry.SAND, "Requires a formed Large Fusion Reactor of equal or higher tier")
+                .entry(TooltipEntry.CORAL, "All heating coils must match across the generator")
         )
         .appearanceBlock(FUSION_CASING)
         .pattern(
@@ -959,11 +964,12 @@ public final class SFTMultiMachines {
         )
         .tooltips(
             tips -> tips
+                .intro("Industrial implosion standard")
                 .entry(TooltipEntry.SAND, "Module I: Standard implosion recipes with explosives")
                 .entry(
                     TooltipEntry.LILAC, "Module II: Electric implosion without explosives, supports a parallel hatch"
                 )
-                .entry(TooltipEntry.SKY, "Module III: Install one laser hatch on either end for perfect overclocking")
+                .entry(TooltipEntry.SKY, "Module III: Supports a laser hatch for perfect overclocking")
         )
         .appearanceBlock(CASING_TUNGSTENSTEEL_ROBUST)
         .partAppearance((controller, part, side) -> {
@@ -1040,7 +1046,7 @@ public final class SFTMultiMachines {
         .recipeModifiers(OC_NON_PERFECT, RollToRollPrinterMachine::stationSpeed, BATCH_MODE)
         .tooltips(
             tips -> tips
-                .tip("Prints flexible circuits and thin-film components")
+                .intro("Continuous roll-fed circuit printing")
                 .entry(TooltipEntry.MINT, "Speed scales with station count, up to %s×", MAX_STATIONS)
         )
         .appearanceBlock(CASING_LARGE_SCALE_ASSEMBLING)
@@ -1077,7 +1083,7 @@ public final class SFTMultiMachines {
         .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
         .tooltips(
             tips -> tips
-                .tip("One-step lithography and dicing with reusable photomasks")
+                .intro("Integrated wafer lithography and dicing")
                 .parallelizable()
         )
         .appearanceBlock(PRECISION_PROCESSING_CASING)
@@ -1106,7 +1112,7 @@ public final class SFTMultiMachines {
         .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
         .tooltips(
             tips -> tips
-                .tip("High-yield batch component assembly")
+                .intro("High-yield batch component assembly")
                 .parallelizable()
                 .allowLaser()
         )
@@ -1139,7 +1145,7 @@ public final class SFTMultiMachines {
         .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
         .tooltips(
             tips -> tips
-                .tip("Batch cryogenic freezing with coolant recovery")
+                .intro("Built-in coolant recovery unit")
                 .parallelizable()
         )
         .appearanceBlock(CASING_ALUMINIUM_FROSTPROOF)

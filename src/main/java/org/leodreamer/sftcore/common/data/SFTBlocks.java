@@ -197,8 +197,8 @@ public final class SFTBlocks {
     public static final BlockEntry<OpticalFiberBlock> OPTICAL_FIBER_PIPE = REGISTRATE
         .block("optical_fiber_pipe", OpticalFiberBlock::new)
         .tooltips(
-            tips -> tips.description(OpticalFiberBlock.RANGE_HINT, OpticalBand.IR.maxRange())
-                .description(OpticalFiberBlock.WINDOW_HINT)
+            tips -> tips.component(OpticalFiberBlock.RANGE_HINT, OpticalBand.IR.maxRange())
+                .component(OpticalFiberBlock.WINDOW_HINT)
         )
         .initialProperties(() -> Blocks.IRON_BLOCK)
         .properties(properties -> properties.noOcclusion().isValidSpawn((state, level, pos, entity) -> false))

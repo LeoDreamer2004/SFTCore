@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.data.machine.misc;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
+import org.leodreamer.sftcore.common.data.lang.TooltipEntry.Accent;
 import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalControlCoreMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalJunctionModuleMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalProcessMachine;
@@ -12,6 +13,7 @@ import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
@@ -28,6 +30,7 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.DUMMY_RECIPES;
 import static org.leodreamer.sftcore.api.registry.SFTRegistrate.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.*;
 
 @DataGenScanned
@@ -35,15 +38,17 @@ public final class SFTChemicalMachines {
 
     public static void init() {}
 
+    @Accent(TEAL)
     @RegisterLanguage("Requires an enabled Chemical Control Core, directly or via a junction")
     private static final String REQUIRES_CORE = "machine.sftcore.chemical_module.requires_core";
-    @RegisterLanguage("Connect the process modules listed for each integrated recipe")
+    @Accent(SKY)
+    @RegisterLanguage("Connect the process modules listed in each integrated recipe")
     private static final String REQUIREMENTS = "machine.sftcore.chemical_control_core.requirements";
 
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_CONTROL_CORE = machine(
         "chemical_control_core", ChemicalControlCoreMachine::new, 'C', THREE_PROOF_COMPUTER_CASING,
         CHEMICAL_PLANT_RECIPES,
-        "One core per plant; ports accept any module"
+        "Modular chemical plant control core"
     );
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_RESEARCH_MODULE = machine(
         "chemical_research_module", ChemicalResearchModuleMachine::new, 'R', IRIDIUM_CASING, DUMMY_RECIPES,
@@ -89,7 +94,7 @@ public final class SFTChemicalMachines {
             .appearanceBlock(casing)
             .pattern(definition -> pattern(definition, symbol, casing, passive))
             .tooltips(tips -> {
-                tips.tip(description);
+                tips.intro(description);
                 if (!passive) {
                     tips.availableTypes(type).parallelizable().perfectOverlock()
                         .component(core ? REQUIREMENTS : REQUIRES_CORE);
@@ -127,21 +132,10 @@ public final class SFTChemicalMachines {
                     .and(autoAbilities(true, false, true))
             );
         }
-        return pattern
-            .where('P', blocks(CHEMICAL_DOCKING_PORT.get()))
-            .where('F', blocks(CHEMICAL_DOCKING_FRAME.get()))
-            .where('D', blocks(CHEMICAL_DISPLAY.get()))
+        return dockingAssembly(pattern)
             .where('G', blocks(GTBlocks.CASING_LAMINATED_GLASS.get()))
-            .where('w', blocks(ZIRCONIA_CERAMIC_CASING.get()))
             .where('k', blocks(CHEMICAL_GRADE_GLASS.get()))
-            .where('j', blocks(IRIDIUM_CASING.get()))
-            .where('l', blocks(NEUTRONIUM_STABLE_CASING.get()))
-            .where('d', blocks(NAQUADAH_ALLOY_CASING.get()))
-            .where('t', blocks(ALUMINUM_2090_CASING.get()))
             .where('u', blocks(STERILE_WATER_CASING.get()))
-            .where('c', blocks(COOLANT_PIPE_CASING.get()))
-            .where('g', blocks(HIGH_PRESSURE_PIPE_CASING.get()))
-            .where('p', blocks(PRECISION_PROCESSING_CASING.get()))
             .where('m', blocks(PRESSURE_CONTAINMENT_CASING.get()))
             .where('r', blocks(THREE_PROOF_COMPUTER_CASING.get()))
             .where('s', blocks(HEAT_SINK_CASING.get()))
@@ -155,5 +149,20 @@ public final class SFTChemicalMachines {
             .where('v', blocks(MAGTECH_CASING.get()))
             .where(' ', any())
             .build();
+    }
+
+    static MultiblockPatternBuilder dockingAssembly(MultiblockPatternBuilder pattern) {
+        return pattern
+            .where('P', blocks(CHEMICAL_DOCKING_PORT.get()))
+            .where('F', blocks(CHEMICAL_DOCKING_FRAME.get()))
+            .where('D', blocks(CHEMICAL_DISPLAY.get()))
+            .where('w', blocks(ZIRCONIA_CERAMIC_CASING.get()))
+            .where('j', blocks(IRIDIUM_CASING.get()))
+            .where('l', blocks(NEUTRONIUM_STABLE_CASING.get()))
+            .where('d', blocks(NAQUADAH_ALLOY_CASING.get()))
+            .where('t', blocks(ALUMINUM_2090_CASING.get()))
+            .where('c', blocks(COOLANT_PIPE_CASING.get()))
+            .where('g', blocks(HIGH_PRESSURE_PIPE_CASING.get()))
+            .where('p', blocks(PRECISION_PROCESSING_CASING.get()));
     }
 }

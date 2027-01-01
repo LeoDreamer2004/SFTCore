@@ -5,13 +5,14 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
 import org.leodreamer.sftcore.api.optics.OpticalBand;
-import org.leodreamer.sftcore.api.optics.OpticalFlux;
 import org.leodreamer.sftcore.api.registry.SFTMultiblockMachineBuilder;
 import org.leodreamer.sftcore.client.model.OpticalMachineModels;
 import org.leodreamer.sftcore.client.renderer.OpticalMachineRenderer;
 import org.leodreamer.sftcore.common.block.OpticalComponentBlock.Profile;
 import org.leodreamer.sftcore.common.block.TunedCrystalBlock;
+import org.leodreamer.sftcore.common.data.lang.TooltipEntry.Accent;
 import org.leodreamer.sftcore.common.machine.CreativeLightSourceMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.chemical.PhotochemicalFlowCellMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.ActiveBeamSplitterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.FrequencyConversionTowerMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.InterferenceWriterMachine;
@@ -57,6 +58,7 @@ import static org.leodreamer.sftcore.api.machine.pattern.RelativeBlockInfo.orien
 import static org.leodreamer.sftcore.api.registry.SFTRegistrate.REGISTRATE;
 import static org.leodreamer.sftcore.common.block.OpticalComponentBlock.component;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.*;
 import static org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility.*;
 import static org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine.PORT_MODE;
@@ -65,43 +67,56 @@ import static org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortM
 @SuppressWarnings("unused")
 public final class SFTOpticalMachines {
 
-    @RegisterLanguage("Front face only, right-click with a screwdriver to toggle shutter")
+    @Accent(SAND)
+    @RegisterLanguage("Right-click with a screwdriver to toggle the shutter")
     private static final String SHUTTER = "sftcore.optics.port.hint";
-    @RegisterLanguage("Set the frequency and flux of the front output. Set flux to 0 to switch off")
+    @Accent(TEAL)
+    @RegisterLanguage("Configure band and flux in UI (set flux to 0 to turn off)")
     private static final String LIGHT_SOURCE = "sftcore.optics.source.hint";
+    @Accent(LILAC)
     @RegisterLanguage("Reusable photomasks with automated exchange")
     private static final String MASK = "sftcore.optics.mask.hint";
-    @RegisterLanguage("Turns the front beam 90° to one side. Mirror to switch sides or rotate for vertical runs")
+    @Accent(TEAL)
+    @RegisterLanguage("Bends light 90°, mirror or rotate for vertical runs")
     private static final String TURN = "sftcore.optics.mirror.hint";
-    @RegisterLanguage(
-        "Fit at least one input and one output on any of the four sides. Fill unused ports with Optical Isolation Casings"
-    )
-    private static final String SPLIT = "sftcore.optics.splitter.hint";
-    @RegisterLanguage("Same-band inputs are shared equally by default. Adjust output weights in the controller")
+    @Accent(TEAL)
+    @RegisterLanguage("Merges same-band inputs, splits by controller weights")
     private static final String MODE = "sftcore.optics.splitter.mode";
-    @RegisterLanguage("64Φ IR or equivalent draws 1A EV across all outputs")
+    @Accent(PEACH)
+    @RegisterLanguage("Power: 1A EV per 64Φ IR equivalent output")
     private static final String SPLIT_POWER = "sftcore.optics.splitter.power";
+    @Accent(SKY)
     @RegisterLanguage("Restores full range for the current band")
     private static final String COLLIMATE = "sftcore.optics.collimator.hint";
-    @RegisterLanguage("Infrared output: %s")
-    private static final String LASER = "sftcore.optics.laser.hint";
-    @RegisterLanguage("Match the crystals in each end column to its port's band. Keep the center column untuned")
+    @Accent(LILAC)
+    @RegisterLanguage("End crystal columns set input and output bands, center stays untuned")
     private static final String CRYSTALS = "sftcore.optics.tower.crystals";
-    @RegisterLanguage("Flux per step: ÷4 up, ×4 down. Full range even for same-band output")
+    @Accent(TEAL)
+    @RegisterLanguage("Conversion: Flux ÷4 up or ×4 down per band, full range output")
     private static final String CONVERSION = "sftcore.optics.tower.conversion";
-    @RegisterLanguage("Automatically scales to available light and power. 64Φ IR or equivalent draws 1A ZPM")
+    @Accent(PEACH)
+    @RegisterLanguage("Power: 1A ZPM per 64Φ IR equivalent converted")
     private static final String CONVERSION_POWER = "sftcore.optics.tower.power";
-    @RegisterLanguage("Parallel limit scales with optical flux")
+    @Accent(ROSE)
+    @RegisterLanguage("Parallel limit scales with supplied optical flux")
     private static final String PARALLEL = "sftcore.optics.process.hint";
-    @RegisterLanguage("Both arms require the same band and flux. Imbalance pauses the batch")
+    @Accent(TEAL)
+    @RegisterLanguage("Runs standalone or docks with a Chemical Control Core")
+    private static final String FLOW_CELL = "sftcore.optics.flow_cell.hint";
+    @Accent(SKY)
+    @RegisterLanguage("Both arms must match in band and flux, imbalance pauses")
     private static final String ARMS = "sftcore.optics.writer.hint";
-    @RegisterLanguage("Continuous operation adds 1% speed per second, up to 2× from the next batch")
+    @Accent(MINT)
+    @RegisterLanguage("Continuous operation adds 1% speed per second, up to 2× next batch")
     private static final String EXPOSURE = "sftcore.optics.stepper.hint";
-    @RegisterLanguage("Requires the exact recipe band")
+    @Accent(LILAC)
+    @RegisterLanguage("Accepts only the exact recipe band")
     private static final String DIRECT = "sftcore.optics.direct.hint";
-    @RegisterLanguage("Light only. Each recipe's flux powers %s parallels (1Φ for smelting)")
+    @Accent(ROSE)
+    @RegisterLanguage("Light-only, %s parallels per recipe flux (1Φ for smelting)")
     private static final String SMELTING = "sftcore.optics.refiner.hint";
-    @RegisterLanguage("Each band above %s halves duration and quadruples optical power")
+    @Accent(CORAL)
+    @RegisterLanguage("Above %s, each band halves duration at 4× optical power")
     private static final String HEATING = "sftcore.optics.refiner.heating";
 
     public static final MachineEntry<MachineDefinition> OPTICAL_MONITOR = REGISTRATE
@@ -119,7 +134,7 @@ public final class SFTOpticalMachines {
     public static final MachineEntry<MachineDefinition> CREATIVE_LIGHT_SOURCE = REGISTRATE
         .machine("creative_light_source", CreativeLightSourceMachine::new)
         .rotationState(RotationState.ALL).tier(GTValues.MAX)
-        .tooltips(tips -> tips.description(LIGHT_SOURCE).creativeOnly())
+        .tooltips(tips -> tips.component(LIGHT_SOURCE).creativeOnly())
         .modelProperty(PORT_MODE, Mode.IR)
         .model(OpticalMachineModels.port(OUTPUT_PORT.getId()))
         .register();
@@ -132,14 +147,14 @@ public final class SFTOpticalMachines {
         .modelProperty(IS_FORMED, false)
         .modelProperty(RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
         .model(OpticalMachineModels.hatch())
-        .tooltips(tips -> tips.description(MASK))
+        .tooltips(tips -> tips.component(MASK))
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> TURNING_MIRROR = router(
         "turning_mirror", OpticalRouterMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
         .rotationState(RotationState.ALL).allowExtendedFacing(true).allowFlip(true)
-        .tooltips(tips -> tips.description(TURN))
+        .tooltips(tips -> tips.component(TURN))
         .pattern(
             definition -> opticalPattern(definition)
                 .where('Q', blocks(OPTICAL_FRAME.get()))
@@ -154,7 +169,10 @@ public final class SFTOpticalMachines {
         "active_beam_splitter", ActiveBeamSplitterMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
         .rotationState(RotationState.ALL).allowExtendedFacing(true)
-        .tooltips(tips -> tips.description(SPLIT).description(MODE).description(SPLIT_POWER))
+        .tooltips(
+            tips -> tips.intro("This is an Active Transformer, Part I!")
+                .component(MODE).component(SPLIT_POWER)
+        )
         .pattern(
             definition -> opticalPattern(definition)
                 .where('b', component(KINEMATIC_MIRROR_MOUNT.get(), Profile.FRONT))
@@ -178,7 +196,7 @@ public final class SFTOpticalMachines {
         "collimating_station", OpticalRouterMachine::new
     )
         .partAppearance(lithographyTrim(OpticalPortMachine.class))
-        .tooltips(tips -> tips.description(COLLIMATE))
+        .tooltips(tips -> tips.component(COLLIMATE))
         .pattern(
             definition -> opticalPattern(definition)
                 .where('L', component(COLLIMATING_LENS_BLOCK.get(), Profile.Z))
@@ -197,10 +215,7 @@ public final class SFTOpticalMachines {
             (controller, part, side) -> part instanceof OpticalPortMachine ?
                 OPTICAL_ISOLATION_CASING.getDefaultState() : CLEANROOM_LITHOGRAPHY_CASING.getDefaultState()
         )
-        .tooltips(
-            tips -> tips
-                .description(LASER, new OpticalFlux(OpticalBand.IR, OpticalWorkableMachine.SOURCE_FLUX).display())
-        )
+        .tooltips(tips -> tips.intro("High-power industrial infrared source"))
         .pattern(definition -> {
             var casing = blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
                 .and(abilities(PartAbility.IMPORT_FLUIDS).setExactLimit(1));
@@ -235,7 +250,10 @@ public final class SFTOpticalMachines {
         "frequency_conversion_tower", FrequencyConversionTowerMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
         .rotationState(RotationState.NON_Y_AXIS).allowExtendedFacing(false)
-        .tooltips(tips -> tips.description(CRYSTALS).description(CONVERSION).description(CONVERSION_POWER))
+        .tooltips(
+            tips -> tips.intro("This is an Active Transformer, Part II!")
+                .component(CRYSTALS).component(CONVERSION).component(CONVERSION_POWER)
+        )
         .pattern(
             definition -> opticalPattern(definition)
                 .where('K', TunedCrystalBlock.column(IO.IN))
@@ -259,7 +277,10 @@ public final class SFTOpticalMachines {
     public static final MachineEntry<MultiblockMachineDefinition> INTERFERENCE_WRITER = machine(
         INTERFERENCE_WRITER_RECIPES, InterferenceWriterMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
-        .tooltips(tips -> tips.description(ARMS).description(PARALLEL))
+        .tooltips(
+            tips -> tips.intro("Dual-beam interferometric grating lithography")
+                .component(ARMS).component(PARALLEL)
+        )
         .regressWhenWaiting(false)
         .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT)
         .pattern(
@@ -298,7 +319,10 @@ public final class SFTOpticalMachines {
     public static final MachineEntry<MultiblockMachineDefinition> PROJECTION_STEPPER = machine(
         PROJECTION_STEPPER_RECIPES, ProjectionStepperMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
-        .tooltips(tips -> tips.description(EXPOSURE).description(PARALLEL))
+        .tooltips(
+            tips -> tips.intro("High-speed photomask wafer stepper")
+                .component(EXPOSURE).component(PARALLEL)
+        )
         .recipeModifiers(
             true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT, ProjectionStepperMachine::continuousSpeed
         )
@@ -336,7 +360,10 @@ public final class SFTOpticalMachines {
     public static final MachineEntry<MultiblockMachineDefinition> LASER_DIRECT_WRITER = machine(
         LASER_DIRECT_WRITER_RECIPES, LaserDirectWriterMachine::new, OPTICAL_ISOLATION_CASING
     )
-        .tooltips(tips -> tips.description(DIRECT).description(PARALLEL))
+        .tooltips(
+            tips -> tips.intro("Maskless precision laser direct writing")
+                .component(DIRECT).component(PARALLEL)
+        )
         .recipeModifiers(true, LaserDirectWriterMachine::exactBand, OpticalRecipeModifiers::parallel, OC_NON_PERFECT)
         .pattern(
             definition -> opticalPattern(definition)
@@ -368,7 +395,7 @@ public final class SFTOpticalMachines {
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LASER_ANNEALING_FURNACE = processor(
-        LASER_ANNEALING_FURNACE_RECIPES, LASER_CAVITY_CASING
+        LASER_ANNEALING_FURNACE_RECIPES, LASER_CAVITY_CASING, "Non-contact laser thermal annealing"
     )
         .partAppearance((controller, part, side) -> {
             // The roof inlet interrupts the white stripe. The two panel rows sit in different casings.
@@ -395,25 +422,31 @@ public final class SFTOpticalMachines {
         )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> PHOTOCHEMICAL_FLOW_CELL = processor(
-        PHOTOCHEMICAL_FLOW_CELL_RECIPES, CLEANROOM_LITHOGRAPHY_CASING
+    public static final MachineEntry<MultiblockMachineDefinition> PHOTOCHEMICAL_FLOW_CELL = machine(
+        PHOTOCHEMICAL_FLOW_CELL_RECIPES, PhotochemicalFlowCellMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
-        .pattern(
-            definition -> opticalPattern(definition)
+        .tooltips(
+            tips -> tips.intro("Photon-driven continuous flow reactor")
+                .component(FLOW_CELL).component(PARALLEL)
+        )
+        .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT)
+        .pattern(definition -> {
+            var casing = blocks(CLEANROOM_LITHOGRAPHY_CASING.get());
+            return SFTChemicalMachines.dockingAssembly(opticalPattern(definition))
                 .where('Q', blocks(OPTICAL_FRAME.get()))
                 .where('V', component(BEAM_HOMOGENIZER.get(), Profile.GREEN))
                 .where('Y', component(OPTICAL_QUARTZ_GLASS.get(), Profile.FLOW))
-                .where('j', component(MOTORIZED_FILTER_WHEEL.get(), Profile.Y))
+                .where('J', component(MOTORIZED_FILTER_WHEEL.get(), Profile.Y))
                 .where('k', component(CRYSTAL_OVEN_MOUNT.get(), Profile.FRONT))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), UP))
-                .where(
-                    'M', blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
-                        .and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
-                        .and(autoAbilities(definition.getRecipeTypes(), false, false, true, true, true, true))
-                        .and(autoAbilities(true, false, false))
-                )
-                .build()
-        )
+                .where('M', casing.and(autoAbilities(true, false, false)))
+                .where('E', abilities(PartAbility.INPUT_ENERGY))
+                .where('i', casing.and(abilities(PartAbility.IMPORT_ITEMS).setPreviewCount(1)))
+                .where('o', casing.and(abilities(PartAbility.EXPORT_ITEMS).setPreviewCount(1)))
+                .where('u', casing.and(abilities(PartAbility.IMPORT_FLUIDS).setPreviewCount(1)))
+                .where('v', casing.and(abilities(PartAbility.EXPORT_FLUIDS).setPreviewCount(1)))
+                .build();
+        })
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LASER_ZONE_REFINER = machine(
@@ -421,8 +454,9 @@ public final class SFTOpticalMachines {
     )
         .recipeType(FURNACE_RECIPES)
         .tooltips(
-            tips -> tips.description(SMELTING, LaserZoneRefinerMachine.PARALLELS_PER_GROUP)
-                .description(HEATING, OpticalBand.IR.label())
+            tips -> tips.intro("Ultra-efficient focused beam smelting")
+                .component(SMELTING, LaserZoneRefinerMachine.PARALLELS_PER_GROUP)
+                .component(HEATING, OpticalBand.IR.label())
         )
         .recipeModifier(LaserZoneRefinerMachine::opticalHeating, true)
         .partAppearance(lithographyTrim(OpticalMonitorMachine.class))
@@ -480,7 +514,7 @@ public final class SFTOpticalMachines {
             .modelProperty(IS_FORMED, false)
             .modelProperty(PORT_MODE, Mode.OPEN)
             .model(OpticalMachineModels.port(SFTCore.id(id)))
-            .tooltips(tips -> tips.description(SHUTTER))
+            .tooltips(tips -> tips.component(SHUTTER))
             .register();
     }
 
@@ -515,10 +549,10 @@ public final class SFTOpticalMachines {
     }
 
     private static SFTMultiblockMachineBuilder<OpticalWorkableMachine> processor(
-        GTRecipeTypeEntry type, BlockEntry<Block> casing
+        GTRecipeTypeEntry type, BlockEntry<Block> casing, String slogan
     ) {
         return machine(type, info -> new OpticalWorkableMachine(info, Role.PROCESSOR), casing)
-            .tooltips(tips -> tips.description(PARALLEL))
+            .tooltips(tips -> tips.intro(slogan).component(PARALLEL))
             .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT);
     }
 }

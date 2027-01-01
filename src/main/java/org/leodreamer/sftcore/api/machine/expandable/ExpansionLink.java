@@ -109,7 +109,7 @@ public class ExpansionLink extends MultiblockMachineTrait {
         rebuild(pending);
     }
 
-    void onRotated() {
+    public final void onRotated() {
         var machine = getMachine();
         if (!(machine.getLevel() instanceof ServerLevel)) {
             return;

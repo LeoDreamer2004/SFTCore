@@ -18,7 +18,7 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import org.jetbrains.annotations.Nullable;
 
 @DataGenScanned
-final class ExpansionDisplay {
+public final class ExpansionDisplay {
 
     @RegisterLanguage("Connected modules: %s")
     private static final String MODULES = "gui.sftcore.expandable.modules";
@@ -40,7 +40,7 @@ final class ExpansionDisplay {
         this.link = link;
     }
 
-    static IWidget connection(ExpansionLink link, PanelSyncManager syncManager) {
+    public static IWidget connection(ExpansionLink link, PanelSyncManager syncManager) {
         var formed = syncManager.getOrCreateSyncHandler(
             "isFormed", BooleanSyncValue.class, () -> new BooleanSyncValue(link.getMachine()::isFormed)
         );

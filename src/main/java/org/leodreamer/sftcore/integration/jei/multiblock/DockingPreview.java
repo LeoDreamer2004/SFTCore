@@ -20,6 +20,7 @@ import java.util.Objects;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.CHEMICAL_DOCKING_PORT;
 import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines.*;
+import static org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines.PHOTOCHEMICAL_FLOW_CELL;
 
 /** One optional attachment per page. Only the core is context, never another required module. */
 record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
@@ -28,7 +29,7 @@ record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
         CHEMICAL_DOCKING_PORT.get(), List.of(
             CHEMICAL_CONTROL_CORE.get(), CHEMICAL_JUNCTION_MODULE.get(), CHEMICAL_RESEARCH_MODULE.get(),
             MOLECULAR_COUPLING_MODULE.get(), MOLECULAR_CLEAVAGE_MODULE.get(), GROUP_SUBSTITUTION_MODULE.get(),
-            MOLECULAR_CYCLIZATION_MODULE.get(), POLYMERIZATION_MODULE.get()
+            MOLECULAR_CYCLIZATION_MODULE.get(), POLYMERIZATION_MODULE.get(), PHOTOCHEMICAL_FLOW_CELL.get()
         )
     );
 
@@ -48,6 +49,12 @@ record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
         var module = Objects.requireNonNull(StructurePlan.create(machines.get(index))).facing(side);
         var blocks = module.populate().getStructureBlocks();
         var inlet = locate(blocks, side.getOpposite());
+        // A module may dock through a side port instead of the rear of its controller.
+        for (int turn = 1; inlet == null && turn < 4; turn++) {
+            module = module.facing(module.front.getClockWise());
+            blocks = module.populate().getStructureBlocks();
+            inlet = locate(blocks, side.getOpposite());
+        }
         // Never include the core in the order, even if a future port layout cannot be placed.
         if (socket == null || inlet == null) {
             return new StructureIndex(module, blocks, Map.of());
