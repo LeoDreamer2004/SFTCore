@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.IntSupplier;
+import java.util.function.IntUnaryOperator;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
@@ -147,6 +148,41 @@ public final class StructurePlan {
 
     public int repeats(int index) {
         return info.getUserSliceRepeats().get(index);
+    }
+
+    @FunctionalInterface
+    public interface CellVisitor {
+
+        /** The cursor is reused. Copy it before storing a position. */
+        void visit(BlockPos pos, char symbol, int layer);
+    }
+
+    /** Walk a fixed pattern with either the terminal's selected repeats or the machine's matched repeats. */
+    public static void forEachCell(
+        BlockPattern pattern, BlockPos origin, PatternOrientation orientation,
+        IntUnaryOperator repeats, CellVisitor visitor
+    ) {
+        var start = origin.mutable();
+        pattern.getOffset().apply(start, orientation.front(), orientation.upwards(), orientation.flipped());
+        var directions = orientation.absolute(pattern.getDirections());
+        var pos = new BlockPos.MutableBlockPos();
+        var slices = pattern.getSlices();
+        int layer = 0;
+        for (int i = 0; i < slices.length; i++) {
+            int count = repeats.applyAsInt(i);
+            for (int repeat = 0; repeat < count; repeat++) {
+                int y = 0;
+                for (var row : slices[i].getPattern()) {
+                    pos.set(start).move(directions[1], y++);
+                    for (char symbol : row) {
+                        visitor.visit(pos, symbol, layer);
+                        pos.move(directions[2]);
+                    }
+                }
+                start.move(directions[0]);
+                layer++;
+            }
+        }
     }
 
     public int value(Parameter parameter) {

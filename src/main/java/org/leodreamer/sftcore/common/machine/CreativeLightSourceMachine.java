@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.optics.OpticalBand;
 import org.leodreamer.sftcore.api.optics.OpticalFlux;
-import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine.Mode;
 import org.leodreamer.sftcore.common.optics.OpticalBeam;
 import org.leodreamer.sftcore.common.optics.OpticalNetwork;
@@ -54,7 +53,7 @@ public final class CreativeLightSourceMachine extends MetaMachine implements IMu
     @SaveField
     private OpticalBand band = OpticalBand.IR;
     @SaveField
-    private int flux = OpticalWorkableMachine.SOURCE_FLUX;
+    private int flux = OpticalFlux.SOURCE_FLUX;
     private @Nullable OpticalBeam beam;
 
     public CreativeLightSourceMachine(BlockEntityCreationInfo info) {

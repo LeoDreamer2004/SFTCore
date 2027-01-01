@@ -36,7 +36,7 @@ public final class ProjectionStepperMachine extends OpticalWorkableMachine imple
     private int batchSpeed = BASE_SPEED;
 
     public ProjectionStepperMachine(BlockEntityCreationInfo info) {
-        super(info, Role.PROCESSOR);
+        super(info);
     }
 
     private int nextSpeed() {

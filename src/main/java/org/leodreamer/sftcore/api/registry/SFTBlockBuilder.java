@@ -4,6 +4,7 @@ import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.GTBlockBuilder;
+import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -11,10 +12,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import com.tterrag.registrate.builders.BuilderCallback;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
+import com.tterrag.registrate.util.nullness.NonNullSupplier;
 
 import java.util.List;
 import java.util.function.UnaryOperator;
@@ -34,6 +37,17 @@ public final class SFTBlockBuilder<B extends Block> extends GTBlockBuilder<B, GT
     @Override
     public SFTBlockBuilder<B> lang(String name) {
         super.lang(name);
+        return this;
+    }
+
+    public SFTBlockBuilder<B> machineProperties() {
+        return machineProperties(() -> Blocks.IRON_BLOCK);
+    }
+
+    public SFTBlockBuilder<B> machineProperties(NonNullSupplier<? extends Block> base) {
+        initialProperties(base)
+            .properties(p -> p.isValidSpawn((state, level, pos, entity) -> false))
+            .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH);
         return this;
     }
 

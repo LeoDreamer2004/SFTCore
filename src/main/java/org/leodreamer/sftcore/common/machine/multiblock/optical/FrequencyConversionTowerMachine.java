@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.common.mui.GTByteBufAdapters;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 import brachy.modularui.api.drawable.Text;
@@ -15,7 +16,6 @@ import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.value.sync.GenericSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
-import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -26,25 +26,19 @@ import static com.gregtechceu.gtceu.api.GTValues.ZPM;
 public final class FrequencyConversionTowerMachine extends PoweredOpticalRouterMachine {
 
     /** The smallest integral exchange that preserves optical power in either direction. */
-    private record Conversion(OpticalFlux input, OpticalFlux output) {
+    private record Conversion(OpticalFlux input, OpticalFlux output, Component label) {
 
         static Conversion between(OpticalBand from, OpticalBand to) {
             long watts = Math.max(from.wattsPerFlux(), to.wattsPerFlux());
-            return new Conversion(
-                new OpticalFlux(from, Math.toIntExact(watts / from.wattsPerFlux())),
-                new OpticalFlux(to, Math.toIntExact(watts / to.wattsPerFlux()))
-            );
-        }
-
-        Component label() {
-            return Component.literal(input.flux() + "Φ ").append(input.band().label())
-                .append(" → " + output.flux() + "Φ ").append(output.band().label());
+            var input = new OpticalFlux(from, Math.toIntExact(watts / from.wattsPerFlux()));
+            var output = new OpticalFlux(to, Math.toIntExact(watts / to.wattsPerFlux()));
+            var label = Component.literal(input.flux() + "Φ ").append(from.label())
+                .append(" → " + output.flux() + "Φ ").append(to.label());
+            return new Conversion(input, output, label);
         }
     }
 
     private @Nullable Conversion conversion;
-    @Getter
-    private Component conversionLabel = Component.empty();
 
     public FrequencyConversionTowerMachine(BlockEntityCreationInfo info) {
         super(info, V[ZPM]);
@@ -53,13 +47,9 @@ public final class FrequencyConversionTowerMachine extends PoweredOpticalRouterM
     @Override
     protected void connect() {
         super.connect();
-        if (isRemote() || !isFormed()) {
-            return;
-        }
         conversion = null;
-        conversionLabel = Component.empty();
         var ports = getOpticalPorts();
-        if (ports.getInputs().isEmpty() || ports.getOutputs().isEmpty()) {
+        if (!ports.canRoute()) {
             return;
         }
         var input = ports.getInputs().getFirst();
@@ -72,14 +62,12 @@ public final class FrequencyConversionTowerMachine extends PoweredOpticalRouterM
         var to = getLevel().getBlockState(output.getBlockPos().relative(front));
         if (from.getBlock() instanceof TunedCrystalBlock a && to.getBlock() instanceof TunedCrystalBlock b) {
             conversion = Conversion.between(a.getBand(), b.getBand());
-            conversionLabel = conversion.label();
         }
     }
 
     @Override
     protected void disconnect() {
         conversion = null;
-        conversionLabel = Component.empty();
         super.disconnect();
     }
 
@@ -91,8 +79,7 @@ public final class FrequencyConversionTowerMachine extends PoweredOpticalRouterM
             conversion == null || beam == null || !output.isWorkingEnabled() ||
                 beam.light().band() != conversion.input().band() || beam.visited().contains(getBlockPos())
         ) {
-            stopPower();
-            output.emit(null);
+            stopRouting();
             return;
         }
 
@@ -104,6 +91,10 @@ public final class FrequencyConversionTowerMachine extends PoweredOpticalRouterM
             parallel == 0 ? null :
                 beam.reemit(getBlockPos(), output.getFrontFacing(), light.withFlux(parallel * light.flux()))
         );
+    }
+
+    public Component getConversionLabel() {
+        return conversion == null ? CommonComponents.EMPTY : conversion.label();
     }
 
     private int parallel() {

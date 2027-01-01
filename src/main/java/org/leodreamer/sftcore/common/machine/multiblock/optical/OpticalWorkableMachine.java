@@ -15,25 +15,16 @@ import org.jetbrains.annotations.Nullable;
 
 public class OpticalWorkableMachine extends WorkableElectricMultiblockMachine implements OpticalDevice {
 
-    public enum Role {
-        SOURCE,
-        PROCESSOR
-    }
-
-    public static final int SOURCE_FLUX = 64;
-    private final Role role;
     @Getter
     private final OpticalPorts opticalPorts = new OpticalPorts();
     private @Nullable GTRecipe emitting;
 
-    public OpticalWorkableMachine(BlockEntityCreationInfo info, Role role) {
+    public OpticalWorkableMachine(BlockEntityCreationInfo info) {
         super(info);
-        this.role = role;
     }
 
     protected OpticalWorkableMachine(BlockEntityCreationInfo info, RecipeLogic logic) {
         super(info, logic);
-        this.role = Role.PROCESSOR;
     }
 
     @Override
@@ -57,7 +48,7 @@ public class OpticalWorkableMachine extends WorkableElectricMultiblockMachine im
     }
 
     private void disconnect() {
-        stopEmission();
+        emitting = null;
         opticalPorts.clear();
     }
 
@@ -81,7 +72,7 @@ public class OpticalWorkableMachine extends WorkableElectricMultiblockMachine im
         if (!super.onWorking()) {
             return false;
         }
-        if (role == Role.PROCESSOR) {
+        if (opticalPorts.getOutputs().isEmpty()) {
             return true;
         }
         var running = recipeLogic.getLastRecipe();
@@ -97,14 +88,8 @@ public class OpticalWorkableMachine extends WorkableElectricMultiblockMachine im
         super.recipeLogicStatusChanged(oldStatus, newStatus);
         opticalPorts.indicate(newStatus == RecipeLogic.Status.WORKING);
         if (newStatus != RecipeLogic.Status.WORKING) {
-            stopEmission();
-        }
-    }
-
-    private void stopEmission() {
-        emitting = null;
-        if (!opticalPorts.getOutputs().isEmpty()) {
-            opticalPorts.getOutputs().getFirst().emit(null);
+            emitting = null;
+            opticalPorts.stopOutputs();
         }
     }
 

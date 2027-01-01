@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.common.data.recipe.electronics;
 
+import org.leodreamer.sftcore.api.optics.OpticalFlux;
 import org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder;
-import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
 
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
@@ -23,7 +23,7 @@ public final class OpticalRecipes {
     public static void init(RecipeOutput provider) {
         SFTRecipeBuilder.of("infrared", MASTER_OSCILLATOR_LASER_RECIPES)
             .inputFluids(DistilledWater.getFluid(1000))
-            .outputLight(IR, OpticalWorkableMachine.SOURCE_FLUX)
+            .outputLight(IR, OpticalFlux.SOURCE_FLUX)
             .EUt(VA[UHV]).duration(200).save(provider);
 
         SFTRecipeBuilder.of("logic_wafer", INTERFERENCE_WRITER_RECIPES)

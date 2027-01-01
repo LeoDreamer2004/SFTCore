@@ -30,7 +30,10 @@ public class OpticalRouterMachine extends MultiblockControllerMachine implements
     @Override
     public void formStructure(String name) {
         super.formStructure(name);
-        indicators = OpticalAssembly.install(this, name);
+        if (isRemote() || !isFormed()) {
+            return;
+        }
+        indicators = OpticalAssembly.install(this, name, null);
         connect();
         opticsChanged();
     }
@@ -52,30 +55,26 @@ public class OpticalRouterMachine extends MultiblockControllerMachine implements
     }
 
     protected void disconnect() {
-        indicate(false);
+        setActive(false);
         indicators = LongSet.of();
-        opticalPorts.getOutputs().forEach(port -> port.emit(null));
         opticalPorts.clear();
     }
 
     @Override
     public void opticsChanged() {
-        if (isRemote() || !isFormed() || opticalPorts.getInputs().isEmpty() || opticalPorts.getOutputs().isEmpty()) {
+        if (isRemote() || !isFormed() || !opticalPorts.canRoute()) {
             return;
         }
         route();
-        boolean active = false;
-        for (var output : opticalPorts.getOutputs()) {
-            active |= output.getFlux() > 0;
-        }
-        indicate(active);
+        boolean active = opticalPorts.isEmitting();
+        opticalPorts.indicate(active);
+        setActive(active);
     }
 
-    private void indicate(boolean active) {
+    private void setActive(boolean active) {
         if (isRemote()) {
             return;
         }
-        opticalPorts.indicate(active);
         var state = getRenderState();
         if (state.getValue(IS_ACTIVE) == active) {
             return;

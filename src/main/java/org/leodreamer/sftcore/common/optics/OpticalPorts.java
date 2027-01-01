@@ -47,10 +47,13 @@ public final class OpticalPorts {
             }
         }
         // Keep the input order of multi-beam recipes independent of the controller orientation.
-        var depth = RelativeDirection.FRONT
-            .getMultiSorter(controller.getFrontFacing(), controller.getUpwardsFacing(), false);
-        in.sort(Comparator.comparingInt(depth));
-        out.sort(Comparator.comparingInt(depth));
+        if (in.size() > 1 || out.size() > 1) {
+            var depth = RelativeDirection.FRONT
+                .getMultiSorter(controller.getFrontFacing(), controller.getUpwardsFacing(), false);
+            var order = Comparator.comparingInt(depth);
+            in.sort(order);
+            out.sort(order);
+        }
         inputs = List.copyOf(in);
         outputs = List.copyOf(out);
         monitors = List.copyOf(panels);
@@ -65,7 +68,27 @@ public final class OpticalPorts {
         }
     }
 
+    public boolean canRoute() {
+        return !inputs.isEmpty() && !outputs.isEmpty();
+    }
+
+    public boolean isEmitting() {
+        for (var output : outputs) {
+            if (output.getFlux() > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void stopOutputs() {
+        for (var output : outputs) {
+            output.emit(null);
+        }
+    }
+
     public void clear() {
+        stopOutputs();
         indicate(false);
         monitors = List.of();
         positions = null;

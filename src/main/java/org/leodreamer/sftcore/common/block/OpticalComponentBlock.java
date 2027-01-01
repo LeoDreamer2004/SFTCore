@@ -55,6 +55,10 @@ public abstract class OpticalComponentBlock extends Block implements IStructureC
         TILE_7,
         TILE_8;
 
+        public static final List<Profile> TILES = List.of(
+            TILE_0, TILE_1, TILE_2, TILE_3, TILE_4, TILE_5, TILE_6, TILE_7, TILE_8
+        );
+
         @Override
         public String getSerializedName() {
             return name().toLowerCase(Locale.ROOT);
@@ -62,24 +66,21 @@ public abstract class OpticalComponentBlock extends Block implements IStructureC
     }
 
     private OpticalComponentBlock(Properties properties) {
-        super(properties);
-        var state = defaultBlockState().setValue(FACING, Direction.NORTH);
-        if (state.hasProperty(ACTIVE)) {
-            state = state.setValue(ACTIVE, false);
-        }
-        if (state.hasProperty(profile())) {
-            state = state.setValue(profile(), profile().getPossibleValues().iterator().next());
-        }
-        registerDefaultState(state);
+        super(properties.noOcclusion());
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).trySetValue(ACTIVE, false));
     }
 
-    public static Block create(Properties properties, boolean animated, Profile... profiles) {
+    public static OpticalComponentBlock create(Properties properties, boolean animated, Profile... profiles) {
         var property = EnumProperty.create("profile", Profile.class, List.of(profiles));
         return new OpticalComponentBlock(properties) {
 
             @Override
             protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
                 super.createBlockStateDefinition(builder);
+                builder.add(FACING);
+                if (property.getPossibleValues().size() > 1) {
+                    builder.add(property);
+                }
                 if (animated) {
                     builder.add(ACTIVE);
                 }
@@ -95,26 +96,14 @@ public abstract class OpticalComponentBlock extends Block implements IStructureC
     // Block builds its state definition during super construction.
     public abstract EnumProperty<Profile> profile();
 
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder);
-        builder.add(FACING);
-        if (profile().getPossibleValues().size() > 1) {
-            builder.add(profile());
+    public MultiPredicate installedAs(Profile profile) {
+        var property = profile();
+        if (!property.getPossibleValues().contains(profile)) {
+            throw new IllegalArgumentException("Unsupported profile " + profile + " on " + this);
         }
-    }
-
-    public static MultiPredicate component(Block block, Profile profile) {
-        var part = (OpticalComponentBlock) block;
-        if (!part.profile().getPossibleValues().contains(profile)) {
-            throw new IllegalArgumentException("Unsupported profile " + profile + " on " + block);
-        }
-        var preview = block.defaultBlockState();
-        if (preview.hasProperty(part.profile())) {
-            preview = preview.setValue(part.profile(), profile);
-        }
+        var preview = defaultBlockState().trySetValue(property, profile);
         return Predicates.builder("OpticalComponent")
-            .predicate(context -> context.state().is(block))
+            .predicate(context -> context.state().is(this))
             .candidates(new BlockInfo(preview)).toMultiPredicate();
     }
 

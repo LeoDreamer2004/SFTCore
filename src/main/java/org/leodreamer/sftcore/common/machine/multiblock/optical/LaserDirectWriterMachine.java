@@ -12,7 +12,7 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 public final class LaserDirectWriterMachine extends OpticalWorkableMachine implements OpticalProcess {
 
     public LaserDirectWriterMachine(BlockEntityCreationInfo info) {
-        super(info, Role.PROCESSOR);
+        super(info);
     }
 
     /** External recipes can declare a minimum. Narrow both parallel calculation and sustained tick IO. */

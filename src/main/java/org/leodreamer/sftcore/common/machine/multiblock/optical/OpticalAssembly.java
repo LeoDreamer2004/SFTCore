@@ -1,15 +1,18 @@
 package org.leodreamer.sftcore.common.machine.multiblock.optical;
 
 import org.leodreamer.sftcore.api.machine.pattern.RelativeBlockInfo;
+import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
 import org.leodreamer.sftcore.common.block.OpticalComponentBlock;
 import org.leodreamer.sftcore.common.block.OpticalComponentBlock.Profile;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMonitorMachine;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -33,86 +36,73 @@ final class OpticalAssembly {
     private OpticalAssembly() {}
 
     static LongSet install(MultiblockControllerMachine machine, String name, @Nullable LongSet activeBlocks) {
-        var lights = install(machine, name);
-        if (activeBlocks == null) {
-            return lights;
-        }
-        activeBlocks.addAll(lights);
-        return activeBlocks;
-    }
-
-    static LongSet install(MultiblockControllerMachine machine, String name) {
-        var lights = new LongOpenHashSet();
+        var lights = activeBlocks == null ? new LongOpenHashSet() : activeBlocks;
         if (
             machine.isRemote() || !machine.isFormed() ||
                 !(machine.getSubstructurePattern(name) instanceof BlockPattern pattern)
         ) {
             return lights;
         }
-        var front = machine.getFrontFacing();
-        var up = machine.getUpwardsFacing();
-        boolean flipped = machine.getPatternState(name).isFlipped();
+        var orientation = PatternOrientation.of(machine, machine.getPatternState(name).isFlipped());
+        var presets = presets(pattern, orientation, machine.getDefinition() == TURNING_MIRROR.get());
+        var level = machine.getLevel();
+        StructurePlan.forEachCell(
+            pattern, machine.getBlockPos(), orientation, pattern::getRepetitionCount,
+            (pos, symbol, layer) -> {
+                var preset = presets.get(symbol);
+                if (preset != null) {
+                    installAt(level, pos, preset, lights);
+                }
+            }
+        );
+        return lights;
+    }
+
+    private static Char2ObjectOpenHashMap<BlockState> presets(
+        BlockPattern pattern, PatternOrientation orientation, boolean turning
+    ) {
         var presets = new Char2ObjectOpenHashMap<BlockState>();
         for (var entry : pattern.getPredicates().char2ObjectEntrySet()) {
-            var options = entry.getValue().getCandidates();
-            if (options.size() != 1 || options.getFirst().size() != 1) {
+            var rule = entry.getValue();
+            if (!rule.isSingle()) {
                 continue;
             }
-            var candidate = options.getFirst().getFirst();
+            var options = rule.predicates().getFirst().getCandidates();
+            if (options.size() != 1) {
+                continue;
+            }
+            var candidate = options.getFirst();
             var state = candidate.getBlockState();
             if (state.getBlock() instanceof OpticalComponentBlock block) {
-                if (machine.getDefinition() == TURNING_MIRROR.get() && state.is(HIGH_REFLECTIVITY_MIRROR.get())) {
-                    state = turningMirror(block, front.getOpposite(), RIGHT.getRelativeFacing(front, up, flipped));
-                } else {
-                    state = state.setValue(FACING, front);
-                }
+                state = turning && state.is(HIGH_REFLECTIVITY_MIRROR.get()) ?
+                    turningMirror(block, orientation.front().getOpposite(), orientation.absolute(RIGHT)) :
+                    state.setValue(FACING, orientation.front());
                 presets.put(entry.getCharKey(), state);
             } else if (candidate instanceof RelativeBlockInfo info && state.is(OPTICAL_MONITOR.getBlock())) {
-                presets.put(entry.getCharKey(), info.orientation(front, up, flipped).apply(state));
+                presets.put(entry.getCharKey(), info.orientation(orientation).apply(state));
             }
         }
-        var directions = pattern.getDirections();
-        var slice = directions[0].getRelativeFacing(front, up, flipped);
-        var row = directions[1].getRelativeFacing(front, up, flipped);
-        var column = directions[2].getRelativeFacing(front, up, flipped);
-        var start = machine.getBlockPos().mutable();
-        pattern.getOffset().apply(start, front, up, flipped);
-        var pos = new BlockPos.MutableBlockPos();
-        var level = machine.getLevel();
-        for (var layer : pattern.getSlices()) {
-            var rows = layer.getPattern();
-            for (int repeat = 0; repeat < layer.getActualRepeats(); repeat++) {
-                for (int y = 0; y < rows.length; y++) {
-                    for (int x = 0; x < rows[y].length; x++) {
-                        var preset = presets.get(rows[y][x]);
-                        if (preset == null) {
-                            continue;
-                        }
-                        pos.set(start).move(row, y).move(column, x);
-                        var current = level.getBlockState(pos);
-                        if (!current.is(preset.getBlock())) {
-                            continue;
-                        }
-                        if (!(preset.getBlock() instanceof OpticalComponentBlock block)) {
-                            if (level.getBlockEntity(pos) instanceof OpticalMonitorMachine monitor) {
-                                monitor.setFrontFacing(preset.getValue(FACING));
-                            }
-                            continue;
-                        }
-                        var installed = preset;
-                        if (block.lightsUp(preset)) {
-                            lights.add(pos.asLong());
-                            installed = preset.setValue(ACTIVE, current.getValue(ACTIVE));
-                        }
-                        if (installed != current) {
-                            level.setBlock(pos, installed, FLAGS);
-                        }
-                    }
-                }
-                start.move(slice);
+        return presets;
+    }
+
+    private static void installAt(Level level, BlockPos pos, BlockState preset, LongSet lights) {
+        if (!(preset.getBlock() instanceof OpticalComponentBlock block)) {
+            if (level.getBlockEntity(pos) instanceof OpticalMonitorMachine monitor) {
+                monitor.setFrontFacing(preset.getValue(FACING));
             }
+            return;
         }
-        return lights;
+        var current = level.getBlockState(pos);
+        if (!current.is(block)) {
+            return;
+        }
+        if (block.lightsUp(preset)) {
+            lights.add(pos.asLong());
+            preset = preset.setValue(ACTIVE, current.getValue(ACTIVE));
+        }
+        if (preset != current) {
+            level.setBlock(pos, preset, FLAGS);
+        }
     }
 
     private static BlockState turningMirror(OpticalComponentBlock mirror, Direction incoming, Direction outgoing) {

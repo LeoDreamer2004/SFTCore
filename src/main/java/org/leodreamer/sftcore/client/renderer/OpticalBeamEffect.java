@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.client.renderer;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.optics.OpticalBand;
-import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
+import org.leodreamer.sftcore.api.optics.OpticalFlux;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
@@ -44,10 +44,10 @@ final class OpticalBeamEffect {
 
     // Match the four-pixel aperture of the slim fiber and keep split beams visible.
     static float radius(int flux) {
-        if (flux >= OpticalWorkableMachine.SOURCE_FLUX) {
+        if (flux >= OpticalFlux.SOURCE_FLUX) {
             return MAX_RADIUS;
         }
-        float fraction = (float) flux / OpticalWorkableMachine.SOURCE_FLUX;
+        float fraction = (float) flux / OpticalFlux.SOURCE_FLUX;
         return Mth.lerp(Mth.sqrt(fraction), MIN_RADIUS, MAX_RADIUS);
     }
 

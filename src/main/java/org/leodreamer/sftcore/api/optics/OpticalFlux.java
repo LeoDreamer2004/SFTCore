@@ -16,6 +16,8 @@ import java.util.Locale;
 @DataGenScanned
 public record OpticalFlux(OpticalBand band, int flux, boolean minimum) {
 
+    public static final int SOURCE_FLUX = 64;
+
     public static final Codec<OpticalFlux> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
             StringRepresentable.fromEnum(OpticalBand::values).fieldOf("band").forGetter(OpticalFlux::band),

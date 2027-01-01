@@ -161,7 +161,7 @@ public final class OpticalConstructionRecipes {
 
     private static GTRecipeBuilder controller(
         MachineEntry<MultiblockMachineDefinition> machine,
-        BlockEntry<Block> casing, BlockEntry<Block> component
+        BlockEntry<Block> casing, BlockEntry<? extends Block> component
     ) {
         return ASSEMBLER_RECIPES.recipeBuilder(machine.getId())
             .inputItems(casing, 4).inputItems(component, 2).inputItems(OPTICAL_MONITOR)

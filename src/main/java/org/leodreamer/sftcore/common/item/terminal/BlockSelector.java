@@ -7,8 +7,9 @@ import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.predicates.SettingsHolder;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
+import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior.ControllerInfo;
 
-import net.minecraft.core.Direction;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,17 +23,15 @@ import java.util.function.Predicate;
 final class BlockSelector {
 
     private final TerminalSettings settings;
-    private final Direction front;
-    private final Direction up;
-    private final boolean flipped;
+    final PatternOrientation orientation;
     private final Map<MultiPredicate, Choices> cache = new IdentityHashMap<>();
     private final Object2IntOpenHashMap<SettingsHolder<?>> totals = new Object2IntOpenHashMap<>();
 
-    BlockSelector(TerminalSettings settings, Direction front, Direction up, boolean flipped) {
+    BlockSelector(TerminalSettings settings, ControllerInfo info) {
         this.settings = settings;
-        this.front = front;
-        this.up = up;
-        this.flipped = flipped;
+        orientation = new PatternOrientation(
+            info.facing(), info.upFace(), settings.enabled(Option.FLIP) != info.flipped()
+        );
     }
 
     record Candidate(
@@ -101,11 +100,11 @@ final class BlockSelector {
                 if (state.isAir()) {
                     continue;
                 }
-                var orientation = info instanceof RelativeBlockInfo relative ?
-                    relative.orientation(front, up, flipped) : BlockItemStateProperties.EMPTY;
+                var properties = info instanceof RelativeBlockInfo relative ?
+                    relative.orientation(orientation) : BlockItemStateProperties.EMPTY;
                 result.putIfAbsent(
                     state.getBlock(),
-                    new Candidate(orientation.apply(state), limits, orientation, TierBlockCategory.of(info))
+                    new Candidate(properties.apply(state), limits, properties, TierBlockCategory.of(info))
                 );
             }
             path.removeLast();

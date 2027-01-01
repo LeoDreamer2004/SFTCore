@@ -62,7 +62,7 @@ final class TerminalSession {
         this.info = info;
         stack = data.getUsedItemStack();
         TerminalLayout.configure(plan, settings());
-        var selector = new BlockSelector(settings(), info.facing(), info.upFace(), info.flipped());
+        var selector = new BlockSelector(settings(), info);
         choices = selector.options(plan.pattern.getPredicates().values());
         for (var option : Option.values()) {
             var value = new BooleanSyncValue(

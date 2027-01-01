@@ -18,7 +18,7 @@ public final class PhotochemicalFlowCellMachine extends OpticalWorkableMachine {
     private final ChemicalLink link;
 
     public PhotochemicalFlowCellMachine(BlockEntityCreationInfo info) {
-        super(info, Role.PROCESSOR);
+        super(info);
         link = attachTrait(new ChemicalLink());
     }
 

@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import net.minecraft.world.level.block.Block;
 
 import lombok.Getter;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +48,7 @@ public final class TunedCrystalBlock extends NonlinearCrystalBlock {
     public static MultiPredicate column(IO port) {
         // GT sorts candidates within a predicate by registry ID. Give the preview its own first choice.
         var choices = new ArrayList<BasePredicate>();
-        var bands = TUNED_CRYSTALS.values().stream().<Block>map(entry -> entry.get()).toList();
+        var bands = TUNED_CRYSTALS.values().stream().<Block>map(DeferredHolder::get).toList();
         TUNED_CRYSTALS.forEach((band, entry) -> {
             var crystal = entry.get();
             boolean preferred = band == defaultBand(port);

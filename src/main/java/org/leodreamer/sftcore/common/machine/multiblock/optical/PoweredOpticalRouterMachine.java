@@ -88,7 +88,12 @@ public abstract class PoweredOpticalRouterMachine extends OpticalRouterMachine i
         }
     }
 
-    protected final void stopPower() {
+    protected final void stopRouting() {
+        stopPower();
+        getOpticalPorts().stopOutputs();
+    }
+
+    private void stopPower() {
         if (powerTick != null) {
             powerTick.unsubscribe();
             powerTick = null;
@@ -108,12 +113,16 @@ public abstract class PoweredOpticalRouterMachine extends OpticalRouterMachine i
         mainWidget.child(getMainTextPanel(syncManager).margin(4, 2));
     }
 
+    protected final BooleanSyncValue syncFormed(PanelSyncManager syncManager) {
+        return syncManager.getOrCreateSyncHandler(
+            "isFormed", BooleanSyncValue.class, () -> new BooleanSyncValue(this::isFormed)
+        );
+    }
+
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         var widgets = super.getWidgetsForDisplay(syncManager);
-        var formed = syncManager.getOrCreateSyncHandler(
-            "isFormed", BooleanSyncValue.class, () -> new BooleanSyncValue(this::isFormed)
-        );
+        var formed = syncFormed(syncManager);
         var usage = new LongSyncValue(this::getEnergyUsage);
         syncManager.syncValue("energyUsage", usage);
         widgets.add(

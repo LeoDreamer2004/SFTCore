@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.api.machine.pattern;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
 import net.minecraft.core.Direction;
@@ -32,8 +33,8 @@ public final class RelativeBlockInfo extends BlockInfo {
             .toMultiPredicate();
     }
 
-    public BlockItemStateProperties orientation(Direction front, Direction up, boolean flipped) {
-        return orientation(getBlockState().getBlock(), direction.getRelativeFacing(front, up, flipped));
+    public BlockItemStateProperties orientation(PatternOrientation orientation) {
+        return orientation(getBlockState().getBlock(), orientation.absolute(direction));
     }
 
     private static BlockItemStateProperties orientation(Block block, Direction facing) {

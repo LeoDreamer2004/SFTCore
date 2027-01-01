@@ -64,9 +64,6 @@ public final class ActiveBeamSplitterMachine extends PoweredOpticalRouterMachine
     @Override
     protected void connect() {
         super.connect();
-        if (isRemote() || !isFormed()) {
-            return;
-        }
         var front = getFrontFacing();
         var up = getUpwardsFacing();
         var center = getBlockPos().relative(up, 2).relative(front, -1);
@@ -108,15 +105,13 @@ public final class ActiveBeamSplitterMachine extends PoweredOpticalRouterMachine
         int total = 0;
         int largest = 0;
         for (int i = 0; i < ports.length; i++) {
-            var port = ports[i];
-            if (port != null && !port.isInput() && port.isWorkingEnabled()) {
+            if (isOpenOutput(i)) {
                 total += weights[i];
                 largest = Math.max(largest, weights[i]);
             }
         }
         if (beam == null || total == 0 || beam.visited().contains(getBlockPos())) {
-            stopPower();
-            getOpticalPorts().getOutputs().forEach(port -> port.emit(null));
+            stopRouting();
             return;
         }
 
@@ -130,16 +125,21 @@ public final class ActiveBeamSplitterMachine extends PoweredOpticalRouterMachine
         int cumulative = 0;
         long assigned = 0;
         for (int i = 0; i < ports.length; i++) {
-            var port = ports[i];
-            if (port == null || port.isInput() || !port.isWorkingEnabled()) {
+            if (!isOpenOutput(i)) {
                 continue;
             }
+            var port = ports[i];
             cumulative += weights[i];
             long target = (flux * cumulative + total / 2) / total;
             int share = Math.toIntExact(target - assigned);
             port.emit(beam.relay(getBlockPos(), port.getFrontFacing(), share));
             assigned = target;
         }
+    }
+
+    private boolean isOpenOutput(int index) {
+        var port = ports[index];
+        return port != null && !port.isInput() && port.isWorkingEnabled();
     }
 
     private IO mode(int index) {
@@ -160,10 +160,7 @@ public final class ActiveBeamSplitterMachine extends PoweredOpticalRouterMachine
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         var widgets = super.getWidgetsForDisplay(syncManager);
-        var formed = syncManager.getOrCreateSyncHandler(
-            "isFormed", BooleanSyncValue.class,
-            () -> new BooleanSyncValue(this::isFormed)
-        );
+        var formed = syncFormed(syncManager);
         var conflict = new BooleanSyncValue(() -> mismatch);
         syncManager.syncValue("bandMismatch", conflict);
         var table = Flow.column().width(178).height(100).childPadding(2);

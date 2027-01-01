@@ -104,7 +104,7 @@ public final class OpticalMachineRenderer extends DynamicRender<MultiblockContro
         var origin = machine.getBlockPos().getCenter();
         var type = machine.getDefinition();
         if (type == FREQUENCY_CONVERSION_TOWER.get()) {
-            if (ports.getInputs().isEmpty() || ports.getOutputs().isEmpty()) {
+            if (!ports.canRoute()) {
                 return;
             }
             var input = ports.getInputs().getFirst();

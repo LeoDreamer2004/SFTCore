@@ -8,6 +8,7 @@ import org.leodreamer.sftcore.api.optics.OpticalBand;
 import org.leodreamer.sftcore.api.registry.SFTMultiblockMachineBuilder;
 import org.leodreamer.sftcore.client.model.OpticalMachineModels;
 import org.leodreamer.sftcore.client.renderer.OpticalMachineRenderer;
+import org.leodreamer.sftcore.common.block.OpticalComponentBlock;
 import org.leodreamer.sftcore.common.block.OpticalComponentBlock.Profile;
 import org.leodreamer.sftcore.common.block.TunedCrystalBlock;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry.Accent;
@@ -21,7 +22,6 @@ import org.leodreamer.sftcore.common.machine.multiblock.optical.LaserZoneRefiner
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalRecipeModifiers;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalRouterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
-import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine.Role;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.ProjectionStepperMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMaskHatchMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMonitorMachine;
@@ -34,6 +34,7 @@ import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAppearanceProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
@@ -56,7 +57,6 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.DUMMY_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.FURNACE_RECIPES;
 import static org.leodreamer.sftcore.api.machine.pattern.RelativeBlockInfo.orientedBlock;
 import static org.leodreamer.sftcore.api.registry.SFTRegistrate.REGISTRATE;
-import static org.leodreamer.sftcore.common.block.OpticalComponentBlock.component;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
 import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.*;
@@ -153,12 +153,12 @@ public final class SFTOpticalMachines {
     public static final MachineEntry<MultiblockMachineDefinition> TURNING_MIRROR = router(
         "turning_mirror", OpticalRouterMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
-        .rotationState(RotationState.ALL).allowExtendedFacing(true).allowFlip(true)
+        .allowFlip(true)
         .tooltips(tips -> tips.component(TURN))
         .pattern(
             definition -> opticalPattern(definition)
                 .where('Q', blocks(OPTICAL_FRAME.get()))
-                .where('m', component(HIGH_REFLECTIVITY_MIRROR.get(), Profile.XZ_POS))
+                .where('m', HIGH_REFLECTIVITY_MIRROR.get().installedAs(Profile.XZ_POS))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), FRONT))
                 .where('O', orientedBlock(OUTPUT_PORT.getBlock(), RIGHT))
                 .build()
@@ -168,15 +168,14 @@ public final class SFTOpticalMachines {
     public static final MachineEntry<MultiblockMachineDefinition> ACTIVE_BEAM_SPLITTER = router(
         "active_beam_splitter", ActiveBeamSplitterMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
-        .rotationState(RotationState.ALL).allowExtendedFacing(true)
         .tooltips(
             tips -> tips.intro("This is an Active Transformer, Part I!")
                 .component(MODE).component(SPLIT_POWER)
         )
         .pattern(
             definition -> opticalPattern(definition)
-                .where('b', component(KINEMATIC_MIRROR_MOUNT.get(), Profile.FRONT))
-                .where('s', component(DICHROIC_SPLITTER_MIRROR.get(), Profile.XZ_POS))
+                .where('b', KINEMATIC_MIRROR_MOUNT.get().installedAs(Profile.FRONT))
+                .where('s', DICHROIC_SPLITTER_MIRROR.get().installedAs(Profile.XZ_POS))
                 .where(
                     'M', blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
                         .and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
@@ -193,13 +192,13 @@ public final class SFTOpticalMachines {
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> COLLIMATING_STATION = router(
-        "collimating_station", OpticalRouterMachine::new
+        "collimating_station", OpticalRouterMachine::new, OPTICAL_ISOLATION_CASING
     )
-        .partAppearance(lithographyTrim(OpticalPortMachine.class))
+        .partAppearance(partCasing(OpticalPortMachine.class, CLEANROOM_LITHOGRAPHY_CASING))
         .tooltips(tips -> tips.component(COLLIMATE))
         .pattern(
             definition -> opticalPattern(definition)
-                .where('L', component(COLLIMATING_LENS_BLOCK.get(), Profile.Z))
+                .where('L', COLLIMATING_LENS_BLOCK.get().installedAs(Profile.Z))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), FRONT))
                 .where('O', orientedBlock(OUTPUT_PORT.getBlock(), BACK))
                 .build()
@@ -207,36 +206,24 @@ public final class SFTOpticalMachines {
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> MASTER_OSCILLATOR_LASER = machine(
-        MASTER_OSCILLATOR_LASER_RECIPES, info -> new OpticalWorkableMachine(info, Role.SOURCE),
-        CLEANROOM_LITHOGRAPHY_CASING
+        MASTER_OSCILLATOR_LASER_RECIPES, OpticalWorkableMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
         .noRecipeModifier()
-        .partAppearance(
-            (controller, part, side) -> part instanceof OpticalPortMachine ?
-                OPTICAL_ISOLATION_CASING.getDefaultState() : CLEANROOM_LITHOGRAPHY_CASING.getDefaultState()
-        )
+        .partAppearance(partCasing(OpticalPortMachine.class, OPTICAL_ISOLATION_CASING))
         .tooltips(tips -> tips.intro("High-power industrial infrared source"))
         .pattern(definition -> {
             var casing = blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
                 .and(abilities(PartAbility.IMPORT_FLUIDS).setExactLimit(1));
-            return opticalPattern(definition)
-                .where('0', component(LASER_PUMP_RING.get(), Profile.TILE_0))
-                .where('1', component(LASER_PUMP_RING.get(), Profile.TILE_1))
-                .where('2', component(LASER_PUMP_RING.get(), Profile.TILE_2))
-                .where('3', component(LASER_PUMP_RING.get(), Profile.TILE_3))
-                .where('5', component(LASER_PUMP_RING.get(), Profile.TILE_5))
-                .where('6', component(LASER_PUMP_RING.get(), Profile.TILE_6))
-                .where('7', component(LASER_PUMP_RING.get(), Profile.TILE_7))
-                .where('8', component(LASER_PUMP_RING.get(), Profile.TILE_8))
-                .where('L', component(COLLIMATING_LENS_BLOCK.get(), Profile.X))
-                .where('R', component(OPTICAL_RAIL_BASE.get(), Profile.X))
+            return opticalPattern(definition, LASER_PUMP_RING)
+                .where('L', COLLIMATING_LENS_BLOCK.get().installedAs(Profile.X))
+                .where('R', OPTICAL_RAIL_BASE.get().installedAs(Profile.X))
                 .where('W', casing)
-                .where('a', component(KINEMATIC_MIRROR_MOUNT.get(), Profile.RIGHT))
-                .where('b', component(KINEMATIC_MIRROR_MOUNT.get(), Profile.LEFT))
-                .where('k', component(CRYSTAL_OVEN_MOUNT.get(), Profile.FRONT))
-                .where('m', component(HIGH_REFLECTIVITY_MIRROR.get(), Profile.X))
-                .where('x', component(COOLED_BEAM_DUMP.get(), Profile.LEFT))
-                .where('z', component(LASER_GAIN_ROD.get(), Profile.X))
+                .where('a', KINEMATIC_MIRROR_MOUNT.get().installedAs(Profile.RIGHT))
+                .where('b', KINEMATIC_MIRROR_MOUNT.get().installedAs(Profile.LEFT))
+                .where('k', CRYSTAL_OVEN_MOUNT.get().installedAs(Profile.FRONT))
+                .where('m', HIGH_REFLECTIVITY_MIRROR.get().installedAs(Profile.X))
+                .where('x', COOLED_BEAM_DUMP.get().installedAs(Profile.LEFT))
+                .where('z', LASER_GAIN_ROD.get().installedAs(Profile.X))
                 .where(
                     'M', casing.and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
                         .and(autoAbilities(true, false, false))
@@ -257,12 +244,12 @@ public final class SFTOpticalMachines {
         .pattern(
             definition -> opticalPattern(definition)
                 .where('K', TunedCrystalBlock.column(IO.IN))
-                .where('R', component(OPTICAL_RAIL_BASE.get(), Profile.Y))
+                .where('R', OPTICAL_RAIL_BASE.get().installedAs(Profile.Y))
                 .where('a', blocks(NONLINEAR_CRYSTAL_BLOCK.get()))
                 .where('b', TunedCrystalBlock.column(IO.OUT))
                 .where('c', blocks(OPTICAL_BREADBOARD.get()))
-                .where('d', component(CRYSTAL_OVEN_MOUNT.get(), Profile.BACK))
-                .where('k', component(CRYSTAL_OVEN_MOUNT.get(), Profile.FRONT))
+                .where('d', CRYSTAL_OVEN_MOUNT.get().installedAs(Profile.BACK))
+                .where('k', CRYSTAL_OVEN_MOUNT.get().installedAs(Profile.FRONT))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), FRONT))
                 .where(
                     'M', blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
@@ -284,27 +271,18 @@ public final class SFTOpticalMachines {
         .regressWhenWaiting(false)
         .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT)
         .pattern(
-            definition -> opticalPattern(definition)
-                .where('0', component(WAFER_STAGE.get(), Profile.TILE_0))
-                .where('1', component(WAFER_STAGE.get(), Profile.TILE_1))
-                .where('2', component(WAFER_STAGE.get(), Profile.TILE_2))
-                .where('3', component(WAFER_STAGE.get(), Profile.TILE_3))
-                .where('4', component(WAFER_STAGE.get(), Profile.TILE_4))
-                .where('5', component(WAFER_STAGE.get(), Profile.TILE_5))
-                .where('6', component(WAFER_STAGE.get(), Profile.TILE_6))
-                .where('7', component(WAFER_STAGE.get(), Profile.TILE_7))
-                .where('8', component(WAFER_STAGE.get(), Profile.TILE_8))
-                .where('L', component(COLLIMATING_LENS_BLOCK.get(), Profile.Z))
-                .where('R', component(OPTICAL_RAIL_BASE.get(), Profile.Y))
-                .where('a', component(COLLIMATING_LENS_BLOCK.get(), Profile.Y))
-                .where('b', component(OPTICAL_RAIL_BASE.get(), Profile.X))
+            definition -> opticalPattern(definition, WAFER_STAGE)
+                .where('L', COLLIMATING_LENS_BLOCK.get().installedAs(Profile.Z))
+                .where('R', OPTICAL_RAIL_BASE.get().installedAs(Profile.Y))
+                .where('a', COLLIMATING_LENS_BLOCK.get().installedAs(Profile.Y))
+                .where('b', OPTICAL_RAIL_BASE.get().installedAs(Profile.X))
                 .where('c', blocks(OPTICAL_BREADBOARD.get()))
-                .where('d', component(KINEMATIC_MIRROR_MOUNT.get(), Profile.FRONT))
-                .where('e', component(HIGH_REFLECTIVITY_MIRROR.get(), Profile.XY_NEG))
-                .where('g', component(HIGH_REFLECTIVITY_MIRROR.get(), Profile.XY_POS))
-                .where('h', component(PIEZO_FLEXURE_STAGE.get(), Profile.FRONT))
-                .where('j', component(HIGH_REFLECTIVITY_MIRROR.get(), Profile.XZ_NEG))
-                .where('m', component(HIGH_REFLECTIVITY_MIRROR.get(), Profile.XZ_POS))
+                .where('d', KINEMATIC_MIRROR_MOUNT.get().installedAs(Profile.FRONT))
+                .where('e', HIGH_REFLECTIVITY_MIRROR.get().installedAs(Profile.XY_NEG))
+                .where('g', HIGH_REFLECTIVITY_MIRROR.get().installedAs(Profile.XY_POS))
+                .where('h', PIEZO_FLEXURE_STAGE.get().installedAs(Profile.FRONT))
+                .where('j', HIGH_REFLECTIVITY_MIRROR.get().installedAs(Profile.XZ_NEG))
+                .where('m', HIGH_REFLECTIVITY_MIRROR.get().installedAs(Profile.XZ_POS))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), BACK))
                 .where(
                     'M', blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
@@ -327,24 +305,15 @@ public final class SFTOpticalMachines {
             true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT, ProjectionStepperMachine::continuousSpeed
         )
         .pattern(
-            definition -> opticalPattern(definition)
-                .where('0', component(WAFER_STAGE.get(), Profile.TILE_0))
-                .where('1', component(WAFER_STAGE.get(), Profile.TILE_1))
-                .where('2', component(WAFER_STAGE.get(), Profile.TILE_2))
-                .where('3', component(WAFER_STAGE.get(), Profile.TILE_3))
-                .where('4', component(WAFER_STAGE.get(), Profile.TILE_4))
-                .where('5', component(WAFER_STAGE.get(), Profile.TILE_5))
-                .where('6', component(WAFER_STAGE.get(), Profile.TILE_6))
-                .where('7', component(WAFER_STAGE.get(), Profile.TILE_7))
-                .where('8', component(WAFER_STAGE.get(), Profile.TILE_8))
-                .where('L', component(COLLIMATING_LENS_BLOCK.get(), Profile.Y))
-                .where('R', component(OPTICAL_RAIL_BASE.get(), Profile.X))
+            definition -> opticalPattern(definition, WAFER_STAGE)
+                .where('L', COLLIMATING_LENS_BLOCK.get().installedAs(Profile.Y))
+                .where('R', OPTICAL_RAIL_BASE.get().installedAs(Profile.X))
                 .where('a', blocks(OPTICAL_BREADBOARD.get()))
-                .where('b', component(KINEMATIC_MIRROR_MOUNT.get(), Profile.FRONT))
-                .where('d', component(IRIS_DIAPHRAGM.get(), Profile.Y))
-                .where('g', component(OBJECTIVE_BARREL.get(), Profile.Y))
-                .where('h', component(PIEZO_FLEXURE_STAGE.get(), Profile.FRONT))
-                .where('j', component(MOTORIZED_FILTER_WHEEL.get(), Profile.Y))
+                .where('b', KINEMATIC_MIRROR_MOUNT.get().installedAs(Profile.FRONT))
+                .where('d', IRIS_DIAPHRAGM.get().installedAs(Profile.Y))
+                .where('g', OBJECTIVE_BARREL.get().installedAs(Profile.Y))
+                .where('h', PIEZO_FLEXURE_STAGE.get().installedAs(Profile.FRONT))
+                .where('j', MOTORIZED_FILTER_WHEEL.get().installedAs(Profile.Y))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), UP))
                 .where(
                     'M', blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
@@ -366,23 +335,14 @@ public final class SFTOpticalMachines {
         )
         .recipeModifiers(true, LaserDirectWriterMachine::exactBand, OpticalRecipeModifiers::parallel, OC_NON_PERFECT)
         .pattern(
-            definition -> opticalPattern(definition)
-                .where('0', component(WAFER_STAGE.get(), Profile.TILE_0))
-                .where('1', component(WAFER_STAGE.get(), Profile.TILE_1))
-                .where('2', component(WAFER_STAGE.get(), Profile.TILE_2))
-                .where('3', component(WAFER_STAGE.get(), Profile.TILE_3))
-                .where('4', component(WAFER_STAGE.get(), Profile.TILE_4))
-                .where('5', component(WAFER_STAGE.get(), Profile.TILE_5))
-                .where('6', component(WAFER_STAGE.get(), Profile.TILE_6))
-                .where('7', component(WAFER_STAGE.get(), Profile.TILE_7))
-                .where('8', component(WAFER_STAGE.get(), Profile.TILE_8))
-                .where('L', component(COLLIMATING_LENS_BLOCK.get(), Profile.Z))
-                .where('R', component(OPTICAL_RAIL_BASE.get(), Profile.Z))
-                .where('a', component(OPTICAL_RAIL_BASE.get(), Profile.X))
+            definition -> opticalPattern(definition, WAFER_STAGE)
+                .where('L', COLLIMATING_LENS_BLOCK.get().installedAs(Profile.Z))
+                .where('R', OPTICAL_RAIL_BASE.get().installedAs(Profile.Z))
+                .where('a', OPTICAL_RAIL_BASE.get().installedAs(Profile.X))
                 .where('b', blocks(OPTICAL_BREADBOARD.get()))
-                .where('g', component(OBJECTIVE_BARREL.get(), Profile.Y))
-                .where('h', component(PIEZO_FLEXURE_STAGE.get(), Profile.FRONT))
-                .where('m', component(HIGH_REFLECTIVITY_MIRROR.get(), Profile.YZ_NEG))
+                .where('g', OBJECTIVE_BARREL.get().installedAs(Profile.Y))
+                .where('h', PIEZO_FLEXURE_STAGE.get().installedAs(Profile.FRONT))
+                .where('m', HIGH_REFLECTIVITY_MIRROR.get().installedAs(Profile.YZ_NEG))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), BACK))
                 .where(
                     'M', blocks(OPTICAL_ISOLATION_CASING.get())
@@ -394,9 +354,11 @@ public final class SFTOpticalMachines {
         )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> LASER_ANNEALING_FURNACE = processor(
-        LASER_ANNEALING_FURNACE_RECIPES, LASER_CAVITY_CASING, "Non-contact laser thermal annealing"
+    public static final MachineEntry<MultiblockMachineDefinition> LASER_ANNEALING_FURNACE = machine(
+        LASER_ANNEALING_FURNACE_RECIPES, OpticalWorkableMachine::new, LASER_CAVITY_CASING
     )
+        .tooltips(tips -> tips.intro("Non-contact laser thermal annealing").component(PARALLEL))
+        .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT)
         .partAppearance((controller, part, side) -> {
             // The roof inlet interrupts the white stripe. The two panel rows sit in different casings.
             if (part instanceof OpticalPortMachine) {
@@ -408,9 +370,9 @@ public final class SFTOpticalMachines {
         .pattern(
             definition -> opticalPattern(definition)
                 .where('F', blocks(ANNEALING_HEARTH_BLOCK.get()))
-                .where('V', component(BEAM_HOMOGENIZER.get(), Profile.IR))
-                .where('g', component(OBJECTIVE_BARREL.get(), Profile.Y))
-                .where('x', component(COOLED_BEAM_DUMP.get(), Profile.FRONT))
+                .where('V', BEAM_HOMOGENIZER.get().installedAs(Profile.IR))
+                .where('g', OBJECTIVE_BARREL.get().installedAs(Profile.Y))
+                .where('x', COOLED_BEAM_DUMP.get().installedAs(Profile.FRONT))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), UP))
                 .where(
                     'M', blocks(LASER_CAVITY_CASING.get())
@@ -434,10 +396,10 @@ public final class SFTOpticalMachines {
             var casing = blocks(CLEANROOM_LITHOGRAPHY_CASING.get());
             return SFTChemicalMachines.dockingAssembly(opticalPattern(definition))
                 .where('Q', blocks(OPTICAL_FRAME.get()))
-                .where('V', component(BEAM_HOMOGENIZER.get(), Profile.GREEN))
-                .where('Y', component(OPTICAL_QUARTZ_GLASS.get(), Profile.FLOW))
-                .where('J', component(MOTORIZED_FILTER_WHEEL.get(), Profile.Y))
-                .where('k', component(CRYSTAL_OVEN_MOUNT.get(), Profile.FRONT))
+                .where('V', BEAM_HOMOGENIZER.get().installedAs(Profile.GREEN))
+                .where('Y', OPTICAL_QUARTZ_GLASS.get().installedAs(Profile.FLOW))
+                .where('J', MOTORIZED_FILTER_WHEEL.get().installedAs(Profile.Y))
+                .where('k', CRYSTAL_OVEN_MOUNT.get().installedAs(Profile.FRONT))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), UP))
                 .where('M', casing.and(autoAbilities(true, false, false)))
                 .where('E', abilities(PartAbility.INPUT_ENERGY))
@@ -459,23 +421,15 @@ public final class SFTOpticalMachines {
                 .component(HEATING, OpticalBand.IR.label())
         )
         .recipeModifier(LaserZoneRefinerMachine::opticalHeating, true)
-        .partAppearance(lithographyTrim(OpticalMonitorMachine.class))
+        .partAppearance(partCasing(OpticalMonitorMachine.class, CLEANROOM_LITHOGRAPHY_CASING))
         .pattern(
-            definition -> opticalPattern(definition)
-                .where('0', component(INFRARED_FOCUS_RING.get(), Profile.TILE_0))
-                .where('1', component(INFRARED_FOCUS_RING.get(), Profile.TILE_1))
-                .where('2', component(INFRARED_FOCUS_RING.get(), Profile.TILE_2))
-                .where('3', component(INFRARED_FOCUS_RING.get(), Profile.TILE_3))
-                .where('5', component(INFRARED_FOCUS_RING.get(), Profile.TILE_5))
-                .where('6', component(INFRARED_FOCUS_RING.get(), Profile.TILE_6))
-                .where('7', component(INFRARED_FOCUS_RING.get(), Profile.TILE_7))
-                .where('8', component(INFRARED_FOCUS_RING.get(), Profile.TILE_8))
-                .where('R', component(OPTICAL_RAIL_BASE.get(), Profile.Y))
-                .where('a', component(CRYSTAL_OVEN_MOUNT.get(), Profile.FRONT))
-                .where('b', component(CRYSTAL_OVEN_MOUNT.get(), Profile.RIGHT))
-                .where('d', component(IRIS_DIAPHRAGM.get(), Profile.Z))
-                .where('h', component(PIEZO_FLEXURE_STAGE.get(), Profile.FRONT))
-                .where('k', component(CRYSTAL_OVEN_MOUNT.get(), Profile.LEFT))
+            definition -> opticalPattern(definition, INFRARED_FOCUS_RING)
+                .where('R', OPTICAL_RAIL_BASE.get().installedAs(Profile.Y))
+                .where('a', CRYSTAL_OVEN_MOUNT.get().installedAs(Profile.FRONT))
+                .where('b', CRYSTAL_OVEN_MOUNT.get().installedAs(Profile.RIGHT))
+                .where('d', IRIS_DIAPHRAGM.get().installedAs(Profile.Z))
+                .where('h', PIEZO_FLEXURE_STAGE.get().installedAs(Profile.FRONT))
+                .where('k', CRYSTAL_OVEN_MOUNT.get().installedAs(Profile.LEFT))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), BACK))
                 .where(
                     'M', blocks(OPTICAL_ISOLATION_CASING.get())
@@ -490,8 +444,10 @@ public final class SFTOpticalMachines {
 
     public static void init() {}
 
-    private static PartAppearanceProvider lithographyTrim(Class<? extends MultiblockPartMachine> type) {
-        return (controller, part, side) -> type.isInstance(part) ? CLEANROOM_LITHOGRAPHY_CASING.getDefaultState() :
+    private static PartAppearanceProvider partCasing(
+        Class<? extends MultiblockPartMachine> type, BlockEntry<Block> casing
+    ) {
+        return (controller, part, side) -> type.isInstance(part) ? casing.getDefaultState() :
             controller.getDefinition().getAppearance().get();
     }
 
@@ -502,8 +458,20 @@ public final class SFTOpticalMachines {
             .where('A', blocks(OPTICAL_ISOLATION_CASING.get()))
             .where('B', blocks(LASER_CAVITY_CASING.get()))
             .where('W', blocks(CLEANROOM_LITHOGRAPHY_CASING.get()))
-            .where('G', component(OPTICAL_QUARTZ_GLASS.get(), Profile.PLAIN))
+            .where('G', OPTICAL_QUARTZ_GLASS.get().installedAs(Profile.PLAIN))
             .where('N', orientedBlock(OPTICAL_MONITOR.getBlock(), FRONT));
+    }
+
+    private static MultiblockPatternBuilder opticalPattern(
+        MultiblockMachineDefinition definition, BlockEntry<OpticalComponentBlock> tiles
+    ) {
+        var pattern = opticalPattern(definition);
+        var block = tiles.get();
+        // Digits refer to the original 3x3 positions, including the gap at 4 for rings.
+        for (var tile : block.profile().getPossibleValues()) {
+            pattern.where(Character.forDigit(Profile.TILES.indexOf(tile), 10), block.installedAs(tile));
+        }
+        return pattern;
     }
 
     private static MachineEntry<MachineDefinition> port(String id, IO io) {
@@ -518,41 +486,30 @@ public final class SFTOpticalMachines {
             .register();
     }
 
-    private static SFTMultiblockMachineBuilder<OpticalRouterMachine> router(
-        String id, MachineInstanceFactory<OpticalRouterMachine> factory
+    private static <M extends MultiblockControllerMachine> SFTMultiblockMachineBuilder<M> controllerBuilder(
+        String id, MachineInstanceFactory<M> factory, BlockEntry<Block> casing
     ) {
-        return router(id, factory, OPTICAL_ISOLATION_CASING)
-            .rotationState(RotationState.ALL).allowExtendedFacing(true);
+        return REGISTRATE.multiblock(id, factory)
+            .allowFlip(false)
+            .appearanceBlock(casing)
+            .model(OpticalMachineModels.controller(casing))
+            .dynamicModel(model -> model.addDynamicRenderer(OpticalMachineRenderer::new));
     }
 
     private static SFTMultiblockMachineBuilder<OpticalRouterMachine> router(
         String id, MachineInstanceFactory<OpticalRouterMachine> factory, BlockEntry<Block> casing
     ) {
-        return REGISTRATE.multiblock(id, factory).allowFlip(false)
+        return controllerBuilder(id, factory, casing)
+            .rotationState(RotationState.ALL)
             .recipeType(DUMMY_RECIPES).noRecipeModifier()
-            .appearanceBlock(casing)
-            .modelProperty(IS_ACTIVE, false)
-            .model(OpticalMachineModels.controller(casing))
-            .dynamicModel(model -> model.addDynamicRenderer(OpticalMachineRenderer::new));
+            .modelProperty(IS_ACTIVE, false);
     }
 
     private static <M extends WorkableMultiblockMachine> SFTMultiblockMachineBuilder<M> machine(
         GTRecipeTypeEntry type, MachineInstanceFactory<M> factory, BlockEntry<Block> casing
     ) {
-        String id = type.getId().getPath();
-        return REGISTRATE.multiblock(id, factory)
-            .rotationState(RotationState.NON_Y_AXIS).allowExtendedFacing(false).allowFlip(false)
-            .recipeType(type)
-            .appearanceBlock(casing)
-            .model(OpticalMachineModels.controller(casing))
-            .dynamicModel(model -> model.addDynamicRenderer(OpticalMachineRenderer::new));
-    }
-
-    private static SFTMultiblockMachineBuilder<OpticalWorkableMachine> processor(
-        GTRecipeTypeEntry type, BlockEntry<Block> casing, String slogan
-    ) {
-        return machine(type, info -> new OpticalWorkableMachine(info, Role.PROCESSOR), casing)
-            .tooltips(tips -> tips.intro(slogan).component(PARALLEL))
-            .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT);
+        return controllerBuilder(type.getId().getPath(), factory, casing)
+            .rotationState(RotationState.NON_Y_AXIS).allowExtendedFacing(false)
+            .recipeType(type);
     }
 }

@@ -22,21 +22,20 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import com.glodblock.github.extendedae.common.blocks.BlockMascot;
+import com.google.common.collect.Maps;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import mekanism.common.util.text.TextUtils;
 import net.neoforged.neoforge.common.Tags;
 
-import java.util.Collections;
-import java.util.EnumMap;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
@@ -97,27 +96,8 @@ public final class SFTBlocks {
         OPTICAL_ISOLATION_CASING = optical("optical_isolation_casing"),
         LASER_CAVITY_CASING = optical("laser_cavity_casing"),
         CLEANROOM_LITHOGRAPHY_CASING = optical("cleanroom_lithography_casing"),
-        OPTICAL_RAIL_BASE = optical("optical_rail_base", X, Y, Z),
-        ANNEALING_HEARTH_BLOCK = litOptical("annealing_hearth_block"),
-        OPTICAL_QUARTZ_GLASS = litOptical("optical_quartz_glass", PLAIN, FLOW),
-        HIGH_REFLECTIVITY_MIRROR = optical("high_reflectivity_mirror", X, XY_NEG, XY_POS, XZ_NEG, XZ_POS, YZ_NEG),
-        DICHROIC_SPLITTER_MIRROR = optical("dichroic_splitter_mirror", XZ_POS),
-        COLLIMATING_LENS_BLOCK = litOptical("collimating_lens_block", X, Y, Z),
-        NONLINEAR_CRYSTAL_BLOCK = optical("nonlinear_crystal_block", NonlinearCrystalBlock::new),
-        LASER_PUMP_RING = litOptical("laser_pump_ring", TILE_0, TILE_1, TILE_2, TILE_3, TILE_5, TILE_6, TILE_7, TILE_8),
         OPTICAL_BREADBOARD = optical("optical_breadboard"),
         OPTICAL_FRAME = optical("optical_frame", p -> new TransparentBlock(p.noOcclusion())),
-        KINEMATIC_MIRROR_MOUNT = optical("kinematic_mirror_mount", FRONT, LEFT, RIGHT),
-        PIEZO_FLEXURE_STAGE = optical("piezo_flexure_stage", FRONT),
-        CRYSTAL_OVEN_MOUNT = optical("crystal_oven_mount", BACK, FRONT, LEFT, RIGHT),
-        IRIS_DIAPHRAGM = optical("iris_diaphragm", X, Y, Z),
-        OBJECTIVE_BARREL = optical("objective_barrel", Y),
-        MOTORIZED_FILTER_WHEEL = optical("motorized_filter_wheel", Y),
-        COOLED_BEAM_DUMP = optical("cooled_beam_dump", FRONT, LEFT),
-        LASER_GAIN_ROD = litOptical("laser_gain_rod", X),
-        WAFER_STAGE = optical("wafer_stage", TILE_0, TILE_1, TILE_2, TILE_3, TILE_4, TILE_5, TILE_6, TILE_7, TILE_8),
-        INFRARED_FOCUS_RING = litOptical("infrared_focus_ring", TILE_0, TILE_1, TILE_2, TILE_3, TILE_5, TILE_6, TILE_7, TILE_8),
-        BEAM_HOMOGENIZER = litOptical("beam_homogenizer", GREEN, IR),
         INDEXED_ASSEMBLY_UNIT = casing("indexed_assembly_unit"),
         FUSION_MAGNET_CASING = casing("fusion_magnet_casing", "Fusion Magnet Casing"),
         FUSION_MAGNET_CASING_MK2 = casing("fusion_magnet_casing_mk2", "Fusion Magnet Casing MK II"),
@@ -137,74 +117,32 @@ public final class SFTBlocks {
         TUNGSTENSTEEL_SHOCKPROOF_GLASS = glassCasing("tungstensteel_shockproof_glass"),
         FOCUSING_CRYSTAL_CONDUIT = glassCasing("focusing_crystal_conduit");
 
+    public static final BlockEntry<ActiveBlock> ANNEALING_HEARTH_BLOCK = optical("annealing_hearth_block", ActiveBlock::new);
+
+    public static final BlockEntry<OpticalComponentBlock>
+        OPTICAL_RAIL_BASE = optical("optical_rail_base", X, Y, Z),
+        OPTICAL_QUARTZ_GLASS = litOptical("optical_quartz_glass", PLAIN, FLOW),
+        HIGH_REFLECTIVITY_MIRROR = optical("high_reflectivity_mirror", X, XY_NEG, XY_POS, XZ_NEG, XZ_POS, YZ_NEG),
+        DICHROIC_SPLITTER_MIRROR = optical("dichroic_splitter_mirror", XZ_POS),
+        COLLIMATING_LENS_BLOCK = litOptical("collimating_lens_block", X, Y, Z),
+        KINEMATIC_MIRROR_MOUNT = optical("kinematic_mirror_mount", FRONT, LEFT, RIGHT),
+        PIEZO_FLEXURE_STAGE = optical("piezo_flexure_stage", FRONT),
+        CRYSTAL_OVEN_MOUNT = optical("crystal_oven_mount", BACK, FRONT, LEFT, RIGHT),
+        IRIS_DIAPHRAGM = optical("iris_diaphragm", X, Y, Z),
+        OBJECTIVE_BARREL = optical("objective_barrel", Y),
+        MOTORIZED_FILTER_WHEEL = optical("motorized_filter_wheel", Y),
+        COOLED_BEAM_DUMP = optical("cooled_beam_dump", FRONT, LEFT),
+        LASER_GAIN_ROD = litOptical("laser_gain_rod", X),
+        WAFER_STAGE = optical("wafer_stage", TILES.toArray(Profile[]::new)),
+        INFRARED_FOCUS_RING = opticalRing("infrared_focus_ring"),
+        BEAM_HOMOGENIZER = litOptical("beam_homogenizer", GREEN, IR),
+        LASER_PUMP_RING = opticalRing("laser_pump_ring");
+
+    public static final BlockEntry<NonlinearCrystalBlock> NONLINEAR_CRYSTAL_BLOCK =
+        optical("nonlinear_crystal_block", NonlinearCrystalBlock::new);
+
     public static final BlockEntry<CoilBlock> COIL_TUNGSTEN_RHENIUM = tungstenRheniumCoil();
     // spotless:on
-
-    public static final Map<OpticalBand, BlockEntry<TunedCrystalBlock>> TUNED_CRYSTALS = tunedCrystals();
-
-    private static Map<OpticalBand, BlockEntry<TunedCrystalBlock>> tunedCrystals() {
-        var crystals = new EnumMap<OpticalBand, BlockEntry<TunedCrystalBlock>>(OpticalBand.class);
-        for (var band : OpticalBand.values()) {
-            String name = band.name().toLowerCase(Locale.ROOT) + "_nonlinear_crystal_block";
-            var crystal = REGISTRATE.block(name, p -> new TunedCrystalBlock(p, band))
-                .lang(band.name() + " Nonlinear Crystal Block")
-                .initialProperties(() -> Blocks.IRON_BLOCK)
-                .properties(p -> p.isValidSpawn((state, level, pos, entity) -> false))
-                .addLayer(() -> RenderType::translucent)
-                .exBlockstate(GTModels.cubeAllModel(SFTCore.id("block/optical/" + name)))
-                .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
-                .simpleItem()
-                .register();
-            crystals.put(band, crystal);
-        }
-        return Collections.unmodifiableMap(crystals);
-    }
-
-    private static BlockEntry<Block> optical(String name, Profile... profiles) {
-        return optical(name, false, profiles);
-    }
-
-    private static BlockEntry<Block> litOptical(String name, Profile... profiles) {
-        return optical(name, true, profiles);
-    }
-
-    private static BlockEntry<Block> optical(String name, boolean animated, Profile... profiles) {
-        return optical(name, properties -> {
-            if (profiles.length == 0) {
-                return animated ? new ActiveBlock(properties) : new Block(properties);
-            }
-            return OpticalComponentBlock.create(properties.noOcclusion(), animated, profiles);
-        });
-    }
-
-    private static BlockEntry<Block> optical(String name, NonNullFunction<BlockBehaviour.Properties, Block> factory) {
-        return REGISTRATE.block(name, factory)
-            .tooltips(UnaryOperator.identity())
-            .initialProperties(() -> Blocks.IRON_BLOCK)
-            .properties(properties -> properties.isValidSpawn((state, level, pos, entity) -> false))
-            .blockstate((ctx, provider) -> {
-                String model = "infrared_focus_ring".equals(name) ? "infrared_focus_ring_1" : name;
-                provider.models().getBuilder(name).parent(
-                    provider.models().getExistingFile(
-                        ctx.getId().withPath("block/optical/" + model)
-                    )
-                );
-            })
-            .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
-            .register();
-    }
-
-    public static final BlockEntry<OpticalFiberBlock> OPTICAL_FIBER_PIPE = REGISTRATE
-        .block("optical_fiber_pipe", OpticalFiberBlock::new)
-        .tooltips(
-            tips -> tips.component(OpticalFiberBlock.RANGE_HINT, OpticalBand.IR.maxRange())
-                .component(OpticalFiberBlock.WINDOW_HINT)
-        )
-        .initialProperties(() -> Blocks.IRON_BLOCK)
-        .properties(properties -> properties.noOcclusion().isValidSpawn((state, level, pos, entity) -> false))
-        .blockstate(OpticalFiberModel::generate)
-        .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
-        .register();
 
     public static final BlockEntry<BlockMascot> DEEPSEEK_DOLL = REGISTRATE
         .block("deepseek_doll", properties -> new BlockMascot())
@@ -276,9 +214,8 @@ public final class SFTBlocks {
 
     public static final BlockEntry<Block> COUNTERFLOW_HEAT_EXCHANGER = REGISTRATE
         .block("counterflow_heat_exchanger", Block::new)
-        .tooltips(UnaryOperator.identity())
-        .initialProperties(() -> Blocks.IRON_BLOCK)
-        .properties(p -> p.isValidSpawn((state, level, pos, ent) -> false))
+        .machineProperties()
+        .simpleItem()
         .addLayer(() -> RenderType::solid)
         .blockstate((ctx, provider) -> {
             var face = CASING_TEXTURES.apply(ctx.getName());
@@ -289,7 +226,6 @@ public final class SFTBlocks {
             ).texture("particle", face);
             provider.simpleBlock(ctx.getEntry(), model);
         })
-        .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
         .register();
 
     public static final BlockEntry<ChemicalPanelBlock> CHEMICAL_DOCKING_PORT = REGISTRATE
@@ -312,7 +248,7 @@ public final class SFTBlocks {
 
     public static final BlockEntry<ChemicalPanelBlock.Display> CHEMICAL_DISPLAY = REGISTRATE
         .block("chemical_display", ChemicalPanelBlock.Display::new)
-        .tooltips(UnaryOperator.identity())
+        .simpleItem()
         .initialProperties(() -> Blocks.IRON_BLOCK)
         .properties(p -> p.lightLevel(state -> state.getValue(LIT) ? 8 : 0))
         .blockstate((ctx, provider) -> {
@@ -327,6 +263,30 @@ public final class SFTBlocks {
             });
         })
         .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
+        .register();
+
+    public static final Map<OpticalBand, BlockEntry<TunedCrystalBlock>> TUNED_CRYSTALS = Arrays
+        .stream(OpticalBand.values())
+        .collect(Maps.toImmutableEnumMap(band -> band, band -> {
+            String name = band.name().toLowerCase(Locale.ROOT) + "_nonlinear_crystal_block";
+            return REGISTRATE.block(name, p -> new TunedCrystalBlock(p, band))
+                .lang(band.name() + " Nonlinear Crystal Block")
+                .machineProperties()
+                .addLayer(() -> RenderType::translucent)
+                .exBlockstate(GTModels.cubeAllModel(SFTCore.id("block/optical/" + name)))
+                .simpleItem()
+                .register();
+        }));
+
+    public static final BlockEntry<OpticalFiberBlock> OPTICAL_FIBER_PIPE = REGISTRATE
+        .block("optical_fiber_pipe", OpticalFiberBlock::new)
+        .tooltips(
+            tips -> tips.component(OpticalFiberBlock.RANGE_HINT, OpticalBand.IR.maxRange())
+                .component(OpticalFiberBlock.WINDOW_HINT)
+        )
+        .machineProperties()
+        .properties(BlockBehaviour.Properties::noOcclusion)
+        .blockstate(OpticalFiberModel::generate)
         .register();
 
     public static void init() {}
@@ -358,16 +318,39 @@ final class BlockUtilities {
             name, 12_600, 16, 16, 8, material, CASING_TEXTURES.apply("machine_coil_" + name)
         );
         var block = REGISTRATE.block(name + "_coil_block", properties -> new CoilBlock(properties, coil))
-            .initialProperties(() -> Blocks.IRON_BLOCK)
-            .properties(p -> p.isValidSpawn((state, level, pos, ent) -> false))
+            .machineProperties()
             .addLayer(() -> RenderType::cutoutMipped)
             .blockstate(GTModels.createCoilModel(coil))
-            .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
-            .item(BlockItem::new)
-            .build()
+            .simpleItem()
             .register();
         GTCEuAPI.HEATING_COILS.put(coil, block);
         return block;
+    }
+
+    static BlockEntry<Block> optical(String name) {
+        return optical(name, Block::new);
+    }
+
+    static BlockEntry<OpticalComponentBlock> optical(String name, Profile... profiles) {
+        return optical(name, p -> OpticalComponentBlock.create(p, false, profiles));
+    }
+
+    static BlockEntry<OpticalComponentBlock> litOptical(String name, Profile... profiles) {
+        return optical(name, p -> OpticalComponentBlock.create(p, true, profiles));
+    }
+
+    static BlockEntry<OpticalComponentBlock> opticalRing(String name) {
+        return litOptical(name, TILES.stream().filter(tile -> tile != TILE_4).toArray(Profile[]::new));
+    }
+
+    static <B extends Block> BlockEntry<B> optical(String name, NonNullFunction<BlockBehaviour.Properties, B> factory) {
+        return REGISTRATE.block(name, factory)
+            .machineProperties()
+            .simpleItem()
+            .blockstate(
+                (ctx, provider) -> provider.models().withExistingParent(name, ctx.getId().withPrefix("block/optical/"))
+            )
+            .register();
     }
 
     static BlockEntry<Block> casing(String name) {
@@ -393,15 +376,13 @@ final class BlockUtilities {
     static BlockEntry<Block> columnCasing(String name, UnaryOperator<SFTTooltipsBuilder> tooltips) {
         return REGISTRATE.block(name, Block::new)
             .tooltips(tooltips)
-            .initialProperties(() -> Blocks.IRON_BLOCK)
-            .properties(p -> p.isValidSpawn((state, level, pos, ent) -> false))
+            .machineProperties()
             .blockstate((ctx, provider) -> {
                 var face = CASING_TEXTURES.apply(ctx.getName());
                 provider.simpleBlock(
                     ctx.getEntry(), provider.models().cubeColumn(ctx.getName(), face, face.withSuffix("_end"))
                 );
             })
-            .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
             .register();
     }
 
@@ -414,9 +395,8 @@ final class BlockUtilities {
 
     static BlockEntry<Block> assemblyCasing(String name, String bottom, String side) {
         return REGISTRATE.block(name, Block::new)
-            .tooltips(UnaryOperator.identity())
-            .initialProperties(() -> Blocks.IRON_BLOCK)
-            .properties(p -> p.isValidSpawn((state, level, pos, ent) -> false))
+            .machineProperties()
+            .simpleItem()
             .blockstate((ctx, provider) -> {
                 var face = CASING_TEXTURES.apply(name);
                 var end = face.withSuffix("_north");
@@ -426,7 +406,6 @@ final class BlockUtilities {
                 ).texture("particle", end);
                 provider.simpleBlock(ctx.getEntry(), model);
             })
-            .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
             .register();
     }
 
@@ -446,11 +425,9 @@ final class BlockUtilities {
     ) {
         return builder
             .tooltips(tooltips)
-            .initialProperties(properties)
-            .properties(p -> p.isValidSpawn((state, level, pos, ent) -> false))
+            .machineProperties(properties)
             .addLayer(type)
             .exBlockstate(GTModels.cubeAllModel(CASING_TEXTURES.apply(builder.getName())))
-            .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
             .register();
     }
 }
