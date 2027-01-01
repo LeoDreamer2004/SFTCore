@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
-import org.leodreamer.sftcore.api.machine.modular.ModularPattern;
+import org.leodreamer.sftcore.api.machine.expandable.ExpandablePattern;
 import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
 import org.leodreamer.sftcore.client.renderer.structure.PreviewCache;
 
@@ -40,7 +40,7 @@ final class StructureStages {
 
     StructureStages(StructurePlan entry) {
         this.entry = entry;
-        levels = entry.pattern instanceof ModularPattern pattern ? pattern.getModules() : List.of();
+        levels = entry.pattern instanceof ExpandablePattern pattern ? pattern.getLevels() : List.of();
         docking = DockingPreview.find(entry.definition);
     }
 

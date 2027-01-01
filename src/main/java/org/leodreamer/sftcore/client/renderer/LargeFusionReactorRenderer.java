@@ -142,7 +142,7 @@ public final class LargeFusionReactorRenderer
     private Chamber chamber(LargeFusionReactorMachine machine) {
         var chamber = chambers.getIfPresent(machine);
         var front = machine.getFrontFacing();
-        int tier = machine.getModuleTier();
+        int tier = machine.getExpansionTier();
         if (chamber == null || chamber.front != front || chamber.tier != tier) {
             chamber = new Chamber(machine.getBlockPos(), front, tier);
             chambers.put(machine, chamber);
@@ -164,7 +164,7 @@ public final class LargeFusionReactorRenderer
         private Chamber(BlockPos pos, Direction front, int tier) {
             this.front = front;
             this.tier = tier;
-            transform = new Matrix4f().translation(0.5f, 0.5f, 0.5f).rotateY(-front.toYRot() * Mth.DEG_TO_RAD);
+            transform = MachineMonitor.controllerTransform(front);
             int width = tier >= 2 ? 33 : 13;
             var right = front.getCounterClockWise();
             screen = AABB.encapsulatingFullBlocks(pos.relative(right, -3).above(), pos.relative(right, 3).above(4));

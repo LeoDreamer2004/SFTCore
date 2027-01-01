@@ -4,6 +4,7 @@ import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMonitorMachi
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
 import net.minecraft.core.BlockPos;
@@ -58,6 +59,13 @@ public final class OpticalPorts {
         outputs = List.copyOf(out);
         monitors = List.copyOf(panels);
         positions = current;
+    }
+
+    public void supplyChanged(RecipeLogic logic) {
+        // Recheck the light supply without restarting a batch that already consumed inputs.
+        indicate(logic.isWorking());
+        logic.markLastRecipeDirty();
+        logic.updateTickSubscription();
     }
 
     public void indicate(boolean active) {

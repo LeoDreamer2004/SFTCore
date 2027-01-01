@@ -133,6 +133,7 @@ public final class SFTBlocks {
         MOTORIZED_FILTER_WHEEL = optical("motorized_filter_wheel", Y),
         COOLED_BEAM_DUMP = optical("cooled_beam_dump", FRONT, LEFT),
         LASER_GAIN_ROD = litOptical("laser_gain_rod", X),
+        WAFER_DICING_HEAD = optical("wafer_dicing_head", FRONT),
         WAFER_STAGE = optical("wafer_stage", TILES.toArray(Profile[]::new)),
         INFRARED_FOCUS_RING = opticalRing("infrared_focus_ring"),
         BEAM_HOMOGENIZER = litOptical("beam_homogenizer", GREEN, IR),
@@ -256,7 +257,7 @@ public final class SFTBlocks {
             provider.horizontalBlock(ctx.getEntry(), state -> {
                 int panel = state.getValue(ChemicalPanelBlock.Display.PANEL);
                 boolean lit = state.getValue(LIT);
-                String variant = (lit ? "_" : "_idle_") + (panel == 0 ? "single" : panel - 1);
+                String variant = ChemicalPanelBlock.Display.textureSuffix(panel, lit);
                 String model = ctx.getName() + (panel == 0 && !lit ? "" : variant);
                 return provider.models()
                     .orientable(model, casing, CASING_TEXTURES.apply(ctx.getName() + variant), casing);

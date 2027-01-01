@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.data.machine.misc;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
+import org.leodreamer.sftcore.client.renderer.ChemicalMonitorRenderer;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry.Accent;
 import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalControlCoreMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalJunctionModuleMachine;
@@ -40,7 +41,7 @@ public final class SFTChemicalMachines {
 
     @Accent(TEAL)
     @RegisterLanguage("Requires an enabled Chemical Control Core, directly or via a junction")
-    private static final String REQUIRES_CORE = "machine.sftcore.chemical_module.requires_core";
+    static final String REQUIRES_CORE = "machine.sftcore.chemical_module.requires_core";
     @Accent(SKY)
     @RegisterLanguage("Connect the process modules listed in each integrated recipe")
     private static final String REQUIREMENTS = "machine.sftcore.chemical_control_core.requirements";
@@ -105,7 +106,7 @@ public final class SFTChemicalMachines {
         if (!passive) {
             machine.recipeModifiers(PARALLEL_HATCH, OC_PERFECT_SUBTICK, BATCH_MODE);
         }
-        return machine.model((ctx, provider, builder) -> {
+        machine.model((ctx, provider, builder) -> {
             var parent = provider.models().getExistingFile(GTMachineModels.CUBE_ALL_SIDED_OVERLAY_MODEL);
             var hull = casing.getId().withPrefix("block/casings/");
             var front = builder.getOwner().getId().withPrefix("block/machines/");
@@ -117,7 +118,11 @@ public final class SFTChemicalMachines {
                     .texture("overlay_front", state.getValue(IS_ACTIVE) ? front.withSuffix("_active") : front),
                 RECIPE_LOGIC_STATUS, IS_FORMED
             );
-        }).register();
+        });
+        if (core) {
+            machine.dynamicModel(model -> model.addDynamicRenderer(ChemicalMonitorRenderer::new));
+        }
+        return machine.register();
     }
 
     private static StructurePattern pattern(

@@ -60,7 +60,7 @@ public final class LargeImplosionCompressorRenderer
 
     @Override
     public boolean shouldRender(LargeImplosionCompressorMachine machine, Vec3 cameraPos) {
-        return machine.recipeLogic.isWorking() && machine.getModuleTier() > 0 &&
+        return machine.recipeLogic.isWorking() && machine.getExpansionTier() > 0 &&
             chamber(machine).center.closerThan(cameraPos, RANGE);
     }
 
@@ -70,7 +70,7 @@ public final class LargeImplosionCompressorRenderer
         int packedLight, int packedOverlay
     ) {
         var level = machine.getLevel();
-        int tier = machine.getModuleTier();
+        int tier = machine.getExpansionTier();
         if (level == null || tier == 0 || !machine.recipeLogic.isWorking()) {
             return;
         }

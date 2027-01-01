@@ -8,6 +8,7 @@ import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
 import org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines;
+import org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
@@ -457,7 +458,8 @@ public enum SFTPonderGroup {
         SFTChemicalMachines.MOLECULAR_COUPLING_MODULE,
         SFTChemicalMachines.MOLECULAR_CLEAVAGE_MODULE,
         SFTChemicalMachines.MOLECULAR_CYCLIZATION_MODULE,
-        SFTChemicalMachines.POLYMERIZATION_MODULE
+        SFTChemicalMachines.POLYMERIZATION_MODULE,
+        SFTOpticalMachines.PHOTOCHEMICAL_REACTION_MODULE
     ),
     CHEMICAL_DOCKING(SFTBlocks.CHEMICAL_DOCKING_PORT, SFTBlocks.CHEMICAL_DOCKING_FRAME, SFTBlocks.CHEMICAL_DISPLAY),
     ASSEMBLY_LINE(GTMultiMachines.ASSEMBLY_LINE),

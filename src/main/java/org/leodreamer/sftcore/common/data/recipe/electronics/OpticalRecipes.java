@@ -49,7 +49,7 @@ public final class OpticalRecipes {
             .inputItems(Items.COPPER_INGOT).outputItems(ingot, AnnealedCopper)
             .EUt(VA[ZPM]).duration(100).save(provider);
 
-        SFTRecipeBuilder.of("photolysis", PHOTOCHEMICAL_FLOW_CELL_RECIPES)
+        SFTRecipeBuilder.of("photolysis", PHOTOCHEMICAL_REACTION_MODULE_RECIPES)
             .minimumLight(NUV, 1)
             .inputFluids(HydrogenPeroxide.getFluid(1000))
             .outputFluids(DistilledWater.getFluid(1000))

@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.api.machine.expandable;
+package org.leodreamer.sftcore.api.machine.modular;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 
@@ -11,22 +11,22 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /** A snapshot shared by the controllers in one connected component, never saved to disk. */
-public record ExpansionNetwork(
-    @Nullable ExpandableMultiblockMachine core,
+public record ModularNetwork(
+    @Nullable ModularMultiblockMachine core,
     Map<MultiblockMachineDefinition, Integer> modules,
     boolean conflict,
     boolean enabled
 ) {
 
-    static final ExpansionNetwork DISCONNECTED = new ExpansionNetwork(null, Map.of(), false, false);
-    private static final ExpansionNetwork CONFLICT = new ExpansionNetwork(null, Map.of(), true, false);
+    static final ModularNetwork DISCONNECTED = new ModularNetwork(null, Map.of(), false, false);
+    private static final ModularNetwork CONFLICT = new ModularNetwork(null, Map.of(), true, false);
 
-    ExpansionNetwork withEnabled(boolean enabled) {
-        return new ExpansionNetwork(core, modules, conflict, enabled);
+    ModularNetwork withEnabled(boolean enabled) {
+        return new ModularNetwork(core, modules, conflict, enabled);
     }
 
-    static ExpansionNetwork of(Collection<ExpansionLink> links) {
-        ExpandableMultiblockMachine core = null;
+    static ModularNetwork of(Collection<ModularLink> links) {
+        ModularMultiblockMachine core = null;
         var modules = new TreeMap<MultiblockMachineDefinition, Integer>(
             Comparator.comparing(MultiblockMachineDefinition::getId)
         );
@@ -39,13 +39,13 @@ public record ExpansionNetwork(
                 if (core != null) {
                     return CONFLICT;
                 }
-                core = (ExpandableMultiblockMachine) machine;
+                core = (ModularMultiblockMachine) machine;
             } else {
                 modules.merge(machine.getDefinition(), 1, Integer::sum);
             }
         }
         // A core set to stop after the current batch still runs until it enters SUSPEND.
         return core == null ? DISCONNECTED :
-            new ExpansionNetwork(core, Collections.unmodifiableMap(modules), false, !core.getRecipeLogic().isSuspend());
+            new ModularNetwork(core, Collections.unmodifiableMap(modules), false, !core.getRecipeLogic().isSuspend());
     }
 }

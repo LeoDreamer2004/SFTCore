@@ -5,8 +5,10 @@ import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
 import org.leodreamer.sftcore.common.block.OpticalComponentBlock;
 import org.leodreamer.sftcore.common.block.OpticalComponentBlock.Profile;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMonitorMachine;
+import org.leodreamer.sftcore.common.optics.OpticalDevice;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
 
@@ -34,6 +36,14 @@ final class OpticalAssembly {
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private OpticalAssembly() {}
+
+    static <M extends WorkableMultiblockMachine & OpticalDevice> LongSet install(M machine, String name) {
+        var lights = install(machine, name, machine.getActiveBlocks());
+        var ports = machine.getOpticalPorts();
+        ports.refresh(machine);
+        ports.indicate(machine.getRecipeLogic().isWorking());
+        return lights;
+    }
 
     static LongSet install(MultiblockControllerMachine machine, String name, @Nullable LongSet activeBlocks) {
         var lights = activeBlocks == null ? new LongOpenHashSet() : activeBlocks;

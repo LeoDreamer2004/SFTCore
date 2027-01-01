@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.item.terminal;
 
-import org.leodreamer.sftcore.api.machine.modular.ModularPattern;
+import org.leodreamer.sftcore.api.machine.expandable.ExpandablePattern;
 import org.leodreamer.sftcore.client.renderer.structure.PreviewScene;
 import org.leodreamer.sftcore.common.block.TunedCrystalBlock;
 import org.leodreamer.sftcore.common.item.terminal.TerminalSettings.Option;
@@ -181,7 +181,7 @@ final class TerminalWidget extends Widget<TerminalWidget> implements Interactabl
 
     private void dimension(TerminalControls ui, int index, int y) {
         var plan = session.plan;
-        var caption = plan.pattern instanceof ModularPattern ? text(LEVEL) :
+        var caption = plan.pattern instanceof ExpandablePattern ? text(LEVEL) :
             plan.pattern instanceof BlockPattern ? text(REPEATS) :
                 plan.parameters.get(index).direction().getDescription().copy();
         if (session.dimensions.size() > 1 && plan.pattern instanceof BlockPattern) {

@@ -73,6 +73,7 @@
     "sftcore:motorized_filter_wheel",
     "sftcore:cooled_beam_dump",
     "sftcore:laser_gain_rod",
+    "sftcore:wafer_dicing_head",
     "sftcore:wafer_stage",
     "sftcore:infrared_focus_ring",
     "sftcore:beam_homogenizer",

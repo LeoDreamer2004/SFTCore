@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.machine.multiblock;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.machine.modular.ModularMultiblockMachine;
+import org.leodreamer.sftcore.api.machine.expandable.ExpandableMultiblockMachine;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -25,7 +25,7 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.ELECTRIC_
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
-public final class LargeImplosionCompressorMachine extends ModularMultiblockMachine {
+public final class LargeImplosionCompressorMachine extends ExpandableMultiblockMachine {
 
     public static final IntegerProperty FRONT = IntegerProperty.create("implosion_front", 1, 3);
 
@@ -48,7 +48,7 @@ public final class LargeImplosionCompressorMachine extends ModularMultiblockMach
         if (!(machine instanceof LargeImplosionCompressorMachine compressor)) {
             return RecipeModifier.nullWrongType(LargeImplosionCompressorMachine.class, machine);
         }
-        if (compressor.getModuleTier() < 2) {
+        if (compressor.getExpansionTier() < 2) {
             if (recipe.recipeType == ELECTRIC_IMPLOSION_RECIPES.get()) {
                 var reason = Component.translatable(PULSE_REQUIRED);
                 RecipeLogic.putFailureReason(compressor, recipe, reason);
@@ -68,13 +68,13 @@ public final class LargeImplosionCompressorMachine extends ModularMultiblockMach
     }
 
     public static ModifierFunction overclock(MetaMachine machine, GTRecipe recipe) {
-        var oc = machine instanceof LargeImplosionCompressorMachine compressor && compressor.getModuleTier() == 3 ?
+        var oc = machine instanceof LargeImplosionCompressorMachine compressor && compressor.getExpansionTier() == 3 ?
             OC_PERFECT_SUBTICK : OC_NON_PERFECT;
         return oc.getModifier(machine, recipe);
     }
 
     @Override
-    protected void onModuleTierChanged(int tier) {
+    protected void onExpansionTierChanged(int tier) {
         setActiveRecipeType(tier >= 2 ? 1 : 0);
         // The unformed controller has the same face as the base chamber.
         setRenderState(getRenderState().setValue(FRONT, Math.max(1, tier)));

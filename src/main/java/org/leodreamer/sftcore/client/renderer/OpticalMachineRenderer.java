@@ -20,21 +20,27 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import brachy.modularui.drawable.schema.SchemaLevel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.mojang.serialization.MapCodec;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static org.leodreamer.sftcore.common.data.machine.SFTMultiMachines.WAFER_FABRICATION_CENTER;
 import static org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines.*;
 
 @ParametersAreNonnullByDefault
@@ -47,6 +53,7 @@ public final class OpticalMachineRenderer extends DynamicRender<MultiblockContro
     );
 
     private final OpticalBeamEffect effect = new OpticalBeamEffect();
+    private final Map<WorkableMultiblockMachine, SpindleRotation> spindles = new WeakHashMap<>();
 
     @Override
     public DynamicRenderType<MultiblockControllerMachine, OpticalMachineRenderer> getType() {
@@ -83,8 +90,11 @@ public final class OpticalMachineRenderer extends DynamicRender<MultiblockContro
 
     @Override
     public boolean shouldRender(MultiblockControllerMachine machine, Vec3 cameraPos) {
-        return machine.isFormed() && machine.getBlockPos().getCenter().closerThan(cameraPos, 64) &&
-            (!(machine instanceof WorkableMultiblockMachine workable) || workable.recipeLogic.isWorking());
+        // The spindles remain visible at rest. Preview positions are independent of the player's world camera.
+        return machine.isFormed() &&
+            (machine.getDefinition() == WAFER_FABRICATION_CENTER.get() ||
+                !(machine instanceof WorkableMultiblockMachine workable) || workable.recipeLogic.isWorking()) &&
+            (machine.getBlockPos().closerToCenterThan(cameraPos, 64) || machine.getLevel() instanceof SchemaLevel);
     }
 
     @Override
@@ -93,16 +103,19 @@ public final class OpticalMachineRenderer extends DynamicRender<MultiblockContro
         int packedLight, int packedOverlay
     ) {
         var level = machine.getLevel();
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        if (
-            level == null || !(machine instanceof OpticalDevice device) || !shouldRender(machine, camera.getPosition())
-        ) {
+        if (level == null || !(machine instanceof OpticalDevice device)) {
+            return;
+        }
+        var type = machine.getDefinition();
+        if (type == WAFER_FABRICATION_CENTER.get() && machine instanceof WorkableMultiblockMachine wafer) {
+            var spindle = spindles.computeIfAbsent(wafer, ignored -> new SpindleRotation());
+            float angle = spindle.advance(level.getGameTime() + (double) partialTick, wafer.recipeLogic.isWorking());
+            renderSpindles(poses, buffers, machine.getFrontFacing(), angle, packedLight, packedOverlay);
             return;
         }
         var ports = device.getOpticalPorts();
         ports.refresh(machine);
         var origin = machine.getBlockPos().getCenter();
-        var type = machine.getDefinition();
         if (type == FREQUENCY_CONVERSION_TOWER.get()) {
             if (!ports.canRoute()) {
                 return;
@@ -169,7 +182,7 @@ public final class OpticalMachineRenderer extends DynamicRender<MultiblockContro
                     }
                     beam(out, port, lens, lens.subtract(up.scale(1.5)));
                 }
-            } else if (type == PHOTOCHEMICAL_FLOW_CELL.get()) {
+            } else if (type == PHOTOCHEMICAL_REACTION_MODULE.get()) {
                 beam(out, port, start, start.subtract(up));
             } else {
                 beam(out, port, start, focus);
@@ -196,10 +209,58 @@ public final class OpticalMachineRenderer extends DynamicRender<MultiblockContro
         .standalone(SFTCore.id("block/optical/silicon_feed_rod"));
     private static final ModelResourceLocation MOLTEN_ZONE = ModelResourceLocation
         .standalone(SFTCore.id("block/optical/molten_zone_active"));
+    private static final ModelResourceLocation SPINDLE = ModelResourceLocation
+        .standalone(SFTCore.id("block/optical/wafer_dicing_spindle"));
 
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         event.register(FEED_ROD);
         event.register(MOLTEN_ZONE);
+        event.register(SPINDLE);
+    }
+
+    private static void renderSpindles(
+        PoseStack poses, MultiBufferSource buffers, Direction front, float angle, int light, int overlay
+    ) {
+        var client = Minecraft.getInstance();
+        var renderer = client.getBlockRenderer().getModelRenderer();
+        var model = client.getModelManager().getModel(SPINDLE);
+        var layer = RenderType.solid();
+        var vertices = buffers.getBuffer(layer);
+
+        // In wafer_fabrication_center.mbp the two C mounts flank the optical axis, three back and two up from K.
+        poses.pushPose();
+        poses.translate(0.5, 2.5, 0.5);
+        poses.mulPose(Axis.YP.rotationDegrees(-front.toYRot()));
+        for (int x = -1; x <= 1; x += 2) {
+            poses.pushPose();
+            poses.translate(x, 0, -3);
+            poses.mulPose(Axis.YP.rotation(angle));
+            poses.translate(-0.5, -0.5, -0.5);
+            renderer.renderModel(poses.last(), vertices, null, model, 1, 1, 1, light, overlay, ModelData.EMPTY, layer);
+            poses.popPose();
+        }
+        poses.popPose();
+    }
+
+    // The renderer is shared. Each controller keeps its own phase while paused, without retaining unloaded machines.
+    private static final class SpindleRotation {
+
+        private double lastFrame = -1;
+        private float angle;
+
+        private float advance(double time, boolean working) {
+            if (!working) {
+                lastFrame = -1;
+                return angle;
+            }
+            if (lastFrame >= 0) {
+                // Cap the first step after culling rather than catching up a whole off-screen interval.
+                float elapsed = Mth.clamp((float) (time - lastFrame), 0, 2);
+                angle = (angle + elapsed * Mth.TWO_PI / 12) % Mth.TWO_PI;
+            }
+            lastFrame = time;
+            return angle;
+        }
     }
 
     private static void renderFeed(PoseStack poses, MultiBufferSource buffers, Vec3 center, int light, int overlay) {

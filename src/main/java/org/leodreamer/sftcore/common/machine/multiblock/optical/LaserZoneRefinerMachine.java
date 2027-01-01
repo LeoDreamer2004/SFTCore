@@ -59,9 +59,7 @@ public final class LaserZoneRefinerMachine extends WorkableMultiblockMachine imp
     @Override
     public void formStructure(String name) {
         super.formStructure(name);
-        activeBlocks = OpticalAssembly.install(this, name, activeBlocks);
-        opticalPorts.refresh(this);
-        opticalPorts.indicate(recipeLogic.isWorking());
+        activeBlocks = OpticalAssembly.install(this, name);
     }
 
     @Override
@@ -78,9 +76,7 @@ public final class LaserZoneRefinerMachine extends WorkableMultiblockMachine imp
 
     @Override
     public void opticsChanged() {
-        recipeLogic.markLastRecipeDirty();
-        recipeLogic.updateTickSubscription();
-        opticalPorts.indicate(recipeLogic.isWorking());
+        opticalPorts.supplyChanged(recipeLogic);
     }
 
     @Override

@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
-import org.leodreamer.sftcore.api.machine.expandable.ExpansionLink;
+import org.leodreamer.sftcore.api.machine.modular.ModularLink;
 import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -20,7 +20,7 @@ import java.util.Objects;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.CHEMICAL_DOCKING_PORT;
 import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines.*;
-import static org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines.PHOTOCHEMICAL_FLOW_CELL;
+import static org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines.PHOTOCHEMICAL_REACTION_MODULE;
 
 /** One optional attachment per page. Only the core is context, never another required module. */
 record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
@@ -29,7 +29,7 @@ record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
         CHEMICAL_DOCKING_PORT.get(), List.of(
             CHEMICAL_CONTROL_CORE.get(), CHEMICAL_JUNCTION_MODULE.get(), CHEMICAL_RESEARCH_MODULE.get(),
             MOLECULAR_COUPLING_MODULE.get(), MOLECULAR_CLEAVAGE_MODULE.get(), GROUP_SUBSTITUTION_MODULE.get(),
-            MOLECULAR_CYCLIZATION_MODULE.get(), POLYMERIZATION_MODULE.get(), PHOTOCHEMICAL_FLOW_CELL.get()
+            MOLECULAR_CYCLIZATION_MODULE.get(), POLYMERIZATION_MODULE.get(), PHOTOCHEMICAL_REACTION_MODULE.get()
         )
     );
 
@@ -80,7 +80,7 @@ record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
                 continue;
             }
             var pos = entry.getKey();
-            var face = ExpansionLink.exposedSide(pos, blocks::containsKey);
+            var face = ModularLink.exposedSide(pos, blocks::containsKey);
             if (face == side) {
                 found = pos;
             }

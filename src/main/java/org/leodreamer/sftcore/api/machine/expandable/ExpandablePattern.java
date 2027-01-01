@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.api.machine.modular;
+package org.leodreamer.sftcore.api.machine.expandable;
 
 import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
 
@@ -22,31 +22,31 @@ import java.util.function.Consumer;
  * Each level is a complete layout around the same controller, so GTM applies hatch limits
  * across the entire machine rather than requiring another set of hatches per extension.
  */
-public final class ModularPattern extends BlockPattern {
+public final class ExpandablePattern extends BlockPattern {
 
     /** Complete layouts in build order, starting with the base. */
     @Getter
-    private final List<BlockPattern> modules;
+    private final List<BlockPattern> levels;
 
     /** The base uses the machine ID. Each expansion adds a numbered file, e.g. _2.mbp. */
-    public static ModularPattern fromFiles(
+    public static ExpandablePattern fromFiles(
         MultiblockMachineDefinition definition, int levels, Consumer<MultiblockPatternBuilder> palette
     ) {
         if (levels < 2) {
-            throw new IllegalArgumentException("A modular structure needs a base and at least one extension");
+            throw new IllegalArgumentException("An expandable structure needs a base and at least one extension");
         }
-        var modules = new BlockPattern[levels];
+        var patterns = new BlockPattern[levels];
         for (int i = 0; i < levels; i++) {
             String suffix = i == 0 ? "" : "_" + (i + 1);
             var builder = MultiblockFileReader.start(definition.getName() + suffix);
             palette.accept(builder);
-            modules[i] = (BlockPattern) builder.build();
-            retainLayoutPredicates(modules[i]);
+            patterns[i] = (BlockPattern) builder.build();
+            retainLayoutPredicates(patterns[i]);
         }
-        return new ModularPattern(modules[0], List.of(modules));
+        return new ExpandablePattern(patterns[0], List.of(patterns));
     }
 
-    // GTM checks global minima for every registered symbol, including those used only by later modules.
+    // GTM checks global minima for every registered symbol, including those used only by later levels.
     private static void retainLayoutPredicates(BlockPattern layout) {
         var used = new CharOpenHashSet();
         for (var slice : layout.getSlices()) {
@@ -59,21 +59,21 @@ public final class ModularPattern extends BlockPattern {
         layout.getPredicates().keySet().retainAll(used);
     }
 
-    private ModularPattern(BlockPattern base, List<BlockPattern> modules) {
+    private ExpandablePattern(BlockPattern base, List<BlockPattern> levels) {
         super(
             base.getSlices(), base.getSliceStrategy(), base.getDimensions(), base.getDirections(),
             base.getOffset(), null, base.getPredicates()
         );
-        this.modules = modules;
+        this.levels = levels;
     }
 
     /** Read a fixed layout on either side without scanning the world or duplicating its coordinates. */
-    public char symbolAt(ModularMultiblockMachine controller, BlockPos pos) {
-        int tier = controller.getModuleTier();
+    public char symbolAt(ExpandableMultiblockMachine controller, BlockPos pos) {
+        int tier = controller.getExpansionTier();
         if (tier == 0) {
             return ' ';
         }
-        var pattern = modules.get(tier - 1);
+        var pattern = levels.get(tier - 1);
         var offset = pos.subtract(controller.getBlockPos());
         int slice = indexOf(pattern, controller, offset, 0);
         int row = indexOf(pattern, controller, offset, 1);
@@ -85,7 +85,9 @@ public final class ModularPattern extends BlockPattern {
         return pattern.getSlices()[slice].charAt(row, column);
     }
 
-    private static int indexOf(BlockPattern pattern, ModularMultiblockMachine controller, BlockPos offset, int axis) {
+    private static int indexOf(
+        BlockPattern pattern, ExpandableMultiblockMachine controller, BlockPos offset, int axis
+    ) {
         var direction = pattern.getDirections()[axis];
         var project = direction.getPosSorter(
             controller.getFrontFacing(), controller.getUpwardsFacing(), controller.isFlipped()
@@ -93,18 +95,18 @@ public final class ModularPattern extends BlockPattern {
         return project.applyAsInt(offset) - pattern.getOffset().get(direction);
     }
 
-    /** Probe each addition in isolation. Partial modules must never claim hatches or leak errors. */
-    int matchExtensions(Level level, ModularMultiblockMachine controller, int tier) {
+    /** Probe each addition in isolation. Partial expansions must never claim hatches or leak errors. */
+    int matchExtensions(Level level, ExpandableMultiblockMachine controller, int tier) {
         var main = controller.getDefaultPatternState();
-        if (tier == modules.size()) {
+        if (tier == levels.size()) {
             return tier;
         }
         var pos = controller.getBlockPos();
         var probe = new PatternState();
         probe.setController(controller, pos);
-        while (tier < modules.size()) {
+        while (tier < levels.size()) {
             probe.getCache().clear();
-            var extension = modules.get(tier);
+            var extension = levels.get(tier);
             if (
                 !extension.checkPatternAt(
                     level, probe, pos, controller.getFrontFacing(), controller.getUpwardsFacing(), main.isFlipped()

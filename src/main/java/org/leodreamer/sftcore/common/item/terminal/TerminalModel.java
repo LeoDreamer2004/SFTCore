@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.item.terminal;
 
-import org.leodreamer.sftcore.api.machine.expandable.ExpansionLink;
+import org.leodreamer.sftcore.api.machine.modular.ModularLink;
 import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
 import org.leodreamer.sftcore.client.renderer.structure.PreviewCache;
 import org.leodreamer.sftcore.client.renderer.structure.PreviewScene;
@@ -86,7 +86,7 @@ final class TerminalModel implements PreviewScene.Source {
             dockingPort = port;
             ports.clear();
             for (var pos : layout.whole.positions(port)) {
-                var outward = ExpansionLink.exposedSide(pos, adjacent -> layout.states.containsKey(adjacent.asLong()));
+                var outward = ModularLink.exposedSide(pos, adjacent -> layout.states.containsKey(adjacent.asLong()));
                 if (outward != null) {
                     ports.add(new Port(pos, outward));
                 }

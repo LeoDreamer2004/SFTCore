@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.machine.multiblock;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.machine.modular.ModularMultiblockMachine;
+import org.leodreamer.sftcore.api.machine.expandable.ExpandableMultiblockMachine;
 import org.leodreamer.sftcore.common.machine.trait.SFTRecipeLogic;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
@@ -39,7 +39,7 @@ import static com.gregtechceu.gtceu.api.GTValues.LuV;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
-public final class LargeFusionReactorMachine extends ModularMultiblockMachine {
+public final class LargeFusionReactorMachine extends ExpandableMultiblockMachine {
 
     private static final String START_ENERGY = "eu_to_start";
 
@@ -88,7 +88,7 @@ public final class LargeFusionReactorMachine extends ModularMultiblockMachine {
         long start = recipe.data.getLong(START_ENERGY);
         if (
             start <= 0 || start > reactor.capacity ||
-                RecipeHelper.getPreOCRecipeEuTier(recipe) > LuV + reactor.getModuleTier() - 1
+                RecipeHelper.getPreOCRecipeEuTier(recipe) > LuV + reactor.getExpansionTier() - 1
         ) {
             return ModifierFunction.cancel(Component.translatable(INSUFFICIENT_MODULE));
         }
@@ -141,7 +141,7 @@ public final class LargeFusionReactorMachine extends ModularMultiblockMachine {
     }
 
     @Override
-    protected void onModuleTierChanged(int tier) {
+    protected void onExpansionTierChanged(int tier) {
         if (!(getLevel() instanceof ServerLevel)) {
             return;
         }

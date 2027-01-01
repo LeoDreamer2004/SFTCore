@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.api.machine.expandable;
+package org.leodreamer.sftcore.api.machine.modular;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
@@ -15,16 +15,16 @@ import brachy.modularui.widget.ParentWidget;
 import java.util.List;
 
 /** A non-processing endpoint. Only dedicated junctions should opt into relaying connections. */
-public class ExpansionModuleMachine extends MultiblockControllerMachine implements IMuiMachine {
+public class ModularUnitMachine extends MultiblockControllerMachine implements IMuiMachine {
 
-    private final ExpansionLink link;
+    private final ModularLink link;
 
-    public ExpansionModuleMachine(BlockEntityCreationInfo info, ExpansionLink link) {
+    public ModularUnitMachine(BlockEntityCreationInfo info, ModularLink link) {
         super(info);
         this.link = attachTrait(link);
     }
 
-    public final ExpansionNetwork getExpansionNetwork() {
+    public final ModularNetwork getModularNetwork() {
         return link.network();
     }
 
@@ -47,6 +47,6 @@ public class ExpansionModuleMachine extends MultiblockControllerMachine implemen
 
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        return List.of(ExpansionDisplay.connection(link, syncManager));
+        return List.of(ModularDisplay.connection(link, syncManager));
     }
 }

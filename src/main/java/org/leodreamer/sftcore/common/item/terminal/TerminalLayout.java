@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.item.terminal;
 
-import org.leodreamer.sftcore.api.machine.modular.ModularPattern;
+import org.leodreamer.sftcore.api.machine.expandable.ExpandablePattern;
 import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
 
 import com.gregtechceu.gtceu.api.data.RotationState;
@@ -25,13 +25,14 @@ final class TerminalLayout {
     final BlockSelector selector;
     private final Int2ObjectOpenHashMap<BlockSelector.Layer> layers = new Int2ObjectOpenHashMap<>();
 
-    static int level(ModularPattern pattern, TerminalSettings settings) {
+    static int level(ExpandablePattern pattern, TerminalSettings settings) {
         return settings.dimensions().isEmpty() ? 1 :
-            Math.clamp(settings.dimensions().getFirst(), 1, pattern.getModules().size());
+            Math.clamp(settings.dimensions().getFirst(), 1, pattern.getLevels().size());
     }
 
     static BlockPattern selected(BlockPattern base, TerminalSettings settings) {
-        return base instanceof ModularPattern modular ? modular.getModules().get(level(modular, settings) - 1) : base;
+        return base instanceof ExpandablePattern expandable ?
+            expandable.getLevels().get(level(expandable, settings) - 1) : base;
     }
 
     static void configure(StructurePlan plan, TerminalSettings settings) {

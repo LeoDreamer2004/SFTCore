@@ -263,7 +263,9 @@ public final class SFTRecipeTypes {
     public static final GTRecipeTypeEntry LASER_ANNEALING_FURNACE_RECIPES = optical("laser_annealing_furnace", IO.IN)
         .setEUIO(IO.IN).setMaxIOSize(1, 1, 0, 0).register();
 
-    public static final GTRecipeTypeEntry PHOTOCHEMICAL_FLOW_CELL_RECIPES = optical("photochemical_flow_cell", IO.IN)
+    public static final GTRecipeTypeEntry PHOTOCHEMICAL_REACTION_MODULE_RECIPES = optical(
+        "photochemical_reaction_module", IO.IN
+    )
         .setEUIO(IO.IN).setMaxIOSize(0, 0, 1, 1).register();
 
     public static final GTRecipeTypeEntry LASER_ZONE_REFINER_RECIPES = optical("laser_zone_refiner", IO.IN)

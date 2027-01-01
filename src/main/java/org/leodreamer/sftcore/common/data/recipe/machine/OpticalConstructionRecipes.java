@@ -119,6 +119,10 @@ public final class OpticalConstructionRecipes {
         assemble(PIEZO_FLEXURE_STAGE, 4)
             .inputItems(OPTICAL_RAIL_BASE, 4).inputItems(PIEZOELECTRIC_FILM, 8)
             .inputItems(ELECTRIC_PISTON_UV).EUt(VA[UV]).save(provider);
+        assemble(WAFER_DICING_HEAD, 2)
+            .inputItems(PIEZO_FLEXURE_STAGE, 2).inputItems(ELECTRIC_MOTOR_UV, 2)
+            .inputItems(plate, TungstenCarbide, 4).inputItems(dust, Diamond, 2)
+            .inputFluids(SolderingAlloy, 2 * L).EUt(VA[UV]).save(provider);
         assemble(WAFER_STAGE, 9)
             .inputItems(OPTICAL_BREADBOARD, 9).inputItems(PIEZO_FLEXURE_STAGE, 2)
             .inputItems(ROBOT_ARM_UV).inputItems(SENSOR_UV).EUt(VA[UV]).save(provider);
@@ -155,7 +159,7 @@ public final class OpticalConstructionRecipes {
         controller(PROJECTION_STEPPER, CLEANROOM_LITHOGRAPHY_CASING, OBJECTIVE_BARREL).save(provider);
         controller(LASER_DIRECT_WRITER, CLEANROOM_LITHOGRAPHY_CASING, PIEZO_FLEXURE_STAGE).save(provider);
         controller(LASER_ANNEALING_FURNACE, LASER_CAVITY_CASING, ANNEALING_HEARTH_BLOCK).save(provider);
-        controller(PHOTOCHEMICAL_FLOW_CELL, CLEANROOM_LITHOGRAPHY_CASING, BEAM_HOMOGENIZER).save(provider);
+        controller(PHOTOCHEMICAL_REACTION_MODULE, CLEANROOM_LITHOGRAPHY_CASING, BEAM_HOMOGENIZER).save(provider);
         controller(LASER_ZONE_REFINER, OPTICAL_ISOLATION_CASING, INFRARED_FOCUS_RING).save(provider);
     }
 

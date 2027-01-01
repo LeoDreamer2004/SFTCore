@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.item.terminal;
 
-import org.leodreamer.sftcore.api.machine.modular.ModularPattern;
+import org.leodreamer.sftcore.api.machine.expandable.ExpandablePattern;
 import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
 import org.leodreamer.sftcore.common.item.terminal.TerminalSettings.Option;
 import org.leodreamer.sftcore.integration.ae2.gui.AEMuiStyle;
@@ -84,13 +84,13 @@ final class TerminalSession {
             tiers.put(category, value);
             sync.syncValue(category.getId(), value);
         });
-        if (plan.pattern instanceof ModularPattern modular) {
+        if (plan.pattern instanceof ExpandablePattern expandable) {
             dimensions
                 .add(
                     new IntSyncValue(
-                        () -> TerminalLayout.level(modular, settings()),
+                        () -> TerminalLayout.level(expandable, settings()),
                         v -> TerminalSettings
-                            .setDimensions(stack, List.of(Math.clamp(v, 1, modular.getModules().size())))
+                            .setDimensions(stack, List.of(Math.clamp(v, 1, expandable.getLevels().size())))
                     ).allowC2S()
                 );
         } else {
@@ -126,8 +126,8 @@ final class TerminalSession {
     void resize(int index, int delta) {
         var value = dimensions.get(index);
         int next = value.getIntValue() + delta;
-        if (plan.pattern instanceof ModularPattern modular) {
-            next = Math.clamp(next, 1, modular.getModules().size());
+        if (plan.pattern instanceof ExpandablePattern expandable) {
+            next = Math.clamp(next, 1, expandable.getLevels().size());
         } else {
             var parameter = plan.parameters.get(index);
             next = Math.clamp(next, parameter.min(), parameter.max());

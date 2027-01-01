@@ -6,6 +6,7 @@ import org.leodreamer.sftcore.common.machine.CreativeLightSourceMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.LaserZoneRefinerMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalRouterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.optical.PhotochemicalReactionModuleMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.LinkedCWUHatchPartMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.TeamCWUHatchPartMachine;
@@ -44,6 +45,7 @@ public class SFTJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(OpticalProvider.INSTANCE, OpticalRouterMachine.class);
         registration.registerBlockDataProvider(OpticalProvider.INSTANCE, OpticalWorkableMachine.class);
         registration.registerBlockDataProvider(OpticalProvider.INSTANCE, LaserZoneRefinerMachine.class);
+        registration.registerBlockDataProvider(OpticalProvider.INSTANCE, PhotochemicalReactionModuleMachine.class);
         registration.registerBlockDataProvider(MultiblockErrorProvider.INSTANCE, MultiblockControllerMachine.class);
         registration.registerBlockDataProvider(MachineTickTimeProvider.INSTANCE, MetaMachine.class);
         // Energy covers may be attached to any GTM machine.

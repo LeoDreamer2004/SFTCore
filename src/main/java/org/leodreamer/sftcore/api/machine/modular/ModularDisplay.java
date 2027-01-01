@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.api.machine.expandable;
+package org.leodreamer.sftcore.api.machine.modular;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
@@ -18,38 +18,38 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import org.jetbrains.annotations.Nullable;
 
 @DataGenScanned
-public final class ExpansionDisplay {
+final class ModularDisplay {
 
     @RegisterLanguage("Connected modules: %s")
-    private static final String MODULES = "gui.sftcore.expandable.modules";
+    private static final String MODULES = "gui.sftcore.modular.modules";
     @RegisterLanguage("Connected to %s")
-    private static final String CONNECTED = "gui.sftcore.expandable.connected";
+    private static final String CONNECTED = "gui.sftcore.modular.connected";
     @RegisterLanguage("No control core connected")
-    private static final String DISCONNECTED = "gui.sftcore.expandable.disconnected";
+    private static final String DISCONNECTED = "gui.sftcore.modular.disconnected";
     @RegisterLanguage("Conflict: multiple control cores")
-    private static final String CONFLICT = "gui.sftcore.expandable.conflict";
+    private static final String CONFLICT = "gui.sftcore.modular.conflict";
     @RegisterLanguage("Control core disabled")
-    private static final String CORE_DISABLED = "gui.sftcore.expandable.core_disabled";
+    private static final String CORE_DISABLED = "gui.sftcore.modular.core_disabled";
 
-    private final ExpansionLink link;
-    private @Nullable ExpansionNetwork previous;
+    private final ModularLink link;
+    private @Nullable ModularNetwork previous;
     private @Nullable GTRecipe previousFailure;
     private Component text = Component.empty();
 
-    private ExpansionDisplay(ExpansionLink link) {
+    private ModularDisplay(ModularLink link) {
         this.link = link;
     }
 
-    public static IWidget connection(ExpansionLink link, PanelSyncManager syncManager) {
+    static IWidget connection(ModularLink link, PanelSyncManager syncManager) {
         var formed = syncManager.getOrCreateSyncHandler(
             "isFormed", BooleanSyncValue.class, () -> new BooleanSyncValue(link.getMachine()::isFormed)
         );
         var status = GenericSyncValue.<FriendlyByteBuf, Component>builder(Component.class)
             .adapter(GTByteBufAdapters.COMPONENT)
-            .getter(new ExpansionDisplay(link)::getText)
+            .getter(new ModularDisplay(link)::getText)
             .copyImmutable()
             .build();
-        syncManager.syncValue("expansionConnection", status);
+        syncManager.syncValue("modularConnection", status);
         return Text.dynamic(status::getValue).asWidget().widthRel(1).setEnabledIf(w -> formed.getBoolValue());
     }
 
@@ -65,7 +65,7 @@ public final class ExpansionDisplay {
         return text;
     }
 
-    private Component describe(ExpansionNetwork network, @Nullable GTRecipe failure) {
+    private Component describe(ModularNetwork network, @Nullable GTRecipe failure) {
         if (network.conflict()) {
             return Component.translatable(CONFLICT).withStyle(ChatFormatting.RED);
         }

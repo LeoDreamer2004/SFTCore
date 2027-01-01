@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.block;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IStructureChangeIgnored;
+import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
 import net.minecraft.core.BlockPos;
@@ -105,6 +106,14 @@ public abstract class OpticalComponentBlock extends Block implements IStructureC
         return Predicates.builder("OpticalComponent")
             .predicate(context -> context.state().is(this))
             .candidates(new BlockInfo(preview)).toMultiPredicate();
+    }
+
+    public MultiblockPatternBuilder addTiles(MultiblockPatternBuilder pattern) {
+        // Digits refer to the original 3x3 positions, including the gap at 4 for rings.
+        for (var tile : profile().getPossibleValues()) {
+            pattern.where(Character.forDigit(Profile.TILES.indexOf(tile), 10), installedAs(tile));
+        }
+        return pattern;
     }
 
     public boolean lightsUp(BlockState state) {

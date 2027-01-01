@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.api.machine.expandable;
+package org.leodreamer.sftcore.api.machine.modular;
 
 import com.gregtechceu.gtceu.api.machine.trait.multiblock.MultiblockMachineTrait;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
@@ -29,15 +29,15 @@ import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelPropertie
  * One link per controller. The core class identifies a family even when two families reuse a port block.
  * Only formed structures participate; no world scans or persistent links are needed.
  */
-public class ExpansionLink extends MultiblockMachineTrait {
+public class ModularLink extends MultiblockMachineTrait {
 
-    private final Class<? extends ExpandableMultiblockMachine> coreType;
+    private final Class<? extends ModularMultiblockMachine> coreType;
     private final Block dockingPort;
     private final Map<BlockPos, Direction> ports = new HashMap<>();
-    private final ReferenceSet<ExpansionLink> neighbors = new ReferenceOpenHashSet<>();
-    private ExpansionNetwork network = ExpansionNetwork.DISCONNECTED;
+    private final ReferenceSet<ModularLink> neighbors = new ReferenceOpenHashSet<>();
+    private ModularNetwork network = ModularNetwork.DISCONNECTED;
 
-    public ExpansionLink(Class<? extends ExpandableMultiblockMachine> coreType, Block dockingPort) {
+    public ModularLink(Class<? extends ModularMultiblockMachine> coreType, Block dockingPort) {
         this.coreType = coreType;
         this.dockingPort = dockingPort;
     }
@@ -47,7 +47,7 @@ public class ExpansionLink extends MultiblockMachineTrait {
     }
 
     private boolean isEndpoint() {
-        return !isCore() && !(getMachine() instanceof ExpansionModuleMachine module && module.isJunction());
+        return !isCore() && !(getMachine() instanceof ModularUnitMachine module && module.isJunction());
     }
 
     public final Block dockingPort() {
@@ -65,7 +65,7 @@ public class ExpansionLink extends MultiblockMachineTrait {
         return result;
     }
 
-    public final ExpansionNetwork network() {
+    public final ModularNetwork network() {
         return network;
     }
 
@@ -99,17 +99,17 @@ public class ExpansionLink extends MultiblockMachineTrait {
     }
 
     private void disconnect() {
-        if (neighbors.isEmpty() && ports.isEmpty() && network == ExpansionNetwork.DISCONNECTED) {
+        if (neighbors.isEmpty() && ports.isEmpty() && network == ModularNetwork.DISCONNECTED) {
             return;
         }
         var pending = detach();
-        network = ExpansionNetwork.DISCONNECTED;
+        network = ModularNetwork.DISCONNECTED;
         notifyMachine();
         clearStructure();
         rebuild(pending);
     }
 
-    public final void onRotated() {
+    final void onRotated() {
         var machine = getMachine();
         if (!(machine.getLevel() instanceof ServerLevel)) {
             return;
@@ -173,7 +173,7 @@ public class ExpansionLink extends MultiblockMachineTrait {
                 ) {
                     continue;
                 }
-                var link = other.getTrait(ExpansionLink.class);
+                var link = other.getTrait(ModularLink.class);
                 if (
                     link != null && link != this && link.coreType == coreType &&
                         link.ports.get(adjacent) == side.getOpposite() && !(isEndpoint() && link.isEndpoint())
@@ -185,7 +185,7 @@ public class ExpansionLink extends MultiblockMachineTrait {
         });
     }
 
-    private ReferenceSet<ExpansionLink> detach() {
+    private ReferenceSet<ModularLink> detach() {
         var pending = new ReferenceOpenHashSet<>(neighbors);
         for (var old : neighbors) {
             old.neighbors.remove(this);
@@ -195,11 +195,11 @@ public class ExpansionLink extends MultiblockMachineTrait {
     }
 
     // Losing a junction can split the network. Rebuild each affected component exactly once.
-    private static void rebuild(ReferenceSet<ExpansionLink> pending) {
+    private static void rebuild(ReferenceSet<ModularLink> pending) {
         while (!pending.isEmpty()) {
             var component = collect(pending.iterator().next());
             pending.removeAll(component);
-            updateNetwork(component, ExpansionNetwork.of(component));
+            updateNetwork(component, ModularNetwork.of(component));
         }
     }
 
@@ -209,12 +209,12 @@ public class ExpansionLink extends MultiblockMachineTrait {
         }
     }
 
-    private static void updateNetwork(ReferenceSet<ExpansionLink> component, ExpansionNetwork updated) {
+    private static void updateNetwork(ReferenceSet<ModularLink> component, ModularNetwork updated) {
         // Status callbacks can suspend the core. Publish the snapshot to everyone before notifying anyone.
         for (var node : component) {
             node.network = updated;
         }
-        component.forEach(ExpansionLink::notifyMachine);
+        component.forEach(ModularLink::notifyMachine);
     }
 
     private void notifyMachine() {
@@ -223,8 +223,8 @@ public class ExpansionLink extends MultiblockMachineTrait {
             return;
         }
         if (!machine.isRemoved()) {
-            if (machine instanceof ExpandableMultiblockMachine unit) {
-                unit.updateExpansionStatus();
+            if (machine instanceof ModularMultiblockMachine unit) {
+                unit.updateModularStatus();
             }
             var render = getRenderState();
             if (render.hasProperty(IS_ACTIVE) && render.getValue(IS_ACTIVE) != network.enabled()) {
@@ -234,11 +234,11 @@ public class ExpansionLink extends MultiblockMachineTrait {
         onNetworkChanged(level, network);
     }
 
-    protected void onNetworkChanged(ServerLevel level, ExpansionNetwork network) {}
+    protected void onNetworkChanged(ServerLevel level, ModularNetwork network) {}
 
-    private static ReferenceSet<ExpansionLink> collect(ExpansionLink start) {
-        var visited = new ReferenceOpenHashSet<ExpansionLink>();
-        var queue = new ArrayDeque<ExpansionLink>();
+    private static ReferenceSet<ModularLink> collect(ModularLink start) {
+        var visited = new ReferenceOpenHashSet<ModularLink>();
+        var queue = new ArrayDeque<ModularLink>();
         queue.add(start);
         while (!queue.isEmpty()) {
             var node = queue.remove();

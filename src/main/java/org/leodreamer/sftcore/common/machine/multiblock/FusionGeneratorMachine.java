@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.machine.multiblock;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.machine.modular.ModularMultiblockMachine;
+import org.leodreamer.sftcore.api.machine.expandable.ExpandableMultiblockMachine;
 import org.leodreamer.sftcore.common.machine.trait.SFTRecipeLogic;
 
 import com.gregtechceu.gtceu.api.block.ICoilType;
@@ -35,7 +35,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
-public final class FusionGeneratorMachine extends ModularMultiblockMachine {
+public final class FusionGeneratorMachine extends ExpandableMultiblockMachine {
 
     public static final int SPACING = 5;
     private static final int DISCONNECTED = -1;
@@ -54,7 +54,7 @@ public final class FusionGeneratorMachine extends ModularMultiblockMachine {
     }
 
     @Override
-    protected @Nullable CoilMatchingError validateModules(PatternState state) {
+    protected @Nullable CoilMatchingError validateExpansions(PatternState state) {
         // Check the full layout here so a mixed extension cannot silently fall back a tier.
         var counts = new Reference2IntOpenHashMap<ICoilType>();
         for (var info : state.getCache().values()) {
@@ -88,12 +88,12 @@ public final class FusionGeneratorMachine extends ModularMultiblockMachine {
         ) {
             return DISCONNECTED;
         }
-        return reactor.getDefaultPatternState().hasErrors() ? 0 : reactor.getModuleTier();
+        return reactor.getDefaultPatternState().hasErrors() ? 0 : reactor.getExpansionTier();
     }
 
     @Override
     public boolean isRecipeLogicAvailable() {
-        return super.isRecipeLogicAvailable() && getModuleTier() > 0 && reactorTier() >= getModuleTier();
+        return super.isRecipeLogicAvailable() && getExpansionTier() > 0 && reactorTier() >= getExpansionTier();
     }
 
     @Override
@@ -108,7 +108,7 @@ public final class FusionGeneratorMachine extends ModularMultiblockMachine {
         syncManager.syncValue("fusionReactorTier", tier);
         widgets.addFirst(
             Text.dynamic(() -> connection(tier.getIntValue())).asWidget()
-                .setEnabledIf(widget -> getModuleTier() > 0)
+                .setEnabledIf(widget -> getExpansionTier() > 0)
         );
         return widgets;
     }
@@ -120,8 +120,8 @@ public final class FusionGeneratorMachine extends ModularMultiblockMachine {
         if (tier == 0) {
             return Component.translatable(UNFORMED).withStyle(ChatFormatting.RED);
         }
-        if (tier < getModuleTier()) {
-            return Component.translatable(OVER_TIER, getModuleTier(), tier).withStyle(ChatFormatting.RED);
+        if (tier < getExpansionTier()) {
+            return Component.translatable(OVER_TIER, getExpansionTier(), tier).withStyle(ChatFormatting.RED);
         }
         return Component.translatable(CONNECTED, tier).withStyle(ChatFormatting.GREEN);
     }

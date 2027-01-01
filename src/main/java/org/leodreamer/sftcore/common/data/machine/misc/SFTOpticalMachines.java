@@ -13,7 +13,6 @@ import org.leodreamer.sftcore.common.block.OpticalComponentBlock.Profile;
 import org.leodreamer.sftcore.common.block.TunedCrystalBlock;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry.Accent;
 import org.leodreamer.sftcore.common.machine.CreativeLightSourceMachine;
-import org.leodreamer.sftcore.common.machine.multiblock.chemical.PhotochemicalFlowCellMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.ActiveBeamSplitterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.FrequencyConversionTowerMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.InterferenceWriterMachine;
@@ -22,6 +21,7 @@ import org.leodreamer.sftcore.common.machine.multiblock.optical.LaserZoneRefiner
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalRecipeModifiers;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalRouterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.optical.PhotochemicalReactionModuleMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.ProjectionStepperMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMaskHatchMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMonitorMachine;
@@ -100,9 +100,6 @@ public final class SFTOpticalMachines {
     @Accent(ROSE)
     @RegisterLanguage("Parallel limit scales with supplied optical flux")
     private static final String PARALLEL = "sftcore.optics.process.hint";
-    @Accent(TEAL)
-    @RegisterLanguage("Runs standalone or docks with a Chemical Control Core")
-    private static final String FLOW_CELL = "sftcore.optics.flow_cell.hint";
     @Accent(SKY)
     @RegisterLanguage("Both arms must match in band and flux, imbalance pauses")
     private static final String ARMS = "sftcore.optics.writer.hint";
@@ -182,8 +179,7 @@ public final class SFTOpticalMachines {
                         .and(autoAbilities(true, false, false))
                 )
                 .where(
-                    'P',
-                    blocks(OPTICAL_ISOLATION_CASING.get())
+                    'P', blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
                         .and(abilities(INPUT_LIGHT).setMinGlobalLimited(1, 2))
                         .and(abilities(OUTPUT_LIGHT).setMinGlobalLimited(1, 2))
                 )
@@ -384,12 +380,12 @@ public final class SFTOpticalMachines {
         )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> PHOTOCHEMICAL_FLOW_CELL = machine(
-        PHOTOCHEMICAL_FLOW_CELL_RECIPES, PhotochemicalFlowCellMachine::new, CLEANROOM_LITHOGRAPHY_CASING
+    public static final MachineEntry<MultiblockMachineDefinition> PHOTOCHEMICAL_REACTION_MODULE = machine(
+        PHOTOCHEMICAL_REACTION_MODULE_RECIPES, PhotochemicalReactionModuleMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
         .tooltips(
-            tips -> tips.intro("Photon-driven continuous flow reactor")
-                .component(FLOW_CELL).component(PARALLEL)
+            tips -> tips.intro("Drives chemical reactions with light")
+                .component(SFTChemicalMachines.REQUIRES_CORE).component(PARALLEL)
         )
         .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT)
         .pattern(definition -> {
@@ -465,13 +461,7 @@ public final class SFTOpticalMachines {
     private static MultiblockPatternBuilder opticalPattern(
         MultiblockMachineDefinition definition, BlockEntry<OpticalComponentBlock> tiles
     ) {
-        var pattern = opticalPattern(definition);
-        var block = tiles.get();
-        // Digits refer to the original 3x3 positions, including the gap at 4 for rings.
-        for (var tile : block.profile().getPossibleValues()) {
-            pattern.where(Character.forDigit(Profile.TILES.indexOf(tile), 10), block.installedAs(tile));
-        }
-        return pattern;
+        return tiles.get().addTiles(opticalPattern(definition));
     }
 
     private static MachineEntry<MachineDefinition> port(String id, IO io) {

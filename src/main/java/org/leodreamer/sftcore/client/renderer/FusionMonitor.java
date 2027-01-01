@@ -5,11 +5,9 @@ import org.leodreamer.sftcore.common.machine.multiblock.LargeFusionReactorMachin
 import org.leodreamer.sftcore.common.machine.multiblock.LargeFusionReactorMachine.DisplayPhase;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix4f;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -17,7 +15,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 /** One 112 by 64 pixel surface, seen from the front of the controller. */
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-record FusionMonitor(VertexConsumer out, Matrix4f pose) {
+final class FusionMonitor extends MachineMonitor {
 
     private static final RenderType SCREEN = RenderType.text(SFTCore.id("textures/overlay/fusion_monitor.png"));
     private static final int WIDTH = 112;
@@ -28,6 +26,10 @@ record FusionMonitor(VertexConsumer out, Matrix4f pose) {
     private static final int[] INK = { 0xb6fbff, 0xffd5cc, 0xffcfff };
     private static final int[] ACCENT = { 0x22dfd4, 0xff6367, 0xff70fc };
 
+    private FusionMonitor(MultiBufferSource buffers, Matrix4f transform) {
+        super(buffers.getBuffer(SCREEN), transform, -3.5f, 4.5f, 0);
+    }
+
     static int frame(long gameTime) {
         return (int) (gameTime / 4 % FRAMES);
     }
@@ -35,9 +37,8 @@ record FusionMonitor(VertexConsumer out, Matrix4f pose) {
     static void draw(
         MultiBufferSource buffers, Matrix4f transform, LargeFusionReactorMachine reactor, int frame
     ) {
-        var pose = new Matrix4f(transform).translate(-3.5f, 4.5f, 0.502f).scale(1f / 16, -1f / 16, 1);
-        var monitor = new FusionMonitor(buffers.getBuffer(SCREEN), pose);
-        int column = reactor.getModuleTier() - 1;
+        var monitor = new FusionMonitor(buffers, transform);
+        int column = reactor.getExpansionTier() - 1;
         var phase = reactor.getDisplayPhase();
         int row = switch (phase) {
             case IDLE -> 0;
@@ -85,14 +86,6 @@ record FusionMonitor(VertexConsumer out, Matrix4f pose) {
     }
 
     private void blit(int x, int y, int w, int h, int u, int v, int color, float z) {
-        vertex(x, y, z, u, v, color);
-        vertex(x, y + h, z, u, v + h, color);
-        vertex(x + w, y + h, z, u + w, v + h, color);
-        vertex(x + w, y, z, u + w, v, color);
-    }
-
-    private void vertex(int x, int y, float z, int u, int v, int color) {
-        out.addVertex(pose, x, y, z).setColor(0xff000000 | color)
-            .setUv(u / 336f, v / 1440f).setLight(LightTexture.FULL_BRIGHT);
+        quad(x, y, w, h, u / 336f, v / 1440f, (u + w) / 336f, (v + h) / 1440f, color, z);
     }
 }

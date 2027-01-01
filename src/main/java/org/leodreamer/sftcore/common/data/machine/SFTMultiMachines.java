@@ -1,12 +1,14 @@
 package org.leodreamer.sftcore.common.data.machine;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.api.machine.expandable.ExpandablePattern;
 import org.leodreamer.sftcore.api.machine.kinetics.WorkableKineticMultiblockMachine;
-import org.leodreamer.sftcore.api.machine.modular.ModularPattern;
 import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
 import org.leodreamer.sftcore.client.renderer.CrystalReactorRenderer;
 import org.leodreamer.sftcore.client.renderer.LargeFusionReactorRenderer;
 import org.leodreamer.sftcore.client.renderer.LargeImplosionCompressorRenderer;
+import org.leodreamer.sftcore.client.renderer.OpticalMachineRenderer;
+import org.leodreamer.sftcore.common.block.OpticalComponentBlock.Profile;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.data.machine.ui.SFTMachineDisplays;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
@@ -21,6 +23,7 @@ import org.leodreamer.sftcore.common.machine.multiblock.MechanicalBoxMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalMinerMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.RollToRollPrinterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
+import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
 import org.leodreamer.sftcore.integration.Integrations;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -38,7 +41,6 @@ import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMac
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 
@@ -784,7 +786,7 @@ public final class SFTMultiMachines {
         )
         .appearanceBlock(CASING_STEEL_SOLID)
         .pattern(
-            definition -> ModularPattern.fromFiles(
+            definition -> ExpandablePattern.fromFiles(
                 definition, 3, pattern -> pattern
                     .where('S', controller(definition))
                     .where('d', blocks(CASING_STEEL_SOLID.get()))
@@ -837,7 +839,7 @@ public final class SFTMultiMachines {
         )
         .appearanceBlock(FUSION_CASING)
         .pattern(
-            definition -> ModularPattern.fromFiles(
+            definition -> ExpandablePattern.fromFiles(
                 definition, 3, pattern -> pattern
                     .where('S', controller(definition))
                     .where('#', air())
@@ -910,7 +912,7 @@ public final class SFTMultiMachines {
         )
         .appearanceBlock(FUSION_CASING)
         .pattern(
-            definition -> ModularPattern.fromFiles(
+            definition -> ExpandablePattern.fromFiles(
                 definition, 3, pattern -> pattern
                     .where('S', controller(definition))
                     .where('M', blocks(FUSION_MONITOR_PANEL.get()))
@@ -984,7 +986,7 @@ public final class SFTMultiMachines {
             // All three module casings share the same power and muffler limits.
             var powerAndMuffler = autoAbilities(definition.getRecipeTypes(), true, false, false, false, false, false)
                 .and(autoAbilities(false, true, false));
-            return ModularPattern.fromFiles(
+            return ExpandablePattern.fromFiles(
                 definition, 3, pattern -> pattern
                     .where('S', controller(definition))
                     .where('#', air())
@@ -1076,9 +1078,9 @@ public final class SFTMultiMachines {
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> WAFER_FABRICATION_CENTER = REGISTRATE
-        .multiblock("wafer_fabrication_center", WorkableElectricMultiblockMachine::new)
+        .multiblock("wafer_fabrication_center", OpticalWorkableMachine::new)
         .lang("Wafer Fabrication Center")
-        .rotationState(RotationState.NON_Y_AXIS)
+        .rotationState(RotationState.NON_Y_AXIS).allowExtendedFacing(false).allowFlip(false)
         .recipeType(SFTRecipeTypes.WAFER_FABRICATION_RECIPES)
         .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
         .tooltips(
@@ -1086,11 +1088,15 @@ public final class SFTMultiMachines {
                 .intro("Integrated wafer lithography and dicing")
                 .parallelizable()
         )
-        .appearanceBlock(PRECISION_PROCESSING_CASING)
+        .appearanceBlock(PRECISION_SERVO_CASING)
+        .partAppearance((controller, part, side) -> PRECISION_PROCESSING_CASING.getDefaultState())
         .pattern(
-            definition -> MultiblockFileReader.start(definition, RIGHT, UP, BACK)
+            definition -> WAFER_STAGE.get().addTiles(MultiblockFileReader.start(definition, RIGHT, UP, BACK))
                 .where('K', controller(definition))
-                .where('B', serviceRing(definition, PRECISION_PROCESSING_CASING.get(), 20))
+                // Start the preview hatches on the exposed edge, before the pattern reaches the inner supports.
+                .where(
+                    'B', serviceRing(definition, blocks(PRECISION_PROCESSING_CASING.get()).setMinGlobalLimited(20, 1))
+                )
                 .where('L', blocks(CASING_LASER_SAFE_ENGRAVING.get()))
                 .where('G', blocks(LAMINAR_FLOW_GLASS.get()))
                 .where('S', blocks(PRECISION_SERVO_CASING.get()))
@@ -1098,10 +1104,15 @@ public final class SFTMultiMachines {
                 .where('O', blocks(FUSION_GLASS.get()))
                 .where('F', blocks(FILTER_CASING.get()))
                 .where('H', blocks(HIGH_POWER_CASING.get()))
+                .where('W', blocks(CLEANROOM_LITHOGRAPHY_CASING.get()))
+                .where('C', WAFER_DICING_HEAD.get().installedAs(Profile.FRONT))
+                .where('D', IRIS_DIAPHRAGM.get().installedAs(Profile.Y))
+                .where('J', OBJECTIVE_BARREL.get().installedAs(Profile.Y))
                 .where('#', air())
                 .build()
         )
         .workableCasingModel(SFTCore.id("block/machines/wafer_fabrication_center"))
+        .dynamicModel(model -> model.addDynamicRenderer(OpticalMachineRenderer::new))
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> COMPONENT_WORKSHOP = REGISTRATE
@@ -1121,7 +1132,7 @@ public final class SFTMultiMachines {
             definition -> MultiblockFileReader.start(definition, RIGHT, UP, BACK)
                 .where('K', controller(definition))
                 .where(
-                    'B', serviceRing(definition, CASING_LARGE_SCALE_ASSEMBLING.get(), 8)
+                    'B', serviceRing(definition, blocks(CASING_LARGE_SCALE_ASSEMBLING.get()).setMinGlobalLimited(8))
                         .and(optionalLaserInput())
                 )
                 .where('P', blocks(PRECISION_SERVO_CASING.get()))
@@ -1152,7 +1163,7 @@ public final class SFTMultiMachines {
         .pattern(
             definition -> MultiblockFileReader.start(definition, RIGHT, UP, BACK)
                 .where('K', controller(definition))
-                .where('B', serviceRing(definition, CASING_ALUMINIUM_FROSTPROOF.get(), 6))
+                .where('B', serviceRing(definition, blocks(CASING_ALUMINIUM_FROSTPROOF.get()).setMinGlobalLimited(6)))
                 .where('F', blocks(CRYOGENIC_INSULATION_CASING.get()))
                 .where('H', blocks(COUNTERFLOW_HEAT_EXCHANGER.get()))
                 .where('P', blocks(PRESSURE_CONTAINMENT_CASING.get()))
@@ -1168,8 +1179,8 @@ public final class SFTMultiMachines {
         return abilities(PartAbility.INPUT_LASER).setMaxGlobalLimited(1);
     }
 
-    private static MultiPredicate serviceRing(MultiblockMachineDefinition definition, Block casing, int minimum) {
-        return blocks(casing).setMinGlobalLimited(minimum)
+    private static MultiPredicate serviceRing(MultiblockMachineDefinition definition, MultiPredicate casing) {
+        return casing
             .and(autoAbilities(definition.getRecipeTypes()))
             .and(autoAbilities(true, false, true));
     }

@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.machine.multiblock;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.machine.modular.ModularMultiblockMachine;
+import org.leodreamer.sftcore.api.machine.expandable.ExpandableMultiblockMachine;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 import org.leodreamer.sftcore.common.machine.multiblock.part.HugeBusPartMachine;
@@ -39,7 +39,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
-public final class AdvancedAssemblyLineMachine extends ModularMultiblockMachine {
+public final class AdvancedAssemblyLineMachine extends ExpandableMultiblockMachine {
 
     public static final int BASE_PARALLELS = 16;
     public static final double POWER = 0.8;
@@ -104,7 +104,7 @@ public final class AdvancedAssemblyLineMachine extends ModularMultiblockMachine 
     }
 
     public static ModifierFunction overclock(MetaMachine machine, GTRecipe recipe) {
-        boolean lowLoss = machine instanceof AdvancedAssemblyLineMachine line && line.getModuleTier() >= 2 &&
+        boolean lowLoss = machine instanceof AdvancedAssemblyLineMachine line && line.getExpansionTier() >= 2 &&
             RecipeHelper.getRecipeEUtTier(recipe) <= GTValues.UV;
         return (lowLoss ? SFTRecipeModifiers.OC_HALF_PERFECT : GTRecipeModifiers.OC_NON_PERFECT)
             .getModifier(machine, recipe);

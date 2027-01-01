@@ -6,7 +6,7 @@
     }
   ],
   "loader": "gtceu:machine",
-  "machine": "sftcore:photochemical_flow_cell",
+  "machine": "sftcore:photochemical_reaction_module",
   "texture_overrides": {
     "bottom": "sftcore:block/optical/cleanroom_lithography_casing",
     "side": "sftcore:block/optical/cleanroom_lithography_casing",
@@ -18,7 +18,7 @@
         "parent": "gtceu:block/machine/template/sided/sided",
         "textures": {
           "bottom": "sftcore:block/optical/cleanroom_lithography_casing",
-          "overlay_front": "sftcore:block/optical/controller/photochemical_flow_cell/overlay_front",
+          "overlay_front": "sftcore:block/optical/controller/photochemical_reaction_module/overlay_front",
           "side": "sftcore:block/optical/cleanroom_lithography_casing",
           "top": "sftcore:block/optical/cleanroom_lithography_casing"
         }
@@ -29,7 +29,7 @@
         "parent": "gtceu:block/machine/template/sided/sided",
         "textures": {
           "bottom": "sftcore:block/optical/cleanroom_lithography_casing",
-          "overlay_front": "sftcore:block/optical/controller/photochemical_flow_cell/overlay_front",
+          "overlay_front": "sftcore:block/optical/controller/photochemical_reaction_module/overlay_front",
           "side": "sftcore:block/optical/cleanroom_lithography_casing",
           "top": "sftcore:block/optical/cleanroom_lithography_casing"
         }
@@ -40,8 +40,8 @@
         "parent": "gtceu:block/machine/template/sided/sided",
         "textures": {
           "bottom": "sftcore:block/optical/cleanroom_lithography_casing",
-          "overlay_front": "sftcore:block/optical/controller/photochemical_flow_cell/overlay_front_active",
-          "overlay_front_emissive": "sftcore:block/optical/controller/photochemical_flow_cell/overlay_front_active_emissive",
+          "overlay_front": "sftcore:block/optical/controller/photochemical_reaction_module/overlay_front_active",
+          "overlay_front_emissive": "sftcore:block/optical/controller/photochemical_reaction_module/overlay_front_active_emissive",
           "side": "sftcore:block/optical/cleanroom_lithography_casing",
           "top": "sftcore:block/optical/cleanroom_lithography_casing"
         }
@@ -52,8 +52,8 @@
         "parent": "gtceu:block/machine/template/sided/sided",
         "textures": {
           "bottom": "sftcore:block/optical/cleanroom_lithography_casing",
-          "overlay_front": "sftcore:block/optical/controller/photochemical_flow_cell/overlay_front_active",
-          "overlay_front_emissive": "sftcore:block/optical/controller/photochemical_flow_cell/overlay_front_active_emissive",
+          "overlay_front": "sftcore:block/optical/controller/photochemical_reaction_module/overlay_front_active",
+          "overlay_front_emissive": "sftcore:block/optical/controller/photochemical_reaction_module/overlay_front_active_emissive",
           "side": "sftcore:block/optical/cleanroom_lithography_casing",
           "top": "sftcore:block/optical/cleanroom_lithography_casing"
         }

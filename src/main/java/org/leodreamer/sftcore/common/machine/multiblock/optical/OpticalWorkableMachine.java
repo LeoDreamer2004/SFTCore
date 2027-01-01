@@ -30,9 +30,7 @@ public class OpticalWorkableMachine extends WorkableElectricMultiblockMachine im
     @Override
     public void formStructure(String name) {
         super.formStructure(name);
-        activeBlocks = OpticalAssembly.install(this, name, activeBlocks);
-        opticalPorts.refresh(this);
-        opticalPorts.indicate(recipeLogic.isWorking());
+        activeBlocks = OpticalAssembly.install(this, name);
     }
 
     @Override
@@ -54,10 +52,7 @@ public class OpticalWorkableMachine extends WorkableElectricMultiblockMachine im
 
     @Override
     public void supplyChanged() {
-        // Never reset a process recipe that has already taken items or coolant.
-        opticalPorts.indicate(recipeLogic.isWorking());
-        recipeLogic.markLastRecipeDirty();
-        recipeLogic.updateTickSubscription();
+        opticalPorts.supplyChanged(recipeLogic);
     }
 
     @Override
