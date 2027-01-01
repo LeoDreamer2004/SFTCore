@@ -10,7 +10,6 @@ import org.leodreamer.sftcore.common.machine.multiblock.optical.FrequencyConvers
 import org.leodreamer.sftcore.common.machine.multiblock.optical.InterferenceWriterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalProcess;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.PoweredOpticalRouterMachine;
-import org.leodreamer.sftcore.common.machine.multiblock.part.InlineWaferTransferHatchMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
 import org.leodreamer.sftcore.common.optics.OpticalBeam;
 import org.leodreamer.sftcore.common.optics.OpticalDevice;
@@ -67,10 +66,6 @@ public final class OpticalProvider implements IBlockComponentProvider, IServerDa
     private static final String RANGE = "sftcore.optics.range";
     @RegisterLanguage("No beam")
     private static final String DARK = "sftcore.optics.dark";
-    @RegisterLanguage("Docked")
-    private static final String DOCKED = "sftcore.optics.docked";
-    @RegisterLanguage("Undocked")
-    private static final String UNDOCKED = "sftcore.optics.undocked";
 
     private OpticalProvider() {}
 
@@ -98,8 +93,6 @@ public final class OpticalProvider implements IBlockComponentProvider, IServerDa
             lines.add(
                 Component.translatable(port.isWorkingEnabled() ? OpticalPortMachine.OPEN : OpticalPortMachine.CLOSED)
             );
-        } else if (entity instanceof InlineWaferTransferHatchMachine hatch) {
-            lines.add(Component.translatable(hatch.partner() == null ? UNDOCKED : DOCKED));
         } else if (entity instanceof OpticalProcess process) {
             addProcessLines(lines, process);
         } else if (entity instanceof OpticalDevice device) {

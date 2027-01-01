@@ -5,18 +5,23 @@ import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IStructureChangeIgnored;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
 
 import static com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties.ACTIVE;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+import static org.leodreamer.sftcore.common.data.SFTBlocks.WAFER_STAGE;
 
 /** One inventory item per component. The pattern selects its installed profile. */
 public abstract class OpticalComponentBlock extends Block implements IStructureChangeIgnored {
@@ -115,6 +120,15 @@ public abstract class OpticalComponentBlock extends Block implements IStructureC
 
     public boolean lightsUp(BlockState state) {
         return state.hasProperty(ACTIVE) && state.getOptionalValue(profile()).orElse(null) != Profile.PLAIN;
+    }
+
+    @Override
+    public BlockState getAppearance(
+        BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side,
+        @Nullable BlockState queryState, @Nullable BlockPos queryPos
+    ) {
+        // The wafer stage tile selects only the top artwork. CTM should still distinguish facing.
+        return this == WAFER_STAGE.get() ? state.setValue(profile(), Profile.TILE_0) : state;
     }
 
     @Override

@@ -143,15 +143,11 @@ public final class OpticalConstructionRecipes {
             .inputItems(CLEANROOM_LITHOGRAPHY_CASING).inputItems(ROBOT_ARM_UV)
             .inputItems(PIEZO_FLEXURE_STAGE).inputItems(OPTICAL_QUARTZ_GLASS)
             .outputItems(MASK_HATCH).duration(200).EUt(VA[UV]).save(provider);
-        ASSEMBLER_RECIPES.recipeBuilder(TRANSFER_HATCH.getId())
-            .inputItems(CLEANROOM_LITHOGRAPHY_CASING, 2).inputItems(CONVEYOR_MODULE_UV, 2)
-            .inputItems(OPTICAL_RAIL_BASE, 2).inputItems(SENSOR_UV)
-            .outputItems(TRANSFER_HATCH, 2).duration(200).EUt(VA[UV]).save(provider);
     }
 
     private static void controllers(RecipeOutput provider) {
-        controller(TURNING_MIRROR, OPTICAL_ISOLATION_CASING, HIGH_REFLECTIVITY_MIRROR).save(provider);
-        controller(ACTIVE_BEAM_SPLITTER, OPTICAL_ISOLATION_CASING, DICHROIC_SPLITTER_MIRROR).save(provider);
+        controller(TURNING_MIRROR, CLEANROOM_LITHOGRAPHY_CASING, HIGH_REFLECTIVITY_MIRROR).save(provider);
+        controller(ACTIVE_BEAM_SPLITTER, CLEANROOM_LITHOGRAPHY_CASING, DICHROIC_SPLITTER_MIRROR).save(provider);
         controller(COLLIMATING_STATION, OPTICAL_ISOLATION_CASING, COLLIMATING_LENS_BLOCK).save(provider);
         controller(MASTER_OSCILLATOR_LASER, LASER_CAVITY_CASING, LASER_GAIN_ROD).save(provider);
         controller(FREQUENCY_CONVERSION_TOWER, LASER_CAVITY_CASING, NONLINEAR_CRYSTAL_BLOCK).save(provider);

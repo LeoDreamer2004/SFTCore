@@ -90,8 +90,8 @@ public final class SFTMultiMachines {
                 .where('B', controller(definition))
                 .where(
                     'A', blocks(AllBlocks.BRASS_CASING.get())
-                        .or(abilities(SFTPartAbility.INPUT_KINETIC).setMinGlobalLimited(1))
-                        .or(abilities(PartAbility.EXPORT_ITEMS).setMinGlobalLimited(1))
+                        .and(abilities(SFTPartAbility.INPUT_KINETIC).setMinGlobalLimited(1))
+                        .and(abilities(PartAbility.EXPORT_ITEMS).setMinGlobalLimited(1))
                 )
                 .where('C', blocks(AllPaletteBlocks.FRAMED_GLASS.get()))
                 .where('D', blocks(DEEPSEEK_DOLL.get()))
@@ -125,8 +125,8 @@ public final class SFTMultiMachines {
                 .where(
                     'A',
                     blocks(GeneratorsBlocks.FISSION_REACTOR_CASING.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(
                             abilities(SFTPartAbility.INPUT_KINETIC)
                                 .setMaxGlobalLimited(2)
                                 .setMinGlobalLimited(1)
@@ -190,9 +190,9 @@ public final class SFTMultiMachines {
                 .where(
                     'P',
                     blocks(AllBlocks.BRASS_CASING.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(abilities(SFTPartAbility.MECHANICAL_PATTERN_HATCH).setExactLimit(1))
-                        .or(
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(abilities(SFTPartAbility.MECHANICAL_PATTERN_HATCH).setExactLimit(1))
+                        .and(
                             abilities(SFTPartAbility.INPUT_KINETIC)
                                 .setMaxGlobalLimited(2)
                                 .setMinGlobalLimited(1)
@@ -223,8 +223,8 @@ public final class SFTMultiMachines {
                     'C',
                     blocks(CASING_STEEL_SOLID.get())
                         .setMinGlobalLimited(10)
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, true))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, true))
                 )
                 .where('O', abilities(PartAbility.MUFFLER))
                 .where('A', blocks(AEBlocks.QUARTZ_VIBRANT_GLASS.block()))
@@ -257,8 +257,8 @@ public final class SFTMultiMachines {
                     'C',
                     blocks(CASING_STEEL_SOLID.get())
                         .setMinGlobalLimited(10)
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, true))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, true))
                 )
                 .where('O', abilities(PartAbility.MUFFLER))
                 .build()
@@ -285,10 +285,10 @@ public final class SFTMultiMachines {
                 .where(
                     'A',
                     blocks(GeneratorsBlocks.FUSION_REACTOR_FRAME.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(abilities(PartAbility.OUTPUT_LASER).setMaxGlobalLimited(1))
-                        .or(abilities(SFTPartAbility.IMPORT_CHEMICALS))
-                        .or(abilities(SFTPartAbility.EXPORT_CHEMICALS))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(abilities(PartAbility.OUTPUT_LASER).setMaxGlobalLimited(1))
+                        .and(abilities(SFTPartAbility.IMPORT_CHEMICALS))
+                        .and(abilities(SFTPartAbility.EXPORT_CHEMICALS))
                 )
                 .where('B', blocks(GeneratorsBlocks.REACTOR_GLASS.get()))
                 .where('D', blocks(GeneratorsBlocks.FISSION_REACTOR_CASING.get()))
@@ -320,10 +320,10 @@ public final class SFTMultiMachines {
                 .where(
                     'A',
                     blocks(MekanismBlocks.SPS_CASING.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, true))
-                        .or(abilities(SFTPartAbility.IMPORT_CHEMICALS))
-                        .or(abilities(SFTPartAbility.EXPORT_CHEMICALS))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, true))
+                        .and(abilities(SFTPartAbility.IMPORT_CHEMICALS))
+                        .and(abilities(SFTPartAbility.EXPORT_CHEMICALS))
                 )
                 .where('B', blocks(MekanismBlocks.SPS_CASING.get()))
                 .where('C', blocks(MekanismBlocks.SUPERHEATING_ELEMENT.get()))
@@ -362,8 +362,8 @@ public final class SFTMultiMachines {
                     'A',
                     blocks(MULTI_FUNCTIONAL_CASING.get())
                         .setMinGlobalLimited(12)
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(abilities(PartAbility.MAINTENANCE).setExactLimit(1))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, false))
                 )
                 .build()
         )
@@ -389,8 +389,8 @@ public final class SFTMultiMachines {
                     'A',
                     blocks(CASING_STAINLESS_TURBINE.get())
                         .setMinGlobalLimited(10)
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, true))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, true))
                 )
                 .where('B', frames(GTMaterials.StainlessSteel))
                 .where('C', blocks(CASING_INVAR_HEATPROOF.get()))
@@ -416,7 +416,7 @@ public final class SFTMultiMachines {
                     'A',
                     blocks(TREATED_WOOD_PLANK.get())
                         .setMinGlobalLimited(20)
-                        .or(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(definition.getRecipeTypes()))
                 )
                 .where('C', blocks(PLASTCRETE.get()))
                 .where('D', blocks(CASING_ALUMINIUM_FROSTPROOF.get()))
@@ -439,8 +439,8 @@ public final class SFTMultiMachines {
                     'A',
                     blocks(CASING_STEEL_SOLID.get())
                         .setMinGlobalLimited(25)
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, false))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, false))
                 )
                 .where('B', blocks(CASING_TEMPERED_GLASS.get()))
                 .where('C', blocks(CASING_STEEL_SOLID.get()))
@@ -472,8 +472,8 @@ public final class SFTMultiMachines {
                 .where(
                     'A',
                     blocks(CASING_STAINLESS_CLEAN.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, true))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, true))
                 )
                 .where('B', blocks(PLASTCRETE.get()))
                 .where('C', blocks(CLEANROOM_GLASS.get()))
@@ -504,8 +504,8 @@ public final class SFTMultiMachines {
                 .where(
                     'A',
                     blocks(CASING_STEEL_SOLID.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, true))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, true))
                 )
                 .where('B', frames(GTMaterials.Steel))
                 .build()
@@ -534,8 +534,8 @@ public final class SFTMultiMachines {
                 .where(
                     'G',
                     blocks(CASING_STRESS_PROOF.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(abilities(PartAbility.MAINTENANCE).setExactLimit(1))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, false))
                 )
                 .where('K', blocks(CASING_ALUMINIUM_FROSTPROOF.get()))
                 .where('L', blocks(CASING_STAINLESS_CLEAN.get()))
@@ -563,8 +563,8 @@ public final class SFTMultiMachines {
                 .where(
                     'A',
                     blocks(CASING_HIGH_TEMPERATURE_SMELTING.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, true))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, true))
                 )
                 .where('B', blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()))
                 .where('D', heatingCoils())
@@ -609,8 +609,8 @@ public final class SFTMultiMachines {
                 .where(
                     'A',
                     blocks(CASING_STAINLESS_CLEAN.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, true))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, true))
                 )
                 .where('B', blocks(CASING_STAINLESS_TURBINE.get()))
                 .where('C', frames(GTMaterials.StainlessSteel))
@@ -650,9 +650,9 @@ public final class SFTMultiMachines {
                 .where(
                     'A',
                     blocks(CASING_PTFE_INERT.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, true))
-                        .or(optionalLaserInput())
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, true))
+                        .and(optionalLaserInput())
                 )
                 .where('B', blocks(CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
                 .where('C', blocks(CASING_LAMINATED_GLASS.get()))
@@ -693,9 +693,9 @@ public final class SFTMultiMachines {
                 .where(
                     'A',
                     blocks(CASING_HIGH_TEMPERATURE_SMELTING.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, true))
-                        .or(optionalLaserInput())
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, true))
+                        .and(optionalLaserInput())
                 )
                 .where('B', blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()))
                 .where('C', blocks(HEAT_VENT.get()))
@@ -734,9 +734,9 @@ public final class SFTMultiMachines {
                 .where('A', blocks(CASING_LAMINATED_GLASS.get()))
                 .where(
                     'B', blocks(CASING_STAINLESS_TURBINE.get())
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, false))
-                        .or(optionalLaserInput())
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, false))
+                        .and(optionalLaserInput())
                 )
                 .where('C', blocks(CASING_NONCONDUCTING.get()))
                 .where('D', blocks(CASING_SECURE_MACERATION.get()))
@@ -900,7 +900,7 @@ public final class SFTMultiMachines {
                     FusionGeneratorMachine.SPACING
                 )
                 .entry(TooltipEntry.SAND, "Requires a formed Large Fusion Reactor of equal or higher module tier")
-                .entry(TooltipEntry.TEAL, "Beside the controller: one dynamo hatch, one laser source hatch, or both")
+                .entry(TooltipEntry.TEAL, "18 positions: one dynamo hatch, one laser source hatch, or both")
                 .entry(TooltipEntry.SAND, "All heating coils must match across the entire generator")
         )
         .appearanceBlock(FUSION_CASING)
@@ -916,6 +916,7 @@ public final class SFTMultiMachines {
                                     .and(abilities(PartAbility.OUTPUT_LASER).setMaxGlobalLimited(1, 1))
                                     .setGlobalMinMax(1, 2)
                             )
+                            .and(autoAbilities(definition.getRecipeTypes(), false, false, true, true, true, true))
                     )
                     .where('D', blocks(FUSION_MAGNET_CASING.get()))
                     .where('T', blocks(MACHINE_CASING_LuV.get()))
@@ -973,15 +974,19 @@ public final class SFTMultiMachines {
                 default -> CASING_TUNGSTENSTEEL_ROBUST.getDefaultState();
             };
         })
-        .pattern(
-            definition -> ModularPattern.fromFiles(
+        .pattern(definition -> {
+            // All three module casings share the same power and muffler limits.
+            var powerAndMuffler = autoAbilities(definition.getRecipeTypes(), true, false, false, false, false, false)
+                .and(autoAbilities(false, true, false));
+            return ModularPattern.fromFiles(
                 definition, 3, pattern -> pattern
                     .where('S', controller(definition))
                     .where('#', air())
                     .where(
                         'F', blocks(CASING_TUNGSTENSTEEL_ROBUST.get())
-                            .or(autoAbilities(GTRecipeTypes.IMPLOSION_RECIPES.get()))
-                            .or(autoAbilities(true, true, false))
+                            .and(powerAndMuffler)
+                            .and(autoAbilities(definition.getRecipeTypes(), false, false, true, true, true, true))
+                            .and(autoAbilities(true, false, false))
                     )
                     .where('Y', blocks(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING.get()))
                     .where('A', blocks(TUNGSTENSTEEL_IMPACT_ANVIL.get()))
@@ -989,8 +994,8 @@ public final class SFTMultiMachines {
                     .where('P', blocks(CASING_TUNGSTENSTEEL_PIPE.get()))
                     .where(
                         'f', blocks(NAQUADAH_ALLOY_CASING.get())
-                            .or(abilities(PartAbility.INPUT_ENERGY, PartAbility.MUFFLER))
-                            .or(autoAbilities(false, false, true))
+                            .and(powerAndMuffler)
+                            .and(autoAbilities(false, false, true))
                     )
                     .where('J', blocks(DUAL_PULSE_DISTRIBUTOR.get()))
                     .where('y', blocks(FUSION_MAGNET_CASING_MK2.get()))
@@ -998,10 +1003,7 @@ public final class SFTMultiMachines {
                     .where('B', blocks(SUPERCONDUCTING_BUSBAR_MK2.get()))
                     .where('H', blocks(COUNTERFLOW_HEAT_EXCHANGER.get()))
                     .where('C', blocks(COIL_TRINIUM.get()))
-                    .where(
-                        'U', blocks(EXTREME_STRENGTH_TRITANIUM_CASING.get())
-                            .or(abilities(PartAbility.INPUT_ENERGY, PartAbility.MUFFLER))
-                    )
+                    .where('U', blocks(EXTREME_STRENGTH_TRITANIUM_CASING.get()).and(powerAndMuffler))
                     .where('X', blocks(FUSION_MAGNET_CASING_MK3.get()))
                     .where('d', blocks(TUNGSTEN_ALLOY_RADIATION_SHIELDING_CASING.get()))
                     .where('b', blocks(SUPERCONDUCTING_BUSBAR_MK3.get()))
@@ -1011,8 +1013,8 @@ public final class SFTMultiMachines {
                         'L', blocks(EXTREME_STRENGTH_TRITANIUM_CASING.get())
                             .and(abilities(PartAbility.INPUT_LASER).setExactLimit(1))
                     )
-            )
-        )
+            );
+        })
         .modelProperty(LargeImplosionCompressorMachine.FRONT, 1)
         .model((ctx, provider, builder) -> {
             var casing = GTCEu.id("block/casings/solid/machine_casing_robust_tungstensteel");
@@ -1049,8 +1051,8 @@ public final class SFTMultiMachines {
                     'B',
                     blocks(CASING_LARGE_SCALE_ASSEMBLING.get())
                         .setMinGlobalLimited(24)
-                        .or(autoAbilities(definition.getRecipeTypes()))
-                        .or(autoAbilities(true, false, false))
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, false))
                 )
                 .where('W', blocks(CASING_STAINLESS_CLEAN.get()))
                 .where('T', blocks(ALUMINUM_2090_CASING.get()))
@@ -1114,7 +1116,7 @@ public final class SFTMultiMachines {
                 .where('K', controller(definition))
                 .where(
                     'B', serviceRing(definition, CASING_LARGE_SCALE_ASSEMBLING.get(), 8)
-                        .or(optionalLaserInput())
+                        .and(optionalLaserInput())
                 )
                 .where('P', blocks(PRECISION_SERVO_CASING.get()))
                 .where('G', blocks(LAMINAR_FLOW_GLASS.get()))
@@ -1162,7 +1164,7 @@ public final class SFTMultiMachines {
 
     private static MultiPredicate serviceRing(MultiblockMachineDefinition definition, Block casing, int minimum) {
         return blocks(casing).setMinGlobalLimited(minimum)
-            .or(autoAbilities(definition.getRecipeTypes()))
-            .or(autoAbilities(true, false, true));
+            .and(autoAbilities(definition.getRecipeTypes()))
+            .and(autoAbilities(true, false, true));
     }
 }

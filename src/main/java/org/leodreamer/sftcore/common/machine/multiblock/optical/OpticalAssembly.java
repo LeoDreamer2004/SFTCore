@@ -1,7 +1,9 @@
 package org.leodreamer.sftcore.common.machine.multiblock.optical;
 
+import org.leodreamer.sftcore.api.machine.pattern.RelativeBlockInfo;
 import org.leodreamer.sftcore.common.block.OpticalComponentBlock;
 import org.leodreamer.sftcore.common.block.OpticalComponentBlock.Profile;
+import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMonitorMachine;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
@@ -17,9 +19,10 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import org.jetbrains.annotations.Nullable;
 
 import static com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties.ACTIVE;
-import static com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection.LEFT;
+import static com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection.RIGHT;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.HIGH_REFLECTIVITY_MIRROR;
+import static org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines.OPTICAL_MONITOR;
 import static org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines.TURNING_MIRROR;
 
 /** Apply the same profile as the preview only after all slices have matched. */
@@ -55,15 +58,17 @@ final class OpticalAssembly {
             if (options.size() != 1 || options.getFirst().size() != 1) {
                 continue;
             }
-            var state = options.getFirst().getFirst().getBlockState();
+            var candidate = options.getFirst().getFirst();
+            var state = candidate.getBlockState();
             if (state.getBlock() instanceof OpticalComponentBlock block) {
                 if (machine.getDefinition() == TURNING_MIRROR.get() && state.is(HIGH_REFLECTIVITY_MIRROR.get())) {
-                    // Light travels from the side port towards the center, then out the front.
-                    state = turningMirror(block, LEFT.getRelativeFacing(front, up, flipped), front);
+                    state = turningMirror(block, front.getOpposite(), RIGHT.getRelativeFacing(front, up, flipped));
                 } else {
                     state = state.setValue(FACING, front);
                 }
                 presets.put(entry.getCharKey(), state);
+            } else if (candidate instanceof RelativeBlockInfo info && state.is(OPTICAL_MONITOR.getBlock())) {
+                presets.put(entry.getCharKey(), info.orientation(front, up, flipped).apply(state));
             }
         }
         var directions = pattern.getDirections();
@@ -88,7 +93,12 @@ final class OpticalAssembly {
                         if (!current.is(preset.getBlock())) {
                             continue;
                         }
-                        var block = (OpticalComponentBlock) preset.getBlock();
+                        if (!(preset.getBlock() instanceof OpticalComponentBlock block)) {
+                            if (level.getBlockEntity(pos) instanceof OpticalMonitorMachine monitor) {
+                                monitor.setFrontFacing(preset.getValue(FACING));
+                            }
+                            continue;
+                        }
                         var installed = preset;
                         if (block.lightsUp(preset)) {
                             lights.add(pos.asLong());

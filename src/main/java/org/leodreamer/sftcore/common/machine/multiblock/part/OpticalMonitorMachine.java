@@ -23,13 +23,6 @@ public final class OpticalMonitorMachine extends TieredPartMachine {
         return false;
     }
 
-    @Override
-    public void addedToController(MultiblockControllerMachine controller, String substructureName) {
-        super.addedToController(controller, substructureName);
-        // A corner panel can have several exposed faces. Its display belongs on the controller facade.
-        setFrontFacing(controller.getFrontFacing());
-    }
-
     public void indicate(List<OpticalPortMachine> sources) {
         int light = 0;
         double closest = Double.MAX_VALUE;

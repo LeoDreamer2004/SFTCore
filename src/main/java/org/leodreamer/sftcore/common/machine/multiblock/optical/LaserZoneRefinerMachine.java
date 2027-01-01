@@ -15,7 +15,9 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
+import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 
@@ -31,11 +33,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LASER_ZONE_REFINER_RECIPES;
 
 public final class LaserZoneRefinerMachine extends WorkableMultiblockMachine implements OpticalProcess, IMuiMachine {
 
+    public static final int PARALLELS_PER_GROUP = 256;
     private static final OpticalFlux SMELTING = new OpticalFlux(OpticalBand.IR, 1, true);
 
     @Getter
@@ -105,17 +109,25 @@ public final class LaserZoneRefinerMachine extends WorkableMultiblockMachine imp
         }
         var ports = refiner.opticalPorts.getInputs();
         var beam = ports.size() == 1 ? ports.getFirst().beam() : null;
-        if (beam == null || !demand.accepts(beam.light().band())) {
+        if (beam == null || !demand.accepts(beam.light().band()) || beam.light().flux() < demand.flux()) {
             var reason = Component.translatable(OpticalFlux.INPUT, demand.display());
             RecipeLogic.putFailureReason(refiner, recipe, reason);
             return ModifierFunction.cancel(reason);
         }
 
+        int parallel = refiner.parallelAmount(recipe, beam.light().flux() / demand.flux());
+        if (parallel == 0) {
+            var reason = refiner.recipeLogic.getBestFailureReason();
+            return reason == null ? ModifierFunction.NULL : ModifierFunction.cancel(reason);
+        }
+
         // Each band already costs 4x more watts per unit of flux. Lock it for the whole accelerated batch.
-        var light = new OpticalFlux(beam.light().band(), demand.flux());
+        int groups = Math.ceilDiv(parallel, PARALLELS_PER_GROUP);
+        var light = new OpticalFlux(beam.light().band(), groups * demand.flux());
         int steps = light.band().ordinal() - OpticalBand.IR.ordinal();
         return original -> {
-            var copy = original.copy();
+            var copy = original.copy(ContentModifier.multiplier(parallel), false);
+            copy.parallels *= parallel;
             copy.tickInputs.remove(EURecipeCapability.CAP);
             int chance = ChanceLogic.getMaxChancedValue();
             var inputs = new ArrayList<Content>(1);
@@ -125,6 +137,16 @@ public final class LaserZoneRefinerMachine extends WorkableMultiblockMachine imp
             copy.ocLevel += steps;
             return copy;
         };
+    }
+
+    private int parallelAmount(GTRecipe recipe, int groups) {
+        // Light heats a whole group. GT still limits individual operations by available inputs and output space.
+        int limit = (int) Math.min(Integer.MAX_VALUE, (long) groups * PARALLELS_PER_GROUP);
+        int available = ParallelLogic.getMaxByInput(
+            this, recipe, limit, List.of(EURecipeCapability.CAP, OpticalRecipeCapability.CAP)
+        );
+        return available == 0 ? 0 :
+            ParallelLogic.limitByOutputMerging(this, recipe, available, this::canVoidRecipeOutputs, List.of());
     }
 
     private static @Nullable OpticalFlux requiredLight(GTRecipe recipe) {

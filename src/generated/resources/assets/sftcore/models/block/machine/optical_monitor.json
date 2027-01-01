@@ -26,13 +26,13 @@
               }
             },
             "from": [
-              2,
-              3,
+              0,
+              0,
               -0.005
             ],
             "to": [
-              14,
-              13,
+              16,
+              16,
               -0.005
             ]
           }
@@ -54,13 +54,13 @@
               }
             },
             "from": [
-              2,
-              3,
+              0,
+              0,
               -0.005
             ],
             "to": [
-              14,
-              13,
+              16,
+              16,
               -0.005
             ]
           },
@@ -72,102 +72,26 @@
               }
             },
             "from": [
-              3,
-              6,
+              0,
+              0,
               -0.01
             ],
             "neoforge_data": {
               "ambient_occlusion": false,
               "block_light": 15,
-              "color": "ff972727",
               "sky_light": 15
             },
             "shade": false,
             "to": [
-              13,
-              7,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              7,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ffb82f2f",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              8,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              8,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ffd93838",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              9,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              9,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ffea9191",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              10,
+              16,
+              16,
               -0.01
             ]
           }
         ],
         "textures": {
-          "lamp": "neoforge:white",
-          "panel": "sftcore:block/optical/optical_indicator",
+          "lamp": "sftcore:block/optical/optical_indicator_ir_emissive",
+          "panel": "sftcore:block/optical/optical_indicator_ir",
           "particle": "#panel"
         }
       }
@@ -183,13 +107,13 @@
               }
             },
             "from": [
-              2,
-              3,
+              0,
+              0,
               -0.005
             ],
             "to": [
-              14,
-              13,
+              16,
+              16,
               -0.005
             ]
           },
@@ -201,102 +125,26 @@
               }
             },
             "from": [
-              3,
-              6,
+              0,
+              0,
               -0.01
             ],
             "neoforge_data": {
               "ambient_occlusion": false,
               "block_light": 15,
-              "color": "ff20a155",
               "sky_light": 15
             },
             "shade": false,
             "to": [
-              13,
-              7,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              7,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ff27c367",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              8,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              8,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ff2ee67a",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              9,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              9,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ff8cf1b5",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              10,
+              16,
+              16,
               -0.01
             ]
           }
         ],
         "textures": {
-          "lamp": "neoforge:white",
-          "panel": "sftcore:block/optical/optical_indicator",
+          "lamp": "sftcore:block/optical/optical_indicator_vis_emissive",
+          "panel": "sftcore:block/optical/optical_indicator_vis",
           "particle": "#panel"
         }
       }
@@ -312,13 +160,13 @@
               }
             },
             "from": [
-              2,
-              3,
+              0,
+              0,
               -0.005
             ],
             "to": [
-              14,
-              13,
+              16,
+              16,
               -0.005
             ]
           },
@@ -330,102 +178,26 @@
               }
             },
             "from": [
-              3,
-              6,
+              0,
+              0,
               -0.01
             ],
             "neoforge_data": {
               "ambient_occlusion": false,
               "block_light": 15,
-              "color": "ff753bac",
               "sky_light": 15
             },
             "shade": false,
             "to": [
-              13,
-              7,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              7,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ff8e48d1",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              8,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              8,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ffa855f7",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              9,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              9,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ffcfa1fa",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              10,
+              16,
+              16,
               -0.01
             ]
           }
         ],
         "textures": {
-          "lamp": "neoforge:white",
-          "panel": "sftcore:block/optical/optical_indicator",
+          "lamp": "sftcore:block/optical/optical_indicator_nuv_emissive",
+          "panel": "sftcore:block/optical/optical_indicator_nuv",
           "particle": "#panel"
         }
       }
@@ -441,13 +213,13 @@
               }
             },
             "from": [
-              2,
-              3,
+              0,
+              0,
               -0.005
             ],
             "to": [
-              14,
-              13,
+              16,
+              16,
               -0.005
             ]
           },
@@ -459,102 +231,26 @@
               }
             },
             "from": [
-              3,
-              6,
+              0,
+              0,
               -0.01
             ],
             "neoforge_data": {
               "ambient_occlusion": false,
               "block_light": 15,
-              "color": "ff4547a8",
               "sky_light": 15
             },
             "shade": false,
             "to": [
-              13,
-              7,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              7,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ff5456cc",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              8,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              8,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ff6366f1",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              9,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              9,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ffa9aaf7",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              10,
+              16,
+              16,
               -0.01
             ]
           }
         ],
         "textures": {
-          "lamp": "neoforge:white",
-          "panel": "sftcore:block/optical/optical_indicator",
+          "lamp": "sftcore:block/optical/optical_indicator_duv_emissive",
+          "panel": "sftcore:block/optical/optical_indicator_duv",
           "particle": "#panel"
         }
       }
@@ -570,13 +266,13 @@
               }
             },
             "from": [
-              2,
-              3,
+              0,
+              0,
               -0.005
             ],
             "to": [
-              14,
-              13,
+              16,
+              16,
               -0.005
             ]
           },
@@ -588,102 +284,26 @@
               }
             },
             "from": [
-              3,
-              6,
+              0,
+              0,
               -0.01
             ],
             "neoforge_data": {
               "ambient_occlusion": false,
               "block_light": 15,
-              "color": "ff5793b0",
               "sky_light": 15
             },
             "shade": false,
             "to": [
-              13,
-              7,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              7,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ff6ab3d6",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              8,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              8,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ff7dd3fc",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              9,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              9,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ffb7e6fd",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              10,
+              16,
+              16,
               -0.01
             ]
           }
         ],
         "textures": {
-          "lamp": "neoforge:white",
-          "panel": "sftcore:block/optical/optical_indicator",
+          "lamp": "sftcore:block/optical/optical_indicator_euv_emissive",
+          "panel": "sftcore:block/optical/optical_indicator_euv",
           "particle": "#panel"
         }
       }
@@ -699,13 +319,13 @@
               }
             },
             "from": [
-              2,
-              3,
+              0,
+              0,
               -0.005
             ],
             "to": [
-              14,
-              13,
+              16,
+              16,
               -0.005
             ]
           },
@@ -717,102 +337,26 @@
               }
             },
             "from": [
-              3,
-              6,
+              0,
+              0,
               -0.01
             ],
             "neoforge_data": {
               "ambient_occlusion": false,
               "block_light": 15,
-              "color": "ff9ea2a8",
               "sky_light": 15
             },
             "shade": false,
             "to": [
-              13,
-              7,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              7,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ffc0c5cc",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              8,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              8,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ffe2e8f0",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              9,
-              -0.01
-            ]
-          },
-          {
-            "faces": {
-              "north": {
-                "cullface": "north",
-                "texture": "#lamp"
-              }
-            },
-            "from": [
-              3,
-              9,
-              -0.01
-            ],
-            "neoforge_data": {
-              "ambient_occlusion": false,
-              "block_light": 15,
-              "color": "ffeff2f6",
-              "sky_light": 15
-            },
-            "shade": false,
-            "to": [
-              13,
-              10,
+              16,
+              16,
               -0.01
             ]
           }
         ],
         "textures": {
-          "lamp": "neoforge:white",
-          "panel": "sftcore:block/optical/optical_indicator",
+          "lamp": "sftcore:block/optical/optical_indicator_sxr_emissive",
+          "panel": "sftcore:block/optical/optical_indicator_sxr",
           "particle": "#panel"
         }
       }

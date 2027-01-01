@@ -57,7 +57,7 @@ public final class TunedCrystalBlock extends NonlinearCrystalBlock {
                     if (!context.state().is(crystal)) {
                         return false;
                     }
-                    // Each vertical column starts on a breadboard. The bottom crystal chooses its band.
+                    // The bottom crystal determines the band for the rest of its column.
                     var below = context.level().getBlockState(context.pos().below()).getBlock();
                     return !(below instanceof TunedCrystalBlock) || below == crystal;
                 })

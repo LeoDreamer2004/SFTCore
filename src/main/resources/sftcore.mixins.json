@@ -200,6 +200,7 @@
     "gregtech.client.BloomShaderManagerMixin",
     "gregtech.client.CTMBakedModelMixin",
     "gregtech.client.MachineModelLoaderMixin",
+    "gregtech.client.MachineModelMixin",
     "gregtech.client.PatternPreviewRendererAccessor",
     "gregtech.client.UnbakedMachineModelMixin",
     "gregtech.client.TextureMetadataHelperMixin",

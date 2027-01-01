@@ -22,7 +22,6 @@ import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalRouterMac
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine.Role;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.ProjectionStepperMachine;
-import org.leodreamer.sftcore.common.machine.multiblock.part.InlineWaferTransferHatchMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMaskHatchMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMonitorMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
@@ -72,9 +71,7 @@ public final class SFTOpticalMachines {
     private static final String LIGHT_SOURCE = "sftcore.optics.source.hint";
     @RegisterLanguage("Reusable photomasks with automated exchange")
     private static final String MASK = "sftcore.optics.mask.hint";
-    @RegisterLanguage("Align two transfer hatches face to face")
-    private static final String TRANSFER = "sftcore.optics.transfer.hint";
-    @RegisterLanguage("Turns light 90°. Mirror the layout to reverse the turn or rotate the frame for vertical runs")
+    @RegisterLanguage("Turns the front beam 90° to one side. Mirror to switch sides or rotate for vertical runs")
     private static final String TURN = "sftcore.optics.mirror.hint";
     @RegisterLanguage(
         "Fit at least one input and one output on any of the four sides. Fill unused ports with Optical Isolation Casings"
@@ -102,7 +99,7 @@ public final class SFTOpticalMachines {
     private static final String EXPOSURE = "sftcore.optics.stepper.hint";
     @RegisterLanguage("Requires the exact recipe band")
     private static final String DIRECT = "sftcore.optics.direct.hint";
-    @RegisterLanguage("Light only. Standard smelting uses 1Φ per parallel")
+    @RegisterLanguage("Light only. Each recipe's flux powers %s parallels (1Φ for smelting)")
     private static final String SMELTING = "sftcore.optics.refiner.hint";
     @RegisterLanguage("Each band above %s halves duration and quadruples optical power")
     private static final String HEATING = "sftcore.optics.refiner.heating";
@@ -127,42 +124,46 @@ public final class SFTOpticalMachines {
         .model(OpticalMachineModels.port(OUTPUT_PORT.getId()))
         .register();
 
-    public static final MachineEntry<MachineDefinition> MASK_HATCH = hatch(
-        "optical_mask_hatch", OpticalMaskHatchMachine::new, OPTICAL_MASK, MASK
-    );
-    public static final MachineEntry<MachineDefinition> TRANSFER_HATCH = hatch(
-        "inline_wafer_transfer_hatch", InlineWaferTransferHatchMachine::new, WAFER_TRANSFER, TRANSFER
-    );
+    public static final MachineEntry<MachineDefinition> MASK_HATCH = REGISTRATE
+        .machine("optical_mask_hatch", OpticalMaskHatchMachine::new)
+        .tier(GTValues.UEV).rotationState(RotationState.ALL)
+        .abilities(OPTICAL_MASK)
+        .appearanceBlock(CLEANROOM_LITHOGRAPHY_CASING)
+        .modelProperty(IS_FORMED, false)
+        .modelProperty(RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
+        .model(OpticalMachineModels.hatch())
+        .tooltips(tips -> tips.description(MASK))
+        .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> TURNING_MIRROR = router(
-        "turning_mirror", OpticalRouterMachine::new
+        "turning_mirror", OpticalRouterMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
-        .allowFlip(true)
-        .partAppearance(lithographyTrim(OpticalMonitorMachine.class))
+        .rotationState(RotationState.ALL).allowExtendedFacing(true).allowFlip(true)
         .tooltips(tips -> tips.description(TURN))
         .pattern(
             definition -> opticalPattern(definition)
                 .where('Q', blocks(OPTICAL_FRAME.get()))
-                .where('b', component(KINEMATIC_MIRROR_MOUNT.get(), Profile.FRONT))
                 .where('m', component(HIGH_REFLECTIVITY_MIRROR.get(), Profile.XZ_POS))
-                .where('I', orientedBlock(INPUT_PORT.getBlock(), RIGHT))
-                .where('O', orientedBlock(OUTPUT_PORT.getBlock(), FRONT))
+                .where('I', orientedBlock(INPUT_PORT.getBlock(), FRONT))
+                .where('O', orientedBlock(OUTPUT_PORT.getBlock(), RIGHT))
                 .build()
         )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> ACTIVE_BEAM_SPLITTER = router(
-        "active_beam_splitter", ActiveBeamSplitterMachine::new
+        "active_beam_splitter", ActiveBeamSplitterMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
-        .partAppearance(lithographyTrim(OpticalMonitorMachine.class))
+        .rotationState(RotationState.ALL).allowExtendedFacing(true)
         .tooltips(tips -> tips.description(SPLIT).description(MODE).description(SPLIT_POWER))
         .pattern(
             definition -> opticalPattern(definition)
-                .where('a', blocks(OPTICAL_BREADBOARD.get()))
                 .where('b', component(KINEMATIC_MIRROR_MOUNT.get(), Profile.FRONT))
                 .where('s', component(DICHROIC_SPLITTER_MIRROR.get(), Profile.XZ_POS))
-                .where('E', abilities(PartAbility.INPUT_ENERGY))
-                .where('M', autoAbilities(true, false, false).or(blocks(OPTICAL_ISOLATION_CASING.get())))
+                .where(
+                    'M', blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
+                        .and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
+                        .and(autoAbilities(true, false, false))
+                )
                 .where(
                     'P',
                     blocks(OPTICAL_ISOLATION_CASING.get())
@@ -193,16 +194,17 @@ public final class SFTOpticalMachines {
     )
         .noRecipeModifier()
         .partAppearance(
-            (controller, part, side) -> part instanceof OpticalPortMachine ||
-                PartAbility.INPUT_ENERGY.isApplicable(part.getBlockState().getBlock()) ?
-                    OPTICAL_ISOLATION_CASING.getDefaultState() : CLEANROOM_LITHOGRAPHY_CASING.getDefaultState()
+            (controller, part, side) -> part instanceof OpticalPortMachine ?
+                OPTICAL_ISOLATION_CASING.getDefaultState() : CLEANROOM_LITHOGRAPHY_CASING.getDefaultState()
         )
         .tooltips(
             tips -> tips
                 .description(LASER, new OpticalFlux(OpticalBand.IR, OpticalWorkableMachine.SOURCE_FLUX).display())
         )
-        .pattern(
-            definition -> opticalPattern(definition)
+        .pattern(definition -> {
+            var casing = blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
+                .and(abilities(PartAbility.IMPORT_FLUIDS).setExactLimit(1));
+            return opticalPattern(definition)
                 .where('0', component(LASER_PUMP_RING.get(), Profile.TILE_0))
                 .where('1', component(LASER_PUMP_RING.get(), Profile.TILE_1))
                 .where('2', component(LASER_PUMP_RING.get(), Profile.TILE_2))
@@ -213,21 +215,20 @@ public final class SFTOpticalMachines {
                 .where('8', component(LASER_PUMP_RING.get(), Profile.TILE_8))
                 .where('L', component(COLLIMATING_LENS_BLOCK.get(), Profile.X))
                 .where('R', component(OPTICAL_RAIL_BASE.get(), Profile.X))
-                .where(
-                    'W', blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
-                        .and(abilities(PartAbility.IMPORT_FLUIDS).setExactLimit(1))
-                )
+                .where('W', casing)
                 .where('a', component(KINEMATIC_MIRROR_MOUNT.get(), Profile.RIGHT))
                 .where('b', component(KINEMATIC_MIRROR_MOUNT.get(), Profile.LEFT))
                 .where('k', component(CRYSTAL_OVEN_MOUNT.get(), Profile.FRONT))
                 .where('m', component(HIGH_REFLECTIVITY_MIRROR.get(), Profile.X))
                 .where('x', component(COOLED_BEAM_DUMP.get(), Profile.LEFT))
                 .where('z', component(LASER_GAIN_ROD.get(), Profile.X))
-                .where('E', abilities(PartAbility.INPUT_ENERGY))
-                .where('M', autoAbilities(true, false, false).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
+                .where(
+                    'M', casing.and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
+                        .and(autoAbilities(true, false, false))
+                )
                 .where('O', orientedBlock(OUTPUT_PORT.getBlock(), LEFT))
-                .build()
-        )
+                .build();
+        })
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> FREQUENCY_CONVERSION_TOWER = router(
@@ -244,9 +245,12 @@ public final class SFTOpticalMachines {
                 .where('c', blocks(OPTICAL_BREADBOARD.get()))
                 .where('d', component(CRYSTAL_OVEN_MOUNT.get(), Profile.BACK))
                 .where('k', component(CRYSTAL_OVEN_MOUNT.get(), Profile.FRONT))
-                .where('E', abilities(PartAbility.INPUT_ENERGY))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), FRONT))
-                .where('M', autoAbilities(true, false, false).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
+                .where(
+                    'M', blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
+                        .and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
+                        .and(autoAbilities(true, false, false))
+                )
                 .where('O', orientedBlock(OUTPUT_PORT.getBlock(), BACK))
                 .build()
         )
@@ -280,14 +284,13 @@ public final class SFTOpticalMachines {
                 .where('h', component(PIEZO_FLEXURE_STAGE.get(), Profile.FRONT))
                 .where('j', component(HIGH_REFLECTIVITY_MIRROR.get(), Profile.XZ_NEG))
                 .where('m', component(HIGH_REFLECTIVITY_MIRROR.get(), Profile.XZ_POS))
-                .where('E', abilities(PartAbility.INPUT_ENERGY))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), BACK))
-                .where('M', autoAbilities(true, false, false).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
-                .where('U', orientedBlock(TRANSFER_HATCH.getBlock(), LEFT))
-                .where('i', abilities(PartAbility.IMPORT_ITEMS).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
-                .where('o', abilities(PartAbility.EXPORT_ITEMS).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
-                .where('u', abilities(PartAbility.IMPORT_FLUIDS).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
-                .where('v', abilities(PartAbility.EXPORT_FLUIDS).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
+                .where(
+                    'M', blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
+                        .and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
+                        .and(autoAbilities(definition.getRecipeTypes(), false, false, true, true, true, true))
+                        .and(autoAbilities(true, false, false))
+                )
                 .build()
         )
         .register();
@@ -318,16 +321,14 @@ public final class SFTOpticalMachines {
                 .where('g', component(OBJECTIVE_BARREL.get(), Profile.Y))
                 .where('h', component(PIEZO_FLEXURE_STAGE.get(), Profile.FRONT))
                 .where('j', component(MOTORIZED_FILTER_WHEEL.get(), Profile.Y))
-                .where('E', abilities(PartAbility.INPUT_ENERGY))
-                .where('H', orientedBlock(MASK_HATCH.getBlock(), LEFT))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), UP))
-                .where('M', autoAbilities(true, false, false).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
-                .where('T', orientedBlock(TRANSFER_HATCH.getBlock(), RIGHT))
-                .where('U', orientedBlock(TRANSFER_HATCH.getBlock(), LEFT))
-                .where('i', abilities(PartAbility.IMPORT_ITEMS).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
-                .where('o', abilities(PartAbility.EXPORT_ITEMS).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
-                .where('u', abilities(PartAbility.IMPORT_FLUIDS).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
-                .where('v', abilities(PartAbility.EXPORT_FLUIDS).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
+                .where(
+                    'M', blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
+                        .and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
+                        .and(abilities(OPTICAL_MASK).setExactLimit(1))
+                        .and(autoAbilities(definition.getRecipeTypes(), false, false, true, true, true, true))
+                        .and(autoAbilities(true, false, false))
+                )
                 .build()
         )
         .register();
@@ -355,15 +356,13 @@ public final class SFTOpticalMachines {
                 .where('g', component(OBJECTIVE_BARREL.get(), Profile.Y))
                 .where('h', component(PIEZO_FLEXURE_STAGE.get(), Profile.FRONT))
                 .where('m', component(HIGH_REFLECTIVITY_MIRROR.get(), Profile.YZ_NEG))
-                .where('E', abilities(PartAbility.INPUT_ENERGY))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), BACK))
-                .where('M', autoAbilities(true, false, false).or(blocks(OPTICAL_ISOLATION_CASING.get())))
-                .where('T', orientedBlock(TRANSFER_HATCH.getBlock(), RIGHT))
-                .where('U', orientedBlock(TRANSFER_HATCH.getBlock(), LEFT))
-                .where('i', abilities(PartAbility.IMPORT_ITEMS).or(blocks(OPTICAL_ISOLATION_CASING.get())))
-                .where('o', abilities(PartAbility.EXPORT_ITEMS).or(blocks(OPTICAL_ISOLATION_CASING.get())))
-                .where('u', abilities(PartAbility.IMPORT_FLUIDS).or(blocks(OPTICAL_ISOLATION_CASING.get())))
-                .where('v', abilities(PartAbility.EXPORT_FLUIDS).or(blocks(OPTICAL_ISOLATION_CASING.get())))
+                .where(
+                    'M', blocks(OPTICAL_ISOLATION_CASING.get())
+                        .and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
+                        .and(autoAbilities(definition.getRecipeTypes(), false, false, true, true, true, true))
+                        .and(autoAbilities(true, false, false))
+                )
                 .build()
         )
         .register();
@@ -385,14 +384,13 @@ public final class SFTOpticalMachines {
                 .where('V', component(BEAM_HOMOGENIZER.get(), Profile.IR))
                 .where('g', component(OBJECTIVE_BARREL.get(), Profile.Y))
                 .where('x', component(COOLED_BEAM_DUMP.get(), Profile.FRONT))
-                .where('E', abilities(PartAbility.INPUT_ENERGY))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), UP))
-                .where('M', autoAbilities(true, false, false).or(blocks(LASER_CAVITY_CASING.get())))
-                .where('T', orientedBlock(TRANSFER_HATCH.getBlock(), RIGHT))
-                .where('i', abilities(PartAbility.IMPORT_ITEMS).or(blocks(LASER_CAVITY_CASING.get())))
-                .where('o', abilities(PartAbility.EXPORT_ITEMS).or(blocks(LASER_CAVITY_CASING.get())))
-                .where('u', abilities(PartAbility.IMPORT_FLUIDS).or(blocks(LASER_CAVITY_CASING.get())))
-                .where('v', abilities(PartAbility.EXPORT_FLUIDS).or(blocks(LASER_CAVITY_CASING.get())))
+                .where(
+                    'M', blocks(LASER_CAVITY_CASING.get())
+                        .and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
+                        .and(autoAbilities(definition.getRecipeTypes(), false, false, true, true, true, true))
+                        .and(autoAbilities(true, false, false))
+                )
                 .build()
         )
         .register();
@@ -407,13 +405,13 @@ public final class SFTOpticalMachines {
                 .where('Y', component(OPTICAL_QUARTZ_GLASS.get(), Profile.FLOW))
                 .where('j', component(MOTORIZED_FILTER_WHEEL.get(), Profile.Y))
                 .where('k', component(CRYSTAL_OVEN_MOUNT.get(), Profile.FRONT))
-                .where('E', abilities(PartAbility.INPUT_ENERGY))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), UP))
-                .where('M', autoAbilities(true, false, false).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
-                .where('i', abilities(PartAbility.IMPORT_ITEMS).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
-                .where('o', abilities(PartAbility.EXPORT_ITEMS).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
-                .where('u', abilities(PartAbility.IMPORT_FLUIDS).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
-                .where('v', abilities(PartAbility.EXPORT_FLUIDS).or(blocks(CLEANROOM_LITHOGRAPHY_CASING.get())))
+                .where(
+                    'M', blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
+                        .and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
+                        .and(autoAbilities(definition.getRecipeTypes(), false, false, true, true, true, true))
+                        .and(autoAbilities(true, false, false))
+                )
                 .build()
         )
         .register();
@@ -422,8 +420,11 @@ public final class SFTOpticalMachines {
         LASER_ZONE_REFINER_RECIPES, LaserZoneRefinerMachine::new, OPTICAL_ISOLATION_CASING
     )
         .recipeType(FURNACE_RECIPES)
-        .tooltips(tips -> tips.description(SMELTING).description(HEATING, OpticalBand.IR.label()))
-        .recipeModifiers(true, LaserZoneRefinerMachine::opticalHeating, OpticalRecipeModifiers::parallel)
+        .tooltips(
+            tips -> tips.description(SMELTING, LaserZoneRefinerMachine.PARALLELS_PER_GROUP)
+                .description(HEATING, OpticalBand.IR.label())
+        )
+        .recipeModifier(LaserZoneRefinerMachine::opticalHeating, true)
         .partAppearance(lithographyTrim(OpticalMonitorMachine.class))
         .pattern(
             definition -> opticalPattern(definition)
@@ -442,11 +443,11 @@ public final class SFTOpticalMachines {
                 .where('h', component(PIEZO_FLEXURE_STAGE.get(), Profile.FRONT))
                 .where('k', component(CRYSTAL_OVEN_MOUNT.get(), Profile.LEFT))
                 .where('I', orientedBlock(INPUT_PORT.getBlock(), BACK))
-                .where('M', autoAbilities(true, false, false).or(blocks(OPTICAL_ISOLATION_CASING.get())))
-                .where('i', abilities(PartAbility.IMPORT_ITEMS).or(blocks(OPTICAL_ISOLATION_CASING.get())))
-                .where('o', abilities(PartAbility.EXPORT_ITEMS).or(blocks(OPTICAL_ISOLATION_CASING.get())))
-                .where('u', abilities(PartAbility.IMPORT_FLUIDS).or(blocks(OPTICAL_ISOLATION_CASING.get())))
-                .where('v', abilities(PartAbility.EXPORT_FLUIDS).or(blocks(OPTICAL_ISOLATION_CASING.get())))
+                .where(
+                    'M', blocks(OPTICAL_ISOLATION_CASING.get())
+                        .and(autoAbilities(definition.getRecipeTypes(), false, false, true, true, true, true))
+                        .and(autoAbilities(true, false, false))
+                )
                 .build()
         )
         .register();
@@ -480,19 +481,6 @@ public final class SFTOpticalMachines {
             .modelProperty(PORT_MODE, Mode.OPEN)
             .model(OpticalMachineModels.port(SFTCore.id(id)))
             .tooltips(tips -> tips.description(SHUTTER))
-            .register();
-    }
-
-    private static <M extends MultiblockPartMachine> MachineEntry<MachineDefinition> hatch(
-        String id, MachineInstanceFactory<M> factory, PartAbility ability, String hint
-    ) {
-        return REGISTRATE.machine(id, factory).tier(GTValues.UEV)
-            .rotationState(RotationState.ALL).abilities(ability)
-            .appearanceBlock(CLEANROOM_LITHOGRAPHY_CASING)
-            .modelProperty(IS_FORMED, false)
-            .modelProperty(RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
-            .model(OpticalMachineModels.hatch())
-            .tooltips(tips -> tips.description(hint))
             .register();
     }
 

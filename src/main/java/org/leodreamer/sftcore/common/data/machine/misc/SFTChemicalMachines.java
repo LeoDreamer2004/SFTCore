@@ -123,8 +123,8 @@ public final class SFTChemicalMachines {
             pattern.where(
                 'H',
                 blocks(casing.get())
-                    .or(autoAbilities(definition.getRecipeTypes()))
-                    .or(autoAbilities(true, false, true))
+                    .and(autoAbilities(definition.getRecipeTypes()))
+                    .and(autoAbilities(true, false, true))
             );
         }
         return pattern
