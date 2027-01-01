@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/machine/master_oscillator_laser",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/master_oscillator_laser"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/master_oscillator_laser",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/master_oscillator_laser",
+      "y": 270
+    }
+  }
+}

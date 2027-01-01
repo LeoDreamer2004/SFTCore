@@ -15,7 +15,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 /** Draws in chamber coordinates, with the origin on the charger's top contact. */
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-final class CrystalReactorEffect {
+final class CrystalReactorEffect extends PulseEffect {
 
     private static final int SEGMENTS = 12;
     private static final int PERIOD = 49;
@@ -25,16 +25,8 @@ final class CrystalReactorEffect {
     private static final int VIOLET = 0xFF9550FF;
     private static final int PEARL = 0xFFF8E9FF;
 
-    // All reactors using this model share one set of render-thread scratch vectors.
-    private final Matrix4f pose = new Matrix4f();
-    private final Vector3f right = new Vector3f();
-    private final Vector3f up = new Vector3f();
-    private final Vector3f normal = new Vector3f();
-    private final Vector3f vertex = new Vector3f();
-    private final Vector3f side = new Vector3f();
     private final Vector3f spark = new Vector3f();
     private final Vector3f[] path = new Vector3f[SEGMENTS + 1];
-    private float opacity;
 
     CrystalReactorEffect() {
         for (int i = 0; i < path.length; i++) {
@@ -46,23 +38,11 @@ final class CrystalReactorEffect {
         VertexConsumer out, Matrix4f model, Matrix4f chamber, Camera camera, Vec3 center,
         double ticks, float power, float opacity, float distance
     ) {
-        pose.set(model).mul(chamber);
-        right.set(camera.getLeftVector()).negate().mulTransposeDirection(chamber);
-        up.set(camera.getUpVector()).mulTransposeDirection(chamber);
-        this.opacity = opacity;
-
         float beat = (float) (ticks % PERIOD);
         float hit = Mth.clamp(1 - Math.abs(beat - 22) / 7, 0, 1);
         float angle = (float) (ticks * (Mth.TWO_PI / 168) % Mth.TWO_PI);
         float height = power * (0.46f + 0.025f * Mth.sin(angle * 2));
-        var eye = camera.getPosition();
-        normal.set((float) (eye.x - center.x), (float) (eye.y - center.y), (float) (eye.z - center.z))
-            .mulTransposeDirection(chamber).add(0, 0.5f - height, 0);
-        if (normal.lengthSquared() < 1e-6f) {
-            right.cross(up, normal);
-        } else {
-            normal.normalize();
-        }
+        prepare(model, chamber, camera, center, 0.5f - height, opacity);
         boolean detailed = distance < DETAIL_RANGE;
         float width = Mth.clampedLerp(0.069f, 0.12f, (distance - 12) / 12);
         // Morph between independent shapes at 7.2 Hz, keeping the endpoints pinned.
@@ -191,56 +171,5 @@ final class CrystalReactorEffect {
             x = nextX;
             z = nextZ;
         }
-    }
-
-    private void facet(VertexConsumer out, float x, float y, float z, int color) {
-        point(out, x, y, z, 2, 0, color);
-    }
-
-    // Share a single transverse axis along the arc so adjacent quads meet exactly, even at sharp bends.
-    private float orient(float dx, float dy, float dz) {
-        float length = side.set(dx, dy, dz).cross(normal).length();
-        if (length < 1e-5f) {
-            side.set(right);
-        } else {
-            side.div(length);
-        }
-        return length;
-    }
-
-    private void ribbon(VertexConsumer out, Vector3f a, Vector3f b, float width, int start, int end) {
-        float dx = side.x * width;
-        float dy = side.y * width;
-        float dz = side.z * width;
-        point(out, a.x - dx, a.y - dy, a.z - dz, -1, 2, start);
-        point(out, a.x + dx, a.y + dy, a.z + dz, 1, 2, start);
-        point(out, b.x + dx, b.y + dy, b.z + dz, 1, 2, end);
-        point(out, b.x - dx, b.y - dy, b.z - dz, -1, 2, end);
-    }
-
-    private void glow(VertexConsumer out, float x, float y, float z, float w, float h, int tint, float strength) {
-        int color = alpha(tint, strength);
-        corner(out, x, y, z, w, h, -1, -1, color);
-        corner(out, x, y, z, w, h, 1, -1, color);
-        corner(out, x, y, z, w, h, 1, 1, color);
-        corner(out, x, y, z, w, h, -1, 1, color);
-    }
-
-    private void corner(
-        VertexConsumer out, float x, float y, float z, float w, float h, int u, int v, int color
-    ) {
-        point(
-            out, x + right.x * w * u + up.x * h * v, y + right.y * w * u + up.y * h * v,
-            z + right.z * w * u + up.z * h * v, u, v, color
-        );
-    }
-
-    private void point(VertexConsumer out, float x, float y, float z, float u, float v, int color) {
-        pose.transformPosition(x, y, z, vertex);
-        out.addVertex(vertex.x, vertex.y, vertex.z).setUv(u, v).setColor(color);
-    }
-
-    private int alpha(int color, float weight) {
-        return ARGB32.color(Math.round(255 * opacity * weight), color);
     }
 }

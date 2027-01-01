@@ -2,19 +2,19 @@ package org.leodreamer.sftcore.common.machine.multiblock;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.machine.modular.ModularMultiblockMachine;
-import org.leodreamer.sftcore.common.block.MirrorMonitorBlock;
+import org.leodreamer.sftcore.api.machine.expandable.ExpandableMultiblockMachine;
+import org.leodreamer.sftcore.common.machine.trait.SFTRecipeLogic;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
-import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
+import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
@@ -22,12 +22,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.value.sync.LongSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -35,13 +35,11 @@ import java.util.List;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.GTValues.LuV;
-import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
-import static org.leodreamer.sftcore.common.data.SFTBlocks.FUSION_MONITOR_PANEL;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGenScanned
-public final class LargeFusionReactorMachine extends ModularMultiblockMachine {
+public final class LargeFusionReactorMachine extends ExpandableMultiblockMachine {
 
     private static final String START_ENERGY = "eu_to_start";
 
@@ -54,6 +52,22 @@ public final class LargeFusionReactorMachine extends ModularMultiblockMachine {
     @RegisterLanguage("Ignition: %1$s / %2$s EU")
     private static final String IGNITION = "gui.sftcore.fusion.ignition";
 
+    public enum DisplayPhase {
+        IDLE,
+        HEAT,
+        RUN,
+        END
+    }
+
+    @Getter
+    @SyncToClient
+    private DisplayPhase displayPhase = DisplayPhase.IDLE;
+    @Getter
+    @SyncToClient
+    private int displayPercent;
+    private long ignitionTarget;
+    private int completionTicks;
+
     @SaveField
     private long heat;
     @SaveField
@@ -63,7 +77,7 @@ public final class LargeFusionReactorMachine extends ModularMultiblockMachine {
     private TickableSubscription cooling;
 
     public LargeFusionReactorMachine(BlockEntityCreationInfo info) {
-        super(info);
+        super(info, new FusionLogic());
     }
 
     /** Check the original recipe before hatch parallels and overclocks change its power. */
@@ -74,7 +88,7 @@ public final class LargeFusionReactorMachine extends ModularMultiblockMachine {
         long start = recipe.data.getLong(START_ENERGY);
         if (
             start <= 0 || start > reactor.capacity ||
-                RecipeHelper.getPreOCRecipeEuTier(recipe) > LuV + reactor.getModuleTier() - 1
+                RecipeHelper.getPreOCRecipeEuTier(recipe) > LuV + reactor.getExpansionTier() - 1
         ) {
             return ModifierFunction.cancel(Component.translatable(INSUFFICIENT_MODULE));
         }
@@ -95,6 +109,7 @@ public final class LargeFusionReactorMachine extends ModularMultiblockMachine {
         if (missing > 0) {
             charge += energyContainer.removeEnergy(missing);
             if (heat + charge < start) {
+                ignitionTarget = start;
                 RecipeLogic.putFailureReason(
                     this, recipe, Component.translatable("gui.gtceu.recipe_modifier.insufficient_eu_to_start_fusion")
                 );
@@ -113,6 +128,9 @@ public final class LargeFusionReactorMachine extends ModularMultiblockMachine {
     }
 
     private void coolDown() {
+        if (completionTicks > 0 && --completionTicks == 0) {
+            updateDisplay();
+        }
         if (!recipeLogic.isActive()) {
             heat = Math.max(0, heat - 10_000);
         }
@@ -123,8 +141,8 @@ public final class LargeFusionReactorMachine extends ModularMultiblockMachine {
     }
 
     @Override
-    protected void onModuleTierChanged(int tier) {
-        if (!(getLevel() instanceof ServerLevel serverLevel)) {
+    protected void onExpansionTierChanged(int tier) {
+        if (!(getLevel() instanceof ServerLevel)) {
             return;
         }
         // A complete module provides the capacity of a fully equipped GTM ring, regardless of hatch count.
@@ -134,7 +152,13 @@ public final class LargeFusionReactorMachine extends ModularMultiblockMachine {
         if (heat > 0) {
             cooling = subscribeServerTick(cooling, this::coolDown);
         }
-        updateMonitor(serverLevel, tier);
+        ignitionTarget = 0;
+        completionTicks = 0;
+        if (tier == 0) {
+            setDisplay(DisplayPhase.IDLE, 0);
+        } else {
+            updateDisplay();
+        }
     }
 
     @Override
@@ -161,20 +185,49 @@ public final class LargeFusionReactorMachine extends ModularMultiblockMachine {
         return Component.literal(FormattingUtil.formatNumbers(value.getValue())).withStyle(ChatFormatting.GOLD);
     }
 
-    private void updateMonitor(ServerLevel serverLevel, int tier) {
-        var front = getFrontFacing();
-        var center = getBlockPos().above();
-        for (int i = 0; i < 5; i++) {
-            var pos = center.relative(front.getCounterClockWise(), i - 2);
-            var state = serverLevel.getBlockState(pos);
-            if (state.is(FUSION_MONITOR_PANEL.get())) {
-                var panel = state.setValue(HORIZONTAL_FACING, front)
-                    .setValue(MirrorMonitorBlock.PANEL, i).setValue(MirrorMonitorBlock.TIER, tier);
-                if (state != panel && serverLevel.setBlock(pos, panel, Block.UPDATE_CLIENTS)) {
-                    // A purely visual change must not look like a rebuilt structure on the next recheck.
-                    getDefaultPatternState().getCache().replace(pos.asLong(), BlockInfo.fromBlockState(panel));
-                }
+    private void updateDisplay() {
+        int duration = recipeLogic.getMaxProgress();
+        if (recipeLogic.isActive() && duration > 0) {
+            if (completionTicks > 0 && recipeLogic.getProgress() == 0) {
+                return;
             }
+            setDisplay(DisplayPhase.RUN, (int) (100L * recipeLogic.getProgress() / duration));
+        } else if (ignitionTarget > 0) {
+            setDisplay(DisplayPhase.HEAT, (int) Math.min(100, (heat + charge) * 100 / ignitionTarget));
+        } else if (completionTicks == 0) {
+            setDisplay(DisplayPhase.IDLE, 0);
+        }
+    }
+
+    private void setDisplay(DisplayPhase phase, int percent) {
+        if (displayPhase != phase) {
+            displayPhase = phase;
+            getSyncDataHolder().markClientSyncFieldDirty("displayPhase");
+        }
+        if (displayPercent != percent) {
+            displayPercent = percent;
+            getSyncDataHolder().markClientSyncFieldDirty("displayPercent");
+        }
+    }
+
+    private static final class FusionLogic extends SFTRecipeLogic {
+
+        @Override
+        public void serverTick() {
+            var reactor = (LargeFusionReactorMachine) getMachine();
+            // Only beforeWorking can nominate an ignition target for this search.
+            reactor.ignitionTarget = 0;
+            super.serverTick();
+            reactor.updateDisplay();
+        }
+
+        @Override
+        public void onRecipeFinish() {
+            super.onRecipeFinish();
+            // GTM may already have started another batch and reset progress to zero.
+            var reactor = (LargeFusionReactorMachine) getMachine();
+            reactor.completionTicks = 10;
+            reactor.setDisplay(DisplayPhase.END, 100);
         }
     }
 }

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/supercritical_turbine_casing"
+    }
+  }
+}

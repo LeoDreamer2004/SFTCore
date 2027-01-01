@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.integration.jei;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.integration.jei.multiblock.MultiblockCategory;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.renderer.Rect2i;
@@ -61,6 +62,7 @@ public class SFTJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeUnavailable() {
         runtime = null;
+        MultiblockCategory.clearPreviews();
         DeferredTooltipSearch.clear();
         JeiMeCache.clear();
     }

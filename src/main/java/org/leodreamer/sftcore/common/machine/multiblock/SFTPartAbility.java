@@ -14,6 +14,9 @@ public class SFTPartAbility {
 
     public static final PartAbility MECHANICAL_PATTERN_HATCH = new PartAbility("mechanical_pattern_hatch");
     public static final PartAbility INPUT_KINETIC = new PartAbility("input_kinetic");
+    public static final PartAbility INPUT_LIGHT = new PartAbility("input_light");
+    public static final PartAbility OUTPUT_LIGHT = new PartAbility("output_light");
+    public static final PartAbility OPTICAL_MASK = new PartAbility("optical_mask");
 
     public static final PartAbility IMPORT_CHEMICALS = new PartAbility("import_chemicals");
     public static final PartAbility EXPORT_CHEMICALS = new PartAbility("export_chemicals");

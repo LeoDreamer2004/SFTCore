@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/machine/frequency_conversion_tower",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/frequency_conversion_tower"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/frequency_conversion_tower",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/frequency_conversion_tower",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=south": {"model": "sftcore:block/optical/dichroic_splitter_mirror"},
+    "facing=west": {"model": "sftcore:block/optical/dichroic_splitter_mirror", "y": 90},
+    "facing=north": {"model": "sftcore:block/optical/dichroic_splitter_mirror", "y": 180},
+    "facing=east": {"model": "sftcore:block/optical/dichroic_splitter_mirror", "y": 270},
+    "facing=up": {"model": "sftcore:block/optical/dichroic_splitter_mirror", "x": 90},
+    "facing=down": {"model": "sftcore:block/optical/dichroic_splitter_mirror", "x": 270}
+  }
+}

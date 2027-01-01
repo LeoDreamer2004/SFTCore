@@ -1,172 +1,81 @@
 package org.leodreamer.sftcore.api.machine.modular;
 
-import org.leodreamer.sftcore.api.annotation.DataGenScanned;
-import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
-import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
-import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
-import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.MutableComponent;
 
-import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.drawable.GuiTextures;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.RichTooltip;
-import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.ButtonWidget;
-import com.mojang.blaze3d.platform.InputConstants;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 
-@DataGenScanned
+/** A control core or a working module with its own hatches and recipe logic. */
 public class ModularMultiblockMachine extends WorkableElectricMultiblockMachine {
 
-    @RegisterLanguage("Current Module Tier: %s")
-    private static final String MODULE_TIER = "gui.sftcore.multiblock.module_tier";
+    private final ModularLink link;
 
-    @RegisterLanguage("Recheck Structure and Modules")
-    private static final String RECHECK = "gui.sftcore.multiblock.recheck_modules";
-
-    @SyncToClient
-    private int moduleTier;
-    private long nextRecheck;
-
-    public ModularMultiblockMachine(BlockEntityCreationInfo info) {
+    public ModularMultiblockMachine(BlockEntityCreationInfo info, ModularLink link) {
         super(info);
+        this.link = attachTrait(link);
     }
 
-    protected ModularMultiblockMachine(BlockEntityCreationInfo info, RecipeLogic recipeLogic) {
-        super(info, recipeLogic);
+    public final ModularNetwork getModularNetwork() {
+        return link.network();
     }
 
-    /** Zero when unformed, otherwise the highest contiguous level built around this controller. */
-    public int getModuleTier() {
-        return isFormed() ? moduleTier : 0;
+    public final Map<MultiblockMachineDefinition, Integer> getConnectedModules() {
+        return link.network().modules();
     }
 
-    @Override
-    public ModularPattern getDefaultStructurePattern() {
-        return (ModularPattern) super.getDefaultStructurePattern();
-    }
+    protected void appendModuleRequirements(MutableComponent display, GTRecipe recipe) {}
 
-    private void setModuleTier(int tier) {
-        if (moduleTier != tier) {
-            moduleTier = tier;
-            getSyncDataHolder().markClientSyncFieldDirty("moduleTier");
-            onModuleTierChanged(tier);
+    void updateModularStatus() {
+        var logic = getRecipeLogic();
+        boolean suspendingCore = link.network().core() == this && !link.network().enabled();
+        if (logic.isWorking() && !suspendingCore && !isRecipeLogicAvailable()) {
+            // Pause an in-flight batch without consuming its inputs twice.
+            logic.setStatus(RecipeLogic.Status.WAITING);
+        } else {
+            logic.updateTickSubscription();
         }
     }
 
-    protected void onModuleTierChanged(int tier) {}
-
     @Override
-    public void formStructure(String name) {
-        var state = getDefaultPatternState();
-        if (
-            DEFAULT_STRUCTURE.equals(name) && state.getState() == PatternState.CheckState.VALID_UNCACHED &&
-                getLevel() instanceof ServerLevel serverLevel
-        ) {
-            int tier = getDefaultStructurePattern().matchExtensions(serverLevel, this, 1);
-            if (tier < moduleTier) {
-                // GTM adds chunks after formation but does not prune a still-valid, smaller layout.
-                MultiblockWorldSavedData.getOrCreate(serverLevel).removeMapping(state);
-            }
-            if (isFormed()) {
-                // A changed layout can lose hatches even when its tier stays the same.
-                super.invalidateStructure(name);
-            }
-            setModuleTier(tier);
+    public void recipeLogicStatusChanged(RecipeLogic.Status oldStatus, RecipeLogic.Status newStatus) {
+        super.recipeLogicStatusChanged(oldStatus, newStatus);
+        if (oldStatus == RecipeLogic.Status.SUSPEND || newStatus == RecipeLogic.Status.SUSPEND) {
+            // GTM fires this callback before storing the new status.
+            link.setCoreEnabled(newStatus != RecipeLogic.Status.SUSPEND);
         }
-        super.formStructure(name);
     }
 
     @Override
-    public void invalidateStructure(String name) {
-        if (DEFAULT_STRUCTURE.equals(name)) {
-            setModuleTier(0);
-        }
-        super.invalidateStructure(name);
+    public boolean isRecipeLogicAvailable() {
+        return super.isRecipeLogicAvailable() && link.network().enabled();
+    }
+
+    @Override
+    public boolean beforeWorking(@Nullable GTRecipe recipe) {
+        return isRecipeLogicAvailable() && super.beforeWorking(recipe);
     }
 
     @Override
     public void onRotated(Direction oldFacing, Direction newFacing) {
         super.onRotated(oldFacing, newFacing);
-        if (oldFacing != newFacing && getLevel() instanceof ServerLevel) {
-            // GTM drops the cache before the block entity receives its new orientation.
-            invalidateStructure();
-            getDefaultPatternState().setState(PatternState.CheckState.UNINITIALIZED);
-            scheduleForNextServerTick(this::checkAndFormStructure);
-        }
-    }
-
-    @Override
-    public void onMachineDestroyed() {
-        setModuleTier(0);
-        super.onMachineDestroyed();
-    }
-
-    /** Only complete modules are tracked by GTM. New construction is picked up on demand. */
-    public void recheckModules() {
-        if (
-            !(getLevel() instanceof ServerLevel serverLevel) || isRemoved() || serverLevel.getGameTime() < nextRecheck
-        ) {
-            return;
-        }
-        nextRecheck = serverLevel.getGameTime() + 10;
-        var state = checkDefaultStructurePattern();
-        if (!state.getState().isValid()) {
-            invalidateStructure(DEFAULT_STRUCTURE);
-        } else if (!isFormed() || state.getState() == PatternState.CheckState.VALID_UNCACHED) {
-            formStructure(DEFAULT_STRUCTURE);
-        } else {
-            int tier = getDefaultStructurePattern().matchExtensions(serverLevel, this, moduleTier);
-            if (tier == moduleTier) {
-                return;
-            }
-            setModuleTier(tier);
-            state.setState(PatternState.CheckState.VALID_UNCACHED);
-            super.formStructure(DEFAULT_STRUCTURE);
-        }
-        MultiblockWorldSavedData.getOrCreate(serverLevel).addMapping(state);
-    }
-
-    @Override
-    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        syncManager.registerServerSyncedAction(RECHECK, packet -> recheckModules());
-        return super.getPanelBuilder(data, syncManager, settings).leftConfigurators(
-            buttons -> buttons.child(
-                new ButtonWidget<>()
-                    .size(18)
-                    .overlay(GuiTextures.REFRESH.asIcon().size(16))
-                    .tooltip(new RichTooltip().addLine(Text.lang(RECHECK)))
-                    .onMousePressed((context, button) -> {
-                        if (button != InputConstants.MOUSE_BUTTON_LEFT) {
-                            return false;
-                        }
-                        syncManager.callSyncedAction(RECHECK);
-                        return true;
-                    })
-            )
-        );
+        link.onRotated();
     }
 
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         var widgets = super.getWidgetsForDisplay(syncManager);
-        widgets.addFirst(
-            Text.dynamic(() -> Component.translatable(MODULE_TIER, getModuleTier()).withStyle(ChatFormatting.GRAY))
-                .asWidget().setEnabledIf(widget -> getModuleTier() > 0)
-        );
+        widgets.add(ModularDisplay.connection(link, syncManager));
         return widgets;
     }
 }

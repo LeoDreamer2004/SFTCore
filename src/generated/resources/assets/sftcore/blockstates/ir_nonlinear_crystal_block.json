@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/ir_nonlinear_crystal_block"
+    }
+  }
+}

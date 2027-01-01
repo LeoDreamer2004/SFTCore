@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=south,active=false": {"model": "sftcore:block/optical/laser_gain_rod_x"},
+    "facing=west,active=false": {"model": "sftcore:block/optical/laser_gain_rod_x", "y": 90},
+    "facing=north,active=false": {"model": "sftcore:block/optical/laser_gain_rod_x", "y": 180},
+    "facing=east,active=false": {"model": "sftcore:block/optical/laser_gain_rod_x", "y": 270},
+    "facing=up,active=false": {"model": "sftcore:block/optical/laser_gain_rod_x", "x": 90},
+    "facing=down,active=false": {"model": "sftcore:block/optical/laser_gain_rod_x", "x": 270},
+    "facing=south,active=true": {"model": "sftcore:block/optical/laser_gain_rod_x_active"},
+    "facing=west,active=true": {"model": "sftcore:block/optical/laser_gain_rod_x_active", "y": 90},
+    "facing=north,active=true": {"model": "sftcore:block/optical/laser_gain_rod_x_active", "y": 180},
+    "facing=east,active=true": {"model": "sftcore:block/optical/laser_gain_rod_x_active", "y": 270},
+    "facing=up,active=true": {"model": "sftcore:block/optical/laser_gain_rod_x_active", "x": 90},
+    "facing=down,active=true": {"model": "sftcore:block/optical/laser_gain_rod_x_active", "x": 270}
+  }
+}

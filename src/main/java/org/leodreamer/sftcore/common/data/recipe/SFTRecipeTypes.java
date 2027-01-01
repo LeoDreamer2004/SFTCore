@@ -2,9 +2,12 @@ package org.leodreamer.sftcore.common.data.recipe;
 
 import org.leodreamer.sftcore.api.gui.chemical.ChemicalRecipeUI;
 import org.leodreamer.sftcore.api.gui.chemical.ProcessRecipeUI;
+import org.leodreamer.sftcore.api.gui.optical.OpticalRecipeUI;
 import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
+import org.leodreamer.sftcore.api.recipe.capability.OpticalRecipeCapability;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.registry.registrate.builder.GTRecipeTypeBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
@@ -17,20 +20,18 @@ import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 
 public final class SFTRecipeTypes {
 
-    public static final String KINETIC = "kinetic";
-
     public static void init() {}
 
     // Create
     public static final GTRecipeTypeEntry MECHANICAL_MINER_RECIPES = REGISTRATE
-        .recipeType("mechanical_miner", KINETIC)
+        .recipeType("mechanical_miner", MULTIBLOCK)
         .setMaxIOSize(0, 1, 0, 0)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
         .setSound(GTSoundEntries.MINER)
         .register();
 
     public static final GTRecipeTypeEntry WHALE_CULTIVATION_RECIPES = REGISTRATE
-        .recipeType("fishbig_maker", KINETIC)
+        .recipeType("fishbig_maker", MULTIBLOCK)
         .lang("Whale Cultivation Tank")
         .setMaxIOSize(9, 1, 3, 0)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
@@ -38,7 +39,7 @@ public final class SFTRecipeTypes {
         .register();
 
     public static final GTRecipeTypeEntry MECHANICAL_BOX_RECIPES = REGISTRATE
-        .recipeType("mechanical_box", KINETIC)
+        .recipeType("mechanical_box", MULTIBLOCK)
         .setMaxIOSize(18, 18, 9, 9)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
         .setSound(GTSoundEntries.ASSEMBLER)
@@ -220,6 +221,15 @@ public final class SFTRecipeTypes {
         .setSound(GTSoundEntries.ASSEMBLER)
         .register();
 
+    public static final GTRecipeTypeEntry ELECTRIC_IMPLOSION_RECIPES = REGISTRATE
+        .recipeType("electric_implosion", MULTIBLOCK)
+        .lang("Electric Implosion")
+        .setEUIO(IO.IN)
+        .setMaxIOSize(2, 2, 0, 0)
+        .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
+        .setSound(GTSoundEntries.COMPRESSOR)
+        .register();
+
     public static final GTRecipeTypeEntry CRYOGENIC_RECOVERY_RECIPES = REGISTRATE
         .recipeType("cryogenic_recovery", MULTIBLOCK)
         .lang("Cryogenic Processing")
@@ -228,4 +238,43 @@ public final class SFTRecipeTypes {
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
         .setSound(GTSoundEntries.COOLING)
         .register();
+
+    public static final GTRecipeTypeEntry FUSION_GENERATION_RECIPES = REGISTRATE
+        .recipeType("fusion_generation", GENERATOR)
+        .setEUIO(IO.OUT)
+        .setMaxIOSize(0, 0, 0, 0)
+        .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_FUSION))
+        .setSound(GTSoundEntries.TURBINE)
+        .register();
+
+    // Optics
+    public static final GTRecipeTypeEntry MASTER_OSCILLATOR_LASER_RECIPES = optical("master_oscillator_laser", IO.OUT)
+        .setEUIO(IO.IN).setMaxIOSize(0, 0, 1, 0).register();
+
+    public static final GTRecipeTypeEntry INTERFERENCE_WRITER_RECIPES = optical("interference_writer", IO.IN)
+        .setEUIO(IO.IN).setMaxIOSize(1, 1, 0, 0).register();
+
+    public static final GTRecipeTypeEntry PROJECTION_STEPPER_RECIPES = optical("projection_stepper", IO.IN)
+        .setEUIO(IO.IN).setMaxIOSize(2, 1, 1, 0).register();
+
+    public static final GTRecipeTypeEntry LASER_DIRECT_WRITER_RECIPES = optical("laser_direct_writer", IO.IN)
+        .setEUIO(IO.IN).setMaxIOSize(1, 1, 0, 0).register();
+
+    public static final GTRecipeTypeEntry LASER_ANNEALING_FURNACE_RECIPES = optical("laser_annealing_furnace", IO.IN)
+        .setEUIO(IO.IN).setMaxIOSize(1, 1, 0, 0).register();
+
+    public static final GTRecipeTypeEntry PHOTOCHEMICAL_REACTION_MODULE_RECIPES = optical(
+        "photochemical_reaction_module", IO.IN
+    )
+        .setEUIO(IO.IN).setMaxIOSize(0, 0, 1, 1).register();
+
+    public static final GTRecipeTypeEntry LASER_ZONE_REFINER_RECIPES = optical("laser_zone_refiner", IO.IN)
+        .setMaxIOSize(1, 1, 0, 0).register();
+
+    private static GTRecipeTypeBuilder optical(String name, IO light) {
+        return REGISTRATE.recipeType(name, MULTIBLOCK)
+            .setMaxSize(light, OpticalRecipeCapability.CAP, 1)
+            .UI(builder -> OpticalRecipeUI.apply(builder).setProgressBar(GTGuiTextures.PROGRESS_ARROW))
+            .setSound(GTSoundEntries.SCIENCE);
+    }
 }

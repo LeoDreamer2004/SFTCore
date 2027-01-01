@@ -1,7 +1,6 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
 import org.leodreamer.sftcore.client.renderer.structure.PreviewScene;
-import org.leodreamer.sftcore.client.renderer.structure.StructureMesh;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenPosition;
@@ -53,7 +52,7 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
     private double startY;
     private boolean dragged;
 
-    StructurePreview(PreviewState state, ScreenRectangle area, StructureMesh.Cache meshes) {
+    StructurePreview(PreviewState state, ScreenRectangle area) {
         this.area = area;
         int height = Math.max(area.height(), MIN_HEIGHT);
         scale = (float) area.height() / height;
@@ -62,7 +61,7 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
         header = new PreviewHeader(state);
         this.state = state;
         slots = new PreviewSlots(state, viewport.bottom() - 4);
-        scene = new PreviewScene(state, state.plan.front, meshes, viewport, slots.left);
+        scene = new PreviewScene(state, state.plan.front, viewport, slots.left);
         footer = new PreviewFooter(state, scene.camera);
     }
 
@@ -82,6 +81,9 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
     }
 
     private Target target(int x, int y) {
+        if (!state.ready()) {
+            return header.indexAt(x, y) >= 0 ? Target.STAGE : Target.NONE;
+        }
         if (footer.menuOpen() || y >= footerTop) {
             return footer.target(x, y - footerTop);
         }
@@ -123,6 +125,9 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
 
     @Override
     public void drawWidget(GuiGraphics graphics, double mouseX, double mouseY) {
+        if (state.poll()) {
+            slots.refresh();
+        }
         if (!area.containsPoint(Mth.floor(mouseX), Mth.floor(mouseY))) {
             pressed = Target.NONE;
         }
@@ -141,6 +146,9 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
             PreviewSkin.background(graphics, footerTop);
             scene.draw(graphics, hover, material, state.selected == null ? null : state.selected.pos());
             header.draw(graphics, hovered == Target.STAGE ? header.indexAt(x, y) : -1);
+            if (!state.ready()) {
+                return;
+            }
             slots.draw(graphics, target == Target.SLOTS ? x : -1, y);
             pose.translate(0, footerTop, 0);
             footer.draw(graphics, hovered, x, y - footerTop);
@@ -196,7 +204,7 @@ final class StructurePreview implements IRecipeWidget, IJeiGuiEventListener {
     }
 
     private void slide(double x) {
-        if (footer.slide(x)) {
+        if (state.ready() && footer.slide(x)) {
             slots.refresh();
         }
     }

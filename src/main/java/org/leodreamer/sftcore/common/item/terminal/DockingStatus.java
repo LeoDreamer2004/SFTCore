@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.item.terminal;
 
-import org.leodreamer.sftcore.api.machine.expandable.ExpansionLink;
+import org.leodreamer.sftcore.api.machine.modular.ModularLink;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
@@ -38,7 +38,7 @@ record DockingStatus(Block port, State state, int modules, List<BlockPos> connec
         ) {
             return OFFLINE;
         }
-        var link = machine.getTrait(ExpansionLink.class);
+        var link = machine.getTrait(ModularLink.class);
         if (link == null) {
             return OFFLINE;
         }

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/machine/laser_zone_refiner",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/laser_zone_refiner"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/laser_zone_refiner",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/laser_zone_refiner",
+      "y": 270
+    }
+  }
+}

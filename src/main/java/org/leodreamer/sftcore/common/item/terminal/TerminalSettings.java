@@ -79,8 +79,8 @@ public record TerminalSettings(List<Integer> dimensions, Set<Option> options, Ma
     }
 
     int tier(TierBlockCategory category) {
-        int value = tiers.getOrDefault(category.getId(), 0);
-        return value > 0 && value <= category.getBlocks().size() ? value : 0;
+        int value = tiers.getOrDefault(category.getId(), category.getDefaultTier());
+        return value > 0 && value <= category.getBlocks().size() ? value : category.getDefaultTier();
     }
 
     @Nullable

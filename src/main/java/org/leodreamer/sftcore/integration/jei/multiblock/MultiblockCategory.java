@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
 import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
-import org.leodreamer.sftcore.client.renderer.structure.StructureMesh;
+import org.leodreamer.sftcore.common.data.lang.StructureLabels;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -41,11 +41,15 @@ public final class MultiblockCategory implements IRecipeCategory<MultiblockMachi
 
     private final MultiblockInfoJeiCategory original;
     private final Map<MultiblockMachineDefinition, Map<Block, Integer>> minimumMaterials = new IdentityHashMap<>();
-    private final StructureMesh.Cache meshes = new StructureMesh.Cache();
     private ScreenRectangle area = new ScreenRectangle(0, 0, StructurePreview.WIDTH, StructurePreview.HEIGHT);
 
     public MultiblockCategory(MultiblockInfoJeiCategory original) {
         this.original = original;
+    }
+
+    public static void clearPreviews() {
+        PREVIEWS.clear();
+        StructureStages.clear();
     }
 
     public boolean fit(int availableHeight) {
@@ -115,11 +119,11 @@ public final class MultiblockCategory implements IRecipeCategory<MultiblockMachi
     ) {
         var plan = StructurePlan.create(definition);
         if (plan == null) {
-            builder.addText(Component.translatable(StructureText.NO_PREVIEW), getWidth(), getHeight());
+            builder.addText(Component.translatable(StructureLabels.NO_PREVIEW), getWidth(), getHeight());
             return;
         }
         var state = new PreviewState(plan);
-        var preview = new StructurePreview(state, area, meshes);
+        var preview = new StructurePreview(state, area);
         builder.addWidget(preview);
         builder.addGuiEventListener(preview);
         if (builder instanceof IRecipeLayoutDrawable<?> layout) {
@@ -129,7 +133,7 @@ public final class MultiblockCategory implements IRecipeCategory<MultiblockMachi
 
     public static Map<Item, Integer> orderInputs(MultiblockMachineDefinition definition, IRecipeSlotsView slots) {
         var state = PREVIEWS.get(slots);
-        if (state == null || state.plan.definition != definition) {
+        if (state == null || state.plan.definition != definition || !state.ready()) {
             return Map.of();
         }
         return state.structure.orderInputs(state.stage != 0);

@@ -2,8 +2,13 @@ package org.leodreamer.sftcore;
 
 import org.leodreamer.sftcore.client.gui.StagePlaque;
 import org.leodreamer.sftcore.client.gui.WirelessHudOverlay;
+import org.leodreamer.sftcore.client.renderer.ChemicalMonitorRenderer;
 import org.leodreamer.sftcore.client.renderer.CrystalReactorRenderer;
 import org.leodreamer.sftcore.client.renderer.LargeFusionReactorRenderer;
+import org.leodreamer.sftcore.client.renderer.LargeImplosionCompressorRenderer;
+import org.leodreamer.sftcore.client.renderer.OpticalFiberRenderer;
+import org.leodreamer.sftcore.client.renderer.OpticalMachineRenderer;
+import org.leodreamer.sftcore.common.block.OpticalFiberBlockEntity;
 import org.leodreamer.sftcore.common.config.SFTClientConfig;
 import org.leodreamer.sftcore.integration.mek.render.TransmitterVisual;
 import org.leodreamer.sftcore.integration.mek.render.WindGeneratorVisual;
@@ -26,10 +31,15 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 public final class SFTClient {
 
     public SFTClient(IEventBus bus, ModContainer container) {
+        DynamicRenderManager.register(SFTCore.id("chemical_monitor"), ChemicalMonitorRenderer.TYPE);
         DynamicRenderManager.register(SFTCore.id("crystal_reactor"), CrystalReactorRenderer.TYPE);
         DynamicRenderManager.register(SFTCore.id("large_fusion_reactor"), LargeFusionReactorRenderer.TYPE);
+        DynamicRenderManager.register(SFTCore.id("large_implosion_compressor"), LargeImplosionCompressorRenderer.TYPE);
+        DynamicRenderManager.register(SFTCore.id("optical_machine"), OpticalMachineRenderer.TYPE);
+        OpticalFiberBlockEntity.onVisibilityChanged = OpticalFiberRenderer::update;
         container.registerConfig(ModConfig.Type.CLIENT, SFTClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        bus.addListener(OpticalMachineRenderer::registerModels);
         bus.addListener(this::registerHud);
         bus.addListener(this::clientSetup);
     }

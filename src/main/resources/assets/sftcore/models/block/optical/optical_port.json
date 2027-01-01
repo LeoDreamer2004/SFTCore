@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#cover",
+    "shutter": "sftcore:block/optical/safety_shutter_closed",
+    "glow": "gtceu:block/void"
+  },
+  "elements": [
+    {
+      "from": [0, 0, -0.005], "to": [16, 16, -0.005],
+      "faces": {"north": {"texture": "#cover", "cullface": "north"}}
+    },
+    {
+      "from": [0, 0, -0.01], "to": [16, 16, -0.01],
+      "shade": false,
+      "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false},
+      "faces": {"north": {"texture": "#glow", "cullface": "north"}}
+    },
+    {
+      "from": [0, 0, -0.015], "to": [16, 16, -0.015],
+      "faces": {"north": {"texture": "#shutter", "cullface": "north"}}
+    }
+  ]
+}

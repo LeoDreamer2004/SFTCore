@@ -83,8 +83,11 @@ final class TerminalBuilder {
             var current = level.getBlockState(pos);
             if (current.isAir()) {
                 pending.add(cell);
-            } else if (layout.selector.matches(cell.predicate(), current.getBlock())) {
+            } else {
                 var replacement = layout.selector.replacement(cell.predicate(), current.getBlock());
+                if (replacement == null && !layout.selector.matches(cell.predicate(), current.getBlock())) {
+                    continue;
+                }
                 if (replacement == null || !placeAndRecord(cell, replacement, place)) {
                     structure.put(pos, current);
                 }

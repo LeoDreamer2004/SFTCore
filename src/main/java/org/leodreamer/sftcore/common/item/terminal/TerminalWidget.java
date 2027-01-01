@@ -1,8 +1,8 @@
 package org.leodreamer.sftcore.common.item.terminal;
 
-import org.leodreamer.sftcore.api.machine.modular.ModularPattern;
+import org.leodreamer.sftcore.api.machine.expandable.ExpandablePattern;
 import org.leodreamer.sftcore.client.renderer.structure.PreviewScene;
-import org.leodreamer.sftcore.client.renderer.structure.StructureMesh;
+import org.leodreamer.sftcore.common.block.TunedCrystalBlock;
 import org.leodreamer.sftcore.common.item.terminal.TerminalSettings.Option;
 
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
@@ -68,7 +68,7 @@ final class TerminalWidget extends Widget<TerminalWidget> implements Interactabl
     TerminalWidget(TerminalSession session) {
         this.session = session;
         model = new TerminalModel(session);
-        scene = new PreviewScene(model, session.info.facing(), new StructureMesh.Cache(), VIEW, VIEW.right());
+        scene = new PreviewScene(model, session.info.facing(), VIEW, VIEW.right());
         tiers = List.copyOf(session.choices.keySet());
     }
 
@@ -126,6 +126,9 @@ final class TerminalWidget extends Widget<TerminalWidget> implements Interactabl
         boolean inside = ui.over(VIEW.left(), VIEW.top(), VIEW.width(), VIEW.height());
         var hit = inside && !dragging ? scene.pick(context.getMouseX(), context.getMouseY(), null) : null;
         scene.draw(graphics, marker != null ? marker : hit, focus, null);
+        if (!model.ready()) {
+            return;
+        }
         var block = model.blockAt(hit);
         if (block != null) {
             ui.tooltip = block.getName();
@@ -178,7 +181,7 @@ final class TerminalWidget extends Widget<TerminalWidget> implements Interactabl
 
     private void dimension(TerminalControls ui, int index, int y) {
         var plan = session.plan;
-        var caption = plan.pattern instanceof ModularPattern ? text(LEVEL) :
+        var caption = plan.pattern instanceof ExpandablePattern ? text(LEVEL) :
             plan.pattern instanceof BlockPattern ? text(REPEATS) :
                 plan.parameters.get(index).direction().getDescription().copy();
         if (session.dimensions.size() > 1 && plan.pattern instanceof BlockPattern) {
@@ -205,7 +208,8 @@ final class TerminalWidget extends Widget<TerminalWidget> implements Interactabl
         if (shown != null) {
             ui.item(shown, x + 2, y + 13);
         }
-        ui.label(name, x + 23, y + 18, WIDTH - 45, TEXT);
+        var label = shown instanceof TunedCrystalBlock crystal ? Component.literal(crystal.getBand().name()) : name;
+        ui.label(label, x + 23, y + 18, WIDTH - 45, TEXT);
         Icon.ARROW_RIGHT.getBlitter().dest(x + WIDTH - 22, y + 16, 11, 11).blit(ui.graphics);
     }
 

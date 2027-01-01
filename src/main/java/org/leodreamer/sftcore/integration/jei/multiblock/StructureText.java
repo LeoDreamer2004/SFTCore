@@ -64,8 +64,6 @@ final class StructureText {
     static final String ORDER_ADDED = "gui.sftcore.structure.order_added";
     @RegisterLanguage("Reset view")
     static final String RESET = "gui.sftcore.structure.reset";
-    @RegisterLanguage("No structure preview available")
-    static final String NO_PREVIEW = "gui.sftcore.structure.unavailable";
     @RegisterLanguage("Previous page")
     static final String PREVIOUS = "gui.sftcore.structure.previous";
     @RegisterLanguage("Next page")

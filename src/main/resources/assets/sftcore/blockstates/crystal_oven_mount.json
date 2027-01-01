@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "profile=front,facing=south": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 180},
+    "profile=front,facing=west": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 270},
+    "profile=front,facing=north": {"model": "sftcore:block/optical/crystal_oven_mount"},
+    "profile=front,facing=east": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 90},
+    "profile=front,facing=up": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 180, "x": 90},
+    "profile=front,facing=down": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 180, "x": 270},
+    "profile=back,facing=south": {"model": "sftcore:block/optical/crystal_oven_mount"},
+    "profile=back,facing=west": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 90},
+    "profile=back,facing=north": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 180},
+    "profile=back,facing=east": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 270},
+    "profile=back,facing=up": {"model": "sftcore:block/optical/crystal_oven_mount", "x": 90},
+    "profile=back,facing=down": {"model": "sftcore:block/optical/crystal_oven_mount", "x": 270},
+    "profile=left,facing=south": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 270},
+    "profile=left,facing=west": {"model": "sftcore:block/optical/crystal_oven_mount"},
+    "profile=left,facing=north": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 90},
+    "profile=left,facing=east": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 180},
+    "profile=left,facing=up": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 270, "x": 90},
+    "profile=left,facing=down": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 270, "x": 270},
+    "profile=right,facing=south": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 90},
+    "profile=right,facing=west": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 180},
+    "profile=right,facing=north": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 270},
+    "profile=right,facing=east": {"model": "sftcore:block/optical/crystal_oven_mount"},
+    "profile=right,facing=up": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 90, "x": 90},
+    "profile=right,facing=down": {"model": "sftcore:block/optical/crystal_oven_mount", "y": 90, "x": 270}
+  }
+}

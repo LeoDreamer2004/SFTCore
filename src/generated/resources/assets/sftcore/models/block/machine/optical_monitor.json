@@ -1,0 +1,365 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:optical_monitor",
+  "multipart": [
+    {
+      "apply": {
+        "model": "gtceu:block/casings/voltage/uhv"
+      }
+    }
+  ],
+  "replaceable_textures": [
+    "bottom",
+    "top",
+    "side"
+  ],
+  "variants": {
+    "light=0": {
+      "model": {
+        "elements": [
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#panel"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.005
+            ],
+            "to": [
+              16,
+              16,
+              -0.005
+            ]
+          }
+        ],
+        "textures": {
+          "panel": "sftcore:block/optical/optical_indicator",
+          "particle": "#panel"
+        }
+      }
+    },
+    "light=1": {
+      "model": {
+        "elements": [
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#panel"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.005
+            ],
+            "to": [
+              16,
+              16,
+              -0.005
+            ]
+          },
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#lamp"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.01
+            ],
+            "neoforge_data": {
+              "ambient_occlusion": false,
+              "block_light": 15,
+              "sky_light": 15
+            },
+            "shade": false,
+            "to": [
+              16,
+              16,
+              -0.01
+            ]
+          }
+        ],
+        "textures": {
+          "lamp": "sftcore:block/optical/optical_indicator_ir_emissive",
+          "panel": "sftcore:block/optical/optical_indicator_ir",
+          "particle": "#panel"
+        }
+      }
+    },
+    "light=2": {
+      "model": {
+        "elements": [
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#panel"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.005
+            ],
+            "to": [
+              16,
+              16,
+              -0.005
+            ]
+          },
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#lamp"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.01
+            ],
+            "neoforge_data": {
+              "ambient_occlusion": false,
+              "block_light": 15,
+              "sky_light": 15
+            },
+            "shade": false,
+            "to": [
+              16,
+              16,
+              -0.01
+            ]
+          }
+        ],
+        "textures": {
+          "lamp": "sftcore:block/optical/optical_indicator_vis_emissive",
+          "panel": "sftcore:block/optical/optical_indicator_vis",
+          "particle": "#panel"
+        }
+      }
+    },
+    "light=3": {
+      "model": {
+        "elements": [
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#panel"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.005
+            ],
+            "to": [
+              16,
+              16,
+              -0.005
+            ]
+          },
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#lamp"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.01
+            ],
+            "neoforge_data": {
+              "ambient_occlusion": false,
+              "block_light": 15,
+              "sky_light": 15
+            },
+            "shade": false,
+            "to": [
+              16,
+              16,
+              -0.01
+            ]
+          }
+        ],
+        "textures": {
+          "lamp": "sftcore:block/optical/optical_indicator_nuv_emissive",
+          "panel": "sftcore:block/optical/optical_indicator_nuv",
+          "particle": "#panel"
+        }
+      }
+    },
+    "light=4": {
+      "model": {
+        "elements": [
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#panel"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.005
+            ],
+            "to": [
+              16,
+              16,
+              -0.005
+            ]
+          },
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#lamp"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.01
+            ],
+            "neoforge_data": {
+              "ambient_occlusion": false,
+              "block_light": 15,
+              "sky_light": 15
+            },
+            "shade": false,
+            "to": [
+              16,
+              16,
+              -0.01
+            ]
+          }
+        ],
+        "textures": {
+          "lamp": "sftcore:block/optical/optical_indicator_duv_emissive",
+          "panel": "sftcore:block/optical/optical_indicator_duv",
+          "particle": "#panel"
+        }
+      }
+    },
+    "light=5": {
+      "model": {
+        "elements": [
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#panel"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.005
+            ],
+            "to": [
+              16,
+              16,
+              -0.005
+            ]
+          },
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#lamp"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.01
+            ],
+            "neoforge_data": {
+              "ambient_occlusion": false,
+              "block_light": 15,
+              "sky_light": 15
+            },
+            "shade": false,
+            "to": [
+              16,
+              16,
+              -0.01
+            ]
+          }
+        ],
+        "textures": {
+          "lamp": "sftcore:block/optical/optical_indicator_euv_emissive",
+          "panel": "sftcore:block/optical/optical_indicator_euv",
+          "particle": "#panel"
+        }
+      }
+    },
+    "light=6": {
+      "model": {
+        "elements": [
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#panel"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.005
+            ],
+            "to": [
+              16,
+              16,
+              -0.005
+            ]
+          },
+          {
+            "faces": {
+              "north": {
+                "cullface": "north",
+                "texture": "#lamp"
+              }
+            },
+            "from": [
+              0,
+              0,
+              -0.01
+            ],
+            "neoforge_data": {
+              "ambient_occlusion": false,
+              "block_light": 15,
+              "sky_light": 15
+            },
+            "shade": false,
+            "to": [
+              16,
+              16,
+              -0.01
+            ]
+          }
+        ],
+        "textures": {
+          "lamp": "sftcore:block/optical/optical_indicator_sxr_emissive",
+          "panel": "sftcore:block/optical/optical_indicator_sxr",
+          "particle": "#panel"
+        }
+      }
+    }
+  }
+}

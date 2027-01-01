@@ -80,7 +80,7 @@ public final class ChemicalPlantScenes {
         show(util.select().fromTo(1, 1, 18, 13, 9, 28));
         mark(
             SUBSTITUTION, PonderPalette.RED,
-            "Substitution, coupling, cleavage, cyclization and polymerization all require an enabled Chemical Control Core."
+            "All process modules require an enabled Chemical Control Core."
         );
 
         scene.addKeyframe();
@@ -89,7 +89,7 @@ public final class ChemicalPlantScenes {
             .withItem(CHEMICAL_DOCKING_PORT.asStack());
         mark(
             face(PORT), PonderPalette.INPUT,
-            "Find the docking port at the center of the 3×3 frame on the back of the module."
+            "The docking port is at the center of the 3×3 frame on the back or side of the module."
         );
         view(17, 4, 23, 1.65f, -23, 10);
         var core = scene.world().showIndependentSection(util.select().fromTo(14, 1, 16, 30, 11, 30), Direction.DOWN);

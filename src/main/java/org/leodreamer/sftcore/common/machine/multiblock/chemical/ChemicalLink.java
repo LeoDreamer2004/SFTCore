@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.common.machine.multiblock.chemical;
 
-import org.leodreamer.sftcore.api.machine.expandable.ExpansionLink;
-import org.leodreamer.sftcore.api.machine.expandable.ExpansionNetwork;
+import org.leodreamer.sftcore.api.machine.modular.ModularLink;
+import org.leodreamer.sftcore.api.machine.modular.ModularNetwork;
 
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 
@@ -18,7 +18,7 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 import static org.leodreamer.sftcore.common.data.SFTBlocks.CHEMICAL_DISPLAY;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.CHEMICAL_DOCKING_PORT;
 
-final class ChemicalLink extends ExpansionLink {
+final class ChemicalLink extends ModularLink {
 
     private final List<ChemicalPanel> panels = new ArrayList<>();
 
@@ -47,7 +47,7 @@ final class ChemicalLink extends ExpansionLink {
     }
 
     @Override
-    protected void onNetworkChanged(ServerLevel level, ExpansionNetwork network) {
+    protected void onNetworkChanged(ServerLevel level, ModularNetwork network) {
         for (var panel : panels) {
             panel.update(level, network);
         }

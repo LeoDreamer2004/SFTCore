@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "profile=ir,facing=south,active=false": {"model": "sftcore:block/optical/beam_homogenizer"},
+    "profile=ir,facing=west,active=false": {"model": "sftcore:block/optical/beam_homogenizer", "y": 90},
+    "profile=ir,facing=north,active=false": {"model": "sftcore:block/optical/beam_homogenizer", "y": 180},
+    "profile=ir,facing=east,active=false": {"model": "sftcore:block/optical/beam_homogenizer", "y": 270},
+    "profile=ir,facing=up,active=false": {"model": "sftcore:block/optical/beam_homogenizer", "x": 90},
+    "profile=ir,facing=down,active=false": {"model": "sftcore:block/optical/beam_homogenizer", "x": 270},
+    "profile=ir,facing=south,active=true": {"model": "sftcore:block/optical/beam_homogenizer_ir"},
+    "profile=ir,facing=west,active=true": {"model": "sftcore:block/optical/beam_homogenizer_ir", "y": 90},
+    "profile=ir,facing=north,active=true": {"model": "sftcore:block/optical/beam_homogenizer_ir", "y": 180},
+    "profile=ir,facing=east,active=true": {"model": "sftcore:block/optical/beam_homogenizer_ir", "y": 270},
+    "profile=ir,facing=up,active=true": {"model": "sftcore:block/optical/beam_homogenizer_ir", "x": 90},
+    "profile=ir,facing=down,active=true": {"model": "sftcore:block/optical/beam_homogenizer_ir", "x": 270},
+    "profile=green,facing=south,active=false": {"model": "sftcore:block/optical/beam_homogenizer"},
+    "profile=green,facing=west,active=false": {"model": "sftcore:block/optical/beam_homogenizer", "y": 90},
+    "profile=green,facing=north,active=false": {"model": "sftcore:block/optical/beam_homogenizer", "y": 180},
+    "profile=green,facing=east,active=false": {"model": "sftcore:block/optical/beam_homogenizer", "y": 270},
+    "profile=green,facing=up,active=false": {"model": "sftcore:block/optical/beam_homogenizer", "x": 90},
+    "profile=green,facing=down,active=false": {"model": "sftcore:block/optical/beam_homogenizer", "x": 270},
+    "profile=green,facing=south,active=true": {"model": "sftcore:block/optical/beam_homogenizer_g"},
+    "profile=green,facing=west,active=true": {"model": "sftcore:block/optical/beam_homogenizer_g", "y": 90},
+    "profile=green,facing=north,active=true": {"model": "sftcore:block/optical/beam_homogenizer_g", "y": 180},
+    "profile=green,facing=east,active=true": {"model": "sftcore:block/optical/beam_homogenizer_g", "y": 270},
+    "profile=green,facing=up,active=true": {"model": "sftcore:block/optical/beam_homogenizer_g", "x": 90},
+    "profile=green,facing=down,active=true": {"model": "sftcore:block/optical/beam_homogenizer_g", "x": 270}
+  }
+}

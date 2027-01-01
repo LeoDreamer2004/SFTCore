@@ -18,6 +18,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -32,8 +34,6 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import org.joml.Matrix4f;
 
 import java.io.IOException;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -68,7 +68,7 @@ public final class LargeFusionReactorRenderer
             .createCompositeState(false)
     );
 
-    private final Map<LargeFusionReactorMachine, Chamber> chambers = new WeakHashMap<>();
+    private final Cache<LargeFusionReactorMachine, Chamber> chambers = CacheBuilder.newBuilder().weakKeys().build();
 
     @Override
     public DynamicRenderType<LargeFusionReactorMachine, LargeFusionReactorRenderer> getType() {
@@ -107,8 +107,10 @@ public final class LargeFusionReactorRenderer
     @Override
     public boolean shouldRender(LargeFusionReactorMachine machine, Vec3 cameraPos) {
         var chamber = chamber(machine);
-        return chamber.tier > 0 && (machine.recipeLogic.isWorking() || chamber.power > 0) &&
-            chamber.bounds.distanceToSqr(cameraPos) < getViewDistance() * getViewDistance();
+        int rangeSquared = getViewDistance() * getViewDistance();
+        return chamber.tier > 0 && (chamber.screen.distanceToSqr(cameraPos) < rangeSquared ||
+            (machine.recipeLogic.isWorking() || chamber.power > 0) &&
+                chamber.bounds.distanceToSqr(cameraPos) < rangeSquared);
     }
 
     @Override
@@ -123,19 +125,24 @@ public final class LargeFusionReactorRenderer
         }
         double time = level.getGameTime() + (double) partialTick;
         float power = chamber.advance(time, machine.recipeLogic.isWorking());
-        if (power <= 0) {
-            return;
-        }
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         var eye = camera.subtract(machine.getBlockPos().getCenter()).yRot(chamber.front.toYRot() * Mth.DEG_TO_RAD);
         var matrix = poses.last().pose().mul(chamber.transform, new Matrix4f());
-        FusionPlasma.draw(buffers.getBuffer(PLASMA), matrix, eye, chamber.tier, time, power);
+        if (eye.z > 0.5 && chamber.screen.distanceToSqr(camera) < getViewDistance() * getViewDistance()) {
+            if (!machine.recipeLogic.isWaiting() && !machine.recipeLogic.isSuspend()) {
+                chamber.frame = FusionMonitor.frame(level.getGameTime());
+            }
+            FusionMonitor.draw(buffers, matrix, machine, chamber.frame);
+        }
+        if (power > 0) {
+            FusionPlasma.draw(buffers.getBuffer(PLASMA), matrix, eye, chamber.tier, time, power);
+        }
     }
 
     private Chamber chamber(LargeFusionReactorMachine machine) {
-        var chamber = chambers.get(machine);
+        var chamber = chambers.getIfPresent(machine);
         var front = machine.getFrontFacing();
-        int tier = machine.getModuleTier();
+        int tier = machine.getExpansionTier();
         if (chamber == null || chamber.front != front || chamber.tier != tier) {
             chamber = new Chamber(machine.getBlockPos(), front, tier);
             chambers.put(machine, chamber);
@@ -149,15 +156,18 @@ public final class LargeFusionReactorRenderer
         private final int tier;
         private final Matrix4f transform;
         private final AABB bounds;
+        private final AABB screen;
+        private int frame;
         private double lastFrame = -1;
         private float power;
 
         private Chamber(BlockPos pos, Direction front, int tier) {
             this.front = front;
             this.tier = tier;
-            transform = new Matrix4f().translation(0.5f, 0.5f, 0.5f).rotateY(-front.toYRot() * Mth.DEG_TO_RAD);
+            transform = MachineMonitor.controllerTransform(front);
             int width = tier >= 2 ? 33 : 13;
             var right = front.getCounterClockWise();
+            screen = AABB.encapsulatingFullBlocks(pos.relative(right, -3).above(), pos.relative(right, 3).above(4));
             bounds = tier == 0 ? new AABB(pos) : AABB.encapsulatingFullBlocks(
                 pos.relative(right, width),
                 pos.relative(right, -width).relative(front, tier == 3 ? -56 : -15).above(tier == 3 ? 19 : 11)

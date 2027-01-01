@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.item.terminal;
 
-import org.leodreamer.sftcore.api.machine.modular.ModularPattern;
+import org.leodreamer.sftcore.api.machine.expandable.ExpandablePattern;
 import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
 import org.leodreamer.sftcore.common.item.terminal.TerminalSettings.Option;
 import org.leodreamer.sftcore.integration.ae2.gui.AEMuiStyle;
@@ -62,7 +62,7 @@ final class TerminalSession {
         this.info = info;
         stack = data.getUsedItemStack();
         TerminalLayout.configure(plan, settings());
-        var selector = new BlockSelector(settings(), info.facing(), info.upFace(), info.flipped());
+        var selector = new BlockSelector(settings(), info);
         choices = selector.options(plan.pattern.getPredicates().values());
         for (var option : Option.values()) {
             var value = new BooleanSyncValue(
@@ -84,13 +84,13 @@ final class TerminalSession {
             tiers.put(category, value);
             sync.syncValue(category.getId(), value);
         });
-        if (plan.pattern instanceof ModularPattern modular) {
+        if (plan.pattern instanceof ExpandablePattern expandable) {
             dimensions
                 .add(
                     new IntSyncValue(
-                        () -> TerminalLayout.level(modular, settings()),
+                        () -> TerminalLayout.level(expandable, settings()),
                         v -> TerminalSettings
-                            .setDimensions(stack, List.of(Math.clamp(v, 1, modular.getModules().size())))
+                            .setDimensions(stack, List.of(Math.clamp(v, 1, expandable.getLevels().size())))
                     ).allowC2S()
                 );
         } else {
@@ -117,14 +117,17 @@ final class TerminalSession {
 
     void cycle(TierBlockCategory category, int delta) {
         var tier = tiers.get(category);
-        tier.setIntValue(Math.floorMod(tier.getIntValue() + delta, choices.get(category).size() + 1), true, true);
+        // A crystal column needs one explicit band. Automatic fallback could mix crystals from inventory.
+        int first = category.getDefaultTier() == 0 ? 0 : 1;
+        int size = choices.get(category).size() + 1 - first;
+        tier.setIntValue(first + Math.floorMod(tier.getIntValue() - first + delta, size), true, true);
     }
 
     void resize(int index, int delta) {
         var value = dimensions.get(index);
         int next = value.getIntValue() + delta;
-        if (plan.pattern instanceof ModularPattern modular) {
-            next = Math.clamp(next, 1, modular.getModules().size());
+        if (plan.pattern instanceof ExpandablePattern expandable) {
+            next = Math.clamp(next, 1, expandable.getLevels().size());
         } else {
             var parameter = plan.parameters.get(index);
             next = Math.clamp(next, parameter.min(), parameter.max());

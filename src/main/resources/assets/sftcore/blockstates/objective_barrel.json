@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=south": {"model": "sftcore:block/optical/objective_barrel_y"},
+    "facing=west": {"model": "sftcore:block/optical/objective_barrel_y", "y": 90},
+    "facing=north": {"model": "sftcore:block/optical/objective_barrel_y", "y": 180},
+    "facing=east": {"model": "sftcore:block/optical/objective_barrel_y", "y": 270},
+    "facing=up": {"model": "sftcore:block/optical/objective_barrel_y", "x": 90},
+    "facing=down": {"model": "sftcore:block/optical/objective_barrel_y", "x": 270}
+  }
+}

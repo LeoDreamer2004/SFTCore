@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "sftcore:block/optical/wafer_dicing_mount"
+    },
+    "facing=west": {
+      "model": "sftcore:block/optical/wafer_dicing_mount",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/optical/wafer_dicing_mount",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "sftcore:block/optical/wafer_dicing_mount",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "sftcore:block/optical/wafer_dicing_mount",
+      "x": 90
+    },
+    "facing=down": {
+      "model": "sftcore:block/optical/wafer_dicing_mount",
+      "x": 270
+    }
+  }
+}

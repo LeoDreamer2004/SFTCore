@@ -39,6 +39,9 @@ final class PreviewSlots {
     }
 
     void refresh() {
+        if (!state.ready()) {
+            return;
+        }
         int tabCount = state.selected == null ? 0 : state.selected.groups().size();
         groups.layout(0, tabCount > 1 ? tabCount : 0, 2 * SLOT);
         if (groups.total > 0 && groups.pages() == 1) {

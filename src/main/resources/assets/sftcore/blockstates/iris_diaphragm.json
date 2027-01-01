@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "profile=x,facing=south": {"model": "sftcore:block/optical/iris_diaphragm_x"},
+    "profile=x,facing=west": {"model": "sftcore:block/optical/iris_diaphragm_x", "y": 90},
+    "profile=x,facing=north": {"model": "sftcore:block/optical/iris_diaphragm_x", "y": 180},
+    "profile=x,facing=east": {"model": "sftcore:block/optical/iris_diaphragm_x", "y": 270},
+    "profile=x,facing=up": {"model": "sftcore:block/optical/iris_diaphragm_x", "x": 90},
+    "profile=x,facing=down": {"model": "sftcore:block/optical/iris_diaphragm_x", "x": 270},
+    "profile=z,facing=south": {"model": "sftcore:block/optical/iris_diaphragm"},
+    "profile=z,facing=west": {"model": "sftcore:block/optical/iris_diaphragm", "y": 90},
+    "profile=z,facing=north": {"model": "sftcore:block/optical/iris_diaphragm", "y": 180},
+    "profile=z,facing=east": {"model": "sftcore:block/optical/iris_diaphragm", "y": 270},
+    "profile=z,facing=up": {"model": "sftcore:block/optical/iris_diaphragm", "x": 90},
+    "profile=z,facing=down": {"model": "sftcore:block/optical/iris_diaphragm", "x": 270},
+    "profile=y,facing=south": {"model": "sftcore:block/optical/iris_diaphragm_y"},
+    "profile=y,facing=west": {"model": "sftcore:block/optical/iris_diaphragm_y", "y": 90},
+    "profile=y,facing=north": {"model": "sftcore:block/optical/iris_diaphragm_y", "y": 180},
+    "profile=y,facing=east": {"model": "sftcore:block/optical/iris_diaphragm_y", "y": 270},
+    "profile=y,facing=up": {"model": "sftcore:block/optical/iris_diaphragm_y", "x": 90},
+    "profile=y,facing=down": {"model": "sftcore:block/optical/iris_diaphragm_y", "x": 270}
+  }
+}

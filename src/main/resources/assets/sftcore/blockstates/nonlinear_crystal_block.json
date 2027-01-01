@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": {"model": "sftcore:block/optical/nonlinear_crystal_block"}
+  }
+}

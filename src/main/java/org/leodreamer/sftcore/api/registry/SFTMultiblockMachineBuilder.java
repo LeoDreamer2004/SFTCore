@@ -85,6 +85,7 @@ public final class SFTMultiblockMachineBuilder<M extends MultiblockControllerMac
     public static final ResourceLocation BLAST_ALLOY_SMELTER_FACING = gtFacing("gcym/blast_alloy_smelter");
     public static final ResourceLocation PLASMA_TURBINE_FACING = gtFacing("generator/large_plasma_turbine");
     public static final ResourceLocation FUSION_REACTOR_FACING = gtFacing("fusion_reactor");
+    public static final ResourceLocation FUSION_GENERATOR_FACING = gtFacing("fusion_reactor/fusion");
     public static final ResourceLocation MINER_FACING = SFTCore.id("block/machines/miner");
 
     private static ResourceLocation gtFacing(String path) {

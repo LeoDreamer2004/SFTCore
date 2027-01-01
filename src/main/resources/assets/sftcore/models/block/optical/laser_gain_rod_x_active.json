@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "glass": "sftcore:block/optical/optical_fiber_pipe_slim_glass",
+    "particle": "sftcore:block/optical/laser_gain_rod_side"
+  },
+  "elements": [
+    {
+      "from": [0, 5, 5],
+      "to": [16, 11, 11],
+      "faces": {
+        "north": {"texture": "#glass", "uv": [2, 5, 14, 11]},
+        "south": {"texture": "#glass", "uv": [2, 5, 14, 11]},
+        "up": {"texture": "#glass", "uv": [2, 5, 14, 11]},
+        "down": {"texture": "#glass", "uv": [2, 5, 14, 11]}
+      }
+    }
+  ]
+}

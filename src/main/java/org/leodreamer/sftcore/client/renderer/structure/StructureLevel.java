@@ -1,8 +1,11 @@
 package org.leodreamer.sftcore.client.renderer.structure;
 
-import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
+import com.gregtechceu.gtceu.client.model.ctm.OctagonalOrientation;
+import com.gregtechceu.gtceu.client.model.ctm.TextureConnections;
 
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -12,42 +15,83 @@ import net.minecraft.world.level.material.FluidState;
 
 import brachy.modularui.drawable.schema.RenderFilter;
 import brachy.modularui.drawable.schema.RenderLevel;
+import brachy.modularui.drawable.schema.SchemaLevel;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.function.Supplier;
 
 /** Read the formed schema once. CTM and ambient occlusion ask about the same neighbours many times per face. */
-final class StructureLevel extends RenderLevel {
+public final class StructureLevel extends RenderLevel {
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    private final IdentityHashMap<BakedQuad, Int2ObjectOpenHashMap<List<BakedQuad>>> faces = new IdentityHashMap<>();
 
-    private final BoundingBox bounds;
-    // Immutable after construction. Sharing this array does not retain the schema or its block entities.
-    final BlockState[] states;
+    // GTM has already resolved the actual neighbouring appearances, including corners and obscured faces.
+    public List<BakedQuad> connectedFace(
+        BakedQuad base, Direction side, TextureConnections connections, Supplier<List<BakedQuad>> build
+    ) {
+        int mask = side.ordinal() << 8;
+        for (var direction : OctagonalOrientation.VALUES) {
+            if (connections.connected(direction)) {
+                mask |= 1 << direction.ordinal();
+            }
+        }
+        var variants = faces.computeIfAbsent(base, ignored -> new Int2ObjectOpenHashMap<>());
+        var quads = variants.get(mask);
+        if (quads == null) {
+            quads = build.get();
+            variants.put(mask, quads);
+        }
+        return quads;
+    }
 
-    StructureLevel(MutableSchema schema, BoundingBox bounds, List<BlockPos> positions) {
-        super(schema, RenderFilter.ALL);
-        this.bounds = bounds;
-        states = new BlockState[bounds.getXSpan() * bounds.getYSpan() * bounds.getZSpan()];
-        var level = schema.getLevel();
-        for (var pos : positions) {
-            states[index(pos)] = level.getBlockState(pos);
+    // Frozen after formation. The mesh cache must not keep the virtual world or its block entities alive.
+    static final class Snapshot {
+
+        final BoundingBox bounds;
+        final BlockState[] states;
+        final int minHeight;
+        final int height;
+
+        Snapshot(SchemaLevel level, BoundingBox bounds) {
+            this.bounds = bounds;
+            states = new BlockState[bounds.getXSpan() * bounds.getYSpan() * bounds.getZSpan()];
+            minHeight = level.getMinBuildHeight();
+            height = level.getHeight();
+        }
+
+        private int index(BlockPos pos) {
+            return ((pos.getY() - bounds.minY()) * bounds.getZSpan() + pos.getZ() - bounds.minZ()) *
+                bounds.getXSpan() + pos.getX() - bounds.minX();
+        }
+
+        BlockState get(BlockPos pos) {
+            if (!bounds.isInside(pos)) {
+                return AIR;
+            }
+            var state = states[index(pos)];
+            return state == null ? AIR : state;
         }
     }
 
-    private int index(BlockPos pos) {
-        return ((pos.getY() - bounds.minY()) * bounds.getZSpan() + pos.getZ() - bounds.minZ()) *
-            bounds.getXSpan() + pos.getX() - bounds.minX();
+    final Snapshot snapshot;
+
+    StructureLevel(SchemaLevel level, BoundingBox bounds) {
+        super(level, RenderFilter.ALL);
+        snapshot = new Snapshot(level, bounds);
+    }
+
+    void capture(BlockPos pos) {
+        snapshot.states[snapshot.index(pos)] = getSchema().getLevel().getBlockState(pos);
     }
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
-        if (!bounds.isInside(pos)) {
-            return AIR;
-        }
-        var state = states[index(pos)];
-        return state == null ? AIR : state;
+        return snapshot.get(pos);
     }
 
     @Override

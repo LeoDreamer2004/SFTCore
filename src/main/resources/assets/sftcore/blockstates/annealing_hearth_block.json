@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "active=false": {"model": "sftcore:block/optical/annealing_hearth_block"},
+    "active=true": {"model": "sftcore:block/optical/annealing_hearth_block_active"}
+  }
+}

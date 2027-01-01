@@ -1,12 +1,21 @@
 package org.leodreamer.sftcore.integration.jade;
 
+import org.leodreamer.sftcore.common.block.OpticalFiberBlock;
+import org.leodreamer.sftcore.common.block.OpticalFiberBlockEntity;
+import org.leodreamer.sftcore.common.machine.CreativeLightSourceMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.optical.LaserZoneRefinerMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalRouterMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.optical.PhotochemicalReactionModuleMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.LinkedCWUHatchPartMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.TeamCWUHatchPartMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.WildcardMEPatternBufferPartMachine;
 import org.leodreamer.sftcore.integration.jade.provider.ChemicalRecipeOutputProvider;
 import org.leodreamer.sftcore.integration.jade.provider.ConfigurableMaintenanceHatchProvider;
 import org.leodreamer.sftcore.integration.jade.provider.MachineTickTimeProvider;
 import org.leodreamer.sftcore.integration.jade.provider.MultiblockErrorProvider;
+import org.leodreamer.sftcore.integration.jade.provider.OpticalProvider;
 import org.leodreamer.sftcore.integration.jade.provider.PatternContainerProvider;
 import org.leodreamer.sftcore.integration.jade.provider.WirelessCWUProvider;
 import org.leodreamer.sftcore.integration.jade.provider.WirelessEnergyProvider;
@@ -30,6 +39,13 @@ public class SFTJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
+        registration.registerBlockDataProvider(OpticalProvider.INSTANCE, OpticalFiberBlockEntity.class);
+        registration.registerBlockDataProvider(OpticalProvider.INSTANCE, CreativeLightSourceMachine.class);
+        registration.registerBlockDataProvider(OpticalProvider.INSTANCE, OpticalPortMachine.class);
+        registration.registerBlockDataProvider(OpticalProvider.INSTANCE, OpticalRouterMachine.class);
+        registration.registerBlockDataProvider(OpticalProvider.INSTANCE, OpticalWorkableMachine.class);
+        registration.registerBlockDataProvider(OpticalProvider.INSTANCE, LaserZoneRefinerMachine.class);
+        registration.registerBlockDataProvider(OpticalProvider.INSTANCE, PhotochemicalReactionModuleMachine.class);
         registration.registerBlockDataProvider(MultiblockErrorProvider.INSTANCE, MultiblockControllerMachine.class);
         registration.registerBlockDataProvider(MachineTickTimeProvider.INSTANCE, MetaMachine.class);
         // Energy covers may be attached to any GTM machine.
@@ -51,6 +67,8 @@ public class SFTJadePlugin implements IWailaPlugin {
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
+        registration.registerBlockComponent(OpticalProvider.INSTANCE, OpticalFiberBlock.class);
+        registration.registerBlockComponent(OpticalProvider.INSTANCE, MetaMachineBlock.class);
         registration.registerBlockComponent(MultiblockErrorProvider.INSTANCE, MetaMachineBlock.class);
         registration.registerBlockComponent(MachineTickTimeProvider.INSTANCE, MetaMachineBlock.class);
         registration.registerBlockComponent(WirelessEnergyProvider.INSTANCE, MetaMachineBlock.class);

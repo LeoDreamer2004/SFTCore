@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "sftcore:block/optical/wafer_dicing_head"
+  },
+  "children": {
+    "mount": { "parent": "sftcore:block/optical/wafer_dicing_mount" },
+    "spindle": { "parent": "sftcore:block/optical/wafer_dicing_spindle" }
+  }
+}
