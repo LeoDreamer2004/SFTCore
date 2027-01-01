@@ -47,7 +47,7 @@ public final class SFTCraftingComponents {
         ROTOR.add(UHV, rotor, ECLIPSE_STEEL);
 
         VOLTAGE_COIL.add(UEV, SFTItems.VOLTAGE_COIL_UEV.asStack());
-        PLATE.add(UEV, plate, ARAMID_REINFORCED_PEEK);
+        PLATE.add(UEV, plate, DOPED_ASTERIUM);
         HULL_PLATE.add(UEV, plate, PEEK);
         FRAME.add(UEV, frameGt, HASTELLOY_E_20);
         ROTOR.add(UEV, rotor, HASTELLOY_E_20);

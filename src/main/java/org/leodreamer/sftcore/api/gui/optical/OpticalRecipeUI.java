@@ -14,7 +14,7 @@ import brachy.modularui.screen.RichTooltip;
 
 public final class OpticalRecipeUI {
 
-    private static final RecipeUIModifier LIGHT = (recipe, viewer) -> {
+    public static final RecipeUIModifier LIGHT = (recipe, viewer) -> {
         var cap = OpticalRecipeCapability.CAP;
         for (var input : recipe.getTickInputContents(cap)) {
             addLine(viewer, OpticalFlux.INPUT, cap.of(input.content()));
@@ -31,7 +31,7 @@ public final class OpticalRecipeUI {
     }
 
     private static void addLine(GTRecipeViewerWidget viewer, String label, OpticalFlux light) {
-        var text = Component.translatable(label, light.display());
+        var text = Component.translatable(label, light.displayForPanel());
         var description = light.band().description();
         viewer.textComponents.child(
             Text.dynamic(() -> text).asWidget()

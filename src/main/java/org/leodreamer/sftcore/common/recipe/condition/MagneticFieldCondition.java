@@ -37,9 +37,11 @@ public final class MagneticFieldCondition extends RecipeCondition<MagneticFieldC
             .apply(instance, MagneticFieldCondition::new)
     );
 
-    @RegisterLanguage("Uniform field (center %s T)")
+    @RegisterLanguage("Magnetic field: %1$s (center %2$s T)")
+    private static final String FIELD = "recipe_condition.sftcore.magnetic_field";
+    @RegisterLanguage("Uniform")
     private static final String UNIFORM = "recipe_condition.sftcore.uniform_field";
-    @RegisterLanguage("Gradient field (center %s T)")
+    @RegisterLanguage("Gradient")
     private static final String GRADIENT = "recipe_condition.sftcore.gradient_field";
 
     private final FieldProfile profile;
@@ -72,8 +74,17 @@ public final class MagneticFieldCondition extends RecipeCondition<MagneticFieldC
 
     @Override
     public Component getTooltips() {
+        return format(profile == FieldProfile.UNIFORM ? 0x60A5FA : 0x2DD4BF);
+    }
+
+    public Component getPanelTooltips() {
+        return format(profile == FieldProfile.UNIFORM ? 0x1D4ED8 : 0x0F766E);
+    }
+
+    private Component format(int accent) {
+        var kind = Component.translatable(profile == FieldProfile.UNIFORM ? UNIFORM : GRADIENT).withColor(accent);
         String range = max == MagneticField.MAX_TESLA ? "≥ " + min : min + "–" + max;
-        return Component.translatable(profile == FieldProfile.UNIFORM ? UNIFORM : GRADIENT, range);
+        return Component.translatable(FIELD, kind, range);
     }
 
     @Override

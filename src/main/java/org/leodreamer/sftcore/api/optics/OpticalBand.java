@@ -16,12 +16,12 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public enum OpticalBand implements StringRepresentable {
 
-    IR(1064, 0xD93838),
-    VIS(532, 0x2EE67A),
-    NUV(355, 0xA855F7),
-    DUV(193, 0x6366F1),
-    EUV(13.5, 0x7DD3FC),
-    SXR(1, 0xE2E8F0);
+    IR(1064, 0xD93838, 0xB91C1C),
+    VIS(532, 0x2EE67A, 0x15803D),
+    NUV(355, 0xA855F7, 0x7E22CE),
+    DUV(193, 0x6366F1, 0x4338CA),
+    EUV(13.5, 0x7DD3FC, 0x0369A1),
+    SXR(1, 0xE2E8F0, 0x475569);
 
     @RegisterLanguage("Infrared")
     private static final String INFRARED = "sftcore.optics.band.ir";
@@ -40,9 +40,14 @@ public enum OpticalBand implements StringRepresentable {
 
     private final double wavelengthNm;
     private final int color;
+    private final int panelColor;
 
     public Component label() {
         return Component.literal(name()).withColor(color);
+    }
+
+    public Component panelLabel() {
+        return Component.literal(name()).withColor(panelColor);
     }
 
     public Component description() {

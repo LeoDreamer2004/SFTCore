@@ -2,6 +2,6 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "sftcore:item/molecular_supercomputer",
-    "layer1": "sftcore:item/overlay/circuit_voltage/uhv"
+    "layer1": "sftcore:item/overlay/circuit_voltage/molecular_supercomputer_uhv"
   }
 }

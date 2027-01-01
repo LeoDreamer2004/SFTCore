@@ -415,7 +415,10 @@ public final class SFTOpticalMachines {
             tips -> tips.intro("Ultra-efficient focused beam smelting")
                 .component(SMELTING, LaserZoneRefinerMachine.PARALLELS_PER_GROUP)
                 .component(HEATING, OpticalBand.IR.label())
-                .entry(SKY, "For uniform-field recipes, center the focus 3 blocks behind and 4 above the controller")
+                .entry(
+                    SKY,
+                    "Uniform recipes require placing the focus (3 blocks behind, 4 above the controller) in a magnetic hall's central uniform zone"
+                )
         )
         .recipeModifier(LaserZoneRefinerMachine::opticalHeating, true)
         .partAppearance(partCasing(OpticalMonitorMachine.class, CLEANROOM_LITHOGRAPHY_CASING))

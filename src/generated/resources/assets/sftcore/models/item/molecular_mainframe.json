@@ -2,6 +2,6 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "sftcore:item/molecular_mainframe",
-    "layer1": "sftcore:item/overlay/circuit_voltage/uev"
+    "layer1": "sftcore:item/overlay/circuit_voltage/molecular_mainframe_uev"
   }
 }

@@ -28,11 +28,13 @@ public final class GaussmeterBehavior extends TooltipBehavior implements IIntera
     private static final String USE = "item.sftcore.gaussmeter.tooltip";
 
     @Accent(SKY)
-    @RegisterLanguage("Aim at the floor to project a controller facing you and its processing focus")
+    @RegisterLanguage(
+        "Aim at the floor to preview machine and focus placement (green: safe, yellow: valid, red: invalid)"
+    )
     private static final String PROJECT = "item.sftcore.gaussmeter.project";
 
-    @Accent(SAND)
-    @RegisterLanguage("Sneak and scroll to cycle machines and fields (live, 6 T, 12 T)")
+    @Accent(SKY)
+    @RegisterLanguage("Sneak and scroll to cycle machines and preview fields (live / 6 T / 12 T)")
     private static final String SCROLL = "item.sftcore.gaussmeter.scroll";
 
     @RegisterLanguage("Magnetic field: %s T")

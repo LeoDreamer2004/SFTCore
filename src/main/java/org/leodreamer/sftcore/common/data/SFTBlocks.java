@@ -133,11 +133,10 @@ public final class SFTBlocks {
 
     public static final BlockEntry<CasingPanelBlock>
         MAGNETIC_POLE_FACE = magneticPanel("magnetic_pole_face", "Magnetic Pole Face", true,
-            tips -> tips.entry(TEAL, "Face a 3×3 array toward the cold chamber, inside a 5×5 superconducting frame")),
+            tips -> tips.entry(TEAL, "Face a 3×3 array toward the cryogenic chamber, framed by superconducting poles into a 5×5 moving plate")),
         FIELD_DISPLAY_BLOCK = magneticPanel("field_display_block", "Magnetic Field Display", false,
-            tips -> tips.entry(TEAL, "The 9×9 display is built into the entrance wall, facing into the hall")
-                .entry(SKY, "Maps the central 21×21 blocks at the height of the pole axis")
-                .entry(LILAC, "Right-click a cell empty-handed to mark its spot on the floor, click again to clear"));
+            tips -> tips.entry(TEAL, "Maps the central 21×21 field at pole-axis height")
+                .entry(LILAC, "Right-click a cell empty-handed to read field strength and mark its floor position, click again to clear"));
 
     public static final BlockEntry<ActiveBlock>
         ANNEALING_HEARTH_BLOCK = optical("annealing_hearth_block", ActiveBlock::new),

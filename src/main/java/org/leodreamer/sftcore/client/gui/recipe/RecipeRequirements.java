@@ -2,8 +2,10 @@ package org.leodreamer.sftcore.client.gui.recipe;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.api.gui.optical.OpticalRecipeUI;
+import org.leodreamer.sftcore.api.optics.OpticalFlux;
+import org.leodreamer.sftcore.api.recipe.capability.OpticalRecipeCapability;
 import org.leodreamer.sftcore.client.gui.FittedText;
-import org.leodreamer.sftcore.common.data.machine.misc.SFTMagneticMachines;
 import org.leodreamer.sftcore.common.machine.multiblock.magnetic.FieldProfile;
 import org.leodreamer.sftcore.common.recipe.condition.MagneticFieldCondition;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
@@ -45,31 +47,17 @@ final class RecipeRequirements {
     private static final String EXCLUDES = "gui.sftcore.recipe.excludes";
     @RegisterLanguage("Startup: %s EU (%s)")
     private static final String STARTUP = "gui.sftcore.recipe.startup";
-    @RegisterLanguage("Two 5×5 pole plates")
+    @RegisterLanguage("Reciprocating 5×5 pole plates")
     private static final String PLATES = "gui.sftcore.recipe.adr_plates";
-    @RegisterLanguage("Close, then retract 3 blocks")
-    private static final String STROKES = "gui.sftcore.recipe.adr_strokes";
-    @RegisterLanguage("Connect the stroke signal hatch to the drives on both sides")
+    @RegisterLanguage("Drive via the stroke signal hatch: close on orange redstone, retract 3 blocks on blue")
     private static final String DRIVE = "gui.sftcore.recipe.adr_drive";
-    @RegisterLanguage("Orange means redstone is on. Push both plates against the chamber")
-    private static final String CLOSE = "gui.sftcore.recipe.adr_close";
-    @RegisterLanguage("Blue means redstone is off. Pull each plate back 3 blocks")
-    private static final String OPEN = "gui.sftcore.recipe.adr_open";
-    @RegisterLanguage("In automatic mode the hall adjusts its central field to the recipe")
-    private static final String HALL = "gui.sftcore.recipe.field_center";
-    @RegisterLanguage("Center the molten zone")
+    @RegisterLanguage("Pauses EU draw while waiting for plates without losing progress")
+    private static final String WAIT = "gui.sftcore.recipe.adr_wait";
+    @RegisterLanguage("Place inside the hall's central uniform zone (use a gaussmeter to preview)")
     private static final String CENTER = "gui.sftcore.recipe.field_uniform";
-    @RegisterLanguage("Suspend the melt off-center")
+    @RegisterLanguage("Place inside the hall's outer gradient zone (use a gaussmeter to preview)")
     private static final String OUTER = "gui.sftcore.recipe.field_gradient";
-    @RegisterLanguage("The molten zone is 3 blocks behind and 4 above the refiner controller")
-    private static final String FOCUS = "gui.sftcore.recipe.field_focus";
-    @RegisterLanguage("The melt floats 3 blocks behind and 3 above the smelter controller")
-    private static final String SLOPE = "gui.sftcore.recipe.field_slope";
-    @RegisterLanguage("At 6 T without shimming, try 7 blocks due east or west of center")
-    private static final String RADIUS = "gui.sftcore.recipe.field_radius";
-    @RegisterLanguage("Aim a gaussmeter at the floor to preview the machine footprint")
-    private static final String METER = "gui.sftcore.recipe.field_meter";
-    @RegisterLanguage("A powered Mk2 hall with sub-kelvin coolant skips field checks at 12 T")
+    @RegisterLanguage("A Mk2 hall at 12 T with sub-kelvin coolant waives magnetic checks")
     private static final String WAIVE = "gui.sftcore.recipe.field_waive";
 
     private static final int NOTE_COLOR = 0xff364e66;
@@ -82,7 +70,7 @@ final class RecipeRequirements {
         var column = widget.textComponents;
         int first = column.getChildren().size();
         if (recipe.getType() == ADIABATIC_DEMAGNETIZATION_RECIPES.get()) {
-            column.child(note(Component.translatable(PLATES), STROKES, SFTMagneticMachines.PLATE, DRIVE, CLOSE, OPEN));
+            column.child(note(Component.translatable(PLATES), DRIVE, WAIT));
         }
         for (var condition : recipe.conditions) {
             switch (condition) {
@@ -90,9 +78,10 @@ final class RecipeRequirements {
                     // Shown alongside stress and duration in the statistics.
                 }
                 case MagneticFieldCondition field -> column.child(
-                    field.getProfile() == FieldProfile.UNIFORM ?
-                        note(field.getTooltips(), CENTER, HALL, FOCUS, METER, WAIVE) :
-                        note(field.getTooltips(), OUTER, HALL, SLOPE, RADIUS, METER, WAIVE)
+                    note(
+                        field.getPanelTooltips(), field.getTooltips(),
+                        field.getProfile() == FieldProfile.UNIFORM ? CENTER : OUTER, WAIVE
+                    )
                 );
                 case CleanroomCondition room -> {
                     if (room.getCleanroom() != null) {
@@ -122,6 +111,14 @@ final class RecipeRequirements {
             if (modifier == GTRecipeUIModifiers.TEMP_COIL_INFO) {
                 if (recipe.data.contains("ebf_temp")) {
                     column.child(temperature(recipe.data.getInt("ebf_temp")));
+                }
+            } else if (modifier == OpticalRecipeUI.LIGHT) {
+                var cap = OpticalRecipeCapability.CAP;
+                for (var input : recipe.getTickInputContents(cap)) {
+                    column.child(opticalNote(OpticalFlux.INPUT, cap.of(input.content())));
+                }
+                for (var output : recipe.getTickOutputContents(cap)) {
+                    column.child(opticalNote(OpticalFlux.OUTPUT, cap.of(output.content())));
                 }
             } else {
                 modifier.buildRecipeUI(recipe, widget);
@@ -181,16 +178,32 @@ final class RecipeRequirements {
     }
 
     private static Widget<?> note(Component text, String... details) {
-        var label = FittedText.of(text);
+        return note(text, text, details);
+    }
+
+    private static Widget<?> note(Component display, Component header, String... details) {
+        var label = FittedText.of(display);
         return new Widget<>().widthRel(1f).height(10)
             .background((context, x, y, w, h, theme) -> label.draw(context.getGraphics(), 0, 2, NOTE_COLOR, w))
             .tooltip(tooltip -> {
-                tooltip.addLine(text);
+                tooltip.addLine(header);
                 // Shared machine tooltips have colored bullets in their rich translations.
                 var language = Language.getInstance();
                 for (String key : details) {
                     tooltip.addLine(Component.literal(language.getOrDefault(key)).withStyle(ChatFormatting.GRAY));
                 }
+            });
+    }
+
+    private static Widget<?> opticalNote(String key, OpticalFlux light) {
+        var label = FittedText.of(Component.translatable(key, light.displayForPanel()));
+        var header = Component.translatable(key, light.display());
+        var description = light.band().description();
+        return new Widget<>().widthRel(1f).height(10)
+            .background((context, x, y, w, h, theme) -> label.draw(context.getGraphics(), 0, 2, NOTE_COLOR, w))
+            .tooltip(tooltip -> {
+                tooltip.addLine(header);
+                tooltip.addLine(description);
             });
     }
 

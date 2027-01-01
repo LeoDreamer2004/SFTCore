@@ -133,11 +133,6 @@ public final class SFTMaterials {
     public static final MaterialRegistryEntry ARAMID = molecule(
         "aramid", "Aramid", 0xF5CF31, "(C14H10N2O2)n"
     );
-    public static final MaterialRegistryEntry ARAMID_REINFORCED_PEEK = REGISTRATE.material(
-        "aramid_reinforced_peek", builder -> builder.lang("Aramid-Reinforced PEEK").dust()
-            .color(0x4BCAB5).secondaryColor(0x215E3D)
-            .flags(GENERATE_PLATE, EXCLUDE_PLATE_COMPRESSOR_RECIPE)
-    );
 
     public static final MaterialRegistryEntry FLUORORUBBER = REGISTRATE.material(
         "fluororubber", builder -> builder.lang("Fluororubber").polymer().liquid().iconSet(MOLECULE)
@@ -501,6 +496,11 @@ public final class SFTMaterials {
             .flags(GENERATE_LONG_ROD, GENERATE_ROUND, GENERATE_ROTOR, GENERATE_GEAR, GENERATE_SMALL_GEAR)
     );
 
+    public static final MaterialRegistryEntry DOPED_ASTERIUM = REGISTRATE.material(
+        "doped_asterium", builder -> builder.lang("Molecularly Doped Asterium").dust()
+            .color(0x4BCAB5).secondaryColor(0x215E3D).iconSet(METALLIC)
+            .flags(GENERATE_PLATE, EXCLUDE_PLATE_COMPRESSOR_RECIPE)
+    );
     public static final MaterialRegistryEntry STARWEAVE = alloy(
         "starweave", 10800, UV, 1800, builder -> builder.lang("Starweave")
             .color(0x73E3FF).secondaryColor(0x203F88).iconSet(BRIGHT)

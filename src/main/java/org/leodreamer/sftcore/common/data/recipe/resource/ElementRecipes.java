@@ -7,8 +7,10 @@ import net.minecraft.data.recipes.RecipeOutput;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.dust;
+import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.foil;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.gem;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.ingot;
+import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.plate;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.BLAST_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.CENTRIFUGE_RECIPES;
@@ -23,6 +25,7 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.CYCLIZATI
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.ELECTRIC_IMPLOSION_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LASER_ANNEALING_FURNACE_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.PULSED_PHASE_TRANSITION_RECIPES;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.ROLL_TO_ROLL_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.SUBSTITUTION_RECIPES;
 
 public final class ElementRecipes {
@@ -37,6 +40,7 @@ public final class ElementRecipes {
         rhenium(provider);
         germanium(provider);
         fusion(provider);
+        dopedAsterium(provider);
         phaseTransition(provider);
     }
 
@@ -203,6 +207,15 @@ public final class ElementRecipes {
             .duration(1440).EUt(VA[ZPM])
             .fusionStartEU(280_000_000)
             .save(provider);
+    }
+
+    private static void dopedAsterium(RecipeOutput provider) {
+        // Print the dopant between four foil layers, preserving one ingot of metal per plate.
+        SFTRecipeBuilder.of("doped_asterium_plate", ROLL_TO_ROLL_RECIPES)
+            .inputItems(foil, ASTERIUM, 4)
+            .inputFluids(DOPED_SEMICONDUCTOR_INK, 125)
+            .outputItems(plate, DOPED_ASTERIUM)
+            .duration(240).EUt(VA[UHV]).save(provider);
     }
 
     // The chamber itself needs all three materials, so their original routes remain available.

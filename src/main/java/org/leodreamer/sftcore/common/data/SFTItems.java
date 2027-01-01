@@ -74,6 +74,11 @@ public final class SFTItems {
         OPTICAL_INTERCONNECT_WAFER = general("optical_interconnect_wafer", "Optical Interconnect Wafer", "Raw Optical Interconnect"),
         OPTICAL_INTERCONNECT_CHIP = general("optical_interconnect_chip", "Optical Interconnect Chip", "Optical Interconnect IC"),
         MOLECULAR_ARRAY_PLATE = general("molecular_array_plate", "Molecular Array Printing Plate", "Reusable Printing Plate"),
+        SPINTRONIC_CIRCUIT_BOARD = general("spintronic_circuit_board", "Spintronic Circuit Board", "Magnetic Thin-Film Substrate"),
+        SPINTRONIC_PRINTED_CIRCUIT_BOARD = general("spintronic_printed_circuit_board", "Spintronic Printed Circuit Board", "Patterned Spin Channels"),
+        SPINTRONIC_CPU_WAFER = general("spintronic_cpu_wafer", "Spintronic CPU Wafer", "Raw Spintronic CPU"),
+        SPINTRONIC_CPU_CHIP = general("spintronic_cpu_chip", "Spintronic CPU Chip", "Spintronic Processing Unit"),
+        SPINTRONIC_ARRAY_PLATE = general("spintronic_array_plate", "Spintronic Array Printing Plate", "Reusable Printing Plate"),
         CERIA_FILTER_CAKE = general("ceria_filter_cake", "Ceria Filter Cake", "Centrifuge to recover polishing powder"),
         POLISHED_LANTHANUM_GLASS = general("polished_lanthanum_glass", "Polished Lanthanum Glass", "Substrate for interference lithography"),
         GRATING_COUPLER = general("grating_coupler", "Grating Coupler", "Couples light into the waveguide"),
@@ -87,6 +92,7 @@ public final class SFTItems {
         ANNEALED_PHOTONIC_WAFER = general("annealed_photonic_wafer", "Annealed Photonic Wafer", "Ready for dicing at the Wafer Fabrication Center"),
         ACTIVE_PHOTONIC_CHIP = general("active_photonic_chip", "Active Photonic Chip", "Optical gain and detection on a single chip"),
         MOLECULAR_CPU_PHOTOMASK = photomask("molecular_cpu_photomask", "Molecular CPU Photomask"),
+        SPINTRONIC_CPU_PHOTOMASK = photomask("spintronic_cpu_photomask", "Spintronic CPU Photomask"),
         MEMORY_CONTROLLER_PHOTOMASK = photomask("memory_controller_photomask", "Memory Controller Photomask"),
         OPTICAL_INTERCONNECT_PHOTOMASK = photomask("optical_interconnect_photomask", "Optical Interconnect Photomask"),
         PHOTONIC_CIRCUIT_PHOTOMASK = photomask("photonic_circuit_photomask", "Photonic Circuit Photomask"),
@@ -97,10 +103,15 @@ public final class SFTItems {
         PRINTED_SMD_DIODE = printedSmd("diode"),
         PRINTED_SMD_TRANSISTOR = printedSmd("transistor"),
 
-        MOLECULAR_PROCESSOR = circuit("molecular_processor", GTValues.ZPM, "Electrons Leaping Across Carbon Chains"),
-        MOLECULAR_PROCESSOR_ASSEMBLY = circuit("molecular_processor_assembly", GTValues.UV, "Like a Folded Miniature Star Chart"),
-        MOLECULAR_SUPERCOMPUTER = circuit("molecular_supercomputer", "Molecular Processor Supercomputer", GTValues.UHV, "A Symphony of Silicon and Molecules"),
-        MOLECULAR_MAINFRAME = circuit("molecular_mainframe", "Molecular Processor Mainframe", GTValues.UEV, "The Ultimate Fusion of Chemistry and Information!"),
+        MOLECULAR_PROCESSOR = processor("molecular_processor", GTValues.ZPM, "Electrons Leaping Across Carbon Chains"),
+        MOLECULAR_PROCESSOR_ASSEMBLY = processor("molecular_processor_assembly", GTValues.UV, "Like a Folded Miniature Star Chart"),
+        MOLECULAR_SUPERCOMPUTER = processor("molecular_supercomputer", "Molecular Processor Supercomputer", GTValues.UHV, "A Symphony of Silicon and Molecules"),
+        MOLECULAR_MAINFRAME = processor("molecular_mainframe", "Molecular Processor Mainframe", GTValues.UEV, "The Ultimate Fusion of Chemistry and Information!"),
+
+        SPINTRONIC_PROCESSOR = processor("spintronic_processor", GTValues.UV, "Single-Core Pulse"),
+        SPINTRONIC_PROCESSOR_ASSEMBLY = processor("spintronic_processor_assembly", GTValues.UHV, "Sequential Dual-Core Reversal"),
+        SPINTRONIC_SUPERCOMPUTER = processor("spintronic_supercomputer", "Spintronic Processor Supercomputer", GTValues.UEV, "Diagonal Array Scan"),
+        SPINTRONIC_MAINFRAME = processor("spintronic_mainframe", "Spintronic Processor Mainframe", GTValues.UIV, "Core and Light Bar Resonance"),
 
         SPEED_SUPER_UPGRADE = superUpgrade(Upgrade.SPEED),
         ENERGY_SUPER_UPGRADE = superUpgrade(Upgrade.ENERGY),
@@ -190,8 +201,7 @@ public final class SFTItems {
         .texture(CREATE_ENCAPSULATION_PATTERN.getId().withPrefix("item/"))
         .register();
 
-    public static final List<ItemEntry<ComponentItem>> UNIVERSAL_CIRCUITS = Arrays
-        .stream(GTValues.tiersBetween(GTValues.ULV, GTValues.UEV))
+    public static final List<ItemEntry<ComponentItem>> UNIVERSAL_CIRCUITS = Arrays.stream(GTValues.ALL_TIERS)
         .mapToObj(ItemUtilities::universalCircuit)
         .toList();
 
@@ -306,27 +316,26 @@ final class ItemUtilities {
             .register();
     }
 
-    private static SFTItemBuilder.Component circuit(String id, int tier) {
+    private static SFTItemBuilder.Component circuit(String id, int tier, String overlay) {
         return item(id)
             .tag(CustomTags.CIRCUITS_ARRAY[tier])
-            .overlay(SFTCore.id("item/overlay/circuit_voltage/" + GTValues.VNL[tier]));
+            .overlay(SFTCore.id("item/overlay/circuit_voltage/" + overlay));
     }
 
-    static ItemEntry<ComponentItem> circuit(String id, int tier, String intro) {
-        return circuit(id, tier)
-            .tooltips(tips -> tips.intro(intro).circuitTier(tier))
-            .register();
+    static ItemEntry<ComponentItem> processor(String id, int tier, String intro) {
+        return processor(id, FormattingUtil.toEnglishName(id), tier, intro);
     }
 
-    static ItemEntry<ComponentItem> circuit(String id, String name, int tier, String intro) {
-        return circuit(id, tier)
+    static ItemEntry<ComponentItem> processor(String id, String name, int tier, String intro) {
+        return circuit(id, tier, id + "_" + GTValues.VNL[tier])
             .lang(name)
             .tooltips(tips -> tips.intro(intro).circuitTier(tier))
             .register();
     }
 
     static ItemEntry<ComponentItem> universalCircuit(int tier) {
-        return circuit(GTValues.VNL[tier] + "_universal_circuit", tier)
+        String voltage = GTValues.VNL[tier];
+        return circuit(voltage + "_universal_circuit", tier, voltage)
             .lang(GTValues.VNF[tier] + " §rUniversal Circuit")
             .tooltips(tips -> tips.universalCircuit(tier).textureComeFrom(Integrations.GTO_NAME))
             .register();

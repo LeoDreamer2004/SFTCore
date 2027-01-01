@@ -1057,9 +1057,9 @@ public final class SFTMultiMachines {
         .recipeType(SFTRecipeTypes.PULSED_PHASE_TRANSITION_RECIPES)
         .recipeModifiers(OC_NON_PERFECT, BATCH_MODE)
         .tooltips(
-            tips -> tips.component(PulsedPhaseTransitionMachine.PAIR)
-                .entry(TooltipEntry.LILAC, "Tier 1 cubic boron nitride anvils unlock UEV superconductor synthesis")
-                .component(PulsedPhaseTransitionMachine.OPTICAL)
+            tips -> tips
+                .intro("Opposed-anvil pulsed high-pressure phase synthesis")
+                .component(PulsedPhaseTransitionMachine.PAIR)
         )
         .appearanceBlock(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING)
         .partAppearance(

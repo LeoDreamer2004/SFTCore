@@ -48,32 +48,21 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LEVITATIO
 public final class SFTMagneticMachines {
 
     @Accent(PEACH)
-    @RegisterLanguage("Outputs a redstone signal while the poles close (orange), releases it as they open (blue)")
+    @RegisterLanguage("Lights orange with redstone when poles should close, blue with no signal when they should open")
     private static final String SIGNAL = "sftcore.magnetics.stroke";
-    @Accent(TEAL)
-    @RegisterLanguage("Mount below the center of the 9×9 display on the entrance wall")
-    private static final String DISPLAY = "sftcore.magnetics.display";
     @Accent(SKY)
-    @RegisterLanguage("Right-click with an empty hand to raise the field, Shift-right-click to lower it")
-    private static final String FIELD = "sftcore.magnetics.adjust";
-    @Accent(SAND)
-    @RegisterLanguage("Use a screwdriver to cycle between automatic, shimming and redstone control")
-    private static final String MODE = "sftcore.magnetics.mode";
+    @RegisterLanguage(
+        "Right-click to raise field, Shift-right-click to lower; screwdriver cycles auto, shimming and redstone"
+    )
+    private static final String CONTROLS = "sftcore.magnetics.controls";
     @Accent(TEAL)
-    @RegisterLanguage("Transmits light straight through a wall in either direction")
+    @RegisterLanguage("Transmits single-axis optical beams straight through the hall wall in either direction")
     private static final String PASSTHROUGH = "sftcore.magnetics.passthrough";
-    @Accent(SKY)
-    @RegisterLanguage("The salt column expels heat during magnetization and absorbs it during demagnetization")
-    private static final String CYCLE = "sftcore.magnetics.cycle";
-    @Accent(SAND)
-    @RegisterLanguage("Move each 5×5 pole plate 3 blocks outward from its closed position")
-    private static final String POLES = "sftcore.magnetics.poles";
     @Accent(TEAL)
-    @RegisterLanguage("Frame each 3×3 pole face with superconducting pole casings and point it toward the chamber")
-    public static final String PLATE = "sftcore.magnetics.plate";
-    @Accent(LILAC)
-    @RegisterLanguage("The center of the roof accepts an optical input port or a tungsten alloy casing")
-    private static final String OPTICAL_CAP = "sftcore.magnetics.optical_cap";
+    @RegisterLanguage(
+        "Requires two 5×5 moving pole plates (3×3 pole faces toward the chamber, framed by superconducting poles)"
+    )
+    private static final String PLATE = "sftcore.magnetics.plate";
 
     public static final MachineEntry<MachineDefinition> ADR_STROKE_SIGNAL_HATCH = REGISTRATE
         .machine("adr_stroke_signal_hatch", AdrStrokeSignalHatchMachine::new)
@@ -96,8 +85,10 @@ public final class SFTMagneticMachines {
         .model(MagneticMachineModels.control())
         .dynamicModel(model -> model.addDynamicRenderer(MagneticFieldRenderer::new))
         .tooltips(
-            tips -> tips.component(DISPLAY).component(FIELD).component(MODE)
-                .entry(LILAC, "Right-click a cell with an empty hand to locate it, click again to clear")
+            tips -> tips.component(CONTROLS)
+                .entry(
+                    LILAC, "Right-click a display cell empty-handed to mark its floor coordinates, click again to clear"
+                )
         )
         .register();
 
@@ -117,9 +108,12 @@ public final class SFTMagneticMachines {
         .recipeType(ADIABATIC_DEMAGNETIZATION_RECIPES)
         .recipeModifiers(OC_NON_PERFECT, BATCH_MODE)
         .tooltips(
-            tips -> tips.component(CYCLE).component(POLES).component(PLATE)
-                .entry(PEACH, "Sub-kelvin cycle: close on redstone power, retract when power drops")
-                .entry(SKY, "The refrigerator waits for both plates without consuming EU")
+            tips -> tips.component(PLATE)
+                .entry(
+                    SKY,
+                    "Drive both plates via the stroke signal hatch: close on orange redstone, retract 3 blocks on blue"
+                )
+                .entry(SKY, "Pauses EU draw while waiting for plates without losing recipe progress")
         )
         .appearanceBlock(CRYOGENIC_CHAMBER_CASING)
         .partAppearance((controller, part, side) -> {
@@ -160,9 +154,12 @@ public final class SFTMagneticMachines {
         .recipeType(LEVITATION_SMELTING_RECIPES)
         .recipeModifiers(OC_NON_PERFECT, BATCH_MODE)
         .tooltips(
-            tips -> tips.component(OPTICAL_CAP)
-                .entry(TEAL, "For gradient recipes, check the focus 3 blocks behind and 3 above the controller")
-                .entry(SKY, "With 6 T and no shimming, aim 7 blocks along a horizontal axis from the hall center")
+            tips -> tips
+                .intro("Containerless electromagnetic levitation smelting")
+                .entry(
+                    SKY,
+                    "Gradient recipes require placing the chamber center (3 blocks behind the controller) in a magnetic hall's outer gradient zone"
+                )
         )
         .appearanceBlock(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING)
         .modelProperty(RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
@@ -197,14 +194,23 @@ public final class SFTMagneticMachines {
             tips -> tips.lore(
                 "Mu-metal walls seal out the noise of the world as four superconducting poles energize in near-absolute-zero silence. Step into this pale realm of twelve tesla, and even gravity feels small."
             )
-                .entry(SKY, "Liquid helium sustains up to 6 T, sub-kelvin coolant up to 12 T")
-                .entry(TEAL, "At 6 T, use 16 mB/t of liquid helium or 1 mB/t of sub-kelvin coolant")
-                .entry(SAND, "At 12 T, use 2 mB/t of sub-kelvin coolant and 1 A at UEV with standard windings")
-                .entry(TEAL, "Return helium gas through a fluid output hatch")
-                .entry(SKY, "Set 0 T for automatic control or use the control hatch for a redstone setpoint")
-                .entry(SAND, "Upgrade all eight regulators for precise shimming or all windings to save 25% EU")
-                .entry(LILAC, "Mk2 at 12 T with sub-kelvin cooling waives magnetic requirements inside")
-                .entry(PEACH, "After expanding the windings, corners and roof, recheck the structure in the controller")
+                .entry(
+                    SKY,
+                    "Liquid helium sustains up to 6 T (16 mB/t); sub-kelvin coolant up to 12 T (1 mB/t at 6 T, 2 mB/t at 12 T)"
+                )
+                .entry(SKY, "Excitation consumes EU and returns equal helium gas via a fluid output hatch")
+                .entry(
+                    TEAL,
+                    "Set 0 T in the controller to match hall recipes automatically, or control via the magnetic control hatch"
+                )
+                .entry(
+                    SAND,
+                    "Upgrade all Energy Control Casings to MK II for precise shimming; upgrade all main windings to UHV Confinement Coils to save 25% EU"
+                )
+                .entry(
+                    LILAC,
+                    "At 12 T with sub-kelvin coolant, a Mk2 hall waives magnetic requirements for all machines inside"
+                )
         )
         .appearanceBlock(CASING_TUNGSTENSTEEL_ROBUST)
         .modelProperty(RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
