@@ -835,7 +835,9 @@ public final class SFTMultiMachines {
         )
         .tooltips(
             tips -> tips
-                .intro("Modular thermonuclear containment")
+                .lore(
+                    "And God said, let there be light—so today we forged a sun in fusion. Close your eyes and listen to the pulse breathe..."
+                )
                 .parallelizable()
                 .availableTypes(GTRecipeTypes.FUSION_RECIPES)
                 .entry(TooltipEntry.TEAL, "Modules I / II / III: MK-I / II / III (160 / 320 / 640 MEU)")
@@ -905,7 +907,9 @@ public final class SFTMultiMachines {
         .recipeType(SFTRecipeTypes.FUSION_GENERATION_RECIPES)
         .tooltips(
             tips -> tips
-                .intro("Direct plasma-to-grid power extraction")
+                .lore(
+                    "Taming a star is only the prologue; bending it to a mortal grid is engineering. Searing plasma sweeps through superconducting coils, becoming the steady pulse that lights a world."
+                )
                 .entry(
                     TooltipEntry.TEAL,
                     "Install %s blocks in front of the reactor controller, one block lower, facing the same way",
@@ -970,7 +974,9 @@ public final class SFTMultiMachines {
         )
         .tooltips(
             tips -> tips
-                .intro("Industrial implosion standard")
+                .lore(
+                    "From the roar of old powder to silent magnetic collapse and focused light. Beneath the anvil, a millisecond of thunder finishes what took eons to forge."
+                )
                 .entry(TooltipEntry.SAND, "Module I: Standard implosion recipes with explosives")
                 .entry(
                     TooltipEntry.LILAC, "Module II: Electric implosion without explosives, supports a parallel hatch"
@@ -1052,6 +1058,7 @@ public final class SFTMultiMachines {
         .recipeModifiers(OC_NON_PERFECT, BATCH_MODE)
         .tooltips(
             tips -> tips.component(PulsedPhaseTransitionMachine.PAIR)
+                .entry(TooltipEntry.LILAC, "Tier 1 cubic boron nitride anvils unlock UEV superconductor synthesis")
                 .component(PulsedPhaseTransitionMachine.OPTICAL)
         )
         .appearanceBlock(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING)

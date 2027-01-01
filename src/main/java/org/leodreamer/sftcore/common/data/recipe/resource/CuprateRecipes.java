@@ -11,8 +11,10 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.BLAST_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.CHEMICAL_RECIPES;
 import static org.leodreamer.sftcore.api.optics.OpticalBand.IR;
+import static org.leodreamer.sftcore.api.optics.OpticalBand.VIS;
 import static org.leodreamer.sftcore.common.data.SFTMaterials.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LEVITATION_SMELTING_RECIPES;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.PULSED_PHASE_TRANSITION_RECIPES;
 
 public final class CuprateRecipes {
 
@@ -61,5 +63,15 @@ public final class CuprateRecipes {
             .inputItems(dust, GADOLINIUM_211_PRECURSOR, 9)
             .outputItems(dust, GADOLINIUM_211, 9)
             .duration(600).EUt(VA[UEV]).save(provider);
+
+        SFTRecipeBuilder.of("asterium_gadolinium_cuprate", PULSED_PHASE_TRANSITION_RECIPES)
+            .minimumLight(VIS, 16)
+            .inputItems(dust, GADOLINIUM_211, 9)
+            .inputItems(dust, BARIUM_CUPRATE, 12)
+            .inputItems(dust, CupricOxide, 4)
+            .inputItems(dust, ASTERIUM)
+            .inputFluids(Oxygen, 1000)
+            .outputFluids(ASTERIUM_GADOLINIUM_CUPRATE.getFluid(27 * L))
+            .duration(3600).EUt(VA[UEV]).save(provider);
     }
 }

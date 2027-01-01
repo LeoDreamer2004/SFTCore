@@ -41,7 +41,7 @@ public final class PulsedPhaseTransitionMachine extends OpticalWorkableMachine {
     @RegisterLanguage("Fit matching anvils with both tips facing the sample")
     public static final String PAIR = "sftcore.phase_transition.anvil_pair";
     @TooltipEntry.Accent(TooltipEntry.TEAL)
-    @RegisterLanguage("The side optical input can be replaced with a pressure containment casing")
+    @RegisterLanguage("For recipes without light, a pressure containment casing can replace the side optical input")
     public static final String OPTICAL = "sftcore.phase_transition.optical";
 
     @SyncToClient

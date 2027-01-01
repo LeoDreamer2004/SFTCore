@@ -194,7 +194,9 @@ public final class SFTMagneticMachines {
         .rotationState(RotationState.NON_Y_AXIS).allowExtendedFacing(false).allowFlip(false)
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
         .tooltips(
-            tips -> tips.intro("Four shared poles enclose a 25 × 25 × 15 workspace")
+            tips -> tips.lore(
+                "Mu-metal walls seal out the noise of the world as four superconducting poles energize in near-absolute-zero silence. Step into this pale realm of twelve tesla, and even gravity feels small."
+            )
                 .entry(SKY, "Liquid helium sustains up to 6 T, sub-kelvin coolant up to 12 T")
                 .entry(TEAL, "At 6 T, use 16 mB/t of liquid helium or 1 mB/t of sub-kelvin coolant")
                 .entry(SAND, "At 12 T, use 2 mB/t of sub-kelvin coolant and 1 A at UEV with standard windings")

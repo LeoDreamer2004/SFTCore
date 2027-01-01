@@ -165,21 +165,16 @@ public final class SFTBlocks {
         BEAM_HOMOGENIZER = litOptical("beam_homogenizer", GREEN, IR),
         LASER_PUMP_RING = opticalRing("laser_pump_ring");
 
-    public static final BlockEntry<NonlinearCrystalBlock> NONLINEAR_CRYSTAL_BLOCK =
-        optical("nonlinear_crystal_block", NonlinearCrystalBlock::new);
+    public static final BlockEntry<NonlinearCrystalBlock> NONLINEAR_CRYSTAL_BLOCK = optical("nonlinear_crystal_block", NonlinearCrystalBlock::new);
 
     public static final BlockEntry<PressureAnvilBlock>
         BORON_NITRIDE_ANVIL = pressureAnvil("boron_nitride_anvil", "Cubic Boron Nitride Anvil", 1, 6, 11, 16),
         DIAMOND_ANVIL = pressureAnvil("diamond_anvil", "Polycrystalline Diamond Anvil", 2, 4, 7, 11, 16),
         LONSDALEITE_ANVIL = pressureAnvil("lonsdaleite_anvil", "Lonsdaleite Anvil", 3, 4, 5, 9, 12, 16);
 
-    public static final BlockEntry<CoilBlock> COIL_TUNGSTEN_RHENIUM = heatingCoil(
-        "tungsten_rhenium", SFTMaterials.TUNGSTEN_RHENIUM, 12_600, 16, 16, 8
-    );
-    // Keep the original block and serialized coil IDs for existing worlds.
-    public static final BlockEntry<CoilBlock> COIL_STARWEAVE_CERMET = heatingCoil(
-        "hafnium_diboride", SFTMaterials.STARWEAVE_CERMET, 14_400, 32, 16, 9
-    );
+    public static final BlockEntry<CoilBlock>
+        COIL_TUNGSTEN_RHENIUM = heatingCoil("tungsten_rhenium", SFTMaterials.TUNGSTEN_RHENIUM, 12_600, 16, 16, 8),
+        COIL_STARWEAVE_CERMET = heatingCoil("hafnium_diboride", SFTMaterials.STARWEAVE_CERMET, 14_400, 32, 16, 9);
     // spotless:on
 
     public static final BlockEntry<Block> TIE_LOCK = REGISTRATE
@@ -435,6 +430,68 @@ final class BlockUtilities {
         return name -> SFTCore.id(path + name);
     }
 
+    static BlockEntry<Block> casing(String name) {
+        return casing(name, UnaryOperator.identity());
+    }
+
+    static BlockEntry<Block> casing(String name, String label) {
+        return casing(
+            REGISTRATE.block(name, Block::new).lang(label), () -> Blocks.IRON_BLOCK,
+            () -> RenderType::solid, UnaryOperator.identity()
+        );
+    }
+
+    static BlockEntry<Block> casing(
+        String name, UnaryOperator<SFTTooltipsBuilder> tooltips
+    ) {
+        return casing(
+            REGISTRATE.block(name, Block::new), () -> Blocks.IRON_BLOCK, () -> RenderType::solid, tooltips
+        );
+    }
+
+    static BlockEntry<Block> casing(
+        SFTBlockBuilder<Block> builder,
+        NonNullSupplier<? extends Block> properties,
+        Supplier<Supplier<RenderType>> type,
+        UnaryOperator<SFTTooltipsBuilder> tooltips
+    ) {
+        return builder
+            .tooltips(tooltips)
+            .machineProperties(properties)
+            .addLayer(type)
+            .exBlockstate(GTModels.cubeAllModel(CASING_TEXTURES.apply(builder.getName())))
+            .register();
+    }
+
+    static BlockEntry<Block> glassCasing(String name) {
+        return glassCasing(name, () -> RenderType::translucent, UnaryOperator.identity());
+    }
+
+    static BlockEntry<Block> glassCasing(
+        String name, Supplier<Supplier<RenderType>> type, UnaryOperator<SFTTooltipsBuilder> tooltips
+    ) {
+        return casing(
+            REGISTRATE.block(name, TransparentBlock::new), () -> Blocks.GLASS, type, tooltips
+        );
+    }
+
+    static BlockEntry<Block> columnCasing(String name) {
+        return columnCasing(name, UnaryOperator.identity());
+    }
+
+    static BlockEntry<Block> columnCasing(String name, UnaryOperator<SFTTooltipsBuilder> tooltips) {
+        return REGISTRATE.block(name, Block::new)
+            .tooltips(tooltips)
+            .machineProperties()
+            .blockstate((ctx, provider) -> {
+                var face = CASING_TEXTURES.apply(ctx.getName());
+                provider.simpleBlock(
+                    ctx.getEntry(), provider.models().cubeColumn(ctx.getName(), face, face.withSuffix("_end"))
+                );
+            })
+            .register();
+    }
+
     static BlockEntry<CoilBlock> heatingCoil(
         String name, MaterialRegistryEntry material, int temperature, int level, int energyDiscount, int tier
     ) {
@@ -450,6 +507,22 @@ final class BlockUtilities {
             .register();
         GTCEuAPI.HEATING_COILS.put(coil, block);
         return block;
+    }
+
+    static BlockEntry<Block> assemblyCasing(String name, String bottom, String side) {
+        return REGISTRATE.block(name, Block::new)
+            .machineProperties()
+            .simpleItem()
+            .blockstate((ctx, provider) -> {
+                var face = CASING_TEXTURES.apply(name);
+                var end = face.withSuffix("_north");
+                var edge = face.withSuffix(side);
+                var model = provider.models().cube(
+                    name, face.withSuffix(bottom), face.withSuffix("_up"), end, end, edge, edge
+                ).texture("particle", end);
+                provider.simpleBlock(ctx.getEntry(), model);
+            })
+            .register();
     }
 
     static BlockEntry<PressureAnvilBlock> pressureAnvil(String name, String label, int tier, int... heights) {
@@ -508,10 +581,6 @@ final class BlockUtilities {
                 (ctx, provider) -> provider.models().withExistingParent(name, ctx.getId().withPrefix("block/optical/"))
             )
             .register();
-    }
-
-    static BlockEntry<Block> casing(String name) {
-        return casing(name, UnaryOperator.identity());
     }
 
     static BlockEntry<Block> magneticCasing(String name, String label) {
@@ -609,80 +678,6 @@ final class BlockUtilities {
                 }
                 provider.horizontalBlock(ctx.getEntry(), model);
             })
-            .register();
-    }
-
-    static BlockEntry<Block> glassCasing(String name) {
-        return glassCasing(name, () -> RenderType::translucent, UnaryOperator.identity());
-    }
-
-    static BlockEntry<Block> glassCasing(
-        String name, Supplier<Supplier<RenderType>> type, UnaryOperator<SFTTooltipsBuilder> tooltips
-    ) {
-        return casing(
-            REGISTRATE.block(name, TransparentBlock::new), () -> Blocks.GLASS, type, tooltips
-        );
-    }
-
-    static BlockEntry<Block> columnCasing(String name) {
-        return columnCasing(name, UnaryOperator.identity());
-    }
-
-    static BlockEntry<Block> columnCasing(String name, UnaryOperator<SFTTooltipsBuilder> tooltips) {
-        return REGISTRATE.block(name, Block::new)
-            .tooltips(tooltips)
-            .machineProperties()
-            .blockstate((ctx, provider) -> {
-                var face = CASING_TEXTURES.apply(ctx.getName());
-                provider.simpleBlock(
-                    ctx.getEntry(), provider.models().cubeColumn(ctx.getName(), face, face.withSuffix("_end"))
-                );
-            })
-            .register();
-    }
-
-    static BlockEntry<Block> casing(String name, String label) {
-        return casing(
-            REGISTRATE.block(name, Block::new).lang(label), () -> Blocks.IRON_BLOCK,
-            () -> RenderType::solid, UnaryOperator.identity()
-        );
-    }
-
-    static BlockEntry<Block> assemblyCasing(String name, String bottom, String side) {
-        return REGISTRATE.block(name, Block::new)
-            .machineProperties()
-            .simpleItem()
-            .blockstate((ctx, provider) -> {
-                var face = CASING_TEXTURES.apply(name);
-                var end = face.withSuffix("_north");
-                var edge = face.withSuffix(side);
-                var model = provider.models().cube(
-                    name, face.withSuffix(bottom), face.withSuffix("_up"), end, end, edge, edge
-                ).texture("particle", end);
-                provider.simpleBlock(ctx.getEntry(), model);
-            })
-            .register();
-    }
-
-    static BlockEntry<Block> casing(
-        String name, UnaryOperator<SFTTooltipsBuilder> tooltips
-    ) {
-        return casing(
-            REGISTRATE.block(name, Block::new), () -> Blocks.IRON_BLOCK, () -> RenderType::solid, tooltips
-        );
-    }
-
-    static BlockEntry<Block> casing(
-        SFTBlockBuilder<Block> builder,
-        NonNullSupplier<? extends Block> properties,
-        Supplier<Supplier<RenderType>> type,
-        UnaryOperator<SFTTooltipsBuilder> tooltips
-    ) {
-        return builder
-            .tooltips(tooltips)
-            .machineProperties(properties)
-            .addLayer(type)
-            .exBlockstate(GTModels.cubeAllModel(CASING_TEXTURES.apply(builder.getName())))
             .register();
     }
 }

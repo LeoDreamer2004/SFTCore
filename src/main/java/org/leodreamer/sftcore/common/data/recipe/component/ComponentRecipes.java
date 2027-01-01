@@ -16,6 +16,7 @@ import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTItems.FLUID_REGULATORS;
 import static com.gregtechceu.gtceu.common.data.GTItems.SHAPE_EXTRUDER_WIRE;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.Graphene;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.Platinum;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.SamariumMagnetic;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLER_RECIPES;
@@ -25,6 +26,7 @@ import static com.gregtechceu.gtceu.data.recipe.GTCraftingComponents.PUMP;
 import static org.leodreamer.sftcore.common.data.SFTItems.*;
 import static org.leodreamer.sftcore.common.data.SFTMaterials.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.COMPONENT_WORKSHOP_RECIPES;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.ROLL_TO_ROLL_RECIPES;
 
 public final class ComponentRecipes {
 
@@ -98,6 +100,16 @@ public final class ComponentRecipes {
             .inputFluids(ARAMID, L * 4)
             .outputItems(ARAMID_FIBER, 16)
             .duration(200).EUt(VA[UV])
+            .save(provider);
+
+        ROLL_TO_ROLL_RECIPES.recipeBuilder(SFTCore.id("aramid_reinforced_peek_plate"))
+            .inputItems(ARAMID_FIBER, 4)
+            .inputItems(foil, Graphene)
+            .inputItems(foil, POLYIMIDE, 2)
+            .inputFluids(PEEK, L)
+            .inputFluids(DIELECTRIC_INK, 125)
+            .outputItems(plate, ARAMID_REINFORCED_PEEK)
+            .duration(240).EUt(VA[UHV])
             .save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("piezoelectric_film"))

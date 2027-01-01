@@ -45,12 +45,12 @@ public final class CasingRecipes {
 
         SFTVanillaRecipeHelper.addShapedRecipe("casing_uev")
             .pattern("PPP", "PwP", "PPP")
-            .arg('P', plate, HASTELLOY_E_20)
+            .arg('P', GTCraftingComponents.PLATE, UEV)
             .output(GTBlocks.MACHINE_CASING_UEV.asStack())
             .save(provider);
 
         WELDER_RECIPES.recipeBuilder(SFTCore.id("casing_uev"))
-            .inputItems(plate, HASTELLOY_E_20, 8)
+            .inputItems(GTCraftingComponents.PLATE.get(UEV), 8)
             .circuitMeta(8)
             .outputItems(GTBlocks.MACHINE_CASING_UEV)
             .duration(50).EUt(16)

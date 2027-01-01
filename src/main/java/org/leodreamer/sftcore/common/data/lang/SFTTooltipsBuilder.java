@@ -116,6 +116,13 @@ public class SFTTooltipsBuilder {
         return description(registerTooltip("tooltip", text));
     }
 
+    public SFTTooltipsBuilder lore(String text) {
+        return insert(
+            Component.translatable(registerTooltip("tooltip", text))
+                .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)
+        );
+    }
+
     public SFTTooltipsBuilder tip(String text) {
         return component(registerTooltip("tooltip", text));
     }

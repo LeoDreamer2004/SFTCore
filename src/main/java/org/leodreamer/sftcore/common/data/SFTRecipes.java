@@ -49,6 +49,7 @@ public final class SFTRecipes {
         ChemicalPlantConstructionRecipes.init(provider);
         FusionConstructionRecipes.init(provider);
         ImplosionConstructionRecipes.init(provider);
+        PhaseTransitionConstructionRecipes.init(provider);
         OpticalConstructionRecipes.init(provider);
         MagneticConstructionRecipes.init(provider);
         IOHatchRecipes.init(provider);

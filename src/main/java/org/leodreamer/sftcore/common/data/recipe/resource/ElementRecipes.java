@@ -7,6 +7,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.dust;
+import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.gem;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.ingot;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.BLAST_RECIPES;
@@ -19,7 +20,9 @@ import static org.leodreamer.sftcore.api.optics.OpticalBand.VIS;
 import static org.leodreamer.sftcore.common.data.SFTMaterials.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.CLEAVAGE_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.CYCLIZATION_RECIPES;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.ELECTRIC_IMPLOSION_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LASER_ANNEALING_FURNACE_RECIPES;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.PULSED_PHASE_TRANSITION_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.SUBSTITUTION_RECIPES;
 
 public final class ElementRecipes {
@@ -30,9 +33,11 @@ public final class ElementRecipes {
         rareEarths(provider);
         zirconiumAndHafnium(provider);
         starweaveCermet(provider);
+        boronNitride(provider);
         rhenium(provider);
         germanium(provider);
         fusion(provider);
+        phaseTransition(provider);
     }
 
     private static void rareEarths(RecipeOutput provider) {
@@ -132,6 +137,20 @@ public final class ElementRecipes {
             .duration(1200).EUt(VA[UEV]).save(provider);
     }
 
+    private static void boronNitride(RecipeOutput provider) {
+        SFTRecipeBuilder.of("hexagonal_boron_nitride", BLAST_RECIPES)
+            .inputItems(dust, Boron)
+            .inputFluids(Nitrogen, 1000)
+            .outputItems(dust, HEXAGONAL_BORON_NITRIDE, 2)
+            .blastFurnaceTemp(14_400)
+            .duration(600).EUt(VA[UEV]).save(provider);
+
+        SFTRecipeBuilder.of("cubic_boron_nitride", ELECTRIC_IMPLOSION_RECIPES)
+            .inputItems(dust, HEXAGONAL_BORON_NITRIDE)
+            .outputItems(gem, CUBIC_BORON_NITRIDE)
+            .duration(90).EUt(VA[UHV]).save(provider);
+    }
+
     private static void rhenium(RecipeOutput provider) {
         BLAST_RECIPES.recipeBuilder(SFTCore.id("molybdenite_roasting"))
             .inputItems(dust, Molybdenite, 12)
@@ -184,5 +203,28 @@ public final class ElementRecipes {
             .duration(1440).EUt(VA[ZPM])
             .fusionStartEU(280_000_000)
             .save(provider);
+    }
+
+    // The chamber itself needs all three materials, so their original routes remain available.
+    private static void phaseTransition(RecipeOutput provider) {
+        SFTRecipeBuilder.of("asterium", PULSED_PHASE_TRANSITION_RECIPES)
+            .inputItems(ingot, Tritanium)
+            .inputFluids(Helium, 250)
+            .outputItems(ingot, ASTERIUM)
+            .duration(90).EUt(VA[UEV]).save(provider);
+
+        SFTRecipeBuilder.of("eclipsium", PULSED_PHASE_TRANSITION_RECIPES)
+            .inputItems(ingot, Duranium)
+            .inputFluids(Helium3, 250)
+            .outputItems(ingot, ECLIPSIUM, 2)
+            .duration(180).EUt(VA[UEV]).save(provider);
+
+        SFTRecipeBuilder.of("scandium_starweave", PULSED_PHASE_TRANSITION_RECIPES)
+            .inputItems(dust, STARWEAVE, 8)
+            .inputItems(dust, RutheniumTriniumAmericiumNeutronate, 2)
+            .inputItems(dust, Scandium)
+            .inputItems(dust, ECLIPSIUM)
+            .outputFluids(SCANDIUM_STARWEAVE.getFluid(12 * L))
+            .duration(900).EUt(VA[UEV]).save(provider);
     }
 }

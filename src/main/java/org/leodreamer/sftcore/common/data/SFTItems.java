@@ -74,7 +74,6 @@ public final class SFTItems {
         OPTICAL_INTERCONNECT_WAFER = general("optical_interconnect_wafer", "Optical Interconnect Wafer", "Raw Optical Interconnect"),
         OPTICAL_INTERCONNECT_CHIP = general("optical_interconnect_chip", "Optical Interconnect Chip", "Optical Interconnect IC"),
         MOLECULAR_ARRAY_PLATE = general("molecular_array_plate", "Molecular Array Printing Plate", "Reusable Printing Plate"),
-
         CERIA_FILTER_CAKE = general("ceria_filter_cake", "Ceria Filter Cake", "Centrifuge to recover polishing powder"),
         POLISHED_LANTHANUM_GLASS = general("polished_lanthanum_glass", "Polished Lanthanum Glass", "Substrate for interference lithography"),
         GRATING_COUPLER = general("grating_coupler", "Grating Coupler", "Couples light into the waveguide"),
@@ -87,7 +86,6 @@ public final class SFTItems {
         PATTERNED_PHOTONIC_WAFER = general("patterned_photonic_wafer", "Patterned Photonic Wafer", "Use the first wafer to make a reusable photomask"),
         ANNEALED_PHOTONIC_WAFER = general("annealed_photonic_wafer", "Annealed Photonic Wafer", "Ready for dicing at the Wafer Fabrication Center"),
         ACTIVE_PHOTONIC_CHIP = general("active_photonic_chip", "Active Photonic Chip", "Optical gain and detection on a single chip"),
-
         MOLECULAR_CPU_PHOTOMASK = photomask("molecular_cpu_photomask", "Molecular CPU Photomask"),
         MEMORY_CONTROLLER_PHOTOMASK = photomask("memory_controller_photomask", "Memory Controller Photomask"),
         OPTICAL_INTERCONNECT_PHOTOMASK = photomask("optical_interconnect_photomask", "Optical Interconnect Photomask"),

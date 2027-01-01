@@ -49,7 +49,7 @@ public final class SFTChemicalMachines {
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_CONTROL_CORE = machine(
         "chemical_control_core", ChemicalControlCoreMachine::new, 'C', THREE_PROOF_COMPUTER_CASING,
         CHEMICAL_PLANT_RECIPES,
-        "Modular chemical plant control core"
+        "Reaction towers dock one by one along its flanks, pipeways branching like living nerves. When every molecule finds its place between compute and blueprint, the entire plant begins to beat."
     );
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_RESEARCH_MODULE = machine(
         "chemical_research_module", ChemicalResearchModuleMachine::new, 'R', IRIDIUM_CASING, DUMMY_RECIPES,
@@ -95,7 +95,11 @@ public final class SFTChemicalMachines {
             .appearanceBlock(casing)
             .pattern(definition -> pattern(definition, symbol, casing, passive))
             .tooltips(tips -> {
-                tips.intro(description);
+                if (core) {
+                    tips.lore(description);
+                } else {
+                    tips.intro(description);
+                }
                 if (!passive) {
                     tips.availableTypes(type).parallelizable().perfectOverlock()
                         .component(core ? REQUIREMENTS : REQUIRES_CORE);

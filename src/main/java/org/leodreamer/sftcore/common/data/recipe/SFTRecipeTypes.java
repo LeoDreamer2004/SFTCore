@@ -266,7 +266,7 @@ public final class SFTRecipeTypes {
     public static final GTRecipeTypeEntry PULSED_PHASE_TRANSITION_RECIPES = optical(
         "pulsed_high_pressure_phase_transition_chamber", IO.IN
     )
-        .setEUIO(IO.IN).setMaxIOSize(1, 1, 1, 1).register();
+        .setEUIO(IO.IN).setMaxIOSize(4, 1, 1, 1).register();
 
     // Optics
     public static final GTRecipeTypeEntry MASTER_OSCILLATOR_LASER_RECIPES = optical("master_oscillator_laser", IO.OUT)

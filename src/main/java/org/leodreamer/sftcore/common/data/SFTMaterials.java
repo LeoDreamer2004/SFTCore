@@ -133,6 +133,11 @@ public final class SFTMaterials {
     public static final MaterialRegistryEntry ARAMID = molecule(
         "aramid", "Aramid", 0xF5CF31, "(C14H10N2O2)n"
     );
+    public static final MaterialRegistryEntry ARAMID_REINFORCED_PEEK = REGISTRATE.material(
+        "aramid_reinforced_peek", builder -> builder.lang("Aramid-Reinforced PEEK").dust()
+            .color(0x4BCAB5).secondaryColor(0x215E3D)
+            .flags(GENERATE_PLATE, EXCLUDE_PLATE_COMPRESSOR_RECIPE)
+    );
 
     public static final MaterialRegistryEntry FLUORORUBBER = REGISTRATE.material(
         "fluororubber", builder -> builder.lang("Fluororubber").polymer().liquid().iconSet(MOLECULE)
@@ -523,7 +528,7 @@ public final class SFTMaterials {
             .flags(GENERATE_FOIL)
     );
 
-    // Both UEV structural and conductor alloys predate optical processing.
+    // Both UEV drive and conductor alloys predate optical processing.
     public static final MaterialRegistryEntry HASTELLOY_E_20 = alloy(
         "hastelloy_e_20", 12600, UHV, 1800, builder -> builder.lang("Hastelloy E-20")
             .color(0x86CFA6).secondaryColor(0x244258).iconSet(METALLIC)
@@ -560,6 +565,16 @@ public final class SFTMaterials {
             .flags(DISABLE_DECOMPOSITION)
             .cableProperties(V[UEV], 1, 64)
     );
+    public static final MaterialRegistryEntry HEXAGONAL_BORON_NITRIDE = REGISTRATE.material(
+        "hexagonal_boron_nitride", builder -> builder.lang("Hexagonal Boron Nitride")
+            .dust().color(0xE5E9FA).iconSet(ROUGH)
+            .flags(DISABLE_DECOMPOSITION).components(Boron, 1, Nitrogen, 1)
+    );
+    public static final MaterialRegistryEntry CUBIC_BORON_NITRIDE = REGISTRATE.material(
+        "cubic_boron_nitride", builder -> builder.lang("Cubic Boron Nitride")
+            .gem(6).color(0xFFC475).secondaryColor(0x924925).iconSet(GEM_VERTICAL)
+            .flags(DISABLE_DECOMPOSITION, NO_SMASHING, NO_SMELTING).components(Boron, 1, Nitrogen, 1)
+    );
     // One Gd-211 unit and three BaCuO2 units yield two Gd-123 units with the extra copper and oxygen.
     public static final MaterialRegistryEntry ASTERIUM_GADOLINIUM_CUPRATE = alloy(
         "asterium_gadolinium_cuprate", 14400, UEV, 2400,
@@ -567,7 +582,7 @@ public final class SFTMaterials {
             .color(0xD18DFF).secondaryColor(0x38468A).iconSet(BRIGHT)
             .components(GADOLINIUM_211, 9, BARIUM_CUPRATE, 12, CupricOxide, 4, ASTERIUM, 1, Oxygen, 1)
             .formula("Ast(GdBa2Cu3O7)2", true)
-            .flags(GENERATE_FINE_WIRE)
+            .flags(GENERATE_FINE_WIRE, DISABLE_ALLOY_BLAST)
             .cableProperties(V[UEV], 32, 0, true, 2)
     );
 
@@ -585,7 +600,7 @@ public final class SFTMaterials {
         RutheniumTriniumAmericiumNeutronate.get().addFlags(GENERATE_FINE_WIRE);
     }
 
-    // GTM generates the sole alloying route from these components in the alloy blast smelter.
+    // GTM generates alloy blast recipes unless the material requires a different synthesis route.
     private static MaterialRegistryEntry alloy(
         String id, int temperature, int tier, int duration, UnaryOperator<MaterialBuilder> configure
     ) {

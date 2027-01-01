@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:gems/cubic_boron_nitride"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:cubic_boron_nitride_dust"
+    }
+  ]
+}

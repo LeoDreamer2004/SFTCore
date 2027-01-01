@@ -45,7 +45,6 @@ final class RecipeRequirements {
     private static final String EXCLUDES = "gui.sftcore.recipe.excludes";
     @RegisterLanguage("Startup: %s EU (%s)")
     private static final String STARTUP = "gui.sftcore.recipe.startup";
-
     @RegisterLanguage("Two 5×5 pole plates")
     private static final String PLATES = "gui.sftcore.recipe.adr_plates";
     @RegisterLanguage("Close, then retract 3 blocks")

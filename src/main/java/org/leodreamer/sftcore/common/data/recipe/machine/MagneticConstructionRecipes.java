@@ -144,7 +144,7 @@ public final class MagneticConstructionRecipes {
             .outputItems(MAGNETIC_CONSTRAINT_COIL_UV)
             .duration(360).EUt(VA[ZPM]).save(provider);
 
-        // Rewind the first hall's GT coils with the cuprate made in its gradient field.
+        // The first hall supplies Gd-211 for the cuprate used to upgrade its own coils.
         SPOOLING_RECIPES.recipeBuilder(MAGNETIC_CONSTRAINT_COIL_UHV.getId())
             .inputItems(SUPERCONDUCTING_COIL)
             .inputItems(wireGtDouble, RutheniumTriniumAmericiumNeutronate, 4)
