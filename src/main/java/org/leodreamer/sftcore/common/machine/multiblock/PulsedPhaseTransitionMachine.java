@@ -39,7 +39,7 @@ public final class PulsedPhaseTransitionMachine extends OpticalWorkableMachine {
     private static final String TIER = "gui.sftcore.phase_transition.anvil_tier";
     @TooltipEntry.Accent(TooltipEntry.SKY)
     @RegisterLanguage(
-        "Fit matching anvils with tips facing each other; anvil tier (1–3) unlocks higher-pressure recipes"
+        "Fit matching anvils with tips facing each other, anvil tier (1–3) unlocks higher-pressure recipes"
     )
     public static final String PAIR = "sftcore.phase_transition.anvil_pair";
 

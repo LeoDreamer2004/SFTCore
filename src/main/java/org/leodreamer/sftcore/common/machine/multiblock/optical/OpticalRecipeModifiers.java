@@ -13,6 +13,16 @@ public final class OpticalRecipeModifiers {
 
     private OpticalRecipeModifiers() {}
 
+    public static ModifierFunction amplifyLaser(MetaMachine ignored, GTRecipe recipe) {
+        // The parallel hatch already scaled the beam. Each completed overclock doubles its rate.
+        if (recipe.ocLevel == 0) {
+            return ModifierFunction.IDENTITY;
+        }
+        return ModifierFunction.builder()
+            .tickOutputModifier(ContentModifier.multiplier(1 << recipe.ocLevel))
+            .build();
+    }
+
     public static ModifierFunction parallel(MetaMachine machine, GTRecipe recipe) {
         if (!(machine instanceof WorkableMultiblockMachine workable)) {
             return RecipeModifier.nullWrongType(WorkableMultiblockMachine.class, machine);

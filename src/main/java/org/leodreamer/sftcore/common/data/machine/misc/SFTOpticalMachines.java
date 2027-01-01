@@ -53,6 +53,7 @@ import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelPropertie
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.*;
 import static com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.OC_NON_PERFECT;
+import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.PARALLEL_HATCH;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.DUMMY_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.FURNACE_RECIPES;
 import static org.leodreamer.sftcore.api.machine.pattern.RelativeBlockInfo.orientedBlock;
@@ -204,9 +205,9 @@ public final class SFTOpticalMachines {
     public static final MachineEntry<MultiblockMachineDefinition> MASTER_OSCILLATOR_LASER = machine(
         MASTER_OSCILLATOR_LASER_RECIPES, OpticalWorkableMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
-        .noRecipeModifier()
+        .recipeModifiers(true, PARALLEL_HATCH, OC_NON_PERFECT, OpticalRecipeModifiers::amplifyLaser)
         .partAppearance(partCasing(OpticalPortMachine.class, OPTICAL_ISOLATION_CASING))
-        .tooltips(tips -> tips.intro("High-power industrial infrared source"))
+        .tooltips(tips -> tips.intro("High-power industrial infrared source").parallelizable())
         .pattern(definition -> {
             var casing = blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
                 .and(abilities(PartAbility.IMPORT_FLUIDS).setExactLimit(1));
@@ -222,7 +223,7 @@ public final class SFTOpticalMachines {
                 .where('z', LASER_GAIN_ROD.get().installedAs(Profile.X))
                 .where(
                     'M', casing.and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
-                        .and(autoAbilities(true, false, false))
+                        .and(autoAbilities(true, false, true))
                 )
                 .where('O', orientedBlock(OUTPUT_PORT.getBlock(), LEFT))
                 .build();
@@ -415,10 +416,6 @@ public final class SFTOpticalMachines {
             tips -> tips.intro("Ultra-efficient focused beam smelting")
                 .component(SMELTING, LaserZoneRefinerMachine.PARALLELS_PER_GROUP)
                 .component(HEATING, OpticalBand.IR.label())
-                .entry(
-                    SKY,
-                    "Uniform recipes require placing the focus (3 blocks behind, 4 above the controller) in a magnetic hall's central uniform zone"
-                )
         )
         .recipeModifier(LaserZoneRefinerMachine::opticalHeating, true)
         .partAppearance(partCasing(OpticalMonitorMachine.class, CLEANROOM_LITHOGRAPHY_CASING))

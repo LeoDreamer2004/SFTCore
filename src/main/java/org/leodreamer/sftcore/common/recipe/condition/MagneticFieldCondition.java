@@ -32,12 +32,15 @@ public final class MagneticFieldCondition extends RecipeCondition<MagneticFieldC
     public static final MapCodec<MagneticFieldCondition> CODEC = RecordCodecBuilder.mapCodec(
         instance -> RecipeCondition.isReverse(instance)
             .and(StringRepresentable.fromEnum(FieldProfile::values).fieldOf("profile").forGetter(val -> val.profile))
-            .and(Codec.INT.fieldOf("min").forGetter(val -> val.min))
-            .and(Codec.INT.optionalFieldOf("max", MagneticField.MAX_TESLA).forGetter(val -> val.max))
+            .and(Codec.DOUBLE.fieldOf("min").forGetter(MagneticFieldCondition::getMin))
+            .and(
+                Codec.DOUBLE.optionalFieldOf("max", (double) MagneticField.MAX_TESLA)
+                    .forGetter(MagneticFieldCondition::getMax)
+            )
             .apply(instance, MagneticFieldCondition::new)
     );
 
-    @RegisterLanguage("Magnetic field: %1$s (center %2$s T)")
+    @RegisterLanguage("Magnetic field: %1$s (%2$s T)")
     private static final String FIELD = "recipe_condition.sftcore.magnetic_field";
     @RegisterLanguage("Uniform")
     private static final String UNIFORM = "recipe_condition.sftcore.uniform_field";
@@ -45,17 +48,25 @@ public final class MagneticFieldCondition extends RecipeCondition<MagneticFieldC
     private static final String GRADIENT = "recipe_condition.sftcore.gradient_field";
 
     private final FieldProfile profile;
-    private final int min;
-    private final int max;
+    private final int minExcitation;
+    private final int maxExcitation;
 
-    public MagneticFieldCondition(boolean reverse, FieldProfile profile, int min, int max) {
+    public MagneticFieldCondition(boolean reverse, FieldProfile profile, double min, double max) {
         super(reverse);
-        if (min <= 0 || min > max || max > MagneticField.MAX_TESLA) {
+        minExcitation = MagneticField.toUnits(min);
+        maxExcitation = MagneticField.toUnits(max);
+        if (min <= 0 || min > max || min != getMin() || max != getMax()) {
             throw new IllegalArgumentException("Invalid magnetic field window " + min + ".." + max);
         }
         this.profile = profile;
-        this.min = min;
-        this.max = max;
+    }
+
+    public double getMin() {
+        return MagneticField.toTesla(minExcitation);
+    }
+
+    public double getMax() {
+        return MagneticField.toTesla(maxExcitation);
     }
 
     @Override
@@ -83,7 +94,11 @@ public final class MagneticFieldCondition extends RecipeCondition<MagneticFieldC
 
     private Component format(int accent) {
         var kind = Component.translatable(profile == FieldProfile.UNIFORM ? UNIFORM : GRADIENT).withColor(accent);
-        String range = max == MagneticField.MAX_TESLA ? "≥ " + min : min + "–" + max;
+        String range = MagneticField.formatTesla(minExcitation);
+        if (minExcitation != maxExcitation) {
+            range = maxExcitation == MagneticField.FULL ? "≥ " + range :
+                range + "–" + MagneticField.formatTesla(maxExcitation);
+        }
         return Component.translatable(FIELD, kind, range);
     }
 

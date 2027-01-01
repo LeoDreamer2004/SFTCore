@@ -6,7 +6,6 @@ import org.leodreamer.sftcore.api.gui.optical.OpticalRecipeUI;
 import org.leodreamer.sftcore.api.optics.OpticalFlux;
 import org.leodreamer.sftcore.api.recipe.capability.OpticalRecipeCapability;
 import org.leodreamer.sftcore.client.gui.FittedText;
-import org.leodreamer.sftcore.common.machine.multiblock.magnetic.FieldProfile;
 import org.leodreamer.sftcore.common.recipe.condition.MagneticFieldCondition;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 
@@ -53,10 +52,6 @@ final class RecipeRequirements {
     private static final String DRIVE = "gui.sftcore.recipe.adr_drive";
     @RegisterLanguage("Pauses EU draw while waiting for plates without losing progress")
     private static final String WAIT = "gui.sftcore.recipe.adr_wait";
-    @RegisterLanguage("Place inside the hall's central uniform zone (use a gaussmeter to preview)")
-    private static final String CENTER = "gui.sftcore.recipe.field_uniform";
-    @RegisterLanguage("Place inside the hall's outer gradient zone (use a gaussmeter to preview)")
-    private static final String OUTER = "gui.sftcore.recipe.field_gradient";
     @RegisterLanguage("A Mk2 hall at 12 T with sub-kelvin coolant waives magnetic checks")
     private static final String WAIVE = "gui.sftcore.recipe.field_waive";
 
@@ -78,10 +73,7 @@ final class RecipeRequirements {
                     // Shown alongside stress and duration in the statistics.
                 }
                 case MagneticFieldCondition field -> column.child(
-                    note(
-                        field.getPanelTooltips(), field.getTooltips(),
-                        field.getProfile() == FieldProfile.UNIFORM ? CENTER : OUTER, WAIVE
-                    )
+                    note(field.getPanelTooltips(), field.getTooltips(), WAIVE)
                 );
                 case CleanroomCondition room -> {
                     if (room.getCleanroom() != null) {

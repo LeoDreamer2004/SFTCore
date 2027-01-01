@@ -195,17 +195,6 @@ public final class MagneticConstructionRecipes {
             .outputItems(FIELD_DISPLAY_BLOCK)
             .duration(360).EUt(VA[LuV]).save(provider);
 
-        ASSEMBLER_RECIPES.recipeBuilder(GAUSSMETER.getId())
-            .inputItems(SENSOR_UHV)
-            .inputItems(COVER_SCREEN)
-            .inputItems(FLEXIBLE_PRINTED_CIRCUIT_BOARD)
-            .inputItems(PRINTED_SMD_TRANSISTOR, 4)
-            .inputItems(foil, MU_METAL, 4)
-            .inputItems(wireFine, STARWEAVE, 16)
-            .inputFluids(SolderingAlloy, L)
-            .outputItems(GAUSSMETER)
-            .duration(180).EUt(VA[UHV]).save(provider);
-
         ASSEMBLER_RECIPES.recipeBuilder(ADR_STROKE_SIGNAL_HATCH.getId())
             .inputItems(CRYOGENIC_CHAMBER_CASING)
             .inputItems(SENSOR_UHV)
@@ -219,7 +208,7 @@ public final class MagneticConstructionRecipes {
         ASSEMBLER_RECIPES.recipeBuilder(MAGNETIC_CONTROL_HATCH.getId())
             .inputItems(HULL[UEV])
             .inputItems(SUPERCONDUCTING_POLE_CASING)
-            .inputItems(GAUSSMETER)
+            .inputItems(SENSOR_UHV)
             .inputItems(VOLTAGE_COIL_UEV, 2)
             .inputItems(CustomTags.UHV_CIRCUITS, 2)
             .inputItems(cableGtSingle, SCANDIUM_STARWEAVE, 4)

@@ -221,11 +221,11 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
         return light(new OpticalFlux(band, flux), true);
     }
 
-    public SFTRecipeBuilder magneticField(FieldProfile profile, int min) {
+    public SFTRecipeBuilder magneticField(FieldProfile profile, double min) {
         return magneticField(profile, min, MagneticField.MAX_TESLA);
     }
 
-    public SFTRecipeBuilder magneticField(FieldProfile profile, int min, int max) {
+    public SFTRecipeBuilder magneticField(FieldProfile profile, double min, double max) {
         addCondition(new MagneticFieldCondition(false, profile, min, max));
         return this;
     }

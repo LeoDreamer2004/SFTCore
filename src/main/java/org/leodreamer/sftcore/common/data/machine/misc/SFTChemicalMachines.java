@@ -53,11 +53,11 @@ public final class SFTChemicalMachines {
     );
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_RESEARCH_MODULE = machine(
         "chemical_research_module", ChemicalResearchModuleMachine::new, 'R', IRIDIUM_CASING, DUMMY_RECIPES,
-        "Optional; not required for integrated recipes"
+        "Optional, not required for integrated recipes"
     );
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_JUNCTION_MODULE = machine(
         "chemical_junction_module", ChemicalJunctionModuleMachine::new, 'J', ALUMINUM_2090_CASING, DUMMY_RECIPES,
-        "Links up to 4 docking faces; chainable"
+        "Links up to 4 docking faces, chainable"
     );
     public static final MachineEntry<MultiblockMachineDefinition> MOLECULAR_COUPLING_MODULE = machine(
         "molecular_coupling_module", ChemicalProcessMachine::new, 'U', IRIDIUM_CASING, COUPLING_RECIPES,

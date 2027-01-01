@@ -3,15 +3,34 @@ package org.leodreamer.sftcore.common.machine.multiblock.magnetic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
-/** Immutable excitation snapshot shared by the process checks, gaussmeter and wall map. */
-public record MagneticField(BlockPos center, float tesla, boolean shim, boolean bypass) {
+/** Excitation and recipe windows use hundredths of a tesla. Only the spatial field is floating point. */
+public record MagneticField(BlockPos center, int excitation, boolean shim, boolean bypass) {
 
     public static final int RADIUS = 12;
     public static final int HALF_HEIGHT = 7;
     public static final int MAX_TESLA = 12;
+    private static final int UNITS_PER_TESLA = 100;
+    public static final int FULL = MAX_TESLA * UNITS_PER_TESLA;
     private static final int SAMPLE_OFFSET = 2;
     private static final double MIN_GRADIENT = 0.57; // T/block, reached at radius 7 on direct helium
     private static final float[][] RADIAL = { profile(1), profile(3) };
+
+    public static int toUnits(double tesla) {
+        return (int) Math.round(Mth.clamp(tesla, 0, MAX_TESLA) * UNITS_PER_TESLA);
+    }
+
+    public static double toTesla(int units) {
+        return (double) units / UNITS_PER_TESLA;
+    }
+
+    public static String formatTesla(int units) {
+        return units % UNITS_PER_TESLA == 0 ? Integer.toString(units / UNITS_PER_TESLA) :
+            Double.toString(toTesla(units));
+    }
+
+    public float tesla() {
+        return (float) toTesla(excitation);
+    }
 
     // Smooth the transition from the flat core to the return yoke. Only two winding geometries exist.
     private static float[] profile(int coreRadius) {
@@ -32,7 +51,7 @@ public record MagneticField(BlockPos center, float tesla, boolean shim, boolean 
         if (!contains(pos)) {
             return 0;
         }
-        return strength(pos.getX() - center.getX(), pos.getY() - center.getY(), pos.getZ() - center.getZ(), tesla);
+        return strength(pos.getX() - center.getX(), pos.getY() - center.getY(), pos.getZ() - center.getZ(), tesla());
     }
 
     private float strength(int x, int y, int z, float excitation) {
@@ -40,30 +59,31 @@ public record MagneticField(BlockPos center, float tesla, boolean shim, boolean 
     }
 
     /** The recipe window applies to the excitation. Six probes around the workpiece determine local quality. */
-    public boolean qualifies(BlockPos focus, FieldProfile profile, float min, float max) {
+    public boolean qualifies(BlockPos focus, FieldProfile profile, int min, int max) {
         if (!contains(focus)) {
             return false;
         }
-        return bypass || tesla > 0 && tesla >= min && tesla <= max && matchesProfile(focus, profile, tesla);
+        return bypass ||
+            excitation > 0 && excitation >= min && excitation <= max && matchesProfile(focus, profile, excitation);
     }
 
-    /** Minimum excitation in tenths of a tesla, or zero when this position cannot satisfy the recipe. */
+    /** Minimum excitation in the requested window, or zero when the recipe cannot run here. */
     int minimumExcitation(BlockPos focus, FieldProfile profile, int min, int max) {
-        int low = Math.max(1, min * 10);
-        int high = max * 10;
+        int low = Math.max(1, min);
+        int high = max;
         if (low > high || !contains(focus)) {
             return 0;
         }
-        if (matchesProfile(focus, profile, low / 10f)) {
+        if (matchesProfile(focus, profile, low)) {
             return low;
         }
         // Uniformity is scale invariant. The gradient grows monotonically with excitation.
-        if (profile == FieldProfile.UNIFORM || !matchesProfile(focus, profile, high / 10f)) {
+        if (profile == FieldProfile.UNIFORM || !matchesProfile(focus, profile, high)) {
             return 0;
         }
         while (low + 1 < high) {
             int mid = (low + high) / 2;
-            if (matchesProfile(focus, profile, mid / 10f)) {
+            if (matchesProfile(focus, profile, mid)) {
                 high = mid;
             } else {
                 low = mid;
@@ -72,7 +92,7 @@ public record MagneticField(BlockPos center, float tesla, boolean shim, boolean 
         return high;
     }
 
-    private boolean matchesProfile(BlockPos focus, FieldProfile profile, float excitation) {
+    private boolean matchesProfile(BlockPos focus, FieldProfile profile, int units) {
         int x = focus.getX() - center.getX();
         int y = focus.getY() - center.getY();
         int z = focus.getZ() - center.getZ();
@@ -80,12 +100,13 @@ public record MagneticField(BlockPos center, float tesla, boolean shim, boolean 
         if (Math.abs(x) + d > RADIUS || Math.abs(z) + d > RADIUS || Math.abs(y) + d > HALF_HEIGHT) {
             return false;
         }
-        float east = strength(x + d, y, z, excitation);
-        float west = strength(x - d, y, z, excitation);
-        float top = strength(x, y + d, z, excitation);
-        float bottom = strength(x, y - d, z, excitation);
-        float south = strength(x, y, z + d, excitation);
-        float north = strength(x, y, z - d, excitation);
+        float scale = profile == FieldProfile.UNIFORM ? 1 : (float) toTesla(units);
+        float east = strength(x + d, y, z, scale);
+        float west = strength(x - d, y, z, scale);
+        float top = strength(x, y + d, z, scale);
+        float bottom = strength(x, y - d, z, scale);
+        float south = strength(x, y, z + d, scale);
+        float north = strength(x, y, z - d, scale);
         if (profile == FieldProfile.GRADIENT) {
             float dx = east - west;
             float dy = top - bottom;

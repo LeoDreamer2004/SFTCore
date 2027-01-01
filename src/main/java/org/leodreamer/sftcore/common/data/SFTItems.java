@@ -108,10 +108,10 @@ public final class SFTItems {
         MOLECULAR_SUPERCOMPUTER = processor("molecular_supercomputer", "Molecular Processor Supercomputer", GTValues.UHV, "A Symphony of Silicon and Molecules"),
         MOLECULAR_MAINFRAME = processor("molecular_mainframe", "Molecular Processor Mainframe", GTValues.UEV, "The Ultimate Fusion of Chemistry and Information!"),
 
-        SPINTRONIC_PROCESSOR = processor("spintronic_processor", GTValues.UV, "Single-Core Pulse"),
-        SPINTRONIC_PROCESSOR_ASSEMBLY = processor("spintronic_processor_assembly", GTValues.UHV, "Sequential Dual-Core Reversal"),
-        SPINTRONIC_SUPERCOMPUTER = processor("spintronic_supercomputer", "Spintronic Processor Supercomputer", GTValues.UEV, "Diagonal Array Scan"),
-        SPINTRONIC_MAINFRAME = processor("spintronic_mainframe", "Spintronic Processor Mainframe", GTValues.UIV, "Core and Light Bar Resonance"),
+        SPINTRONIC_PROCESSOR = processor("spintronic_processor", GTValues.UV, "A Spin Flipping Quietly in the Cold"),
+        SPINTRONIC_PROCESSOR_ASSEMBLY = processor("spintronic_processor_assembly", GTValues.UHV, "Magnetic Moments Turning Like a Tide"),
+        SPINTRONIC_SUPERCOMPUTER = processor("spintronic_supercomputer", "Spintronic Processor Supercomputer", GTValues.UEV, "Light Pulses Weaving Logic at Absolute Zero"),
+        SPINTRONIC_MAINFRAME = processor("spintronic_mainframe", "Spintronic Processor Mainframe", GTValues.UIV, "An Era of Logic Beyond the Charge!"),
 
         SPEED_SUPER_UPGRADE = superUpgrade(Upgrade.SPEED),
         ENERGY_SUPER_UPGRADE = superUpgrade(Upgrade.ENERGY),
@@ -150,11 +150,6 @@ public final class SFTItems {
         .lang("Infinite Lava Cell")
         .overlay(ResourceLocation.fromNamespaceAndPath(Integrations.AE, "item/storage_cell_led"))
         .color(() -> () -> (stack, layer) -> FastColor.ARGB32.opaque(BasicStorageCell.getColor(stack, layer)))
-        .register();
-
-    public static final ItemEntry<ComponentItem> GAUSSMETER = item("gaussmeter")
-        .stacksTo(1)
-        .attach(new GaussmeterBehavior())
         .register();
 
     public static final ItemEntry<ComponentItem> SELECT_STICK = item("select_stick")

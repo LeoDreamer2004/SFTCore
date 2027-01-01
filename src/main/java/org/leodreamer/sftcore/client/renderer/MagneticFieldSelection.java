@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.SFTBlocks;
-import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.machine.multiblock.magnetic.MagneticField;
 import org.leodreamer.sftcore.common.machine.multiblock.magnetic.MagneticFields;
 import org.leodreamer.sftcore.common.machine.multiblock.part.MagneticFieldDisplay;
@@ -123,7 +122,6 @@ public final class MagneticFieldSelection {
         var mc = Minecraft.getInstance();
         if (
             mc.level == null || mc.player == null || mc.screen != null || !mc.player.getMainHandItem().isEmpty() ||
-                mc.player.getOffhandItem().is(SFTItems.GAUSSMETER.get()) ||
                 !(pointer(mc) instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
         ) {
             return;
@@ -245,7 +243,8 @@ public final class MagneticFieldSelection {
         int value = MagneticFieldAtlas.index(field.strength(target));
         if (value != lastValue) {
             lastValue = value;
-            reading = Component.translatable(FIELD_VALUE, String.format(Locale.ROOT, "%.2f", value / 100.0));
+            reading = Component
+                .translatable(FIELD_VALUE, String.format(Locale.ROOT, "%.2f", MagneticField.toTesla(value)));
         }
         // The readout stays inside the panel, even when the selected cell is on the bezel.
         var font = Minecraft.getInstance().font;

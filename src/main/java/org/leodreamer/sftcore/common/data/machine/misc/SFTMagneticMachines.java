@@ -51,10 +51,11 @@ public final class SFTMagneticMachines {
     @RegisterLanguage("Lights orange with redstone when poles should close, blue with no signal when they should open")
     private static final String SIGNAL = "sftcore.magnetics.stroke";
     @Accent(SKY)
-    @RegisterLanguage(
-        "Right-click to raise field, Shift-right-click to lower; screwdriver cycles auto, shimming and redstone"
-    )
-    private static final String CONTROLS = "sftcore.magnetics.controls";
+    @RegisterLanguage("In auto mode, right-click to raise the idle field, Shift-right-click to lower it")
+    private static final String FIELD = "sftcore.magnetics.adjust";
+    @Accent(SKY)
+    @RegisterLanguage("Use a screwdriver to cycle auto, shimming and redstone modes")
+    private static final String MODE = "sftcore.magnetics.mode";
     @Accent(TEAL)
     @RegisterLanguage("Transmits single-axis optical beams straight through the hall wall in either direction")
     private static final String PASSTHROUGH = "sftcore.magnetics.passthrough";
@@ -85,10 +86,11 @@ public final class SFTMagneticMachines {
         .model(MagneticMachineModels.control())
         .dynamicModel(model -> model.addDynamicRenderer(MagneticFieldRenderer::new))
         .tooltips(
-            tips -> tips.component(CONTROLS)
+            tips -> tips.component(FIELD).component(MODE)
                 .entry(
                     LILAC, "Right-click a display cell empty-handed to mark its floor coordinates, click again to clear"
                 )
+                .entry(TEAL, "Redstone overrides the controller, scaling from 0 to the coolant limit")
         )
         .register();
 
@@ -153,14 +155,7 @@ public final class SFTMagneticMachines {
         .rotationState(RotationState.NON_Y_AXIS).allowExtendedFacing(false).allowFlip(false)
         .recipeType(LEVITATION_SMELTING_RECIPES)
         .recipeModifiers(OC_NON_PERFECT, BATCH_MODE)
-        .tooltips(
-            tips -> tips
-                .intro("Containerless electromagnetic levitation smelting")
-                .entry(
-                    SKY,
-                    "Gradient recipes require placing the chamber center (3 blocks behind the controller) in a magnetic hall's outer gradient zone"
-                )
-        )
+        .tooltips(tips -> tips.intro("Containerless electromagnetic levitation smelting"))
         .appearanceBlock(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING)
         .modelProperty(RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
         .model(MagneticMachineModels.controller(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING))
@@ -194,19 +189,12 @@ public final class SFTMagneticMachines {
             tips -> tips.lore(
                 "Mu-metal walls seal out the noise of the world as four superconducting poles energize in near-absolute-zero silence. Step into this pale realm of twelve tesla, and even gravity feels small."
             )
-                .entry(
-                    SKY,
-                    "Liquid helium sustains up to 6 T (16 mB/t); sub-kelvin coolant up to 12 T (1 mB/t at 6 T, 2 mB/t at 12 T)"
-                )
+                .entry(SKY, "Liquid helium caps at 6 T (8 mB/t up to 3 T, then 16 mB/t)")
+                .entry(SKY, "Sub-kelvin coolant caps at 12 T (1 mB/t up to 6 T, then 2 mB/t)")
                 .entry(SKY, "Excitation consumes EU and returns equal helium gas via a fluid output hatch")
-                .entry(
-                    TEAL,
-                    "Set 0 T in the controller to match hall recipes automatically, or control via the magnetic control hatch"
-                )
-                .entry(
-                    SAND,
-                    "Upgrade all Energy Control Casings to MK II for precise shimming; upgrade all main windings to UHV Confinement Coils to save 25% EU"
-                )
+                .entry(TEAL, "Set 0.01–12 T in 0.01 T steps, or 0 for automatic control")
+                .entry(SAND, "Upgrade all Energy Control Casings to MK II for precise shimming")
+                .entry(SAND, "Upgrade all main windings to UHV Confinement Coils to save 25% EU")
                 .entry(
                     LILAC,
                     "At 12 T with sub-kelvin coolant, a Mk2 hall waives magnetic requirements for all machines inside"

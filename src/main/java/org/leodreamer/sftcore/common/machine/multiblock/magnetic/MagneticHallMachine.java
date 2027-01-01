@@ -36,6 +36,7 @@ import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
+import brachy.modularui.value.sync.DoubleSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.LongSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
@@ -54,13 +55,14 @@ import static com.gregtechceu.gtceu.api.GTValues.VA;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.Helium;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
 import static org.leodreamer.sftcore.common.data.SFTMaterials.SUB_KELVIN_COOLANT;
+import static org.leodreamer.sftcore.common.machine.multiblock.magnetic.MagneticField.FULL;
 
 @DataGenScanned
 public final class MagneticHallMachine extends ExpandableMultiblockMachine {
 
     @RegisterLanguage("Field: %s / %s T")
     private static final String FIELD = "sftcore.magnetics.field";
-    @RegisterLanguage("Setpoint (T, 0 = auto)")
+    @RegisterLanguage("Set T (0 = auto)")
     private static final String SETPOINT = "sftcore.magnetics.setpoint";
     @RegisterLanguage("Redstone control")
     private static final String REDSTONE = "sftcore.magnetics.redstone";
@@ -73,8 +75,7 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
     @RegisterLanguage("%s: %s mB/t")
     private static final String COOLANT = "sftcore.magnetics.coolant";
 
-    // All internal setpoints are tenths of a tesla. Full excitation takes 30 ticks.
-    static final int FULL = MagneticField.MAX_TESLA * 10;
+    // Full excitation takes 30 ticks.
     static final int FIELD_INTERVAL = 5;
     private static final int STEP = FULL * FIELD_INTERVAL / 30;
     private static final int HELIUM_LIMIT = FULL / 2;
@@ -88,8 +89,9 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
     private @Nullable Direction snapshotFront;
     private boolean efficient;
     private boolean precise;
+    // Keep the saved value in tesla so existing integer setpoints load without rescaling.
     @SaveField
-    private int setpoint;
+    private double setpoint;
     @SyncToClient
     private int excitation;
     @SyncToClient
@@ -134,12 +136,12 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
         var front = getFrontFacing();
         boolean bypass = excitation == FULL && subKelvin && getExpansionTier() == 2;
         if (
-            snapshot == null || snapshotFront != front || snapshot.tesla() != excitation / 10f ||
+            snapshot == null || snapshotFront != front || snapshot.excitation() != excitation ||
                 snapshot.shim() != shim || snapshot.bypass() != bypass
         ) {
             // The south console is at (6, 5, 13) and the common pole axis at (0, 11, 0).
             var center = getBlockPos().relative(front, -13).relative(front.getClockWise(), 6).above(6);
-            snapshot = new MagneticField(center, excitation / 10f, shim, bypass);
+            snapshot = new MagneticField(center, excitation, shim, bypass);
             snapshotFront = front;
         }
         return snapshot;
@@ -214,14 +216,30 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
         }
         if (isRemote() || condition.isReverse()) {
             var focus = condition.getProfile().focus(pos, machine.getFrontFacing());
-            return field.qualifies(focus, condition.getProfile(), condition.getMin(), condition.getMax());
+            return field.qualifies(
+                focus, condition.getProfile(), condition.getMinExcitation(), condition.getMaxExcitation()
+            );
         }
-        return requests
-            .request(logic, recipe, condition, field, getLevel().getGameTime(), getExpansionTier() == 2, redstone());
+        return requests.request(
+            logic, recipe, condition, field, getLevel().getGameTime(), getExpansionTier() == 2,
+            setpoint > 0 || redstone()
+        );
     }
 
     private boolean redstone() {
         return control != null && control.getMode() == Mode.REDSTONE;
+    }
+
+    private static double normalizeSetpoint(double tesla) {
+        return MagneticField.toTesla(MagneticField.toUnits(tesla));
+    }
+
+    private void setSetpoint(double tesla) {
+        double value = normalizeSetpoint(tesla);
+        if (setpoint != value) {
+            setpoint = value;
+            setChanged();
+        }
     }
 
     private void excite() {
@@ -236,10 +254,9 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
             requests.clear();
         }
         int level = control == null ? 0 : control.getFieldLevel();
-        int base = Math.max(setpoint * 10, level * FULL / 15);
-        boolean manual = redstone();
+        boolean signal = redstone();
         requests.expire(getLevel().getGameTime());
-        if (excitation == 0 && (manual ? level == 0 : base == 0 && requests.isEmpty())) {
+        if (excitation == 0 && level == 0 && (signal || setpoint == 0 && requests.isEmpty())) {
             target = 0;
             return;
         }
@@ -248,7 +265,9 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
         // Reserve a complete interval. Voltage, cooling limits and displayed rates remain per tick.
         long budget = Math.min(rated, energyContainer.getEnergyStored() / FIELD_INTERVAL);
         long fullCost = efficient ? VA[UEV] * 3L / 4 : VA[UEV];
-        int powerLimit = (int) (FULL * Math.sqrt(Math.min(1, (double) budget / fullCost)));
+        // Invert the rounded-up cost in integer units so exact budgets never lose 0.01 T to rounding.
+        long squaredLimit = Math.min(budget, fullCost) * FULL * FULL / fullCost;
+        int powerLimit = (int) Math.sqrt(squaredLimit);
 
         int space = availableRate(IO.OUT, Helium.getFluid(HELIUM_LIMIT / HELIUM_STEP * HELIUM_PER_STEP));
         int cold = availableRate(IO.IN, SUB_KELVIN_COOLANT.getFluid(Math.min(space, FULL / SUB_KELVIN_STEP)));
@@ -257,10 +276,12 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
         int thermalLimit = useCold ? cold * SUB_KELVIN_STEP :
             availableRate(IO.IN, Helium.getFluid(FluidStorageKeys.LIQUID, space)) / HELIUM_PER_STEP * HELIUM_STEP;
         int available = Math.min(powerLimit, thermalLimit);
-        if (manual) {
+        if (signal) {
             target = level * (useCold ? FULL : HELIUM_LIMIT) / 15;
+        } else if (setpoint > 0) {
+            target = MagneticField.toUnits(setpoint);
         } else {
-            target = requests.target(base, available, getExpansionTier() == 2);
+            target = requests.target(level * FULL / 15, available, getExpansionTier() == 2);
         }
         int next = Math.min(available, excitation + Mth.clamp(target - excitation, -STEP, STEP));
         supply(next, useCold, fullCost);
@@ -351,10 +372,7 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
         widgets.add(expansionTierLine());
         widgets.add(GTMultiblockTextUtil.addEnergyUsageLine(this, syncManager));
         widgets.add(GTMultiblockTextUtil.addWorkingStatusLine(this, syncManager));
-        var selected = new IntSyncValue(() -> setpoint, value -> {
-            setpoint = Mth.clamp(value, 0, MagneticField.MAX_TESLA);
-            setChanged();
-        }).allowC2S();
+        var selected = new DoubleSyncValue(() -> setpoint, this::setSetpoint).allowC2S();
         var demand = new IntSyncValue(() -> target);
         var rate = new IntSyncValue(() -> flow);
         var power = new LongSyncValue(this::getRecipeEUt);
@@ -368,7 +386,8 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
             Flow.row().height(19)
                 .child(Text.lang(SETPOINT).asWidget().expanded().verticalCenter())
                 .child(
-                    new TextFieldWidget().size(30, 18).value(selected).setNumbers(0, MagneticField.MAX_TESLA)
+                    new TextFieldWidget().size(40, 18).value(selected)
+                        .setNumbersDouble(MagneticHallMachine::normalizeSetpoint)
                         .setTextAlignment(Alignment.Center).setTextColor(Color.WHITE.main).verticalCenter()
                 )
                 .setEnabledIf(widget -> isFormed() && signal.getIntValue() == 0)
@@ -376,7 +395,9 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
         widgets.add(Text.lang(REDSTONE).asWidget().setEnabledIf(widget -> isFormed() && signal.getIntValue() != 0));
         widgets.add(
             Text.dynamic(
-                () -> Component.translatable(FIELD, field().tesla(), demand.getIntValue() / 10f)
+                () -> Component.translatable(
+                    FIELD, MagneticField.formatTesla(excitation), MagneticField.formatTesla(demand.getIntValue())
+                )
                     .withStyle(ChatFormatting.AQUA)
             ).asWidget().setEnabledIf(widget -> isFormed())
         );

@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.FastColor.ABGR32;
 import net.minecraft.util.FastColor.ARGB32;
-import net.minecraft.util.Mth;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -26,7 +25,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 final class MagneticFieldAtlas {
 
-    private static final int MAX = MagneticField.MAX_TESLA * 100;
+    private static final int MAX = MagneticField.FULL;
     private static final int TILE = 27;
     private static final int COLUMNS = 32;
     private static final int ROWS = (MAX + 1) / COLUMNS + 1;
@@ -103,7 +102,7 @@ final class MagneticFieldAtlas {
     }
 
     static int index(float strength) {
-        return Mth.clamp(Math.round(strength * 100), 0, MAX);
+        return MagneticField.toUnits(strength);
     }
 
     static void cell(VertexConsumer out, Matrix4f pose, int x, int y, int index, boolean detailed) {

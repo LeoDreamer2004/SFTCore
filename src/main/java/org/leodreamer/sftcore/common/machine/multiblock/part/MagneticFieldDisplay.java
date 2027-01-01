@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
-/** Fixed entrance-wall display. The meter and renderer sample the same horizontal slice. */
+/** Fixed entrance-wall display of a horizontal slice of the field. */
 public final class MagneticFieldDisplay {
 
     public static final int CELLS = 21;
@@ -74,14 +74,5 @@ public final class MagneticFieldDisplay {
             return null;
         }
         return new Cell(hatch, facing, column, row);
-    }
-
-    public static float sample(Level level, BlockPos pos, Direction facing, Vec3 hit) {
-        var cell = pick(level, pos, facing, hit);
-        if (cell == null) {
-            return 0;
-        }
-        var field = MagneticFields.at(level, cell.hatch);
-        return field == null ? 0 : field.strength(cell.position(field.center()));
     }
 }

@@ -908,7 +908,7 @@ public final class SFTMultiMachines {
         .tooltips(
             tips -> tips
                 .lore(
-                    "Taming a star is only the prologue; bending it to a mortal grid is engineering. Searing plasma sweeps through superconducting coils, becoming the steady pulse that lights a world."
+                    "Taming a star is only the prologue, bending it to a mortal grid is engineering. Searing plasma sweeps through superconducting coils, becoming the steady pulse that lights a world."
                 )
                 .entry(
                     TooltipEntry.TEAL,

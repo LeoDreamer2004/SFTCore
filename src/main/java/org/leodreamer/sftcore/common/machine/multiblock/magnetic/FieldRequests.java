@@ -62,7 +62,7 @@ final class FieldRequests {
         }
         current.refreshed = now;
         current.running = running;
-        return field.bypass() || (manual || running || current.selected) && current.accepts(field.tesla());
+        return field.bypass() || (manual || running || current.selected) && current.accepts(field.excitation());
     }
 
     void expire(long now) {
@@ -88,7 +88,7 @@ final class FieldRequests {
             return idle;
         }
         int low = 0;
-        int high = MagneticHallMachine.FULL;
+        int high = MagneticField.FULL;
         int pending = 0;
         for (var request : queue.values()) {
             request.selected = request.running;
@@ -117,8 +117,8 @@ final class FieldRequests {
                 high = Math.min(high, request.max);
             }
         }
-        if (mk2 && available == MagneticHallMachine.FULL && (low > high || locked || low == MagneticHallMachine.FULL)) {
-            return MagneticHallMachine.FULL;
+        if (mk2 && available == MagneticField.FULL && (low > high || locked || low == MagneticField.FULL)) {
+            return MagneticField.FULL;
         }
         return low == 0 ? Math.max(pending, idle) : Math.clamp(idle, low, Math.max(low, high));
     }
@@ -165,9 +165,11 @@ final class FieldRequests {
             this.mk2 = mk2;
             center = field.center();
             shim = field.shim();
-            int lower = field.minimumExcitation(focus, condition.getProfile(), condition.getMin(), condition.getMax());
-            min = lower == 0 && mk2 ? MagneticHallMachine.FULL : lower;
-            max = lower == 0 ? MagneticHallMachine.FULL : condition.getMax() * 10;
+            int lower = field.minimumExcitation(
+                focus, condition.getProfile(), condition.getMinExcitation(), condition.getMaxExcitation()
+            );
+            min = lower == 0 && mk2 ? MagneticField.FULL : lower;
+            max = lower == 0 ? MagneticField.FULL : condition.getMaxExcitation();
         }
 
         boolean matches(
@@ -176,11 +178,12 @@ final class FieldRequests {
             return front == machine.getFrontFacing() && controller.equals(machine.getBlockPos()) &&
                 this.mk2 == mk2 && shim == field.shim() && center.equals(field.center()) &&
                 this.id.equals(id) && this.condition.getProfile() == condition.getProfile() &&
-                this.condition.getMin() == condition.getMin() && this.condition.getMax() == condition.getMax();
+                this.condition.getMinExcitation() == condition.getMinExcitation() &&
+                this.condition.getMaxExcitation() == condition.getMaxExcitation();
         }
 
-        boolean accepts(float tesla) {
-            return min != 0 && tesla >= min / 10f && tesla <= max / 10f;
+        boolean accepts(int excitation) {
+            return min != 0 && excitation >= min && excitation <= max;
         }
     }
 }

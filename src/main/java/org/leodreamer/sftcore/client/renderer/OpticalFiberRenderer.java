@@ -1,23 +1,28 @@
 package org.leodreamer.sftcore.client.renderer;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.api.optics.OpticalBand;
+import org.leodreamer.sftcore.api.optics.OpticalFlux;
 import org.leodreamer.sftcore.common.block.OpticalFiberBlock;
 import org.leodreamer.sftcore.common.block.OpticalFiberBlockEntity;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import org.joml.Matrix4f;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -38,15 +43,7 @@ public final class OpticalFiberRenderer {
             VISIBLE.invalidate(fiber);
             return;
         }
-        var center = fiber.getBlockPos().getCenter();
-        var direction = Vec3.atLowerCornerOf(light.direction().getNormal());
-        var flux = light.flux();
-        VISIBLE.put(
-            fiber, new Segment(
-                center, new AABB(fiber.getBlockPos()), direction.scale(-0.5), direction.scale(0.5),
-                flux.band(), OpticalBeamEffect.radius(flux.flux())
-            )
-        );
+        VISIBLE.put(fiber, new Segment(fiber.getBlockPos(), light.direction(), light.flux()));
     }
 
     @SubscribeEvent
@@ -78,14 +75,28 @@ public final class OpticalFiberRenderer {
             ) {
                 return;
             }
-            EFFECT.begin(
-                pose, (float) (center.x - eye.x), (float) (center.y - eye.y),
-                (float) (center.z - eye.z)
-            );
-            EFFECT.beam(buffer, segment.start, segment.end, segment.band, segment.radius);
+            segment.render(pose, buffer, eye);
         });
         client.renderBuffers().bufferSource().endBatch(OpticalBeamEffect.LAYER);
     }
 
-    private record Segment(Vec3 center, AABB bounds, Vec3 start, Vec3 end, OpticalBand band, float radius) {}
+    /** Also usable by a local scene without adding its fibers to the world renderer. */
+    public record Segment(Vec3 center, AABB bounds, Vec3 start, Vec3 end, OpticalFlux light, float radius) {
+
+        public Segment(BlockPos pos, Direction direction, OpticalFlux light) {
+            this(
+                pos.getCenter(), new AABB(pos), Vec3.atLowerCornerOf(direction.getNormal()).scale(-0.5),
+                Vec3.atLowerCornerOf(direction.getNormal()).scale(0.5), light, OpticalBeamEffect.radius(light.flux())
+            );
+        }
+
+        public void render(Matrix4f pose, MultiBufferSource buffers) {
+            render(pose, buffers.getBuffer(OpticalBeamEffect.LAYER), Vec3.ZERO);
+        }
+
+        private void render(Matrix4f pose, VertexConsumer buffer, Vec3 eye) {
+            EFFECT.begin(pose, (float) (center.x - eye.x), (float) (center.y - eye.y), (float) (center.z - eye.z));
+            EFFECT.beam(buffer, start, end, light.band(), radius);
+        }
+    }
 }
