@@ -60,7 +60,8 @@ public final class SFTItems {
         INCOMPLETE_UU_MATTER = general("incomplete_uu_matter", "Incomplete UU Matter", SFTTooltipsBuilder.of().textureComeFrom(Integrations.IC2_NAME)),
         PIEZOELECTRIC_FILM = general("piezoelectric_film", "Piezoelectric Film", "Piezoelectric Functional Film"),
         ARAMID_FIBER = general("aramid_fiber", "Aramid Fiber", "High-Strength Synthetic Fiber"),
-        VOLTAGE_COIL_UHV = general("uhv_voltage_coil", "UHV Voltage Coil", "Ultra Coil"),
+        VOLTAGE_COIL_UHV = voltageCoil(GTValues.UHV, "Ultra Coil"),
+        VOLTAGE_COIL_UEV = voltageCoil(GTValues.UEV, "Unreal Coil"),
         CATALYST_CARTRIDGE = general("catalyst_cartridge", "Empty Catalyst Cartridge", "Fixed-Bed Catalyst Housing"),
         FLEXIBLE_CIRCUIT_BOARD = general("flexible_circuit_board", "Flexible Circuit Board", "Flexible Board"),
         FLEXIBLE_PRINTED_CIRCUIT_BOARD = general("flexible_printed_circuit_board", "Flexible Printed Circuit Board", "Flexible Circuit Board"),
@@ -74,9 +75,23 @@ public final class SFTItems {
         OPTICAL_INTERCONNECT_CHIP = general("optical_interconnect_chip", "Optical Interconnect Chip", "Optical Interconnect IC"),
         MOLECULAR_ARRAY_PLATE = general("molecular_array_plate", "Molecular Array Printing Plate", "Reusable Printing Plate"),
 
+        CERIA_FILTER_CAKE = general("ceria_filter_cake", "Ceria Filter Cake", "Centrifuge to recover polishing powder"),
+        POLISHED_LANTHANUM_GLASS = general("polished_lanthanum_glass", "Polished Lanthanum Glass", "Substrate for interference lithography"),
+        GRATING_COUPLER = general("grating_coupler", "Grating Coupler", "Couples light into the waveguide"),
+        POLED_LITHIUM_NIOBATE_WAFER = general("poled_lithium_niobate_wafer", "Poled Lithium Niobate Wafer", "Periodic domains for frequency doubling"),
+        PHASE_MATCHING_GRATING = general("phase_matching_grating", "Phase-Matching Grating", "Phase matching for third-harmonic generation"),
+        ND_YAG_FEEDSTOCK = general("nd_yag_feedstock", "Nd:YAG Crystal Feedstock", "Neodymium-doped yttrium aluminum garnet"),
+        GAIN_CHIP = general("gain_chip", "Optical Gain Chip", "Amplifies the guided light"),
+        DETECTOR_FILM = general("detector_film", "Photodetector Film", "Converts light into an electrical signal"),
+        PHOTONIC_WAFER_BLANK = general("photonic_wafer_blank", "Photonic Wafer Blank", "Direct writing or mask projection"),
+        PATTERNED_PHOTONIC_WAFER = general("patterned_photonic_wafer", "Patterned Photonic Wafer", "Use the first wafer to make a reusable photomask"),
+        ANNEALED_PHOTONIC_WAFER = general("annealed_photonic_wafer", "Annealed Photonic Wafer", "Ready for dicing at the Wafer Fabrication Center"),
+        ACTIVE_PHOTONIC_CHIP = general("active_photonic_chip", "Active Photonic Chip", "Optical gain and detection on a single chip"),
+
         MOLECULAR_CPU_PHOTOMASK = photomask("molecular_cpu_photomask", "Molecular CPU Photomask"),
         MEMORY_CONTROLLER_PHOTOMASK = photomask("memory_controller_photomask", "Memory Controller Photomask"),
         OPTICAL_INTERCONNECT_PHOTOMASK = photomask("optical_interconnect_photomask", "Optical Interconnect Photomask"),
+        PHOTONIC_CIRCUIT_PHOTOMASK = photomask("photonic_circuit_photomask", "Photonic Circuit Photomask"),
 
         PRINTED_SMD_RESISTOR = printedSmd("resistor"),
         PRINTED_SMD_CAPACITOR = printedSmd("capacitor"),
@@ -126,6 +141,11 @@ public final class SFTItems {
         .lang("Infinite Lava Cell")
         .overlay(ResourceLocation.fromNamespaceAndPath(Integrations.AE, "item/storage_cell_led"))
         .color(() -> () -> (stack, layer) -> FastColor.ARGB32.opaque(BasicStorageCell.getColor(stack, layer)))
+        .register();
+
+    public static final ItemEntry<ComponentItem> GAUSSMETER = item("gaussmeter")
+        .stacksTo(1)
+        .attach(new GaussmeterBehavior())
         .register();
 
     public static final ItemEntry<ComponentItem> SELECT_STICK = item("select_stick")
@@ -238,6 +258,10 @@ final class ItemUtilities {
         return item(id).lang(name).tooltips(tips).register();
     }
 
+    static ItemEntry<ComponentItem> voltageCoil(int tier, String tooltip) {
+        return general(GTValues.VNL[tier] + "_voltage_coil", GTValues.VOLTAGE_NAMES[tier] + " Coil", tooltip);
+    }
+
     static ItemEntry<ComponentItem> photomask(String id, String name) {
         return item(id).lang(name).tag(SFTItems.PHOTOMASKS).tooltips(tips -> tips.description(PHOTOMASK_INTRO))
             .register();
@@ -250,6 +274,7 @@ final class ItemUtilities {
             .rarity(Rarity.RARE)
             .attach(new SuperUpgradeBehavior(upgrade))
             .texture(ResourceLocation.fromNamespaceAndPath(Integrations.MEK, "item/upgrade_" + name))
+            .overlay(SFTCore.id("item/overlay/super_mek_upgrade"))
             .register();
     }
 

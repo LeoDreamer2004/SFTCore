@@ -1,0 +1,6 @@
+{
+    "gtceu": {
+        "connection_texture": "sftcore:block/casings/magnetic_constraint_coil_uv_bloom_ctm",
+        "bloom": true
+    }
+}

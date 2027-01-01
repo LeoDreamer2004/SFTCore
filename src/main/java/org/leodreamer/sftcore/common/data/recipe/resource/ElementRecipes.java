@@ -7,15 +7,19 @@ import net.minecraft.data.recipes.RecipeOutput;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.dust;
+import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.ingot;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.BLAST_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.CENTRIFUGE_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.DISTILLATION_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.FUSION_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.LARGE_CHEMICAL_RECIPES;
+import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.MIXER_RECIPES;
+import static org.leodreamer.sftcore.api.optics.OpticalBand.VIS;
 import static org.leodreamer.sftcore.common.data.SFTMaterials.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.CLEAVAGE_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.CYCLIZATION_RECIPES;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LASER_ANNEALING_FURNACE_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.SUBSTITUTION_RECIPES;
 
 public final class ElementRecipes {
@@ -23,26 +27,18 @@ public final class ElementRecipes {
     private ElementRecipes() {}
 
     public static void init(RecipeOutput provider) {
-        crownExtraction(provider);
+        rareEarths(provider);
         zirconiumAndHafnium(provider);
+        starweaveCermet(provider);
         rhenium(provider);
         germanium(provider);
         fusion(provider);
     }
 
-    private static void crownExtraction(RecipeOutput provider) {
-        // The potassium ion templates a ring of six ether units.
-        SFTRecipeBuilder.of("crown_ether", CYCLIZATION_RECIPES)
-            .notConsumable(dust, RockSalt)
-            .inputFluids(ETHYLENE_GLYCOL.getFluid(6000))
-            .outputFluids(CROWN_ETHER.getFluid(1000))
-            .outputFluids(Water.getFluid(6000))
-            .duration(600).EUt(VA[UV]).save(provider);
-
-        // Trade a little crown ether for deterministic outputs instead of electromagnetic separation.
+    private static void rareEarths(RecipeOutput provider) {
         SFTRecipeBuilder.of("light_rare_earth_extraction", CENTRIFUGE_RECIPES)
             .inputItems(dust, LightRareEarthSludge, 8)
-            .inputFluids(CROWN_ETHER.getFluid(250))
+            .inputFluids(AceticAcid, 250)
             .inputFluids(HydrochloricAcid.getFluid(1000))
             .outputItems(dust, Cerium, 2)
             .outputItems(dust, Neodymium, 3)
@@ -52,7 +48,7 @@ public final class ElementRecipes {
 
         SFTRecipeBuilder.of("heavy_rare_earth_extraction", CENTRIFUGE_RECIPES)
             .inputItems(dust, HeavyRareEarthSludge, 8)
-            .inputFluids(CROWN_ETHER.getFluid(250))
+            .inputFluids(AceticAcid, 250)
             .inputFluids(HydrochloricAcid.getFluid(1000))
             .outputItems(dust, Cadmium, 2)
             .outputItems(dust, Samarium, 4)
@@ -62,6 +58,14 @@ public final class ElementRecipes {
     }
 
     private static void zirconiumAndHafnium(RecipeOutput provider) {
+        // The potassium ion templates a ring of six ether units.
+        SFTRecipeBuilder.of("crown_ether", CYCLIZATION_RECIPES)
+            .notConsumable(dust, RockSalt)
+            .inputFluids(ETHYLENE_GLYCOL.getFluid(6000))
+            .outputFluids(CROWN_ETHER.getFluid(1000))
+            .outputFluids(Water.getFluid(6000))
+            .duration(600).EUt(VA[UV]).save(provider);
+
         // Ilmenite represents a heavy mineral concentrate with associated zircon.
         LARGE_CHEMICAL_RECIPES.recipeBuilder(SFTCore.id("ilmenite_leaching"))
             .inputItems(dust, Ilmenite, 20)
@@ -102,6 +106,30 @@ public final class ElementRecipes {
             .outputFluids(CROWN_ETHER.getFluid(375))
             .outputFluids(ELECTRONIC_GRADE_SOLVENT.getFluid(900))
             .duration(240).EUt(VA[ZPM]).save(provider);
+
+        BLAST_RECIPES.recipeBuilder(SFTCore.id("hafnium_diboride"))
+            .inputItems(dust, Hafnium)
+            .inputItems(dust, Boron, 2)
+            .inputFluids(Argon.getFluid(1000))
+            .outputItems(ingot, HAFNIUM_DIBORIDE, 3)
+            .blastFurnaceTemp(12_600)
+            .duration(600).EUt(VA[UHV]).save(provider);
+    }
+
+    private static void starweaveCermet(RecipeOutput provider) {
+        MIXER_RECIPES.recipeBuilder(SFTCore.id("starweave_cermet_blend"))
+            .inputItems(dust, HAFNIUM_DIBORIDE, 4)
+            .inputItems(dust, TANTALUM_HAFNIUM_CARBIDE, 2)
+            .inputItems(dust, SCANDIUM_STARWEAVE, 2)
+            .outputItems(dust, STARWEAVE_CERMET_BLEND, 8)
+            .duration(360).EUt(VA[UHV]).save(provider);
+
+        // One full VIS beam sinters enough material for a single heating coil.
+        SFTRecipeBuilder.of("starweave_cermet", LASER_ANNEALING_FURNACE_RECIPES)
+            .inputLight(VIS, 16)
+            .inputItems(dust, STARWEAVE_CERMET_BLEND, 8)
+            .outputItems(ingot, STARWEAVE_CERMET, 8)
+            .duration(1200).EUt(VA[UEV]).save(provider);
     }
 
     private static void rhenium(RecipeOutput provider) {

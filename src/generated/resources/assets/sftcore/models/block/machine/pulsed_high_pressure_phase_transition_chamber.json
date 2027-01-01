@@ -1,0 +1,51 @@
+{
+  "parent": "minecraft:block/block",
+  "dynamic_renders": [
+    {
+      "type": "sftcore:pulsed_phase_transition"
+    }
+  ],
+  "loader": "gtceu:machine",
+  "machine": "sftcore:pulsed_high_pressure_phase_transition_chamber",
+  "texture_overrides": {
+    "all": "sftcore:block/casings/tungsten_alloy_impact_resistant_casing"
+  },
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/tungsten_alloy_impact_resistant_casing",
+          "overlay_front": "sftcore:block/machines/pulsed_high_pressure_phase_transition_chamber/overlay_front"
+        }
+      }
+    },
+    "recipe_logic_status=suspend": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/tungsten_alloy_impact_resistant_casing",
+          "overlay_front": "sftcore:block/machines/pulsed_high_pressure_phase_transition_chamber/overlay_front"
+        }
+      }
+    },
+    "recipe_logic_status=waiting": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/tungsten_alloy_impact_resistant_casing",
+          "overlay_front": "sftcore:block/machines/pulsed_high_pressure_phase_transition_chamber/overlay_front"
+        }
+      }
+    },
+    "recipe_logic_status=working": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/casings/tungsten_alloy_impact_resistant_casing",
+          "overlay_front": "sftcore:block/machines/pulsed_high_pressure_phase_transition_chamber/overlay_front"
+        }
+      }
+    }
+  }
+}

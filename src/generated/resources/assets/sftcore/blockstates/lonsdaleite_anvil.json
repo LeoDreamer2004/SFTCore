@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "vertical_direction=down": {
+      "model": "sftcore:block/lonsdaleite_anvil",
+      "x": 180
+    },
+    "vertical_direction=up": {
+      "model": "sftcore:block/lonsdaleite_anvil"
+    }
+  }
+}

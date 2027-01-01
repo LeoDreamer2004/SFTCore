@@ -1,0 +1,49 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#particle"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#particle"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#particle"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#particle"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#particle"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#particle"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "neoforge_data": {
+        "color": "ff8fbcc9"
+      },
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "sftcore:block/casings/accelerator_protection_casing"
+  }
+}

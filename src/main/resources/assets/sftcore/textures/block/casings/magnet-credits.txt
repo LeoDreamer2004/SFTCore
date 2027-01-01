@@ -1,0 +1,13 @@
+Magnet hall textures from SFT-Magnet-V8
+
+Copyright GregTech Odyssey, CC BY-NC-SA 4.0 (see cc-by-nc-sa-4.0.txt)
+https://github.com/GregTech-Odyssey/GTOCore-Main/tree/4b833f1c235f73d9c73b1d4940e31ab356d1e48f/src/main/resources/assets/gtocore/textures/block
+
+The accelerator protection and boron carbide casings, electromagnetic
+shielding glass, UV and UHV magnetic confinement coils, both energy control
+casings, and the active improved superconductor coil retain the source pixels.
+SFTCore uses GTCEu's connected texture and bloom metadata and tints the
+accelerator protection casing in the Mu-Metal model.
+
+The console overlay and lamps are from the SFT-Magnet-V8 design. The console
+references GregTech CEu's robust tungstensteel casing in game.

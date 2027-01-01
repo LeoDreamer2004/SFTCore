@@ -1,8 +1,6 @@
 package org.leodreamer.sftcore.common.optics;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.common.block.OpticalFiberBlock;
-import org.leodreamer.sftcore.common.block.OpticalFiberBlockEntity;
 import org.leodreamer.sftcore.common.machine.CreativeLightSourceMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
 
@@ -21,6 +19,7 @@ import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Coalesce edits until block entities and their neighbours have finished loading. Only a changed
@@ -68,18 +67,23 @@ public final class OpticalNetwork {
                 continue;
             }
             var node = level.getBlockEntity(pos);
-            if (node instanceof OpticalFiberBlockEntity fiber && !fiber.isRemoved()) {
-                var axis = fiber.getBlockState().getValue(OpticalFiberBlock.AXIS);
+            if (node == null || node.isRemoved()) {
+                continue;
+            }
+            if (node instanceof OpticalConduit conduit) {
+                var axis = conduit.axis();
                 var positive = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
                 var beam = incoming(level, pos, positive);
                 if (beam == null || beam.remaining() == 0) {
                     beam = incoming(level, pos, positive.getOpposite());
                 }
-                fiber.accept(beam == null ? null : beam.advance());
-            } else if (
-                node instanceof OpticalPortMachine port && !port.isRemoved() && port.isInput() &&
-                    !feedback.contains(pos)
-            ) {
+                var next = beam == null ? null : beam.advance();
+                if (!Objects.equals(conduit.beam(), next)) {
+                    conduit.accept(next);
+                    pending.add(pos.relative(axis, -1));
+                    pending.add(pos.relative(axis, 1));
+                }
+            } else if (node instanceof OpticalPortMachine port && port.isInput() && !feedback.contains(pos)) {
                 var beam = incoming(level, pos, port.getFrontFacing().getOpposite());
                 if (beam != null && beam.visited().stream().anyMatch(port::hasController)) {
                     feedback.add(pos);
@@ -101,7 +105,7 @@ public final class OpticalNetwork {
             return null;
         }
         var beam = switch (node) {
-            case OpticalFiberBlockEntity fiber -> fiber.beam();
+            case OpticalConduit conduit -> conduit.beam();
             case CreativeLightSourceMachine source -> source.beam();
             case OpticalPortMachine port when !port.isInput() -> port.beam();
             default -> null;

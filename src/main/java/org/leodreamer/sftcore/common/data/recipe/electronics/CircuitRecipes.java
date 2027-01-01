@@ -12,6 +12,8 @@ import net.minecraft.data.recipes.RecipeOutput;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.MethylAcetate;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.PCBCoolant;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.RutheniumTriniumAmericiumNeutronate;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.SolderingAlloy;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
@@ -84,7 +86,7 @@ public final class CircuitRecipes {
             .inputFluids(CONDUCTIVE_INK, 500)
             .inputFluids(SEMICONDUCTOR_INK, 500)
             .inputFluids(DIELECTRIC_INK, 500)
-            .inputFluids(CROWN_ETHER, 250)
+            .inputFluids(MethylAcetate, 250)
             .outputItems(MOLECULAR_PROCESSOR, 16)
             .EUt(VA[UHV])
             .duration(480)
@@ -133,7 +135,7 @@ public final class CircuitRecipes {
             .duration(1200)
             .save(provider);
 
-        ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id("molecular_mainframe_uev"))
+        var mainframe = ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id("molecular_mainframe_uev"))
             .inputItems(frameGt, ECLIPSE_STEEL, 2)
             .inputItems(CustomTags.UHV_CIRCUITS, 2)
             .inputItems(FERROELECTRIC_MEMORY, 32)
@@ -149,15 +151,18 @@ public final class CircuitRecipes {
             .inputItems(GTItems.SENSOR_UHV, 2)
             .inputItems(GTItems.EMITTER_UHV, 2)
             .inputItems(GTItems.FIELD_GENERATOR_UHV)
-            .inputItems(OPTICAL_INTERCONNECT_CHIP, 8)
             .inputFluids(SolderingAlloy, L * 32)
             .inputFluids(PEEK, L * 16)
             .inputFluids(FERROELECTRIC_POLYMER, L * 16)
-            .inputFluids(CROWN_ETHER, 1000)
+            .inputFluids(PCBCoolant, 1000)
             .outputItems(MOLECULAR_MAINFRAME)
             .stationResearch(b -> b.researchStack(MOLECULAR_ARRAY_PLATE.asStack()).CWUt(192).EUt(VA[UHV]))
             .EUt(VA[UHV])
-            .duration(2400)
-            .save(provider);
+            .duration(2400);
+
+        // The copy shares the research condition. Only the original generates the research station recipe.
+        var photonic = mainframe.copy(SFTCore.id("molecular_mainframe_uev_photonic"));
+        mainframe.inputItems(OPTICAL_INTERCONNECT_CHIP, 8).save(provider);
+        photonic.inputItems(ACTIVE_PHOTONIC_CHIP, 2).save(provider);
     }
 }

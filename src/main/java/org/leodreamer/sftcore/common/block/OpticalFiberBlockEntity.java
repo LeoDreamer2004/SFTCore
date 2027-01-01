@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.block;
 
 import org.leodreamer.sftcore.api.optics.OpticalFlux;
 import org.leodreamer.sftcore.common.optics.OpticalBeam;
+import org.leodreamer.sftcore.common.optics.OpticalConduit;
 import org.leodreamer.sftcore.common.optics.OpticalNetwork;
 
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-public final class OpticalFiberBlockEntity extends BlockEntity {
+public final class OpticalFiberBlockEntity extends BlockEntity implements OpticalConduit {
 
     public record Light(OpticalFlux flux, Direction direction) {
 
@@ -43,6 +44,12 @@ public final class OpticalFiberBlockEntity extends BlockEntity {
         super(type, pos, state);
     }
 
+    @Override
+    public Direction.Axis axis() {
+        return getBlockState().getValue(OpticalFiberBlock.AXIS);
+    }
+
+    @Override
     public @Nullable OpticalBeam beam() {
         return beam;
     }
@@ -54,28 +61,21 @@ public final class OpticalFiberBlockEntity extends BlockEntity {
     @Override
     public void onLoad() {
         super.onLoad();
-        changed(getBlockState());
+        OpticalNetwork.changed(level, worldPosition, axis());
     }
 
     @Override
     public void setRemoved() {
-        changed(getBlockState());
+        OpticalNetwork.changed(level, worldPosition, axis());
         super.setRemoved();
         if (visible != null && level != null && level.isClientSide) {
             onVisibilityChanged.accept(this);
         }
     }
 
-    private void changed(BlockState state) {
-        OpticalNetwork.changed(level, worldPosition, state.getValue(OpticalFiberBlock.AXIS));
-    }
-
-    public void accept(@Nullable OpticalBeam next) {
-        if (Objects.equals(beam, next)) {
-            return;
-        }
-        beam = next;
-        changed(getBlockState());
+    @Override
+    public void accept(@Nullable OpticalBeam beam) {
+        this.beam = beam;
         syncLight(getBlockState());
     }
 

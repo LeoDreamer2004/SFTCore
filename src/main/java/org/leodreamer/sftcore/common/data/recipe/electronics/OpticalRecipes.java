@@ -32,7 +32,7 @@ public final class OpticalRecipes {
             .EUt(VA[ZPM]).duration(200).save(provider);
 
         SFTRecipeBuilder.of("optical_interconnect", PROJECTION_STEPPER_RECIPES)
-            .inputLight(DUV, 1)
+            .inputLight(VIS, 16)
             .inputItems(QUBIT_CENTRAL_PROCESSING_UNIT_WAFER)
             .notConsumable(OPTICAL_INTERCONNECT_PHOTOMASK.asStack())
             .inputFluids(PHOTORESIST.getFluid(250))

@@ -8,8 +8,10 @@ import org.leodreamer.sftcore.client.renderer.CrystalReactorRenderer;
 import org.leodreamer.sftcore.client.renderer.LargeFusionReactorRenderer;
 import org.leodreamer.sftcore.client.renderer.LargeImplosionCompressorRenderer;
 import org.leodreamer.sftcore.client.renderer.OpticalMachineRenderer;
+import org.leodreamer.sftcore.client.renderer.PulsedPhaseTransitionRenderer;
 import org.leodreamer.sftcore.common.block.OpticalComponentBlock.Profile;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
+import org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines;
 import org.leodreamer.sftcore.common.data.machine.ui.SFTMachineDisplays;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
@@ -21,9 +23,11 @@ import org.leodreamer.sftcore.common.machine.multiblock.LargeFusionReactorMachin
 import org.leodreamer.sftcore.common.machine.multiblock.LargeImplosionCompressorMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalBoxMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalMinerMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.PulsedPhaseTransitionMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.RollToRollPrinterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
 import org.leodreamer.sftcore.integration.Integrations;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -1038,6 +1042,54 @@ public final class SFTMultiMachines {
             }
         })
         .dynamicModel(model -> model.addDynamicRenderer(LargeImplosionCompressorRenderer::new))
+        .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> PULSED_PHASE_TRANSITION_CHAMBER = REGISTRATE
+        .multiblock("pulsed_high_pressure_phase_transition_chamber", PulsedPhaseTransitionMachine::new)
+        .lang("Pulsed High-Pressure Phase Transition Chamber")
+        .rotationState(RotationState.NON_Y_AXIS).allowExtendedFacing(false).allowFlip(false)
+        .recipeType(SFTRecipeTypes.PULSED_PHASE_TRANSITION_RECIPES)
+        .recipeModifiers(OC_NON_PERFECT, BATCH_MODE)
+        .tooltips(
+            tips -> tips.component(PulsedPhaseTransitionMachine.PAIR)
+                .component(PulsedPhaseTransitionMachine.OPTICAL)
+        )
+        .appearanceBlock(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING)
+        .partAppearance(
+            (controller, part, side) -> part instanceof OpticalPortMachine ?
+                PRESSURE_CONTAINMENT_CASING.getDefaultState() : TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING.getDefaultState()
+        )
+        .pattern(
+            definition -> MultiblockFileReader.start(definition, LEFT, FRONT, UP)
+                .where('@', controller(definition))
+                .where(
+                    'X', blocks(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING.get())
+                        .and(autoAbilities(definition.getRecipeTypes()))
+                        .and(autoAbilities(true, false, false))
+                )
+                .where(
+                    'O', orientedBlock(SFTOpticalMachines.INPUT_PORT.getBlock(), LEFT).setPreviewCount(1)
+                        .and(blocks(PRESSURE_CONTAINMENT_CASING.get()))
+                )
+                .where('L', PulsedPhaseTransitionMachine.anvil(UP))
+                .where('U', PulsedPhaseTransitionMachine.anvil(DOWN))
+                .where('T', blocks(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING.get()))
+                .where('K', blocks(NAQUADAH_ALLOY_CASING.get()))
+                .where('I', blocks(IRIDIUM_CASING.get()))
+                .where('B', blocks(SUPERCONDUCTING_BUSBAR_MK3.get()))
+                .where('D', blocks(DUAL_PULSE_DISTRIBUTOR.get()))
+                .where('F', blocks(CRYOGENIC_RADIATOR_CASING.get()))
+                .where('P', blocks(PRESSURE_CONTAINMENT_CASING.get()))
+                .where('R', blocks(HIGH_STRENGTH_SUPPORT_CASING.get()))
+                .where('G', blocks(TUNGSTENSTEEL_SHOCKPROOF_GLASS.get()))
+                .where('A', blocks(TUNGSTENSTEEL_IMPACT_ANVIL.get()))
+                .where('H', blocks(TIE_LOCK.get()))
+                .where('Y', blocks(TIE_ROD.get()))
+                .where('#', air())
+                .build()
+        )
+        .workableCasingModel(SFTCore.id("block/machines/pulsed_high_pressure_phase_transition_chamber"))
+        .dynamicModel(model -> model.addDynamicRenderer(PulsedPhaseTransitionRenderer::new))
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> ROLL_TO_ROLL_PRINTER = REGISTRATE

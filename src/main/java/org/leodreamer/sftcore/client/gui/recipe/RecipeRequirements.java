@@ -3,6 +3,9 @@ package org.leodreamer.sftcore.client.gui.recipe;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.client.gui.FittedText;
+import org.leodreamer.sftcore.common.data.machine.misc.SFTMagneticMachines;
+import org.leodreamer.sftcore.common.machine.multiblock.magnetic.FieldProfile;
+import org.leodreamer.sftcore.common.recipe.condition.MagneticFieldCondition;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 
 import com.gregtechceu.gtceu.api.GTCEuAPI;
@@ -16,6 +19,7 @@ import com.gregtechceu.gtceu.common.recipe.gui.GTRecipeUIModifiers;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +32,7 @@ import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.layout.Flow;
 
 import static org.leodreamer.sftcore.client.gui.recipe.RecipePalette.*;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.ADIABATIC_DEMAGNETIZATION_RECIPES;
 
 @DataGenScanned
 final class RecipeRequirements {
@@ -38,8 +43,35 @@ final class RecipeRequirements {
     private static final String TEMPERATURE_WITH_COIL = "gui.sftcore.recipe.temperature_with_coil";
     @RegisterLanguage("Excludes %s")
     private static final String EXCLUDES = "gui.sftcore.recipe.excludes";
-    @RegisterLanguage("Startup: %s EU · %s")
+    @RegisterLanguage("Startup: %s EU (%s)")
     private static final String STARTUP = "gui.sftcore.recipe.startup";
+
+    @RegisterLanguage("Two 5×5 pole plates")
+    private static final String PLATES = "gui.sftcore.recipe.adr_plates";
+    @RegisterLanguage("Close, then retract 3 blocks")
+    private static final String STROKES = "gui.sftcore.recipe.adr_strokes";
+    @RegisterLanguage("Connect the stroke signal hatch to the drives on both sides")
+    private static final String DRIVE = "gui.sftcore.recipe.adr_drive";
+    @RegisterLanguage("Orange means redstone is on. Push both plates against the chamber")
+    private static final String CLOSE = "gui.sftcore.recipe.adr_close";
+    @RegisterLanguage("Blue means redstone is off. Pull each plate back 3 blocks")
+    private static final String OPEN = "gui.sftcore.recipe.adr_open";
+    @RegisterLanguage("In automatic mode the hall adjusts its central field to the recipe")
+    private static final String HALL = "gui.sftcore.recipe.field_center";
+    @RegisterLanguage("Center the molten zone")
+    private static final String CENTER = "gui.sftcore.recipe.field_uniform";
+    @RegisterLanguage("Suspend the melt off-center")
+    private static final String OUTER = "gui.sftcore.recipe.field_gradient";
+    @RegisterLanguage("The molten zone is 3 blocks behind and 4 above the refiner controller")
+    private static final String FOCUS = "gui.sftcore.recipe.field_focus";
+    @RegisterLanguage("The melt floats 3 blocks behind and 3 above the smelter controller")
+    private static final String SLOPE = "gui.sftcore.recipe.field_slope";
+    @RegisterLanguage("At 6 T without shimming, try 7 blocks due east or west of center")
+    private static final String RADIUS = "gui.sftcore.recipe.field_radius";
+    @RegisterLanguage("Aim a gaussmeter at the floor to preview the machine footprint")
+    private static final String METER = "gui.sftcore.recipe.field_meter";
+    @RegisterLanguage("A powered Mk2 hall with sub-kelvin coolant skips field checks at 12 T")
+    private static final String WAIVE = "gui.sftcore.recipe.field_waive";
 
     private static final int NOTE_COLOR = 0xff364e66;
     private static final int SLOT_SIZE = 18;
@@ -50,11 +82,19 @@ final class RecipeRequirements {
     static void append(GTRecipeViewerWidget widget, GTRecipe recipe) {
         var column = widget.textComponents;
         int first = column.getChildren().size();
+        if (recipe.getType() == ADIABATIC_DEMAGNETIZATION_RECIPES.get()) {
+            column.child(note(Component.translatable(PLATES), STROKES, SFTMagneticMachines.PLATE, DRIVE, CLOSE, OPEN));
+        }
         for (var condition : recipe.conditions) {
             switch (condition) {
                 case RPMCondition ignored -> {
                     // Shown alongside stress and duration in the statistics.
                 }
+                case MagneticFieldCondition field -> column.child(
+                    field.getProfile() == FieldProfile.UNIFORM ?
+                        note(field.getTooltips(), CENTER, HALL, FOCUS, METER, WAIVE) :
+                        note(field.getTooltips(), OUTER, HALL, SLOPE, RADIUS, METER, WAIVE)
+                );
                 case CleanroomCondition room -> {
                     if (room.getCleanroom() != null) {
                         var text = room.isReverse() ? Component.translatable(
@@ -141,11 +181,18 @@ final class RecipeRequirements {
         text.color(NOTE_COLOR).shadow(false).maxWidth(width).margin(0, 1);
     }
 
-    private static Widget<?> note(Component text) {
+    private static Widget<?> note(Component text, String... details) {
         var label = FittedText.of(text);
         return new Widget<>().widthRel(1f).height(10)
             .background((context, x, y, w, h, theme) -> label.draw(context.getGraphics(), 0, 2, NOTE_COLOR, w))
-            .tooltip(tooltip -> tooltip.addLine(text));
+            .tooltip(tooltip -> {
+                tooltip.addLine(text);
+                // Shared machine tooltips have colored bullets in their rich translations.
+                var language = Language.getInstance();
+                for (String key : details) {
+                    tooltip.addLine(Component.literal(language.getOrDefault(key)).withStyle(ChatFormatting.GRAY));
+                }
+            });
     }
 
     private static ParentWidget<?> temperature(int kelvin) {

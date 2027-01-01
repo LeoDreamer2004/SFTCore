@@ -1,0 +1,7 @@
+{
+  "parent": "gtceu:block/cube_2_layer/all",
+  "textures": {
+    "bot_all": "sftcore:block/casings/magnetic_constraint_coil_uv",
+    "top_all": "sftcore:block/casings/magnetic_constraint_coil_uv_bloom"
+  }
+}

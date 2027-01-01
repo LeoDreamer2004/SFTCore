@@ -1,11 +1,11 @@
 package org.leodreamer.sftcore.common.data.recipe.resource;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder;
 
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
-import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
@@ -33,17 +33,11 @@ public final class CryogenicRecoveryRecipes {
 
         // Two runs share one coolant charge. GTM's normal gas output then returns the entire charge.
         for (var side : List.of(recovery.input, recovery.output)) {
-            side.forEach((cap, entries) -> entries.replaceAll(entry -> {
-                if (entry == coolant || entry.chance() == 0) {
-                    return entry;
-                }
-                // GTM's fluid multiplier checks for empty tags before they have been bound.
-                if (entry.content() instanceof SizedFluidIngredient fluid) {
-                    var scaled = new SizedFluidIngredient(fluid.ingredient(), batch.apply(fluid.amount()));
-                    return new Content(scaled, entry.chance(), entry.maxChance());
-                }
-                return entry.copy(cap, batch);
-            }));
+            side.forEach(
+                (cap, entries) -> entries.replaceAll(
+                    entry -> entry == coolant ? entry : SFTRecipeBuilder.scaleIngredient(cap, entry, batch)
+                )
+            );
         }
         recovery.save(provider);
     }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "sftcore:block/magnetic_constraint_coil_uv"
+    },
+    "active=true": {
+      "model": "sftcore:block/magnetic_constraint_coil_uv_active"
+    }
+  }
+}

@@ -16,6 +16,7 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static org.leodreamer.sftcore.common.data.SFTItems.*;
 import static org.leodreamer.sftcore.common.data.SFTMaterials.*;
 import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines.*;
+import static org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines.PHOTOCHEMICAL_REACTION_MODULE;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.CHEMICAL_PLANT_RECIPES;
 
 public final class ChemicalPlantRecipes {
@@ -66,6 +67,14 @@ public final class ChemicalPlantRecipes {
             .inputFluids(ELECTRONIC_GRADE_SOLVENT.getFluid(500))
             .outputFluids(SEMICONDUCTOR_INK.getFluid(1000))
             .outputFluids(Hydrogen.getFluid(500))
+            .duration(480).save(provider);
+
+        integrated("photosensitive_ink", GROUP_SUBSTITUTION_MODULE, PHOTOCHEMICAL_REACTION_MODULE)
+            .inputItems(dust, PHOTOSENSITIVE_CADMIUM_SULFIDE, 2)
+            .inputFluids(SAMARIUM_SENSITIZER, 1000)
+            .inputFluids(ELECTRONIC_GRADE_SOLVENT, 500)
+            .inputFluids(DIELECTRIC_INK, 500)
+            .outputFluids(PHOTOSENSITIVE_INK.getFluid(1000))
             .duration(480).save(provider);
     }
 

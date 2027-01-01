@@ -1,0 +1,7 @@
+{
+  "parent": "gtceu:block/cube_2_layer/all",
+  "textures": {
+    "bot_all": "sftcore:block/casings/machine_coil_hafnium_diboride",
+    "top_all": "sftcore:block/casings/machine_coil_hafnium_diboride_bloom"
+  }
+}

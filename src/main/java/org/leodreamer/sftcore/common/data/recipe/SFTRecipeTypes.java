@@ -2,11 +2,13 @@ package org.leodreamer.sftcore.common.data.recipe;
 
 import org.leodreamer.sftcore.api.gui.chemical.ChemicalRecipeUI;
 import org.leodreamer.sftcore.api.gui.chemical.ProcessRecipeUI;
+import org.leodreamer.sftcore.api.gui.magnetic.MagneticRecipeUI;
 import org.leodreamer.sftcore.api.gui.optical.OpticalRecipeUI;
 import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
 import org.leodreamer.sftcore.api.recipe.capability.OpticalRecipeCapability;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.recipe.gui.ProgressBarTextureSet;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.GTRecipeTypeBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
@@ -247,6 +249,25 @@ public final class SFTRecipeTypes {
         .setSound(GTSoundEntries.TURBINE)
         .register();
 
+    // Magnetics
+    public static final GTRecipeTypeEntry ADIABATIC_DEMAGNETIZATION_RECIPES = REGISTRATE
+        .recipeType("adiabatic_demagnetization_refrigerator", MULTIBLOCK)
+        .setEUIO(IO.IN)
+        .setMaxIOSize(0, 0, 1, 1)
+        .UI(builder -> builder.setProgressBarSupplier(MagneticRecipeUI.POLES))
+        .setSound(GTSoundEntries.COOLING)
+        .register();
+
+    public static final GTRecipeTypeEntry LEVITATION_SMELTING_RECIPES = optical(
+        "containerless_levitation_smelter", IO.IN, MagneticRecipeUI.LEVITATION
+    )
+        .setEUIO(IO.IN).setMaxIOSize(1, 1, 0, 0).register();
+
+    public static final GTRecipeTypeEntry PULSED_PHASE_TRANSITION_RECIPES = optical(
+        "pulsed_high_pressure_phase_transition_chamber", IO.IN
+    )
+        .setEUIO(IO.IN).setMaxIOSize(1, 1, 1, 1).register();
+
     // Optics
     public static final GTRecipeTypeEntry MASTER_OSCILLATOR_LASER_RECIPES = optical("master_oscillator_laser", IO.OUT)
         .setEUIO(IO.IN).setMaxIOSize(0, 0, 1, 0).register();
@@ -268,13 +289,19 @@ public final class SFTRecipeTypes {
     )
         .setEUIO(IO.IN).setMaxIOSize(0, 0, 1, 1).register();
 
-    public static final GTRecipeTypeEntry LASER_ZONE_REFINER_RECIPES = optical("laser_zone_refiner", IO.IN)
+    public static final GTRecipeTypeEntry LASER_ZONE_REFINER_RECIPES = optical(
+        "laser_zone_refiner", IO.IN, MagneticRecipeUI.ZONE_REFINING
+    )
         .setMaxIOSize(1, 1, 0, 0).register();
 
     private static GTRecipeTypeBuilder optical(String name, IO light) {
+        return optical(name, light, GTGuiTextures.PROGRESS_ARROW);
+    }
+
+    private static GTRecipeTypeBuilder optical(String name, IO light, ProgressBarTextureSet progress) {
         return REGISTRATE.recipeType(name, MULTIBLOCK)
             .setMaxSize(light, OpticalRecipeCapability.CAP, 1)
-            .UI(builder -> OpticalRecipeUI.apply(builder).setProgressBar(GTGuiTextures.PROGRESS_ARROW))
+            .UI(builder -> OpticalRecipeUI.apply(builder).setProgressBar(progress))
             .setSound(GTSoundEntries.SCIENCE);
     }
 }

@@ -82,7 +82,7 @@ public final class SFTTerminalBehavior extends TerminalBehavior {
             if (plan == null || !AutobuildHelper.isInAutobuildRange(server, new ControllerInfo(machine))) {
                 return InteractionResult.FAIL;
             }
-            new TerminalBuilder(machine, plan, context).build(server);
+            TerminalBuildQueue.submit(server, machine, plan, context);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

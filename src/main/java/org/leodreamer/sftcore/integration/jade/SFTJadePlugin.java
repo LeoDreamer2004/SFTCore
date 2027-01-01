@@ -8,6 +8,7 @@ import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalRouterMac
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.PhotochemicalReactionModuleMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.LinkedCWUHatchPartMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPassthroughHatchMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.TeamCWUHatchPartMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.WildcardMEPatternBufferPartMachine;
@@ -40,6 +41,7 @@ public class SFTJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(OpticalProvider.INSTANCE, OpticalFiberBlockEntity.class);
+        registration.registerBlockDataProvider(OpticalProvider.INSTANCE, OpticalPassthroughHatchMachine.class);
         registration.registerBlockDataProvider(OpticalProvider.INSTANCE, CreativeLightSourceMachine.class);
         registration.registerBlockDataProvider(OpticalProvider.INSTANCE, OpticalPortMachine.class);
         registration.registerBlockDataProvider(OpticalProvider.INSTANCE, OpticalRouterMachine.class);

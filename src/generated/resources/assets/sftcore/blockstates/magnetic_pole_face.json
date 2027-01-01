@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/magnetic_pole_face",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/magnetic_pole_face"
+    },
+    "facing=south": {
+      "model": "sftcore:block/magnetic_pole_face",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/magnetic_pole_face",
+      "y": 270
+    }
+  }
+}

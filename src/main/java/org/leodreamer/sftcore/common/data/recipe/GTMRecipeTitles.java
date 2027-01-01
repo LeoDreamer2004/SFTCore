@@ -22,6 +22,8 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 import static org.leodreamer.sftcore.api.recipe.RecipeTitle.Category.*;
 import static org.leodreamer.sftcore.common.data.SFTItems.ORGANIC_SEMICONDUCTOR_WAFER;
+import static org.leodreamer.sftcore.common.data.SFTMaterials.CAESIUM_CHLORIDE;
+import static org.leodreamer.sftcore.common.data.SFTMaterials.RUBIDIUM_CHLORIDE;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.*;
 
 /** Localized titles indexed by the final recipe IDs of GTM and SFT recipes. */
@@ -38,6 +40,7 @@ public final class GTMRecipeTitles {
         mineralExtraction();
         platinumGroup();
         rareEarths();
+        functionalMaterials();
         naquadah();
 
         gases();
@@ -81,6 +84,10 @@ public final class GTMRecipeTitles {
     // SFT recipes running in GTM machines keep the SFT namespace.
     private static void addSft(GTRecipeTypeEntry type, RecipeTitle title, String... names) {
         add(SFTCore.id(type.getId().getPath()), title, names);
+    }
+
+    private static void addSft(GTRecipeTypeEntry type, RecipeTitle.Category category, String id, String english) {
+        addSft(type, title(category, id, english), id);
     }
 
     private static void chemical(RecipeTitle title, String... names) {
@@ -146,8 +153,8 @@ public final class GTMRecipeTitles {
             add(ASSEMBLY_LINE_RECIPES, grade(rank), recipe);
         }
 
-        private void lineSft(String rank, String recipe) {
-            addSft(ASSEMBLY_LINE_RECIPES, grade(rank), recipe);
+        private void lineSft(String rank, String... recipes) {
+            addSft(ASSEMBLY_LINE_RECIPES, grade(rank), recipes);
         }
     }
 
@@ -217,6 +224,8 @@ public final class GTMRecipeTitles {
         electrolyze(Spodumene, "lithium", "Lithium from Spodumene");
         electrolyze(Emerald, "beryllium", "Beryllium from Beryl");
         electrolyze(Pollucite, "caesium", "Caesium from Pollucite");
+        electrolyze(RUBIDIUM_CHLORIDE, "rubidium_electrolysis", "Electrolytic Rubidium Recovery");
+        electrolyze(CAESIUM_CHLORIDE, "caesium_electrolysis", "Electrolytic Caesium Recovery");
         electrolyze(Borax, "boron", "Boron from Borax");
         electrolyze(Pyrochlore, "niobium", "Niobium from Pyrochlore");
         electrolyze(Tantalite, "tantalum", "Tantalum from Tantalite");
@@ -225,8 +234,13 @@ public final class GTMRecipeTitles {
         centrifuge(Stibnite, "antimony", "Antimony from Stibnite");
         centrifuge(VanadiumMagnetite, "vanadium", "Vanadium and Iron Separation");
 
+        addSft(CENTRIFUGE_RECIPES, CHEMISTRY, "zirconium_hafnium_extraction", "Zirconium Extraction");
+        addSft(LARGE_CHEMICAL_RECIPES, CHEMISTRY, "hafnium_reduction", "Magnesium Reduction of Hafnium");
         add(CHEMICAL_PLANT_RECIPES, CHEMISTRY, "zirconium_hafnium_separation", "Crown Ether Extraction");
         add(CLEAVAGE_RECIPES, CHEMISTRY, "rhenium_recovery", "Rhenium from Flue Gas");
+        addSft(LARGE_CHEMICAL_RECIPES, CHEMISTRY, "germanium_reduction", "Germanium by Hydrogen Reduction");
+        addSft(LARGE_CHEMICAL_RECIPES, CHEMISTRY, "selenium_precipitation", "Reductive Selenium Precipitation");
+        addSft(ELECTROLYZER_RECIPES, CHEMISTRY, "tellurium_electrowinning", "Tellurium Electrowinning");
     }
 
     private static void platinumGroup() {
@@ -260,6 +274,29 @@ public final class GTMRecipeTitles {
             title(PROCESSING, "rare_earth_magnetics", "Rare Earth Magnetic Separation"),
             "separate_monazite_pure_dust_to_dust", "separate_bastnasite_pure_dust_to_dust"
         );
+
+        addSft(
+            CENTRIFUGE_RECIPES, title(CHEMISTRY, "lanthanum_neodymium", "La–Nd Separation"),
+            "lanthanum_neodymium_separation"
+        );
+        addSft(
+            CENTRIFUGE_RECIPES, title(CHEMISTRY, "samarium_yttrium", "Sm–Y Separation"), "samarium_yttrium_separation"
+        );
+        add(SUBSTITUTION_RECIPES, CHEMISTRY, "neodymium_stripping", "Neodymium Stripping");
+        add(SUBSTITUTION_RECIPES, CHEMISTRY, "samarium_stripping", "Samarium Stripping");
+        addSft(BLAST_RECIPES, HEATING, "scandium_reduction", "Calciothermic Scandium Recovery");
+        addSft(BLAST_RECIPES, HEATING, "gadolinium_reduction", "Calciothermic Gadolinium Recovery");
+        addSft(
+            DISTILLATION_RECIPES, title(CHEMISTRY, "rare_earth_extractant", "Extractant Regeneration"),
+            "rare_earth_extractant_regeneration"
+        );
+        addSft(LARGE_CHEMICAL_RECIPES, title(CHEMISTRY, "nd_yag", "Nd:YAG Coprecipitation"), "nd_yag_feedstock");
+    }
+
+    private static void functionalMaterials() {
+        addSft(BLAST_RECIPES, HEATING, "aluminium_scandium_nitride", "AlScN Synthesis");
+        addSft(BLAST_RECIPES, HEATING, "gadolinium_gallium_garnet", "GGG Synthesis");
+        add(LASER_ZONE_REFINER_RECIPES, HEATING, "magnetarium_crystal_growth", "Magnetarium Crystal Growth");
     }
 
     private static void naquadah() {
@@ -424,6 +461,12 @@ public final class GTMRecipeTitles {
     }
 
     private static void wafers() {
+        add(
+            LASER_DIRECT_WRITER_RECIPES, title(CIRCUIT, "photonic_direct", "Maskless Direct Writing"), "photonic_wafer"
+        );
+        add(PROJECTION_STEPPER_RECIPES, title(CIRCUIT, "photonic_projection", "Mask Projection"), "photonic_wafer");
+        add(WAFER_FABRICATION_RECIPES, CIRCUIT, "active_photonic_chip", "Photonic Wafer Dicing");
+
         cut(
             title(CIRCUIT, "slicing", "Boule Slicing"), "silicon_boule", "phosphorus_boule", "naquadah_boule",
             "neutronium_boule"
@@ -559,6 +602,6 @@ public final class GTMRecipeTitles {
         add(ROLL_TO_ROLL_RECIPES, molecular.grade("Ib"), "molecular_processor_zpm_array");
         molecular.lineSft("II", "molecular_processor_assembly_uv");
         molecular.lineSft("III", "molecular_supercomputer_uhv");
-        molecular.lineSft("IV", "molecular_mainframe_uev");
+        molecular.lineSft("IV", "molecular_mainframe_uev", "molecular_mainframe_uev_photonic");
     }
 }

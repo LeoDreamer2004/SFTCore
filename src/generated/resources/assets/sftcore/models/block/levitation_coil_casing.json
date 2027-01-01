@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "sftcore:block/magnetic/levitation_coil_casing_end",
+    "side": "sftcore:block/magnetic/levitation_coil_casing"
+  }
+}

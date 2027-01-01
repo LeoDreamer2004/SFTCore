@@ -117,6 +117,22 @@ public final class WaferRecipes {
             .save(provider);
     }
 
+    static void photomask(
+        RecipeOutput provider, ItemEntry<ComponentItem> wafer, ItemEntry<ComponentItem> mask, int tier
+    ) {
+        ASSEMBLER_RECIPES.recipeBuilder(mask.getId())
+            .inputItems(wafer)
+            .inputItems(plate, Glass, 2)
+            .inputItems(plate, PHASE_SILICIDE, 2)
+            .inputItems(foil, TANTALUM_HAFNIUM_CARBIDE, 4)
+            .inputFluids(PHOTORESIST, 250)
+            .outputItems(mask)
+            .cleanroom(CleanroomType.CLEANROOM)
+            .EUt(VA[tier])
+            .duration(600)
+            .save(provider);
+    }
+
     private record ChipLine(
         ItemEntry<ComponentItem> substrate, ItemEntry<ComponentItem> wafer,
         ItemEntry<ComponentItem> chip, ItemEntry<ComponentItem> mask, int chipsPerWafer, int tier
@@ -155,17 +171,7 @@ public final class WaferRecipes {
                 .duration(900)
                 .save(new WaferRecipeOutput(provider));
 
-            ASSEMBLER_RECIPES.recipeBuilder(mask.getId())
-                .inputItems(wafer)
-                .inputItems(plate, Glass, 2)
-                .inputItems(plate, PHASE_SILICIDE, 2)
-                .inputItems(foil, TANTALUM_HAFNIUM_CARBIDE, 4)
-                .inputFluids(PHOTORESIST, 250)
-                .outputItems(mask)
-                .cleanroom(CleanroomType.CLEANROOM)
-                .EUt(VA[UV])
-                .duration(600)
-                .save(provider);
+            photomask(provider, wafer, mask, UV);
 
             WAFER_FABRICATION_RECIPES.recipeBuilder(chip.getId())
                 .inputItems(substrate, WAFERS_PER_MASK_RUN)

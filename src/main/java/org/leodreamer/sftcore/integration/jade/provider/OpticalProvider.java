@@ -4,7 +4,6 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.optics.OpticalFlux;
-import org.leodreamer.sftcore.common.block.OpticalFiberBlockEntity;
 import org.leodreamer.sftcore.common.machine.CreativeLightSourceMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.FrequencyConversionTowerMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.InterferenceWriterMachine;
@@ -12,6 +11,7 @@ import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalProcess;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.PoweredOpticalRouterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
 import org.leodreamer.sftcore.common.optics.OpticalBeam;
+import org.leodreamer.sftcore.common.optics.OpticalConduit;
 import org.leodreamer.sftcore.common.optics.OpticalDevice;
 
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
@@ -78,8 +78,8 @@ public final class OpticalProvider implements IBlockComponentProvider, IServerDa
     public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
         var lines = new ArrayList<Component>();
         var entity = accessor.getBlockEntity();
-        if (entity instanceof OpticalFiberBlockEntity fiber) {
-            var beam = fiber.beam();
+        if (entity instanceof OpticalConduit conduit) {
+            var beam = conduit.beam();
             if (beam == null) {
                 lines.add(Component.translatable(DARK));
             } else {

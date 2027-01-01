@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/machine/pulsed_high_pressure_phase_transition_chamber",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/pulsed_high_pressure_phase_transition_chamber"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/pulsed_high_pressure_phase_transition_chamber",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/pulsed_high_pressure_phase_transition_chamber",
+      "y": 270
+    }
+  }
+}

@@ -23,14 +23,14 @@ public final class CatalystRecipes {
 
     public static void init(RecipeOutput provider) {
         BLAST_RECIPES.recipeBuilder(SINTERED_CATALYST_SUPPORT.getId())
-            .inputItems(dust, ZIRCONIA, 4)
-            .inputItems(dust, SiliconDioxide, 8)
-            .inputItems(dust, Graphite, 2)
-            .inputFluids(Oxygen, 4000)
-            .outputItems(SINTERED_CATALYST_SUPPORT, 2)
-            .outputFluids(CarbonDioxide.getFluid(2000))
+            .inputItems(dust, ZIRCONIA, 2)
+            .inputItems(dust, SiliconDioxide, 4)
+            .inputItems(dust, Graphite)
+            .inputFluids(Oxygen, 2000)
+            .outputItems(SINTERED_CATALYST_SUPPORT)
+            .outputFluids(CarbonDioxide.getFluid(1000))
             .blastFurnaceTemp(7200)
-            .duration(400).EUt(VA[ZPM])
+            .duration(360).EUt(VA[LuV])
             .save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(CATALYST_CARTRIDGE.getId())

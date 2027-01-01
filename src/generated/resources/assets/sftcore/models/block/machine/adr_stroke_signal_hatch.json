@@ -1,0 +1,144 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:adr_stroke_signal_hatch",
+  "multipart": [
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "down": {
+                  "cullface": "down",
+                  "texture": "#bottom"
+                },
+                "east": {
+                  "cullface": "east",
+                  "texture": "#side"
+                },
+                "north": {
+                  "cullface": "north",
+                  "texture": "#front"
+                },
+                "south": {
+                  "cullface": "south",
+                  "texture": "#back"
+                },
+                "up": {
+                  "cullface": "up",
+                  "texture": "#top"
+                },
+                "west": {
+                  "cullface": "west",
+                  "texture": "#side"
+                }
+              },
+              "from": [
+                0,
+                0,
+                0
+              ],
+              "to": [
+                16,
+                16,
+                16
+              ]
+            }
+          ],
+          "textures": {
+            "back": "sftcore:block/magnetic/cryogenic_hatch_back",
+            "bottom": "sftcore:block/magnetic/adr_stroke_signal_hatch_end",
+            "front": "sftcore:block/magnetic/adr_stroke_signal_hatch",
+            "particle": "#side",
+            "side": "sftcore:block/magnetic/adr_stroke_signal_hatch_side",
+            "top": "sftcore:block/magnetic/adr_stroke_signal_hatch_end"
+          }
+        }
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/adr_stroke_signal_hatch_close",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "stroke": "close"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/adr_stroke_signal_hatch_open",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "stroke": "open"
+      }
+    }
+  ],
+  "replaceable_textures": [
+    "bottom",
+    "top",
+    "side"
+  ]
+}

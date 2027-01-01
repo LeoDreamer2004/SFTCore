@@ -2,6 +2,7 @@
   "values": [
     "sftcore:molecular_cpu_photomask",
     "sftcore:memory_controller_photomask",
-    "sftcore:optical_interconnect_photomask"
+    "sftcore:optical_interconnect_photomask",
+    "sftcore:photonic_circuit_photomask"
   ]
 }

@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "active=false": {
       "model": "sftcore:block/improved_superconductor_coil"
+    },
+    "active=true": {
+      "model": "sftcore:block/improved_superconductor_coil_active"
     }
   }
 }

@@ -43,6 +43,20 @@ public final class CasingRecipes {
             .output((ItemStack) GTCraftingComponents.HULL.get(LV))
             .save(provider);
 
+        SFTVanillaRecipeHelper.addShapedRecipe("casing_uev")
+            .pattern("PPP", "PwP", "PPP")
+            .arg('P', plate, HASTELLOY_E_20)
+            .output(GTBlocks.MACHINE_CASING_UEV.asStack())
+            .save(provider);
+
+        WELDER_RECIPES.recipeBuilder(SFTCore.id("casing_uev"))
+            .inputItems(plate, HASTELLOY_E_20, 8)
+            .circuitMeta(8)
+            .outputItems(GTBlocks.MACHINE_CASING_UEV)
+            .duration(50).EUt(16)
+            .addMaterialInfo(true)
+            .save(provider);
+
         // GT's europium and PBI assembler route remains available before zirconium recovery.
         ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("silver_zirconium_uhv_hull"))
             .inputItems(GTBlocks.MACHINE_CASING_UHV)
@@ -50,6 +64,15 @@ public final class CasingRecipes {
             .inputFluids(PEEK, L)
             .outputItems(HULL[UHV])
             .duration(40).EUt(VA[LV])
+            .save(provider);
+
+        ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("hull_uev"))
+            .inputItems(GTBlocks.MACHINE_CASING_UEV)
+            .inputItems(cableGtSingle, SCANDIUM_STARWEAVE, 2)
+            .inputFluids(PEEK, L * 2)
+            .outputItems(HULL[UEV])
+            .duration(50).EUt(16)
+            .addMaterialInfo(true)
             .save(provider);
     }
 
@@ -66,10 +89,10 @@ public final class CasingRecipes {
             .recipeBuilder(SFTCore.id("multi_functional_casing_assembler"))
             .outputItems(MULTI_FUNCTIONAL_CASING, 2)
             .inputItems(plateDouble, Aluminium, 6)
-            .inputItems(frameGt, Aluminium, 1)
+            .inputItems(frameGt, Aluminium)
             .inputItems(ROBOT_ARM_MV)
             .circuitMeta(6)
-            .duration(90)
+            .duration(240)
             .EUt(VA[MV])
             .save(provider);
     }
@@ -89,40 +112,40 @@ public final class CasingRecipes {
             .inputFluids(SolderingAlloy, L)
             .inputFluids(PFPE, 250)
             .outputItems(PRECISION_SERVO_CASING)
-            .duration(240).EUt(VA[UV])
+            .duration(540).EUt(VA[ZPM])
             .save(provider);
 
         FORMING_PRESS_RECIPES.recipeBuilder(LAMINAR_FLOW_GLASS.getId())
-            .inputItems(plate, Glass, 12)
-            .inputItems(wireFine, BorosilicateGlass, 32)
-            .inputItems(rod, PEEK, 8)
-            .inputItems(wireFine, POLYIMIDE, 16)
-            .inputItems(foil, PHASE_SILICIDE, 4)
-            .inputItems(foil, FLUORORUBBER, 16)
-            .outputItems(LAMINAR_FLOW_GLASS, 2)
+            .inputItems(plate, Glass, 6)
+            .inputItems(wireFine, BorosilicateGlass, 16)
+            .inputItems(rod, PEEK, 4)
+            .inputItems(wireFine, POLYIMIDE, 8)
+            .inputItems(foil, PHASE_SILICIDE, 2)
+            .inputItems(foil, FLUORORUBBER, 8)
+            .outputItems(LAMINAR_FLOW_GLASS)
             .cleanroom(CleanroomType.CLEANROOM)
-            .duration(180).EUt(VA[ZPM])
-            .save(provider);
-
-        ASSEMBLER_RECIPES.recipeBuilder(CRYOGENIC_INSULATION_CASING.getId())
-            .inputItems(plateDouble, Aluminium, 8)
-            .inputItems(foil, Aluminium, 32)
-            .inputItems(ARAMID_FIBER, 8)
-            .inputItems(frameGt, PEEK, 2)
-            .inputItems(bolt, Titanium, 16)
-            .inputFluids(FLUORORUBBER, 2 * L)
-            .outputItems(CRYOGENIC_INSULATION_CASING, 2)
             .duration(300).EUt(VA[LuV])
             .save(provider);
 
+        ASSEMBLER_RECIPES.recipeBuilder(CRYOGENIC_INSULATION_CASING.getId())
+            .inputItems(plateDouble, Aluminium, 4)
+            .inputItems(foil, Aluminium, 16)
+            .inputItems(ARAMID_FIBER, 4)
+            .inputItems(frameGt, PEEK)
+            .inputItems(bolt, Titanium, 8)
+            .inputFluids(FLUORORUBBER, L)
+            .outputItems(CRYOGENIC_INSULATION_CASING)
+            .duration(270).EUt(VA[IV])
+            .save(provider);
+
         WELDER_RECIPES.recipeBuilder(COUNTERFLOW_HEAT_EXCHANGER.getId())
-            .inputItems(pipeNormalFluid, Duranium, 4)
-            .inputItems(pipeTinyFluid, NiobiumTitanium, 16)
-            .inputItems(plateDouble, Copper, 8)
-            .inputItems(foil, SILVER_ZIRCONIUM_COPPER, 16)
-            .inputFluids(SolderingAlloy, 2 * L)
-            .outputItems(COUNTERFLOW_HEAT_EXCHANGER, 2)
-            .duration(210).EUt(VA[ZPM])
+            .inputItems(pipeNormalFluid, Duranium, 2)
+            .inputItems(pipeTinyFluid, NiobiumTitanium, 8)
+            .inputItems(plateDouble, Copper, 4)
+            .inputItems(foil, SILVER_ZIRCONIUM_COPPER, 8)
+            .inputFluids(SolderingAlloy, L)
+            .outputItems(COUNTERFLOW_HEAT_EXCHANGER)
+            .duration(360).EUt(VA[LuV])
             .save(provider);
     }
 
@@ -133,6 +156,15 @@ public final class CasingRecipes {
             .inputFluids(Tritanium, L)
             .outputItems(COIL_TUNGSTEN_RHENIUM)
             .EUt(VA[UHV]).duration(1000)
+            .addMaterialInfo(true, true)
+            .save(provider);
+
+        SPOOLING_RECIPES.recipeBuilder(SFTCore.id("coil_hafnium_diboride"))
+            .inputItems(wireGtDouble, STARWEAVE_CERMET, 8)
+            .inputItems(foil, HASTELLOY_E_20, 8)
+            .inputFluids(TUNGSTEN_RHENIUM, L)
+            .outputItems(COIL_STARWEAVE_CERMET)
+            .EUt(VA[UEV]).duration(1100)
             .addMaterialInfo(true, true)
             .save(provider);
     }

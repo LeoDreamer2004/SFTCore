@@ -19,6 +19,13 @@ public final class SFTRecipes {
         ExtractionRecipes.init(provider);
         OreProcessingRecipes.init(provider);
         ElementRecipes.init(provider);
+        RareEarthRecipes.init(provider);
+        ScandiumRecipes.init(provider);
+        ChalcogenRecipes.init(provider);
+        SpecialtyElementRecipes.init(provider);
+        CuprateRecipes.init(provider);
+        MagnetariumRecipes.init(provider);
+        MagneticRecipes.init(provider);
 
         PetrochemicalRecipes.init(provider);
         PolymerRecipes.init(provider);
@@ -29,6 +36,8 @@ public final class SFTRecipes {
 
         WaferRecipes.init(provider);
         OpticalRecipes.init(provider);
+        NonlinearCrystalRecipes.init(provider);
+        PhotonicChipRecipes.init(provider);
         FlexibleElectronicsRecipes.init(provider);
         CircuitRecipes.init(provider);
         PrintedCircuitRecipes.init(provider);
@@ -41,6 +50,7 @@ public final class SFTRecipes {
         FusionConstructionRecipes.init(provider);
         ImplosionConstructionRecipes.init(provider);
         OpticalConstructionRecipes.init(provider);
+        MagneticConstructionRecipes.init(provider);
         IOHatchRecipes.init(provider);
         FunctionalHatchRecipes.init(provider);
         WirelessRecipes.init(provider);

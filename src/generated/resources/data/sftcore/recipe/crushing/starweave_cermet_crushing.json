@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/starweave_cermet"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:starweave_cermet_dust"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/levitation_coil_casing"
+    }
+  }
+}

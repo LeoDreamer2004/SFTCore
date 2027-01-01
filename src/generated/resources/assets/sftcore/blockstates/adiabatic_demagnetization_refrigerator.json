@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/machine/adiabatic_demagnetization_refrigerator",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/adiabatic_demagnetization_refrigerator"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/adiabatic_demagnetization_refrigerator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/adiabatic_demagnetization_refrigerator",
+      "y": 270
+    }
+  }
+}

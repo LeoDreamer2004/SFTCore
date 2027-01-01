@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/mu_metal_shielding_casing"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.client.renderer;
 
-import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.client.model.machine.MachineModel;
 import com.gregtechceu.gtceu.client.renderer.BlockEntityWithBERModelRenderer;
 
@@ -11,10 +11,10 @@ import net.minecraft.world.phys.AABB;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-/** GT's default dispatcher forwards rendering to the model but culls it against just the controller block. */
+/** GT's default dispatcher culls the model against just the block that owns the renderer. */
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public final class MultiblockModelRenderer extends BlockEntityWithBERModelRenderer<MultiblockControllerMachine> {
+public final class MultiblockModelRenderer extends BlockEntityWithBERModelRenderer<MetaMachine> {
 
     private final BlockRenderDispatcher blocks;
 
@@ -24,7 +24,7 @@ public final class MultiblockModelRenderer extends BlockEntityWithBERModelRender
     }
 
     @Override
-    public AABB getRenderBoundingBox(MultiblockControllerMachine machine) {
+    public AABB getRenderBoundingBox(MetaMachine machine) {
         var model = blocks.getBlockModel(machine.getBlockState());
         if (model instanceof MachineModel multiblock && multiblock.getDefinition() == machine.getDefinition()) {
             return multiblock.getRenderBoundingBox(machine);

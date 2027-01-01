@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/scandium_starweave"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:scandium_starweave_dust"
+    }
+  ]
+}

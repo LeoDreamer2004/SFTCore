@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "sftcore:block/magnetic/cryogenic_chamber_casing"
+  }
+}

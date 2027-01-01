@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sftcore:block/energy_control_casing_mk1"
+    }
+  }
+}
