@@ -55,7 +55,6 @@ public final class ChemicalRecipeUI {
         }
     };
 
-    // GTM supplies ModularUI's experimental recipe slots for custom ingredients.
     @SuppressWarnings("UnstableApiUsage")
     private static final CapabilityContentBuilder CONTENT = (
         widget, content, io, perTick,

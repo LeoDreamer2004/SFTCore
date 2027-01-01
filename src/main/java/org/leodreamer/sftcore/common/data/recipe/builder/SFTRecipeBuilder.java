@@ -1,8 +1,11 @@
 package org.leodreamer.sftcore.common.data.recipe.builder;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.api.optics.OpticalBand;
+import org.leodreamer.sftcore.api.optics.OpticalFlux;
 import org.leodreamer.sftcore.api.recipe.RecipeTitle;
 import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
+import org.leodreamer.sftcore.api.recipe.capability.OpticalRecipeCapability;
 import org.leodreamer.sftcore.api.recipe.capability.StressRecipeCapability;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 
@@ -174,6 +177,28 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
     public SFTRecipeBuilder EUt(long eu) {
         super.EUt(eu);
         return this;
+    }
+
+    public SFTRecipeBuilder inputLight(OpticalBand band, int flux) {
+        return light(new OpticalFlux(band, flux), true);
+    }
+
+    public SFTRecipeBuilder minimumLight(OpticalBand band, int flux) {
+        return light(new OpticalFlux(band, flux, true), true);
+    }
+
+    public SFTRecipeBuilder outputLight(OpticalBand band, int flux) {
+        return light(new OpticalFlux(band, flux), false);
+    }
+
+    private SFTRecipeBuilder light(OpticalFlux light, boolean input) {
+        boolean previous = perTick;
+        perTick = true;
+        try {
+            return input ? input(OpticalRecipeCapability.CAP, light) : output(OpticalRecipeCapability.CAP, light);
+        } finally {
+            perTick = previous;
+        }
     }
 
     public SFTRecipeBuilder inputStress(float stress) {

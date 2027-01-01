@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "sftcore:block/casings/fusion_monitor_panel_base_4",
-    "side": "sftcore:block/casings/fusion_magnet_casing",
-    "top": "sftcore:block/casings/fusion_magnet_casing"
-  }
-}

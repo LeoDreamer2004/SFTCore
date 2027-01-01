@@ -1,0 +1,40 @@
+{
+  "parent": "minecraft:block/block",
+  "dynamic_renders": [
+    {
+      "type": "sftcore:optical_machine"
+    }
+  ],
+  "loader": "gtceu:machine",
+  "machine": "sftcore:turning_mirror",
+  "texture_overrides": {
+    "bottom": "sftcore:block/optical/optical_isolation_casing_top",
+    "side": "sftcore:block/optical/optical_isolation_casing",
+    "top": "sftcore:block/optical/optical_isolation_casing_top"
+  },
+  "variants": {
+    "active=false": {
+      "model": {
+        "parent": "gtceu:block/machine/template/sided/sided",
+        "textures": {
+          "bottom": "sftcore:block/optical/optical_isolation_casing_top",
+          "overlay_front": "sftcore:block/optical/controller/turning_mirror/overlay_front",
+          "side": "sftcore:block/optical/optical_isolation_casing",
+          "top": "sftcore:block/optical/optical_isolation_casing_top"
+        }
+      }
+    },
+    "active=true": {
+      "model": {
+        "parent": "gtceu:block/machine/template/sided/sided",
+        "textures": {
+          "bottom": "sftcore:block/optical/optical_isolation_casing_top",
+          "overlay_front": "sftcore:block/optical/controller/turning_mirror/overlay_front_active",
+          "overlay_front_emissive": "sftcore:block/optical/controller/turning_mirror/overlay_front_active_emissive",
+          "side": "sftcore:block/optical/optical_isolation_casing",
+          "top": "sftcore:block/optical/optical_isolation_casing_top"
+        }
+      }
+    }
+  }
+}

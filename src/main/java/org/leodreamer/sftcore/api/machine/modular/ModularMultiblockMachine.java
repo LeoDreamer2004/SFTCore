@@ -8,10 +8,12 @@ import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
+import com.gregtechceu.gtceu.api.multiblock.error.PatternError;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -25,8 +27,11 @@ import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.ButtonWidget;
 import com.mojang.blaze3d.platform.InputConstants;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+
+import static com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties.ACTIVE;
 
 @DataGenScanned
 public class ModularMultiblockMachine extends WorkableElectricMultiblockMachine {
@@ -69,6 +74,11 @@ public class ModularMultiblockMachine extends WorkableElectricMultiblockMachine 
 
     protected void onModuleTierChanged(int tier) {}
 
+    /** Check constraints spanning the largest complete layout before attaching its parts. */
+    protected @Nullable PatternError validateModules(PatternState state) {
+        return null;
+    }
+
     @Override
     public void formStructure(String name) {
         var state = getDefaultPatternState();
@@ -81,13 +91,28 @@ public class ModularMultiblockMachine extends WorkableElectricMultiblockMachine 
                 // GTM adds chunks after formation but does not prune a still-valid, smaller layout.
                 MultiblockWorldSavedData.getOrCreate(serverLevel).removeMapping(state);
             }
-            if (isFormed()) {
-                // A changed layout can lose hatches even when its tier stays the same.
-                super.invalidateStructure(name);
-            }
-            setModuleTier(tier);
+            formModules(tier);
+            return;
         }
         super.formStructure(name);
+    }
+
+    private void formModules(int tier) {
+        var state = getDefaultPatternState();
+        var error = validateModules(state);
+        if (error != null) {
+            state.setError(error);
+            state.setState(PatternState.CheckState.INVALID_UNCACHED);
+            invalidateStructure(DEFAULT_STRUCTURE);
+            return;
+        }
+        if (isFormed() && state.getState() == PatternState.CheckState.VALID_UNCACHED) {
+            // A changed layout can lose hatches even when its tier stays the same.
+            super.invalidateStructure(DEFAULT_STRUCTURE);
+        }
+        setModuleTier(tier);
+        state.setState(PatternState.CheckState.VALID_UNCACHED);
+        super.formStructure(DEFAULT_STRUCTURE);
     }
 
     @Override
@@ -123,6 +148,7 @@ public class ModularMultiblockMachine extends WorkableElectricMultiblockMachine 
             return;
         }
         nextRecheck = serverLevel.getGameTime() + 10;
+        refreshActiveBlocks(serverLevel);
         var state = checkDefaultStructurePattern();
         if (!state.getState().isValid()) {
             invalidateStructure(DEFAULT_STRUCTURE);
@@ -131,13 +157,30 @@ public class ModularMultiblockMachine extends WorkableElectricMultiblockMachine 
         } else {
             int tier = getDefaultStructurePattern().matchExtensions(serverLevel, this, moduleTier);
             if (tier == moduleTier) {
+                // External conditions can change without changing the structure.
+                recipeLogic.updateTickSubscription();
                 return;
             }
-            setModuleTier(tier);
-            state.setState(PatternState.CheckState.VALID_UNCACHED);
-            super.formStructure(DEFAULT_STRUCTURE);
+            formModules(tier);
         }
         MultiblockWorldSavedData.getOrCreate(serverLevel).addMapping(state);
+    }
+
+    // GTM ignores coil toggles in block updates, but its manual cache check compares the entire state.
+    private void refreshActiveBlocks(ServerLevel level) {
+        if (activeBlocks == null) {
+            return;
+        }
+        var cache = getDefaultPatternState().getCache();
+        for (long pos : activeBlocks) {
+            var info = cache.get(pos);
+            if (info != null && info.getBlockState().hasProperty(ACTIVE)) {
+                var toggled = info.getBlockState().cycle(ACTIVE);
+                if (level.getBlockState(BlockPos.of(pos)) == toggled) {
+                    cache.put(pos, info.withBlockState(toggled));
+                }
+            }
+        }
     }
 
     @Override

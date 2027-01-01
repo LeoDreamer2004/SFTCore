@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": {"model": "sftcore:block/optical/optical_frame"}
+  }
+}

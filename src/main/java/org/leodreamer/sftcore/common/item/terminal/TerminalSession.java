@@ -117,7 +117,10 @@ final class TerminalSession {
 
     void cycle(TierBlockCategory category, int delta) {
         var tier = tiers.get(category);
-        tier.setIntValue(Math.floorMod(tier.getIntValue() + delta, choices.get(category).size() + 1), true, true);
+        // A crystal column needs one explicit band. Automatic fallback could mix crystals from inventory.
+        int first = category.getDefaultTier() == 0 ? 0 : 1;
+        int size = choices.get(category).size() + 1 - first;
+        tier.setIntValue(first + Math.floorMod(tier.getIntValue() - first + delta, size), true, true);
     }
 
     void resize(int index, int delta) {

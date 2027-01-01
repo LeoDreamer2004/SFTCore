@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.common.item.terminal;
 
 import org.leodreamer.sftcore.api.machine.pattern.RelativeBlockInfo;
+import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.item.terminal.TerminalSettings.Option;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 
@@ -34,7 +35,10 @@ final class BlockSelector {
         this.flipped = flipped;
     }
 
-    record Candidate(BlockState state, List<SettingsHolder<?>> limits, BlockItemStateProperties orientation) {}
+    record Candidate(
+        BlockState state, List<SettingsHolder<?>> limits, BlockItemStateProperties orientation,
+        @Nullable TierBlockCategory category
+    ) {}
 
     private record Choices(Map<Block, Candidate> all, List<Candidate> allowed) {}
 
@@ -47,8 +51,9 @@ final class BlockSelector {
         for (var category : TierBlockCategory.values()) {
             var valid = new HashSet<Block>();
             for (var predicate : predicates) {
-                var all = choices(predicate).all();
-                var blocks = category.getBlocks().stream().filter(all::containsKey).toList();
+                var blocks = choices(predicate).all().values().stream()
+                    .filter(candidate -> candidate.category() == category)
+                    .map(candidate -> candidate.state().getBlock()).toList();
                 if (blocks.size() > 1) {
                     valid.addAll(blocks);
                 }
@@ -69,14 +74,14 @@ final class BlockSelector {
         }
         allowed.removeIf(candidate -> {
             var block = candidate.state().getBlock();
-            var category = TierBlockCategory.of(block);
+            var category = candidate.category();
             var selected = category == null ? null : settings.selected(category);
             return selected != null && selected != block && all.containsKey(selected);
         });
         // A casing may also match the same symbol as glass. Prefer the chosen block within each limit rank.
         allowed.sort(Comparator.comparing(candidate -> {
             var block = candidate.state().getBlock();
-            var category = TierBlockCategory.of(block);
+            var category = candidate.category();
             return category == null || settings.selected(category) != block;
         }));
         return new Choices(all, allowed);
@@ -98,7 +103,10 @@ final class BlockSelector {
                 }
                 var orientation = info instanceof RelativeBlockInfo relative ?
                     relative.orientation(front, up, flipped) : BlockItemStateProperties.EMPTY;
-                result.putIfAbsent(state.getBlock(), new Candidate(orientation.apply(state), limits, orientation));
+                result.putIfAbsent(
+                    state.getBlock(),
+                    new Candidate(orientation.apply(state), limits, orientation, TierBlockCategory.of(info))
+                );
             }
             path.removeLast();
         }
@@ -114,12 +122,22 @@ final class BlockSelector {
 
     @Nullable
     Candidate replacement(MultiPredicate predicate, Block current) {
-        var category = TierBlockCategory.of(current);
-        if (!settings.enabled(Option.REPLACE) || category == null || !matches(predicate, current)) {
+        if (!settings.enabled(Option.REPLACE)) {
             return null;
         }
-        var target = settings.selected(category);
-        return target == null || target == current ? null : choices(predicate).all().get(target);
+        var options = choices(predicate);
+        var existing = options.all().get(current);
+        // Older towers used untuned crystals at both ends. Only upgrade a designated end column.
+        if (existing == null && current == SFTBlocks.NONLINEAR_CRYSTAL_BLOCK.get() && options.allowed().size() == 1) {
+            var target = options.allowed().getFirst();
+            var category = target.category();
+            return category != null && category.isCrystalColumn() ? target : null;
+        }
+        if (existing == null || existing.category() == null) {
+            return null;
+        }
+        var target = settings.selected(existing.category());
+        return target == null || target == current ? null : options.all().get(target);
     }
 
     final class Layer {

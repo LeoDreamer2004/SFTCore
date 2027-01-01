@@ -53,7 +53,7 @@ final class TerminalText {
     @RegisterLanguage("Replace")
     static final String REPLACE = "gui.sftcore.terminal.replace";
 
-    @RegisterLanguage("Tier blocks only")
+    @RegisterLanguage("Only replace tiered blocks and end-column crystals")
     static final String REPLACE_TIP = "gui.sftcore.terminal.replace_tip";
 
     @RegisterLanguage("Dismantle")

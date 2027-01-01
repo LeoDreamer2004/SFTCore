@@ -13,7 +13,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 
 /** Default machine logic. GTM owns the tick loop, conditions, failure handling and completion. */
-public final class SFTRecipeLogic extends RecipeLogic {
+public class SFTRecipeLogic extends RecipeLogic {
 
     // Custom availability checks can have side effects, e.g. interrupting an engine without lubricant.
     private static final ClassValue<Boolean> CAN_COALESCE = new ClassValue<>() {

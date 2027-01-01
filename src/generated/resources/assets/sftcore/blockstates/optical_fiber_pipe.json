@@ -1,0 +1,148 @@
+{
+  "variants": {
+    "axis=x,connect_neg=false,connect_pos=false,slim=false,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe"
+    },
+    "axis=x,connect_neg=false,connect_pos=false,slim=false,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_glass"
+    },
+    "axis=x,connect_neg=false,connect_pos=false,slim=true,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim"
+    },
+    "axis=x,connect_neg=false,connect_pos=false,slim=true,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_glass"
+    },
+    "axis=x,connect_neg=false,connect_pos=true,slim=false,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe"
+    },
+    "axis=x,connect_neg=false,connect_pos=true,slim=false,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_glass"
+    },
+    "axis=x,connect_neg=false,connect_pos=true,slim=true,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_negative"
+    },
+    "axis=x,connect_neg=false,connect_pos=true,slim=true,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_glass"
+    },
+    "axis=x,connect_neg=true,connect_pos=false,slim=false,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe"
+    },
+    "axis=x,connect_neg=true,connect_pos=false,slim=false,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_glass"
+    },
+    "axis=x,connect_neg=true,connect_pos=false,slim=true,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_positive"
+    },
+    "axis=x,connect_neg=true,connect_pos=false,slim=true,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_glass"
+    },
+    "axis=x,connect_neg=true,connect_pos=true,slim=false,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe"
+    },
+    "axis=x,connect_neg=true,connect_pos=true,slim=false,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_glass"
+    },
+    "axis=x,connect_neg=true,connect_pos=true,slim=true,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_none"
+    },
+    "axis=x,connect_neg=true,connect_pos=true,slim=true,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_glass"
+    },
+    "axis=y,connect_neg=false,connect_pos=false,slim=false,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_y"
+    },
+    "axis=y,connect_neg=false,connect_pos=false,slim=false,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_glass_y"
+    },
+    "axis=y,connect_neg=false,connect_pos=false,slim=true,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_y"
+    },
+    "axis=y,connect_neg=false,connect_pos=false,slim=true,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_glass_y"
+    },
+    "axis=y,connect_neg=false,connect_pos=true,slim=false,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_y"
+    },
+    "axis=y,connect_neg=false,connect_pos=true,slim=false,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_glass_y"
+    },
+    "axis=y,connect_neg=false,connect_pos=true,slim=true,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_y_negative"
+    },
+    "axis=y,connect_neg=false,connect_pos=true,slim=true,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_glass_y"
+    },
+    "axis=y,connect_neg=true,connect_pos=false,slim=false,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_y"
+    },
+    "axis=y,connect_neg=true,connect_pos=false,slim=false,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_glass_y"
+    },
+    "axis=y,connect_neg=true,connect_pos=false,slim=true,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_y_positive"
+    },
+    "axis=y,connect_neg=true,connect_pos=false,slim=true,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_glass_y"
+    },
+    "axis=y,connect_neg=true,connect_pos=true,slim=false,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_y"
+    },
+    "axis=y,connect_neg=true,connect_pos=true,slim=false,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_glass_y"
+    },
+    "axis=y,connect_neg=true,connect_pos=true,slim=true,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_y_none"
+    },
+    "axis=y,connect_neg=true,connect_pos=true,slim=true,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_glass_y"
+    },
+    "axis=z,connect_neg=false,connect_pos=false,slim=false,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_z"
+    },
+    "axis=z,connect_neg=false,connect_pos=false,slim=false,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_glass_z"
+    },
+    "axis=z,connect_neg=false,connect_pos=false,slim=true,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_z"
+    },
+    "axis=z,connect_neg=false,connect_pos=false,slim=true,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_glass_z"
+    },
+    "axis=z,connect_neg=false,connect_pos=true,slim=false,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_z"
+    },
+    "axis=z,connect_neg=false,connect_pos=true,slim=false,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_glass_z"
+    },
+    "axis=z,connect_neg=false,connect_pos=true,slim=true,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_z_negative"
+    },
+    "axis=z,connect_neg=false,connect_pos=true,slim=true,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_glass_z"
+    },
+    "axis=z,connect_neg=true,connect_pos=false,slim=false,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_z"
+    },
+    "axis=z,connect_neg=true,connect_pos=false,slim=false,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_glass_z"
+    },
+    "axis=z,connect_neg=true,connect_pos=false,slim=true,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_z_positive"
+    },
+    "axis=z,connect_neg=true,connect_pos=false,slim=true,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_glass_z"
+    },
+    "axis=z,connect_neg=true,connect_pos=true,slim=false,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_z"
+    },
+    "axis=z,connect_neg=true,connect_pos=true,slim=false,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_glass_z"
+    },
+    "axis=z,connect_neg=true,connect_pos=true,slim=true,windowed=false": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_z_none"
+    },
+    "axis=z,connect_neg=true,connect_pos=true,slim=true,windowed=true": {
+      "model": "sftcore:block/optical/optical_fiber_pipe_slim_glass_z"
+    }
+  }
+}

@@ -30,6 +30,10 @@ final class TerminalLayout {
             Math.clamp(settings.dimensions().getFirst(), 1, pattern.getModules().size());
     }
 
+    static BlockPattern selected(BlockPattern base, TerminalSettings settings) {
+        return base instanceof ModularPattern modular ? modular.getModules().get(level(modular, settings) - 1) : base;
+    }
+
     static void configure(StructurePlan plan, TerminalSettings settings) {
         for (int i = 0; i < Math.min(plan.parameters.size(), settings.dimensions().size()); i++) {
             var parameter = plan.parameters.get(i);
@@ -44,9 +48,7 @@ final class TerminalLayout {
         selector = new BlockSelector(settings, front, up, flipped);
         configure(plan, settings);
         if (plan.pattern instanceof BlockPattern base) {
-            var pattern = base instanceof ModularPattern modular ?
-                modular.getModules().get(level(modular, settings) - 1) : base;
-            fixed(plan, pattern, origin, front, up, flipped);
+            fixed(plan, selected(base, settings), origin, front, up, flipped);
         } else {
             expandable(plan, origin, new PatternOrientation(front, up, flipped));
         }

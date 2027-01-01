@@ -1,0 +1,6 @@
+{
+  "parent": "sftcore:block/optical/optical_output_port_open",
+  "textures": {
+    "glow": "sftcore:block/optical/optical_output_port/overlay_front_g_emissive"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "profile=front,facing=south": {"model": "sftcore:block/optical/cooled_beam_dump", "y": 180},
+    "profile=front,facing=west": {"model": "sftcore:block/optical/cooled_beam_dump", "y": 270},
+    "profile=front,facing=north": {"model": "sftcore:block/optical/cooled_beam_dump"},
+    "profile=front,facing=east": {"model": "sftcore:block/optical/cooled_beam_dump", "y": 90},
+    "profile=front,facing=up": {"model": "sftcore:block/optical/cooled_beam_dump", "y": 180, "x": 90},
+    "profile=front,facing=down": {"model": "sftcore:block/optical/cooled_beam_dump", "y": 180, "x": 270},
+    "profile=left,facing=south": {"model": "sftcore:block/optical/cooled_beam_dump", "y": 270},
+    "profile=left,facing=west": {"model": "sftcore:block/optical/cooled_beam_dump"},
+    "profile=left,facing=north": {"model": "sftcore:block/optical/cooled_beam_dump", "y": 90},
+    "profile=left,facing=east": {"model": "sftcore:block/optical/cooled_beam_dump", "y": 180},
+    "profile=left,facing=up": {"model": "sftcore:block/optical/cooled_beam_dump", "y": 270, "x": 90},
+    "profile=left,facing=down": {"model": "sftcore:block/optical/cooled_beam_dump", "y": 270, "x": 270}
+  }
+}

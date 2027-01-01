@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=south": {"model": "sftcore:block/optical/piezo_flexure_stage", "y": 180},
+    "facing=west": {"model": "sftcore:block/optical/piezo_flexure_stage", "y": 270},
+    "facing=north": {"model": "sftcore:block/optical/piezo_flexure_stage"},
+    "facing=east": {"model": "sftcore:block/optical/piezo_flexure_stage", "y": 90},
+    "facing=up": {"model": "sftcore:block/optical/piezo_flexure_stage", "y": 180, "x": 90},
+    "facing=down": {"model": "sftcore:block/optical/piezo_flexure_stage", "y": 180, "x": 270}
+  }
+}

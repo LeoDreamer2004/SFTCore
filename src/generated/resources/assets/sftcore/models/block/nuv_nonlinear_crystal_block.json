@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "sftcore:block/optical/nuv_nonlinear_crystal_block"
+  }
+}

@@ -139,7 +139,7 @@ public final class GTMRewriteTooltips {
     static final String ALLOW_LASER = "multiblock.sftcore.allow_laser";
 
     @Accent(NOTE)
-    @RegisterLanguage("Pair a laser hatch with a standard energy hatch for more power")
+    @RegisterLanguage("Pair a standard energy hatch with at most one laser hatch for more power")
     static final String ALLOW_LASER_DETAILS = "multiblock.sftcore.allow_laser.1";
 
     @Accent(PEACH)

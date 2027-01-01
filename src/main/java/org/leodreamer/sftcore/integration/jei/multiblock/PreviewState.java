@@ -3,22 +3,24 @@ package org.leodreamer.sftcore.integration.jei.multiblock;
 import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
 import org.leodreamer.sftcore.client.renderer.structure.PreviewScene;
 
-import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
+import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.concurrent.CompletableFuture;
 
 /** Each JEI layout owns its stage, dimensions, selection and slice. */
 final class PreviewState implements PreviewScene.Source {
 
     @Override
-    public MutableSchema schema() {
-        return structure.schema;
+    public Long2ReferenceMap<BlockState> states() {
+        return structure.states;
     }
 
     @Override
@@ -33,6 +35,9 @@ final class PreviewState implements PreviewScene.Source {
 
     final StructurePlan plan;
     final StructureStages stages;
+    @Nullable
+    private CompletableFuture<StructureIndex> pending;
+    private boolean resizing;
     int stage;
     StructureIndex structure;
     StructureIndex.View view;
@@ -59,20 +64,45 @@ final class PreviewState implements PreviewScene.Source {
                 }
             }
         }
-        structure = stages.build(stage);
-        view = structure.view(0);
-        select(stage == 0 ? structure.initialSelection(plan.front) : null, false);
+        load(false);
+    }
+
+    @Override
+    @Nullable
+    public CompletableFuture<?> pending() {
+        return pending;
+    }
+
+    private void load(boolean resize) {
+        resizing = resize;
+        pending = stages.build(stage);
+        poll();
+    }
+
+    boolean poll() {
+        if (pending == null || !pending.isDone() || pending.isCompletedExceptionally()) {
+            return false;
+        }
+        var result = pending.resultNow();
+        pending = null;
+        if (resizing) {
+            resizeTo(result);
+        } else {
+            structure = result;
+            view = structure.view(0);
+            select(stage == 0 ? structure.initialSelection(plan.front) : null, false);
+        }
+        return true;
     }
 
     boolean switchStage(int next) {
         if (next < 0 || next >= stages.size() || stage == next) {
             return false;
         }
-        structure = stages.build(next);
         stage = next;
         layer = 0;
-        view = structure.view(0);
-        select(next == 0 ? structure.initialSelection(plan.front) : null, false);
+        select(null, false);
+        load(false);
         return true;
     }
 
@@ -143,15 +173,19 @@ final class PreviewState implements PreviewScene.Source {
         if (plan.parameters.isEmpty() || !plan.adjust(plan.parameters.get(dimension), delta)) {
             return false;
         }
+        load(true);
+        return true;
+    }
+
+    private void resizeTo(StructureIndex result) {
         var old = structure;
-        structure = stages.build(stage);
+        structure = result;
         if (layer > 0) {
             layer = layer == old.bounds.getYSpan() ? structure.bounds.getYSpan() :
                 Math.min(layer, structure.bounds.getYSpan());
         }
         var target = selected == null ? null : relocate(selected.pos(), old);
         updateView(target);
-        return true;
     }
 
     private void updateView(@Nullable BlockPos target) {

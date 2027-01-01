@@ -11,12 +11,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 
+import it.unimi.dsi.fastutil.chars.CharOpenHashSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import lombok.Getter;
 
 import java.util.List;
 import java.util.function.Consumer;
-
-import static com.gregtechceu.gtceu.api.multiblock.Predicates.controller;
 
 /**
  * Each level is a complete layout around the same controller, so GTM applies hatch limits
@@ -24,12 +24,9 @@ import static com.gregtechceu.gtceu.api.multiblock.Predicates.controller;
  */
 public final class ModularPattern extends BlockPattern {
 
-    private final List<BlockPattern> modules;
-
     /** Complete layouts in build order, starting with the base. */
-    public List<BlockPattern> getModules() {
-        return modules;
-    }
+    @Getter
+    private final List<BlockPattern> modules;
 
     /** The base uses the machine ID. Each expansion adds a numbered file, e.g. _2.mbp. */
     public static ModularPattern fromFiles(
@@ -44,8 +41,22 @@ public final class ModularPattern extends BlockPattern {
             var builder = MultiblockFileReader.start(definition.getName() + suffix);
             palette.accept(builder);
             modules[i] = (BlockPattern) builder.build();
+            retainLayoutPredicates(modules[i]);
         }
         return new ModularPattern(modules[0], List.of(modules));
+    }
+
+    // GTM checks global minima for every registered symbol, including those used only by later modules.
+    private static void retainLayoutPredicates(BlockPattern layout) {
+        var used = new CharOpenHashSet();
+        for (var slice : layout.getSlices()) {
+            for (var row : slice.getPattern()) {
+                for (char symbol : row) {
+                    used.add(symbol);
+                }
+            }
+        }
+        layout.getPredicates().keySet().retainAll(used);
     }
 
     private ModularPattern(BlockPattern base, List<BlockPattern> modules) {

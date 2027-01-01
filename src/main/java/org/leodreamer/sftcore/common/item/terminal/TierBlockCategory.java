@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.common.item.terminal;
 
+import org.leodreamer.sftcore.common.block.TunedCrystalBlock;
 import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.lang.StructureLabels;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
@@ -7,7 +8,9 @@ import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.block.ICoilType;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.multiblock.IBatteryData;
+import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 
 import net.minecraft.world.level.block.Block;
@@ -51,23 +54,41 @@ enum TierBlockCategory {
             SFTBlocks.LAMINAR_FLOW_GLASS.get(), SFTBlocks.CHEMICAL_GRADE_GLASS.get(),
             SFTBlocks.TUNGSTENSTEEL_SHOCKPROOF_GLASS.get()
         )
-    );
+    ),
+    INPUT_CRYSTAL(StructureLabels.INPUT_CRYSTAL, IO.IN),
+    OUTPUT_CRYSTAL(StructureLabels.OUTPUT_CRYSTAL, IO.OUT);
 
     private static final Map<Block, TierBlockCategory> BY_BLOCK = new IdentityHashMap<>();
 
     static {
         for (var category : values()) {
-            category.blocks.forEach(block -> BY_BLOCK.put(block, category));
+            // A tuned crystal belongs to a column by position, never by block identity alone.
+            if (!category.isCrystalColumn()) {
+                category.blocks.forEach(block -> BY_BLOCK.put(block, category));
+            }
         }
     }
 
     private final String id;
     private final String label;
     private final List<Block> blocks;
+    private final int defaultTier;
 
     TierBlockCategory(String label, List<? extends Block> blocks) {
+        this(label, blocks, 0);
+    }
+
+    TierBlockCategory(String label, IO port) {
+        this(
+            label, SFTBlocks.TUNED_CRYSTALS.values().stream().map(RegistryEntry::get).toList(),
+            TunedCrystalBlock.defaultBand(port).ordinal() + 1
+        );
+    }
+
+    TierBlockCategory(String label, List<? extends Block> blocks, int defaultTier) {
         this.label = label;
         this.id = label.substring(label.lastIndexOf('.') + 1);
+        this.defaultTier = defaultTier;
         this.blocks = blocks.stream().filter(
             block -> !(block instanceof MetaMachineBlock) &&
                 !SFTPartAbility.isPartBlock(block)
@@ -77,6 +98,18 @@ enum TierBlockCategory {
     @Nullable
     static TierBlockCategory of(Block block) {
         return BY_BLOCK.get(block);
+    }
+
+    boolean isCrystalColumn() {
+        return this == INPUT_CRYSTAL || this == OUTPUT_CRYSTAL;
+    }
+
+    @Nullable
+    static TierBlockCategory of(BlockInfo info) {
+        if (info instanceof TunedCrystalBlock.ColumnInfo crystal) {
+            return crystal.getPort() == IO.IN ? INPUT_CRYSTAL : OUTPUT_CRYSTAL;
+        }
+        return of(info.getBlockState().getBlock());
     }
 
     private static <K> List<Block> sorted(Map<K, ? extends Supplier<? extends Block>> entries, Comparator<K> order) {

@@ -6,7 +6,6 @@ import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
-import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,6 +17,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
+import com.google.common.collect.Iterables;
+import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
 import it.unimi.dsi.fastutil.longs.Long2ReferenceOpenHashMap;
 import org.jetbrains.annotations.Nullable;
 
@@ -65,7 +66,7 @@ final class StructureIndex {
     private final Map<Integer, View> views = new HashMap<>();
     private @Nullable Map<Item, Integer> orderInputs;
 
-    final MutableSchema schema;
+    final Long2ReferenceMap<BlockState> states;
     final BoundingBox bounds;
     final Block controller;
     final BlockPos origin;
@@ -74,7 +75,7 @@ final class StructureIndex {
         controller = plan.definition.getBlock();
         origin = plan.controllerPos();
         context = List.copyOf(retained.keySet());
-        var states = new Long2ReferenceOpenHashMap<BlockState>(blocks.size());
+        states = new Long2ReferenceOpenHashMap<>(blocks.size());
         retained.forEach((pos, block) -> states.put(pos.asLong(), block.getBlockState()));
         // Reference blocks provide context only. They must not appear in picks, materials or JEI transfers.
         blocks.forEach((pos, block) -> {
@@ -88,9 +89,7 @@ final class StructureIndex {
             cells.put(pos, new Cell(pos, part, choices, commonLimit(choices, state.getBlock())));
             states.put(pos.asLong(), state);
         });
-        schema = new MutableSchema(states);
-        var extent = schema.getBounds();
-        bounds = BoundingBox.fromCorners(extent.getFirst(), extent.getSecond());
+        bounds = BoundingBox.encapsulatingPositions(Iterables.concat(blocks.keySet(), retained.keySet())).orElseThrow();
     }
 
     private List<Group> resolve(MultiPredicate rule) {
@@ -194,16 +193,18 @@ final class StructureIndex {
                 .thenComparingInt(m -> -m.positions.size())
                 .thenComparing(m -> BuiltInRegistries.BLOCK.getKey(m.part.block()))
         );
-        var background = layer == 0 ? context :
-            context.stream().filter(pos -> pos.getY() == bounds.minY() + layer - 1).toList();
-        var extent = layer == 0 ? bounds : BoundingBox.encapsulatingPositions(positions).orElse(bounds);
-        if (layer != 0 && !background.isEmpty()) {
-            extent = new BoundingBox(
-                bounds.minX(), bounds.minY() + layer - 1, bounds.minZ(),
-                bounds.maxX(), bounds.minY() + layer - 1, bounds.maxZ()
+        if (layer == 0) {
+            return new View(positions, context, materials, bounds);
+        }
+        int y = bounds.minY() + layer - 1;
+        var background = context.stream().filter(pos -> pos.getY() == y).toList();
+        if (background.isEmpty()) {
+            return new View(
+                positions, background, materials, BoundingBox.encapsulatingPositions(positions).orElse(bounds)
             );
         }
-        return new View(positions, background, materials, extent);
+        var slice = new BoundingBox(bounds.minX(), y, bounds.minZ(), bounds.maxX(), y, bounds.maxZ());
+        return new View(positions, background, materials, slice);
     }
 
     @Nullable

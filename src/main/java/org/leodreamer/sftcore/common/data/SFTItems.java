@@ -24,7 +24,10 @@ import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.FastColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.material.Fluids;
 
@@ -48,6 +51,8 @@ import static org.leodreamer.sftcore.common.data.ItemUtilities.*;
 @MethodsReturnNonnullByDefault
 @SuppressWarnings("unused")
 public final class SFTItems {
+
+    public static final TagKey<Item> PHOTOMASKS = ItemTags.create(SFTCore.id("photomasks"));
 
     // spotless:off
     public static final ItemEntry<ComponentItem>
@@ -234,7 +239,8 @@ final class ItemUtilities {
     }
 
     static ItemEntry<ComponentItem> photomask(String id, String name) {
-        return item(id).lang(name).tooltips(tips -> tips.description(PHOTOMASK_INTRO)).register();
+        return item(id).lang(name).tag(SFTItems.PHOTOMASKS).tooltips(tips -> tips.description(PHOTOMASK_INTRO))
+            .register();
     }
 
     static ItemEntry<ComponentItem> superUpgrade(Upgrade upgrade) {

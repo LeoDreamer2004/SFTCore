@@ -1,0 +1,63 @@
+{
+  "parent": "minecraft:block/block",
+  "dynamic_renders": [
+    {
+      "type": "sftcore:optical_machine"
+    }
+  ],
+  "loader": "gtceu:machine",
+  "machine": "sftcore:photochemical_flow_cell",
+  "texture_overrides": {
+    "bottom": "sftcore:block/optical/cleanroom_lithography_casing",
+    "side": "sftcore:block/optical/cleanroom_lithography_casing",
+    "top": "sftcore:block/optical/cleanroom_lithography_casing"
+  },
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": {
+        "parent": "gtceu:block/machine/template/sided/sided",
+        "textures": {
+          "bottom": "sftcore:block/optical/cleanroom_lithography_casing",
+          "overlay_front": "sftcore:block/optical/controller/photochemical_flow_cell/overlay_front",
+          "side": "sftcore:block/optical/cleanroom_lithography_casing",
+          "top": "sftcore:block/optical/cleanroom_lithography_casing"
+        }
+      }
+    },
+    "recipe_logic_status=suspend": {
+      "model": {
+        "parent": "gtceu:block/machine/template/sided/sided",
+        "textures": {
+          "bottom": "sftcore:block/optical/cleanroom_lithography_casing",
+          "overlay_front": "sftcore:block/optical/controller/photochemical_flow_cell/overlay_front",
+          "side": "sftcore:block/optical/cleanroom_lithography_casing",
+          "top": "sftcore:block/optical/cleanroom_lithography_casing"
+        }
+      }
+    },
+    "recipe_logic_status=waiting": {
+      "model": {
+        "parent": "gtceu:block/machine/template/sided/sided",
+        "textures": {
+          "bottom": "sftcore:block/optical/cleanroom_lithography_casing",
+          "overlay_front": "sftcore:block/optical/controller/photochemical_flow_cell/overlay_front_active",
+          "overlay_front_emissive": "sftcore:block/optical/controller/photochemical_flow_cell/overlay_front_active_emissive",
+          "side": "sftcore:block/optical/cleanroom_lithography_casing",
+          "top": "sftcore:block/optical/cleanroom_lithography_casing"
+        }
+      }
+    },
+    "recipe_logic_status=working": {
+      "model": {
+        "parent": "gtceu:block/machine/template/sided/sided",
+        "textures": {
+          "bottom": "sftcore:block/optical/cleanroom_lithography_casing",
+          "overlay_front": "sftcore:block/optical/controller/photochemical_flow_cell/overlay_front_active",
+          "overlay_front_emissive": "sftcore:block/optical/controller/photochemical_flow_cell/overlay_front_active_emissive",
+          "side": "sftcore:block/optical/cleanroom_lithography_casing",
+          "top": "sftcore:block/optical/cleanroom_lithography_casing"
+        }
+      }
+    }
+  }
+}

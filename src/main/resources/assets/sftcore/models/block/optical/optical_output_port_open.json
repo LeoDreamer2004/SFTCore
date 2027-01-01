@@ -1,0 +1,6 @@
+{
+  "parent": "sftcore:block/optical/optical_output_port",
+  "textures": {
+    "shutter": "sftcore:block/optical/safety_shutter_open"
+  }
+}

@@ -6,7 +6,7 @@ import org.leodreamer.sftcore.api.machine.modular.ModularPattern;
 import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
 import org.leodreamer.sftcore.client.renderer.CrystalReactorRenderer;
 import org.leodreamer.sftcore.client.renderer.LargeFusionReactorRenderer;
-import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
+import org.leodreamer.sftcore.client.renderer.LargeImplosionCompressorRenderer;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.data.machine.ui.SFTMachineDisplays;
 import org.leodreamer.sftcore.common.data.recipe.SFTRecipeModifiers;
@@ -14,6 +14,7 @@ import org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes;
 import org.leodreamer.sftcore.common.item.cepattern.CECompiledRecipe;
 import org.leodreamer.sftcore.common.machine.multiblock.AdvancedAssemblyLineMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.CommonFactoryMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.FusionGeneratorMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.LargeFusionReactorMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.LargeImplosionCompressorMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalBoxMachine;
@@ -31,7 +32,6 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
-import com.gregtechceu.gtceu.common.block.FusionCasingBlock;
 import com.gregtechceu.gtceu.common.data.*;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
@@ -652,7 +652,7 @@ public final class SFTMultiMachines {
                     blocks(CASING_PTFE_INERT.get())
                         .or(autoAbilities(definition.getRecipeTypes()))
                         .or(autoAbilities(true, false, true))
-                        .or(abilities(PartAbility.INPUT_LASER).setMaxGlobalLimited(1))
+                        .or(optionalLaserInput())
                 )
                 .where('B', blocks(CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
                 .where('C', blocks(CASING_LAMINATED_GLASS.get()))
@@ -695,7 +695,7 @@ public final class SFTMultiMachines {
                     blocks(CASING_HIGH_TEMPERATURE_SMELTING.get())
                         .or(autoAbilities(definition.getRecipeTypes()))
                         .or(autoAbilities(true, false, true))
-                        .or(abilities(PartAbility.INPUT_LASER).setMaxGlobalLimited(1))
+                        .or(optionalLaserInput())
                 )
                 .where('B', blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()))
                 .where('C', blocks(HEAT_VENT.get()))
@@ -736,7 +736,7 @@ public final class SFTMultiMachines {
                     'B', blocks(CASING_STAINLESS_TURBINE.get())
                         .or(autoAbilities(definition.getRecipeTypes()))
                         .or(autoAbilities(true, false, false))
-                        .or(abilities(PartAbility.INPUT_LASER).setMaxGlobalLimited(1))
+                        .or(optionalLaserInput())
                 )
                 .where('C', blocks(CASING_NONCONDUCTING.get()))
                 .where('D', blocks(CASING_SECURE_MACERATION.get()))
@@ -776,7 +776,7 @@ public final class SFTMultiMachines {
                 .entry(TooltipEntry.TEAL, "Default parallel limit: %s", AdvancedAssemblyLineMachine.BASE_PARALLELS)
                 .entry(TooltipEntry.TEAL, "II: A parallel control hatch overrides the default limit")
                 .entry(TooltipEntry.TEAL, "II: Low-loss overclocking for recipes up to UV")
-                .entry(TooltipEntry.TEAL, "III: Laser inputs on the outer extensions")
+                .entry(TooltipEntry.TEAL, "III: Up to one laser hatch on either outer extension")
         )
         .appearanceBlock(CASING_STEEL_SOLID)
         .pattern(
@@ -804,7 +804,7 @@ public final class SFTMultiMachines {
                     .where('Y', blocks(DRIVE_GRILLE.get()).and(dataHatchPredicate()))
                     .where('e', abilities(PartAbility.INPUT_ENERGY))
                     .where('P', blocks(DRIVE_GRILLE.get()).and(autoAbilities(false, false, true)))
-                    .where('z', blocks(DRIVE_GRILLE.get()).and(abilities(PartAbility.INPUT_LASER).setPreviewCount(1)))
+                    .where('z', blocks(DRIVE_GRILLE.get()).and(optionalLaserInput().setPreviewCount(1)))
             )
         )
         .workableCasingModel(
@@ -827,10 +827,10 @@ public final class SFTMultiMachines {
             tips -> tips.parallelizable()
                 .availableTypes(GTRecipeTypes.FUSION_RECIPES)
                 .entry(TooltipEntry.TEAL, "Modules I / II / III: MK-I / II / III (160 / 320 / 640 MEU)")
-                .entry(TooltipEntry.SAND, "Power: 1–2 energy or laser hatches")
+                .entry(TooltipEntry.SAND, "Power: 1–2 input hatches in total, at most one laser hatch")
                 .component("machine.gtceu.fusion_reactor.overclocking")
         )
-        .appearanceBlock(FUSION_MAGNET_CASING)
+        .appearanceBlock(FUSION_CASING)
         .pattern(
             definition -> ModularPattern.fromFiles(
                 definition, 3, pattern -> pattern
@@ -853,9 +853,9 @@ public final class SFTMultiMachines {
                     .where('M', blocks(FUSION_MONITOR_PANEL.get()))
                     .where('F', blocks(FUSION_CASING.get()))
                     .where(
-                        'E', blocks(FUSION_MAGNET_CASING.get())
+                        'E', blocks(FUSION_CASING.get())
                             .and(
-                                abilities(PartAbility.INPUT_ENERGY, PartAbility.INPUT_LASER)
+                                abilities(PartAbility.INPUT_ENERGY).and(optionalLaserInput())
                                     .setGlobalMinMax(1, 2).setPreviewCount(1).setPriority(1)
                             )
                             .and(abilities(PartAbility.IMPORT_FLUIDS).setPreviewCount(2))
@@ -880,8 +880,71 @@ public final class SFTMultiMachines {
                     .where('J', blocks(FUSION_CASING_MK3.get()))
             )
         )
-        .workableCasingModel(FusionCasingBlock.CasingType.FUSION_CASING.getTexture(), FUSION_REACTOR_FACING)
+        .workableCasingModel(FUSION_REACTOR_FACING)
         .dynamicModel(model -> model.addDynamicRenderer(LargeFusionReactorRenderer::new))
+        .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> FUSION_GENERATOR = REGISTRATE
+        .multiblock("fusion_generator", FusionGeneratorMachine::new)
+        .lang("Fusion Generator Module")
+        .rotationState(RotationState.NON_Y_AXIS)
+        .allowExtendedFacing(false)
+        .allowFlip(false)
+        .generator(true)
+        .recipeType(SFTRecipeTypes.FUSION_GENERATION_RECIPES)
+        .tooltips(
+            tips -> tips
+                .entry(
+                    TooltipEntry.TEAL,
+                    "Install %s blocks in front of the reactor controller, one block lower, facing the same way",
+                    FusionGeneratorMachine.SPACING
+                )
+                .entry(TooltipEntry.SAND, "Requires a formed Large Fusion Reactor of equal or higher module tier")
+                .entry(TooltipEntry.TEAL, "Beside the controller: one dynamo hatch, one laser source hatch, or both")
+                .entry(TooltipEntry.SAND, "All heating coils must match across the entire generator")
+        )
+        .appearanceBlock(FUSION_CASING)
+        .pattern(
+            definition -> ModularPattern.fromFiles(
+                definition, 3, pattern -> pattern
+                    .where('S', controller(definition))
+                    .where('M', blocks(FUSION_MONITOR_PANEL.get()))
+                    .where(
+                        'E', blocks(FUSION_CASING.get())
+                            .and(
+                                abilities(PartAbility.OUTPUT_ENERGY).setMaxGlobalLimited(1, 1)
+                                    .and(abilities(PartAbility.OUTPUT_LASER).setMaxGlobalLimited(1, 1))
+                                    .setGlobalMinMax(1, 2)
+                            )
+                    )
+                    .where('D', blocks(FUSION_MAGNET_CASING.get()))
+                    .where('T', blocks(MACHINE_CASING_LuV.get()))
+                    .where('P', blocks(SUPERCONDUCTING_BUSBAR.get()))
+                    .where('a', blocks(POWER_TRANSMISSION_CASING.get()))
+                    .where('R', blocks(PRECISION_SERVO_CASING.get()))
+                    .where('F', blocks(FUSION_CASING.get()))
+                    .where('W', blocks(IRIDIUM_CASING.get()))
+                    .where('L', blocks(CRYOGENIC_INSULATION_CASING.get()))
+                    .where('x', blocks(TUNGSTEN_ALLOY_RADIATION_SHIELDING_CASING.get()))
+                    .where('u', heatingCoils())
+                    .where('K', blocks(SUPERCONDUCTING_COIL.get()))
+                    .where('y', blocks(CASING_EXTREME_ENGINE_INTAKE.get()))
+                    .where('r', blocks(SUPERCRITICAL_TURBINE_CASING.get()))
+                    .where('q', blocks(SUPERCONDUCTING_MAGNET.get()))
+                    .where('h', blocks(HEAT_SINK_CASING.get()))
+                    .where('V', blocks(CRYOGENIC_RADIATOR_CASING.get()))
+                    .where('H', blocks(COUNTERFLOW_HEAT_EXCHANGER.get()))
+                    .where('d', blocks(FUSION_MAGNET_CASING_MK2.get()))
+                    .where('w', blocks(NAQUADAH_ALLOY_CASING.get()))
+                    .where('f', blocks(FUSION_CASING_MK2.get()))
+                    .where('p', blocks(SUPERCONDUCTING_BUSBAR_MK2.get()))
+                    .where('A', blocks(FUSION_MAGNET_CASING_MK3.get()))
+                    .where('X', blocks(SUPERCONDUCTING_BUSBAR_MK3.get()))
+                    .where('N', blocks(EXTREME_STRENGTH_TRITANIUM_CASING.get()))
+                    .where('J', blocks(FUSION_CASING_MK3.get()))
+            )
+        )
+        .workableCasingModel(FUSION_GENERATOR_FACING)
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_IMPLOSION_COMPRESSOR = REGISTRATE
@@ -889,9 +952,18 @@ public final class SFTMultiMachines {
         .lang("Large Implosion Compressor")
         .rotationState(RotationState.NON_Y_AXIS)
         .allowExtendedFacing(false)
-        .recipeType(GTRecipeTypes.DUMMY_RECIPES)
-        .recipeModifiers(PARALLEL_HATCH, OC_NON_PERFECT, BATCH_MODE)
-        .tooltips(SFTTooltipsBuilder::parallelizable)
+        .recipeTypes(GTRecipeTypes.IMPLOSION_RECIPES, SFTRecipeTypes.ELECTRIC_IMPLOSION_RECIPES)
+        .recipeModifiers(
+            LargeImplosionCompressorMachine::parallel, LargeImplosionCompressorMachine::overclock, BATCH_MODE
+        )
+        .tooltips(
+            tips -> tips
+                .entry(TooltipEntry.SAND, "Module I: Standard implosion recipes with explosives")
+                .entry(
+                    TooltipEntry.LILAC, "Module II: Electric implosion without explosives, supports a parallel hatch"
+                )
+                .entry(TooltipEntry.SKY, "Module III: Install one laser hatch on either end for perfect overclocking")
+        )
         .appearanceBlock(CASING_TUNGSTENSTEEL_ROBUST)
         .partAppearance((controller, part, side) -> {
             var machine = (LargeImplosionCompressorMachine) controller;
@@ -935,7 +1007,10 @@ public final class SFTMultiMachines {
                     .where('b', blocks(SUPERCONDUCTING_BUSBAR_MK3.get()))
                     .where('c', blocks(COIL_TRITANIUM.get()))
                     .where('K', blocks(FOCUSING_CRYSTAL_CONDUIT.get()))
-                    .where('L', abilities(PartAbility.INPUT_LASER))
+                    .where(
+                        'L', blocks(EXTREME_STRENGTH_TRITANIUM_CASING.get())
+                            .and(abilities(PartAbility.INPUT_LASER).setExactLimit(1))
+                    )
             )
         )
         .modelProperty(LargeImplosionCompressorMachine.FRONT, 1)
@@ -952,6 +1027,7 @@ public final class SFTMultiMachines {
                 builder.partialState().with(LargeImplosionCompressorMachine.FRONT, tier).setModel(model);
             }
         })
+        .dynamicModel(model -> model.addDynamicRenderer(LargeImplosionCompressorRenderer::new))
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> ROLL_TO_ROLL_PRINTER = REGISTRATE
@@ -1038,7 +1114,7 @@ public final class SFTMultiMachines {
                 .where('K', controller(definition))
                 .where(
                     'B', serviceRing(definition, CASING_LARGE_SCALE_ASSEMBLING.get(), 8)
-                        .or(abilities(PartAbility.INPUT_LASER).setMaxGlobalLimited(1))
+                        .or(optionalLaserInput())
                 )
                 .where('P', blocks(PRECISION_SERVO_CASING.get()))
                 .where('G', blocks(LAMINAR_FLOW_GLASS.get()))
@@ -1079,6 +1155,10 @@ public final class SFTMultiMachines {
         )
         .workableCasingModel(GCYM_FACING)
         .register();
+
+    private static MultiPredicate optionalLaserInput() {
+        return abilities(PartAbility.INPUT_LASER).setMaxGlobalLimited(1);
+    }
 
     private static MultiPredicate serviceRing(MultiblockMachineDefinition definition, Block casing, int minimum) {
         return blocks(casing).setMinGlobalLimited(minimum)

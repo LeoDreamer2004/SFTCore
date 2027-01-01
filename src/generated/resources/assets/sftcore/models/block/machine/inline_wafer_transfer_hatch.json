@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:inline_wafer_transfer_hatch",
+  "replaceable_textures": [
+    "bottom",
+    "top",
+    "side"
+  ],
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": "sftcore:block/optical/inline_wafer_transfer_hatch"
+    },
+    "recipe_logic_status=suspend": {
+      "model": "sftcore:block/optical/inline_wafer_transfer_hatch"
+    },
+    "recipe_logic_status=waiting": {
+      "model": "sftcore:block/optical/inline_wafer_transfer_hatch"
+    },
+    "recipe_logic_status=working": {
+      "model": "sftcore:block/optical/inline_wafer_transfer_hatch_active"
+    }
+  }
+}

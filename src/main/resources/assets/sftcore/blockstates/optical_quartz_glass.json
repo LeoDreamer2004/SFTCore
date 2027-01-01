@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "profile=flow,facing=south,active=false": {"model": "sftcore:block/optical/quartz_flow_plate"},
+    "profile=flow,facing=west,active=false": {"model": "sftcore:block/optical/quartz_flow_plate", "y": 90},
+    "profile=flow,facing=north,active=false": {"model": "sftcore:block/optical/quartz_flow_plate", "y": 180},
+    "profile=flow,facing=east,active=false": {"model": "sftcore:block/optical/quartz_flow_plate", "y": 270},
+    "profile=flow,facing=up,active=false": {"model": "sftcore:block/optical/quartz_flow_plate", "x": 90},
+    "profile=flow,facing=down,active=false": {"model": "sftcore:block/optical/quartz_flow_plate", "x": 270},
+    "profile=flow,facing=south,active=true": {"model": "sftcore:block/optical/quartz_flow_plate_active"},
+    "profile=flow,facing=west,active=true": {"model": "sftcore:block/optical/quartz_flow_plate_active", "y": 90},
+    "profile=flow,facing=north,active=true": {"model": "sftcore:block/optical/quartz_flow_plate_active", "y": 180},
+    "profile=flow,facing=east,active=true": {"model": "sftcore:block/optical/quartz_flow_plate_active", "y": 270},
+    "profile=flow,facing=up,active=true": {"model": "sftcore:block/optical/quartz_flow_plate_active", "x": 90},
+    "profile=flow,facing=down,active=true": {"model": "sftcore:block/optical/quartz_flow_plate_active", "x": 270},
+    "profile=plain,facing=south": {"model": "sftcore:block/optical/optical_quartz_glass"},
+    "profile=plain,facing=west": {"model": "sftcore:block/optical/optical_quartz_glass", "y": 90},
+    "profile=plain,facing=north": {"model": "sftcore:block/optical/optical_quartz_glass", "y": 180},
+    "profile=plain,facing=east": {"model": "sftcore:block/optical/optical_quartz_glass", "y": 270},
+    "profile=plain,facing=up": {"model": "sftcore:block/optical/optical_quartz_glass", "x": 90},
+    "profile=plain,facing=down": {"model": "sftcore:block/optical/optical_quartz_glass", "x": 270}
+  }
+}

@@ -28,6 +28,7 @@ public final class SFTRecipes {
         ChemicalPlantRecipes.init(provider);
 
         WaferRecipes.init(provider);
+        OpticalRecipes.init(provider);
         FlexibleElectronicsRecipes.init(provider);
         CircuitRecipes.init(provider);
         PrintedCircuitRecipes.init(provider);
@@ -38,6 +39,8 @@ public final class SFTRecipes {
         ControllerRecipes.init(provider);
         ChemicalPlantConstructionRecipes.init(provider);
         FusionConstructionRecipes.init(provider);
+        ImplosionConstructionRecipes.init(provider);
+        OpticalConstructionRecipes.init(provider);
         IOHatchRecipes.init(provider);
         FunctionalHatchRecipes.init(provider);
         WirelessRecipes.init(provider);

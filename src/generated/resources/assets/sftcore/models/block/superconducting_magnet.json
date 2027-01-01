@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "sftcore:block/casings/superconducting_magnet_end",
+    "side": "sftcore:block/casings/superconducting_magnet"
+  }
+}

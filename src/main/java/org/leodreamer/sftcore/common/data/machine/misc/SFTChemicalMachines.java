@@ -18,12 +18,9 @@ import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.level.block.Block;
 
 import com.tterrag.registrate.util.entry.BlockEntry;
-
-import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties.*;
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.*;
@@ -34,8 +31,6 @@ import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.*;
 
 @DataGenScanned
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class SFTChemicalMachines {
 
     public static void init() {}

@@ -2,11 +2,15 @@ package org.leodreamer.sftcore.integration.jei.multiblock;
 
 import org.leodreamer.sftcore.api.machine.modular.ModularPattern;
 import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
+import org.leodreamer.sftcore.client.renderer.structure.PreviewCache;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
 import org.jetbrains.annotations.Nullable;
@@ -14,9 +18,20 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /** A JEI page compares a fixed pair of layouts, never the last two clicks. */
 final class StructureStages {
+
+    private record Key(MultiblockMachineDefinition machine, int stage, List<Integer> dimensions) {}
+
+    private static final PreviewCache<Key, StructureIndex> INDICES = new PreviewCache<>(
+        24, index -> 8192L + 256L * index.states.size()
+    );
+
+    static void clear() {
+        INDICES.clear();
+    }
 
     private final StructurePlan entry;
     private final List<BlockPattern> levels;
@@ -49,19 +64,42 @@ final class StructureStages {
         return new StructurePlan(entry.definition, levels.get(index), List.of());
     }
 
-    StructureIndex build(int index) {
+    CompletableFuture<StructureIndex> build(int index) {
+        var key = new Key(machine(index), index, entry.parameters.stream().map(entry::value).toList());
+        return INDICES.request(key, () -> create(index));
+    }
+
+    private CompletableFuture<StructureIndex> create(int index) {
         if (docking != null) {
-            return docking.build(index);
+            return CompletableFuture.completedFuture(docking.build(index));
         }
+        var client = Minecraft.getInstance();
         if (index == 0) {
-            return new StructureIndex(entry, entry.populate().getStructureBlocks(), Map.of());
+            var base = entry.large() ? entry.fixedSnapshot() : entry;
+            return base.populateAsync(client)
+                .thenApply(info -> new StructureIndex(base, info.getStructureBlocks(), Map.of()));
         }
         var current = level(index);
-        var sample = current.populate();
+        var previous = level(index - 1);
+        var sample = current.populateAsync(client);
+        var before = previous.populateAsync(client);
+        return sample.thenCombineAsync(
+            before, (next, old) -> compare(current, next, previous, old),
+            current.large() ? Util.backgroundExecutor() : client
+        )
+            .thenComposeAsync(retained -> {
+                var finalLayout = sample.resultNow().getUserGlobalBlockPreferences().isEmpty() ?
+                    sample : current.populateAsync(client);
+                return finalLayout.thenApply(info -> new StructureIndex(current, info.getStructureBlocks(), retained));
+            }, client);
+    }
+
+    private static Map<BlockPos, BlockInfo> compare(
+        StructurePlan current, MultiblockSchemaInfo sample, StructurePlan previous, MultiblockSchemaInfo old
+    ) {
         var blocks = sample.getStructureBlocks();
         var preferences = sample.getUserGlobalBlockPreferences();
-        var previous = level(index - 1);
-        var before = previous.populate().getStructureBlocks();
+        var before = old.getStructureBlocks();
         var offset = current.controllerPos().subtract(previous.controllerPos());
         var retained = new HashMap<BlockPos, BlockInfo>();
         before.forEach((oldPos, oldBlock) -> {
@@ -88,9 +126,6 @@ final class StructureStages {
                     });
             }
         });
-        if (!preferences.isEmpty()) {
-            current.populate();
-        }
-        return new StructureIndex(current, blocks, retained);
+        return retained;
     }
 }

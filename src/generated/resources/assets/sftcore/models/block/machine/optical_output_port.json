@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:optical_output_port",
+  "multipart": [
+    {
+      "apply": {
+        "model": "gtceu:block/casings/voltage/uev"
+      }
+    }
+  ],
+  "replaceable_textures": [
+    "bottom",
+    "top",
+    "side"
+  ],
+  "variants": {
+    "port_mode=closed": {
+      "model": "sftcore:block/optical/optical_output_port"
+    },
+    "port_mode=g": {
+      "model": "sftcore:block/optical/optical_output_port_g"
+    },
+    "port_mode=ir": {
+      "model": "sftcore:block/optical/optical_output_port_ir"
+    },
+    "port_mode=open": {
+      "model": "sftcore:block/optical/optical_output_port_open"
+    },
+    "port_mode=uv": {
+      "model": "sftcore:block/optical/optical_output_port_uv"
+    }
+  }
+}

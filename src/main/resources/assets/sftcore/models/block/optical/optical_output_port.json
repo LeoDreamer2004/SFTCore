@@ -1,0 +1,6 @@
+{
+  "parent": "sftcore:block/optical/optical_port",
+  "textures": {
+    "cover": "sftcore:block/optical/optical_output_port/overlay_front"
+  }
+}

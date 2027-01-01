@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.common.data;
 
+import org.leodreamer.sftcore.common.block.OpticalFiberBlockEntity;
 import org.leodreamer.sftcore.common.block.VoidPortalBlockEntity;
 import org.leodreamer.sftcore.integration.ftbquests.QuestDetectorBlockEntity;
 import org.leodreamer.sftcore.integration.mek.PrismaticPipe;
@@ -12,6 +13,11 @@ import mekanism.common.tile.transmitter.TileEntityMechanicalPipe;
 import static org.leodreamer.sftcore.SFTCore.REGISTRATE;
 
 public final class SFTBlockEntities {
+
+    public static final BlockEntityEntry<OpticalFiberBlockEntity> OPTICAL_FIBER_PIPE = REGISTRATE
+        .blockEntity(SFTBlocks.OPTICAL_FIBER_PIPE.getId().getPath(), OpticalFiberBlockEntity::new)
+        .validBlock(SFTBlocks.OPTICAL_FIBER_PIPE)
+        .register();
 
     public static final BlockEntityEntry<VoidPortalBlockEntity> VOID_PORTAL = REGISTRATE
         .blockEntity(SFTBlocks.VOID_PORTAL.getId().getPath(), VoidPortalBlockEntity::new)

@@ -198,6 +198,7 @@
     "gregtech.client.BakedPipeModelMixin",
     "gregtech.client.BloomRendererInvoker",
     "gregtech.client.BloomShaderManagerMixin",
+    "gregtech.client.CTMBakedModelMixin",
     "gregtech.client.MachineModelLoaderMixin",
     "gregtech.client.PatternPreviewRendererAccessor",
     "gregtech.client.UnbakedMachineModelMixin",

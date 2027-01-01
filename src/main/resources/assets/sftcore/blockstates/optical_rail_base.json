@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "profile=x,facing=south": {"model": "sftcore:block/optical/optical_rail_base"},
+    "profile=x,facing=west": {"model": "sftcore:block/optical/optical_rail_base", "y": 90},
+    "profile=x,facing=north": {"model": "sftcore:block/optical/optical_rail_base", "y": 180},
+    "profile=x,facing=east": {"model": "sftcore:block/optical/optical_rail_base", "y": 270},
+    "profile=x,facing=up": {"model": "sftcore:block/optical/optical_rail_base", "x": 90},
+    "profile=x,facing=down": {"model": "sftcore:block/optical/optical_rail_base", "x": 270},
+    "profile=y,facing=south": {"model": "sftcore:block/optical/optical_rail_base_y"},
+    "profile=y,facing=west": {"model": "sftcore:block/optical/optical_rail_base_y", "y": 90},
+    "profile=y,facing=north": {"model": "sftcore:block/optical/optical_rail_base_y", "y": 180},
+    "profile=y,facing=east": {"model": "sftcore:block/optical/optical_rail_base_y", "y": 270},
+    "profile=y,facing=up": {"model": "sftcore:block/optical/optical_rail_base_y", "x": 90},
+    "profile=y,facing=down": {"model": "sftcore:block/optical/optical_rail_base_y", "x": 270},
+    "profile=z,facing=south": {"model": "sftcore:block/optical/optical_rail_base_z"},
+    "profile=z,facing=west": {"model": "sftcore:block/optical/optical_rail_base_z", "y": 90},
+    "profile=z,facing=north": {"model": "sftcore:block/optical/optical_rail_base_z", "y": 180},
+    "profile=z,facing=east": {"model": "sftcore:block/optical/optical_rail_base_z", "y": 270},
+    "profile=z,facing=up": {"model": "sftcore:block/optical/optical_rail_base_z", "x": 90},
+    "profile=z,facing=down": {"model": "sftcore:block/optical/optical_rail_base_z", "x": 270}
+  }
+}
