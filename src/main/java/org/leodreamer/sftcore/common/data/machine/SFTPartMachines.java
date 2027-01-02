@@ -4,6 +4,7 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.client.renderer.KineticPartMachineRenderer;
 import org.leodreamer.sftcore.common.block.ChemicalHatchBlock;
 import org.leodreamer.sftcore.common.block.KineticMachineBlock;
+import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 import org.leodreamer.sftcore.common.machine.multiblock.part.*;
@@ -67,6 +68,36 @@ public final class SFTPartMachines {
                 "machine.gtceu.parallel_hatch.tooltip",
                 GTCommonComponents.formattedNumber(ParallelHatchPartMachine.getMaxParallel(UHV))
             ).enableSharing().modifiedBySFT()
+        )
+        .register();
+
+    public static final MachineEntry<MachineDefinition> PROCESS_MASTER_HATCH = REGISTRATE
+        .machine("process_master_hatch", ProcessMasterHatchMachine::new)
+        .lang("Process Master Hatch")
+        .tier(UEV).rotationState(RotationState.ALL)
+        .abilities(SFTPartAbility.PROCESS_MASTER)
+        .appearanceBlock(SFTBlocks.CLEANROOM_LITHOGRAPHY_CASING)
+        .modelProperty(IS_FORMED, false)
+        .modelProperty(RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
+        .modelProperty(ProcessMasterHatchMachine.LOADED, false)
+        .model((ctx, provider, builder) -> {
+            var front = SFTCore.id("block/machines/process_master_hatch/overlay_front");
+            builder.addReplaceableTextures("bottom", "top", "side");
+            builder.forAllStatesModelsExcept(state -> {
+                var model = provider.models().nested()
+                    .parent(GTMachineModels.tieredHullModel(provider.models(), builder));
+                if (!state.getValue(ProcessMasterHatchMachine.LOADED)) {
+                    return model.texture("overlay_front", front);
+                }
+                var lit = front.withSuffix(
+                    state.getValue(RECIPE_LOGIC_STATUS) == RecipeLogic.Status.WORKING ? "_active" : "_loaded"
+                );
+                return model.texture("overlay_front", lit)
+                    .texture("overlay_front_emissive", lit.withSuffix("_emissive"));
+            }, IS_FORMED);
+        })
+        .tooltips(
+            tips -> tips.entry(TooltipEntry.TEAL, "Holds four reusable circuit masters, supports automated exchange")
         )
         .register();
 

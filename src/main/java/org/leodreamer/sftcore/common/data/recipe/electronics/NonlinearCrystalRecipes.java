@@ -115,8 +115,8 @@ public final class NonlinearCrystalRecipes {
             .inputItems(cableGtSingle, SCANDIUM_STARWEAVE, 4)
             .inputFluids(PHASE_SILICIDE, 8 * L)
             .inputFluids(FERROELECTRIC_POLYMER, 4 * L)
-            .inputFluids(GERMANOSILICATE_SOL, 2000)
-            .inputFluids(PCBCoolant, 4000)
+            .inputFluids(INDEX_MATCHING_GEL, 2000)
+            .inputFluids(DIAMOND_THERMAL_PASTE, 1000)
             .outputItems(crystal)
             .stationResearch(b -> b.researchStack(TUNED_CRYSTALS.get(VIS).asStack()).CWUt(192).EUt(VA[UHV]))
             .duration(4800).EUt(VA[UEV]).save(provider);

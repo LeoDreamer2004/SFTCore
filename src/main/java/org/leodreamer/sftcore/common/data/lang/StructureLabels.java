@@ -22,6 +22,8 @@ public final class StructureLabels {
     public static final String BORDERLESS_LAMP = "sftcore.structure.borlamp";
     @RegisterLanguage("Glass")
     public static final String GLASS = "sftcore.structure.glass";
+    @RegisterLanguage("Bonding Heads")
+    public static final String BONDING_HEADS = "sftcore.structure.bonding_heads";
     @RegisterLanguage("Input Crystal")
     public static final String INPUT_CRYSTAL = "sftcore.structure.input_crystal";
     @RegisterLanguage("Output Crystal")

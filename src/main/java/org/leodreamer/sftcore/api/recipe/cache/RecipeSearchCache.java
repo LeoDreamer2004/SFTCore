@@ -11,6 +11,12 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public final class RecipeSearchCache {
 
+    /** Extra index keys only. Actual ingredient checks and consumption still use the machine's handlers. */
+    public interface AdditionalInputs {
+
+        void addSearchInputs(List<List<AbstractMapIngredient>> inputs);
+    }
+
     private static final AtomicLong GENERATION = new AtomicLong();
 
     private long generation = -1;

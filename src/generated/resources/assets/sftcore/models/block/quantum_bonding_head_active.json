@@ -1,0 +1,11 @@
+{
+  "parent": "gtceu:block/cube_2_layer/bottom_top",
+  "textures": {
+    "bot_bottom": "sftcore:block/casings/quantum_bonding_head/bottom_active",
+    "bot_side": "sftcore:block/casings/quantum_bonding_head/side_active",
+    "bot_top": "sftcore:block/casings/quantum_bonding_head/top_active",
+    "top_bottom": "sftcore:block/casings/quantum_bonding_head/bottom_active_emissive",
+    "top_side": "sftcore:block/casings/quantum_bonding_head/side_active_emissive",
+    "top_top": "sftcore:block/casings/quantum_bonding_head/top_active_emissive"
+  }
+}

@@ -455,6 +455,8 @@ public enum SFTPonderGroup {
         SFTChemicalMachines.CHEMICAL_CONTROL_CORE,
         SFTChemicalMachines.CHEMICAL_JUNCTION_MODULE,
         SFTChemicalMachines.CHEMICAL_RESEARCH_MODULE,
+        SFTChemicalMachines.INTEGRATED_CHEMICAL_MODULE,
+        SFTChemicalMachines.AUTOMATED_CATALYST_MODULE,
         SFTChemicalMachines.GROUP_SUBSTITUTION_MODULE,
         SFTChemicalMachines.MOLECULAR_COUPLING_MODULE,
         SFTChemicalMachines.MOLECULAR_CLEAVAGE_MODULE,

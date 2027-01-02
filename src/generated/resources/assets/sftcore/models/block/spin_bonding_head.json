@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "sftcore:block/casings/spin_bonding_head/bottom",
+    "side": "sftcore:block/casings/spin_bonding_head/side",
+    "top": "sftcore:block/casings/spin_bonding_head/top"
+  }
+}

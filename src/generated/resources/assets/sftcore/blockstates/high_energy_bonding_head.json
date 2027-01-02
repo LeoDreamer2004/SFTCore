@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "sftcore:block/high_energy_bonding_head"
+    },
+    "active=true": {
+      "model": "sftcore:block/high_energy_bonding_head_active"
+    }
+  }
+}

@@ -169,9 +169,12 @@ final class StructureMesh implements BlockGetter {
     }
 
     @Nullable
-    BlockPos pick(ClipContext ray, @Nullable StructureMesh occluder) {
+    BlockPos pick(ClipContext ray, @Nullable StructureMesh occluder, @Nullable PreviewScene.Animation animation) {
         var hit = clip(ray);
         if (hit.getType() != HitResult.Type.BLOCK) {
+            return null;
+        }
+        if (animation != null && animation.occludes(ray.getFrom(), hit.getLocation())) {
             return null;
         }
         if (occluder != null) {

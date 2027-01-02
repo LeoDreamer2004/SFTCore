@@ -53,6 +53,7 @@ import static org.leodreamer.sftcore.common.data.ItemUtilities.*;
 public final class SFTItems {
 
     public static final TagKey<Item> PHOTOMASKS = ItemTags.create(SFTCore.id("photomasks"));
+    public static final TagKey<Item> CIRCUIT_MASTERS = ItemTags.create(SFTCore.id("circuit_masters"));
 
     // spotless:off
     public static final ItemEntry<ComponentItem>
@@ -78,6 +79,9 @@ public final class SFTItems {
         SPINTRONIC_PRINTED_CIRCUIT_BOARD = general("spintronic_printed_circuit_board", "Spintronic Printed Circuit Board", "Patterned Spin Channels"),
         SPINTRONIC_CPU_WAFER = general("spintronic_cpu_wafer", "Spintronic CPU Wafer", "Raw Spintronic CPU"),
         SPINTRONIC_CPU_CHIP = general("spintronic_cpu_chip", "Spintronic CPU Chip", "Spintronic Processing Unit"),
+        MAGNETIC_TUNNEL_JUNCTION_ARRAY = general("magnetic_tunnel_junction_array", "Magnetic Tunnel Junction Array", "Two magnetic films separated by a thin oxide barrier"),
+        PHOTONIC_INTERPOSER = general("photonic_interposer", "Photonic Interposer", "Optical links between chiplets"),
+        MICROCHANNEL_COLD_PLATE = general("microchannel_cold_plate", "Microchannel Cold Plate", "Serpentine channels carry heat away"),
         SPINTRONIC_ARRAY_PLATE = general("spintronic_array_plate", "Spintronic Array Printing Plate", "Reusable Printing Plate"),
         CERIA_FILTER_CAKE = general("ceria_filter_cake", "Ceria Filter Cake", "Centrifuge to recover polishing powder"),
         POLISHED_LANTHANUM_GLASS = general("polished_lanthanum_glass", "Polished Lanthanum Glass", "Substrate for interference lithography"),
@@ -113,6 +117,11 @@ public final class SFTItems {
         SPINTRONIC_SUPERCOMPUTER = processor("spintronic_supercomputer", "Spintronic Processor Supercomputer", GTValues.UEV, "Light Pulses Weaving Logic at Absolute Zero"),
         SPINTRONIC_MAINFRAME = processor("spintronic_mainframe", "Spintronic Processor Mainframe", GTValues.UIV, "An Era of Logic Beyond the Charge!"),
 
+        BLANK_PROCESS_MASTER = item("blank_process_master").lang("Blank Circuit Master").register(),
+        SPINTRONIC_ASSEMBLY_MASTER = circuitMaster(SPINTRONIC_PROCESSOR_ASSEMBLY, GTValues.UHV, "Spintronic Processor Assembly Master"),
+        SPINTRONIC_SUPERCOMPUTER_MASTER = circuitMaster(SPINTRONIC_SUPERCOMPUTER, GTValues.UEV, "Spintronic Processor Supercomputer Master"),
+        SPINTRONIC_MAINFRAME_MASTER = circuitMaster(SPINTRONIC_MAINFRAME, GTValues.UIV, "Spintronic Processor Mainframe Master"),
+
         SPEED_SUPER_UPGRADE = superUpgrade(Upgrade.SPEED),
         ENERGY_SUPER_UPGRADE = superUpgrade(Upgrade.ENERGY),
         FILTER_SUPER_UPGRADE = superUpgrade(Upgrade.FILTER),
@@ -134,6 +143,10 @@ public final class SFTItems {
         PALLADIUM_CATALYST = catalyst("palladium_catalyst", "Supported Palladium Catalyst Cartridge", "Coupling Catalyst"),
         TITANIUM_MAGNESIUM_CATALYST = catalyst("titanium_magnesium_catalyst", "Titanium-Magnesium Catalyst Cartridge", "Polymerization Catalyst"),
         VANADIUM_MOLYBDENUM_CATALYST = catalyst("vanadium_molybdenum_catalyst", "Vanadium-Molybdenum Catalyst Cartridge", "Oxidation Catalyst");
+
+    public static final List<Catalyst> CATALYSTS = List.of(
+        ZEOLITE_CATALYST, PALLADIUM_CATALYST, TITANIUM_MAGNESIUM_CATALYST, VANADIUM_MOLYBDENUM_CATALYST
+    );
 
     public static final ItemEntry<ComponentItem>[]
         COVER_ACCELERATES = accelerateCovers(),
@@ -267,6 +280,14 @@ final class ItemUtilities {
 
     static ItemEntry<ComponentItem> photomask(String id, String name) {
         return item(id).lang(name).tag(SFTItems.PHOTOMASKS).tooltips(tips -> tips.description(PHOTOMASK_INTRO))
+            .register();
+    }
+
+    static ItemEntry<ComponentItem> circuitMaster(ItemEntry<ComponentItem> circuit, int tier, String name) {
+        String id = circuit.getId().getPath();
+        return item(id + "_master").lang(name).tag(SFTItems.CIRCUIT_MASTERS)
+            .texture(SFTCore.id("item/spin_circuit_process_master"))
+            .overlay(SFTCore.id("item/overlay/circuit_voltage/" + id + "_" + GTValues.VNL[tier]))
             .register();
     }
 

@@ -1,0 +1,7 @@
+{
+  "values": [
+    "sftcore:spintronic_processor_assembly_master",
+    "sftcore:spintronic_supercomputer_master",
+    "sftcore:spintronic_mainframe_master"
+  ]
+}

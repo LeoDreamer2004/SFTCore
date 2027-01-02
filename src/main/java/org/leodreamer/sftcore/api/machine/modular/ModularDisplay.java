@@ -55,8 +55,8 @@ final class ModularDisplay {
 
     private Component getText() {
         var network = link.network();
-        var core = network.core();
-        var failure = core != null && core == link.getMachine() ? core.getRecipeLogic().getBestFailureRecipe() : null;
+        var failure = link.getMachine() instanceof ModularMultiblockMachine module ?
+            module.getRecipeLogic().getBestFailureRecipe() : null;
         if (previous != network || previousFailure != failure) {
             previous = network;
             previousFailure = failure;
@@ -74,8 +74,8 @@ final class ModularDisplay {
             var modules = network.modules();
             int total = modules.values().stream().mapToInt(Integer::intValue).sum();
             var display = Component.translatable(MODULES, total).withStyle(ChatFormatting.AQUA);
-            if (failure != null) {
-                core.appendModuleRequirements(display, failure);
+            if (!network.enabled()) {
+                display.append("\n").append(Component.translatable(CORE_DISABLED).withStyle(ChatFormatting.YELLOW));
             }
             modules.forEach(
                 (module, count) -> display.append("\n")
@@ -91,7 +91,11 @@ final class ModularDisplay {
             Component.translatable(CONNECTED, Component.translatable(core.getDefinition().getDescriptionId()))
                 .withStyle(ChatFormatting.GREEN) :
             Component.translatable(CORE_DISABLED).withStyle(ChatFormatting.YELLOW);
-        return status.append("\n")
+        status.append("\n")
             .append(Component.literal(core.getBlockPos().toShortString()).withStyle(ChatFormatting.WHITE));
+        if (network.enabled() && failure != null && link.getMachine() instanceof ModularMultiblockMachine module) {
+            module.appendModuleRequirements(status, failure);
+        }
+        return status;
     }
 }

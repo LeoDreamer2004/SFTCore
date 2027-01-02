@@ -14,10 +14,10 @@ import brachy.modularui.widget.ParentWidget;
 
 import java.util.List;
 
-/** A non-processing endpoint. Only dedicated junctions should opt into relaying connections. */
+/** A non-processing controller. Only cores and dedicated junctions relay connections. */
 public class ModularUnitMachine extends MultiblockControllerMachine implements IMuiMachine {
 
-    private final ModularLink link;
+    protected final ModularLink link;
 
     public ModularUnitMachine(BlockEntityCreationInfo info, ModularLink link) {
         super(info);

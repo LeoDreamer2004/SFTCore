@@ -24,7 +24,7 @@
                 },
                 "north": {
                   "cullface": "north",
-                  "texture": "#front"
+                  "texture": "#side"
                 },
                 "south": {
                   "cullface": "south",
@@ -48,6 +48,24 @@
                 16,
                 16,
                 16
+              ]
+            },
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#front"
+                }
+              },
+              "from": [
+                2,
+                2,
+                -0.005
+              ],
+              "to": [
+                14,
+                14,
+                -0.005
               ]
             }
           ],

@@ -156,6 +156,12 @@ public final class GTMRecipeTitles {
         private void lineSft(String rank, String... recipes) {
             addSft(ASSEMBLY_LINE_RECIPES, grade(rank), recipes);
         }
+
+        private void fabrication(String rank, String circuit) {
+            var title = grade(rank);
+            addSft(ASSEMBLY_LINE_RECIPES, title, circuit);
+            add(PRECISION_CIRCUIT_FABRICATION_RECIPES, title, circuit + "_master");
+        }
     }
 
     private static void earlyIndustry() {
@@ -598,11 +604,18 @@ public final class GTMRecipeTitles {
         wetware.line("IV", "wetware_mainframe_uhv");
         wetware.lineSft("IV", "wetware_mainframe_uhv_psmd");
 
-        var molecular = new CircuitSeries("molecular", "Molecular Mainframe Series");
+        var molecular = new CircuitSeries("molecular", "Molecular Condensation");
         molecular.assembleSft("Ia", "molecular_processor_zpm");
         add(ROLL_TO_ROLL_RECIPES, molecular.grade("Ib"), "molecular_processor_zpm_array");
         molecular.lineSft("II", "molecular_processor_assembly_uv");
         molecular.lineSft("III", "molecular_supercomputer_uhv");
         molecular.lineSft("IV", "molecular_mainframe_uev", "molecular_mainframe_uev_photonic");
+
+        var spintronic = new CircuitSeries("spintronic", "Spin Coherence");
+        addSft(CIRCUIT_ASSEMBLER_RECIPES, spintronic.grade("Ia"), "spintronic_processor_uv");
+        add(ROLL_TO_ROLL_RECIPES, spintronic.grade("Ib"), "spintronic_processor_uv_array");
+        spintronic.fabrication("II", "spintronic_processor_assembly");
+        spintronic.fabrication("III", "spintronic_supercomputer");
+        spintronic.fabrication("IV", "spintronic_mainframe");
     }
 }

@@ -3,12 +3,10 @@ package org.leodreamer.sftcore.common.data.machine.misc;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
+import org.leodreamer.sftcore.api.registry.SFTMultiblockMachineBuilder;
 import org.leodreamer.sftcore.client.renderer.ChemicalMonitorRenderer;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry.Accent;
-import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalControlCoreMachine;
-import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalJunctionModuleMachine;
-import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalProcessMachine;
-import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalResearchModuleMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.chemical.*;
 
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
@@ -27,6 +25,7 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 
 import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties.*;
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.*;
+import static com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider.TEXTURE;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.DUMMY_RECIPES;
 import static org.leodreamer.sftcore.api.registry.SFTRegistrate.REGISTRATE;
@@ -42,14 +41,20 @@ public final class SFTChemicalMachines {
     @Accent(TEAL)
     @RegisterLanguage("Requires an enabled Chemical Control Core, directly or via a junction")
     static final String REQUIRES_CORE = "machine.sftcore.chemical_module.requires_core";
-    @Accent(SKY)
-    @RegisterLanguage("Connect the process modules listed in each integrated recipe")
-    private static final String REQUIREMENTS = "machine.sftcore.chemical_control_core.requirements";
 
-    public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_CONTROL_CORE = machine(
-        "chemical_control_core", ChemicalControlCoreMachine::new, 'C', THREE_PROOF_COMPUTER_CASING,
-        CHEMICAL_PLANT_RECIPES,
-        "Reaction towers dock one by one along its flanks, pipeways branching like living nerves. When every molecule finds its place between compute and blueprint, the entire plant begins to beat."
+    public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_CONTROL_CORE = controllerBuilder(
+        "chemical_control_core", ChemicalControlCoreMachine::new, 'C', THREE_PROOF_COMPUTER_CASING, DUMMY_RECIPES
+    ).tooltips(tips -> tips.intro("Switches all connected process modules on or off"))
+        .dynamicModel(model -> model.addDynamicRenderer(ChemicalMonitorRenderer::new))
+        .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> INTEGRATED_CHEMICAL_MODULE = machine(
+        "integrated_chemical_module", IntegratedChemicalModuleMachine::new, 'I', NAQUADAH_ALLOY_CASING,
+        CHEMICAL_PLANT_RECIPES, "Requires the process modules listed in each integrated recipe"
+    );
+    public static final MachineEntry<MultiblockMachineDefinition> AUTOMATED_CATALYST_MODULE = machine(
+        "automated_catalyst_module", AutomatedCatalystModuleMachine::new, 'A', IRIDIUM_CASING,
+        DUMMY_RECIPES, "Integrated recipes run without catalyst cartridges or spent returns"
     );
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_RESEARCH_MODULE = machine(
         "chemical_research_module", ChemicalResearchModuleMachine::new, 'R', IRIDIUM_CASING, DUMMY_RECIPES,
@@ -85,8 +90,22 @@ public final class SFTChemicalMachines {
         String id, MachineInstanceFactory<MultiblockControllerMachine> factory, char symbol, BlockEntry<Block> casing,
         GTRecipeTypeEntry type, String description
     ) {
+        return controllerBuilder(id, factory, symbol, casing, type)
+            .tooltips(tips -> {
+                tips.intro(description);
+                if (type != DUMMY_RECIPES) {
+                    tips.availableTypes(type).parallelizable().perfectOverlock().component(REQUIRES_CORE);
+                }
+                return tips;
+            })
+            .register();
+    }
+
+    private static SFTMultiblockMachineBuilder<MultiblockControllerMachine> controllerBuilder(
+        String id, MachineInstanceFactory<MultiblockControllerMachine> factory, char symbol, BlockEntry<Block> casing,
+        GTRecipeTypeEntry type
+    ) {
         boolean passive = type == DUMMY_RECIPES;
-        boolean core = type == CHEMICAL_PLANT_RECIPES;
         var machine = REGISTRATE.multiblock(id, factory)
             .rotationState(RotationState.NON_Y_AXIS)
             .allowExtendedFacing(false)
@@ -94,18 +113,6 @@ public final class SFTChemicalMachines {
             .recipeType(type)
             .appearanceBlock(casing)
             .pattern(definition -> pattern(definition, symbol, casing, passive))
-            .tooltips(tips -> {
-                if (core) {
-                    tips.lore(description);
-                } else {
-                    tips.intro(description);
-                }
-                if (!passive) {
-                    tips.availableTypes(type).parallelizable().perfectOverlock()
-                        .component(core ? REQUIREMENTS : REQUIRES_CORE);
-                }
-                return tips;
-            })
             .modelProperty(IS_ACTIVE, false);
         if (!passive) {
             machine.recipeModifiers(PARALLEL_HATCH, OC_PERFECT_SUBTICK, BATCH_MODE);
@@ -114,26 +121,28 @@ public final class SFTChemicalMachines {
             var parent = provider.models().getExistingFile(GTMachineModels.CUBE_ALL_SIDED_OVERLAY_MODEL);
             var hull = casing.getId().withPrefix("block/casings/");
             var front = builder.getOwner().getId().withPrefix("block/machines/");
+            var active = front.withSuffix("_active");
+            var emissive = active.withSuffix("_emissive");
+            boolean hasGlow = provider.getExistingFileHelper().exists(emissive, TEXTURE);
             builder.addTextureOverride("all", hull);
-            builder.forAllStatesModelsExcept(
-                state -> provider.models().nested()
-                    .parent(parent)
+            builder.forAllStatesModelsExcept(state -> {
+                boolean on = state.getValue(IS_ACTIVE);
+                var model = provider.models().nested().parent(parent)
                     .texture("all", hull)
-                    .texture("overlay_front", state.getValue(IS_ACTIVE) ? front.withSuffix("_active") : front),
-                RECIPE_LOGIC_STATUS, IS_FORMED
-            );
+                    .texture("overlay_front", on ? active : front);
+                return on && hasGlow ? model.texture("overlay_front_emissive", emissive) : model;
+            }, RECIPE_LOGIC_STATUS, IS_FORMED);
         });
-        if (core) {
-            machine.dynamicModel(model -> model.addDynamicRenderer(ChemicalMonitorRenderer::new));
-        }
-        return machine.register();
+        return machine;
     }
 
     private static StructurePattern pattern(
         MultiblockMachineDefinition definition, char controllerSymbol, BlockEntry<Block> casing, boolean passive
     ) {
         var pattern = MultiblockFileReader.start(definition).where(controllerSymbol, controller(definition));
-        if (!passive) {
+        if (passive) {
+            pattern.where('H', blocks(casing.get()));
+        } else {
             pattern.where(
                 'H',
                 blocks(casing.get())
@@ -144,6 +153,7 @@ public final class SFTChemicalMachines {
         return dockingAssembly(pattern)
             .where('G', blocks(GTBlocks.CASING_LAMINATED_GLASS.get()))
             .where('k', blocks(CHEMICAL_GRADE_GLASS.get()))
+            .where('b', blocks(SINTERED_CATALYST_SUPPORT.get()))
             .where('u', blocks(STERILE_WATER_CASING.get()))
             .where('m', blocks(PRESSURE_CONTAINMENT_CASING.get()))
             .where('r', blocks(THREE_PROOF_COMPUTER_CASING.get()))

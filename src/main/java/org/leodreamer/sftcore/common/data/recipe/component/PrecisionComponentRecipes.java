@@ -194,8 +194,8 @@ record PrecisionComponentRecipes(RecipeOutput provider, boolean workshop) {
             .inputItems(sensor ? PRINTED_SMD_RESISTOR : PRINTED_SMD_INDUCTOR, 16)
             .inputItems(sensor ? PRINTED_SMD_DIODE : PRINTED_SMD_TRANSISTOR, 16)
             .inputItems(cableGtSingle, SCANDIUM_STARWEAVE, 4)
-            .inputFluids(SolderingAlloy, 32 * L)
-            .inputFluids(sensor ? CONDUCTIVE_INK : DIELECTRIC_INK, 4 * L)
+            .inputFluids(sensor ? ANISOTROPIC_CONDUCTIVE_ADHESIVE : NANOSILVER_PASTE, 1000)
+            .inputFluids(INDEX_MATCHING_GEL, 500)
             .save(provider);
     }
 

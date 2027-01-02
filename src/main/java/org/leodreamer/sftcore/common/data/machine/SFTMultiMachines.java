@@ -4,6 +4,7 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.machine.expandable.ExpandablePattern;
 import org.leodreamer.sftcore.api.machine.kinetics.WorkableKineticMultiblockMachine;
 import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
+import org.leodreamer.sftcore.api.machine.pattern.RelativeBlockInfo;
 import org.leodreamer.sftcore.client.renderer.CrystalReactorRenderer;
 import org.leodreamer.sftcore.client.renderer.LargeFusionReactorRenderer;
 import org.leodreamer.sftcore.client.renderer.LargeImplosionCompressorRenderer;
@@ -23,6 +24,7 @@ import org.leodreamer.sftcore.common.machine.multiblock.LargeFusionReactorMachin
 import org.leodreamer.sftcore.common.machine.multiblock.LargeImplosionCompressorMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalBoxMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.MechanicalMinerMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.PrecisionCircuitFabricationLineMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.PulsedPhaseTransitionMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.RollToRollPrinterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
@@ -38,6 +40,8 @@ import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblo
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
+import com.gregtechceu.gtceu.api.multiblock.Predicates;
+import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.common.data.*;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
@@ -691,19 +695,12 @@ public final class SFTMultiMachines {
                 .ebf()
                 .gcymReduce()
                 .megaReduceWithCoil()
-                .allowLaser()
         )
         .appearanceBlock(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING)
         .pattern(
             definition -> MultiblockFileReader.start(definition)
                 .where('O', controller(definition))
-                .where(
-                    'A',
-                    blocks(CASING_HIGH_TEMPERATURE_SMELTING.get())
-                        .and(autoAbilities(definition.getRecipeTypes()))
-                        .and(autoAbilities(true, false, true))
-                        .and(optionalLaserInput())
-                )
+                .where('A', serviceRing(definition, blocks(CASING_HIGH_TEMPERATURE_SMELTING.get())))
                 .where('B', blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()))
                 .where('C', blocks(HEAT_VENT.get()))
                 .where('D', blocks(FIREBOX_TUNGSTENSTEEL.get()))
@@ -1175,6 +1172,81 @@ public final class SFTMultiMachines {
         .workableCasingModel(SFTCore.id("block/machines/wafer_fabrication_center"))
         .dynamicModel(model -> model.addDynamicRenderer(OpticalMachineRenderer::new))
         .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> PRECISION_CIRCUIT_FABRICATION_LINE = REGISTRATE
+        .multiblock("precision_circuit_fabrication_line", PrecisionCircuitFabricationLineMachine::new)
+        .lang("Precision Circuit Fabrication Line")
+        .rotationState(RotationState.NON_Y_AXIS)
+        .allowExtendedFacing(false)
+        .allowFlip(false)
+        .recipeType(SFTRecipeTypes.PRECISION_CIRCUIT_FABRICATION_RECIPES)
+        .alwaysTryModifyRecipe(true)
+        .recipeModifiers(
+            DEFAULT_ENVIRONMENT_REQUIREMENT, PrecisionCircuitFabricationLineMachine::parallel,
+            PrecisionCircuitFabricationLineMachine::overclock
+        )
+        .tooltips(
+            tips -> tips
+                .entry(TooltipEntry.SKY, "Unordered ULV Huge Input Buses only, no ME Pattern Buffers")
+                .entry(TooltipEntry.SKY, "The matching master stays in the process master hatch and is not consumed")
+                .entry(TooltipEntry.MINT, "Matching heads I / II / III: 8 / 16 / 32 base parallels")
+                .entry(TooltipEntry.MINT, "Each tier above the recipe requirement halves processing time")
+                .entry(
+                    TooltipEntry.LILAC, "Optional light: +1 parallel per Φ at IR, doubles per band, up to +%s",
+                    PrecisionCircuitFabricationLineMachine.MAX_LIGHT_BONUS
+                )
+                .entry(
+                    TooltipEntry.LILAC, "Standard overclocking becomes perfect with higher-tier heads or light ≥ DUV"
+                )
+        )
+        .appearanceBlock(CLEANROOM_LITHOGRAPHY_CASING)
+        .pattern(
+            definition -> MultiblockFileReader.start(definition, LEFT, UP, FRONT)
+                .where('S', controller(definition))
+                .where('W', blocks(CLEANROOM_LITHOGRAPHY_CASING.get()))
+                .where('T', blocks(OPTICAL_ISOLATION_CASING.get()))
+                .where('V', blocks(CRYOGENIC_RADIATOR_CASING.get()))
+                .where('P', blocks(PRECISION_SERVO_CASING.get()))
+                .where('G', blocks(LAMINAR_FLOW_GLASS.get()))
+                .where('C', blocks(INDEXED_CARRIER_TRACK.get()))
+                .where('L', blocks(OPTICAL_TRUNK.get()))
+                .where('H', blocks(BONDING_HEADS.get(0).get(), BONDING_HEADS.get(1).get(), BONDING_HEADS.get(2).get()))
+                .where('M', abilities(SFTPartAbility.PROCESS_MASTER))
+                .where('I', orientedBlock(SFTPartMachines.HUGE_ITEM_IMPORT_BUS[GTValues.ULV].getBlock(), RIGHT))
+                .where('J', orientedBlock(SFTPartMachines.HUGE_ITEM_IMPORT_BUS[GTValues.ULV].getBlock(), LEFT))
+                .where('F', fluidOnlyHatches(RIGHT))
+                .where('R', fluidOnlyHatches(LEFT))
+                .where('O', abilities(PartAbility.EXPORT_ITEMS))
+                .where('E', abilities(PartAbility.INPUT_ENERGY, PartAbility.INPUT_LASER))
+                .where(
+                    'Z',
+                    blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
+                        .and(abilities(PartAbility.INPUT_ENERGY, PartAbility.INPUT_LASER))
+                )
+                .where('K', blocks(CLEANROOM_LITHOGRAPHY_CASING.get()).and(autoAbilities(true, false, false)))
+                .where(
+                    'Q',
+                    blocks(CLEANROOM_LITHOGRAPHY_CASING.get())
+                        .and(orientedBlock(SFTOpticalMachines.INPUT_PORT.getBlock(), UP).setPreviewCount(1))
+                )
+                .where('#', air())
+                .build()
+        )
+        .workableCasingModel(
+            SFTCore.id("block/optical/cleanroom_lithography_casing"),
+            SFTCore.id("block/machines/precision_circuit_fabrication_line")
+        )
+        .register();
+
+    private static MultiPredicate fluidOnlyHatches(RelativeDirection facing) {
+        // Pattern buffers and dual hatches also advertise IMPORT_FLUIDS.
+        var hatches = PartAbility.IMPORT_FLUIDS.getAllBlocks().stream()
+            .filter(block -> !PartAbility.IMPORT_ITEMS.isApplicable(block)).toList();
+        return Predicates.builder("FluidOnlyHatch")
+            .predicate(context -> hatches.contains(context.state().getBlock()))
+            .candidates(hatches.stream().map(block -> new RelativeBlockInfo(block, facing)))
+            .toMultiPredicate();
+    }
 
     public static final MachineEntry<MultiblockMachineDefinition> COMPONENT_WORKSHOP = REGISTRATE
         .multiblock("component_workshop", WorkableElectricMultiblockMachine::new)

@@ -61,7 +61,7 @@ public final class SFTMagneticMachines {
     private static final String PASSTHROUGH = "sftcore.magnetics.passthrough";
     @Accent(TEAL)
     @RegisterLanguage(
-        "Requires two 5×5 moving pole plates (3×3 pole faces toward the chamber, framed by superconducting poles)"
+        "Requires a 5×5 pole plate on each side (3×3 pole faces toward the chamber, framed by superconducting poles)"
     )
     private static final String PLATE = "sftcore.magnetics.plate";
 
@@ -113,9 +113,11 @@ public final class SFTMagneticMachines {
             tips -> tips.component(PLATE)
                 .entry(
                     SKY,
-                    "Drive both plates via the stroke signal hatch: close on orange redstone, retract 3 blocks on blue"
+                    "Alternates closed (against the chamber) and open (3 blocks outward) strokes per the stroke signal hatch"
                 )
-                .entry(SKY, "Pauses EU draw while waiting for plates without losing recipe progress")
+                .entry(
+                    SKY, "Pauses EU draw while waiting for both plates to reach position, preserving recipe progress"
+                )
         )
         .appearanceBlock(CRYOGENIC_CHAMBER_CASING)
         .partAppearance((controller, part, side) -> {

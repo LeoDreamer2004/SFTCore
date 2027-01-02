@@ -31,6 +31,7 @@ public final class SFTRecipes {
         PolymerRecipes.init(provider);
         AromaticPolymerRecipes.init(provider);
         ElectronicChemicalRecipes.init(provider);
+        SpintronicChemicalRecipes.init(provider);
         CatalystRecipes.init(provider);
         ChemicalPlantRecipes.init(provider);
 
@@ -40,6 +41,7 @@ public final class SFTRecipes {
         PhotonicChipRecipes.init(provider);
         FlexibleElectronicsRecipes.init(provider);
         CircuitRecipes.init(provider);
+        SpintronicCircuitRecipes.init(provider);
         PrintedCircuitRecipes.init(provider);
 
         ComponentRecipes.init(provider);
@@ -47,6 +49,7 @@ public final class SFTRecipes {
         CasingRecipes.init(provider);
         ControllerRecipes.init(provider);
         ChemicalPlantConstructionRecipes.init(provider);
+        CircuitFabricationConstructionRecipes.init(provider);
         FusionConstructionRecipes.init(provider);
         ImplosionConstructionRecipes.init(provider);
         PhaseTransitionConstructionRecipes.init(provider);

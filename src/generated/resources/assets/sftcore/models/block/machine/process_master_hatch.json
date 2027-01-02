@@ -1,0 +1,80 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:process_master_hatch",
+  "replaceable_textures": [
+    "bottom",
+    "top",
+    "side"
+  ],
+  "variants": {
+    "loaded=false,recipe_logic_status=idle": {
+      "model": {
+        "parent": "gtceu:block/casings/voltage/uev",
+        "textures": {
+          "overlay_front": "sftcore:block/machines/process_master_hatch/overlay_front"
+        }
+      }
+    },
+    "loaded=false,recipe_logic_status=suspend": {
+      "model": {
+        "parent": "gtceu:block/casings/voltage/uev",
+        "textures": {
+          "overlay_front": "sftcore:block/machines/process_master_hatch/overlay_front"
+        }
+      }
+    },
+    "loaded=false,recipe_logic_status=waiting": {
+      "model": {
+        "parent": "gtceu:block/casings/voltage/uev",
+        "textures": {
+          "overlay_front": "sftcore:block/machines/process_master_hatch/overlay_front"
+        }
+      }
+    },
+    "loaded=false,recipe_logic_status=working": {
+      "model": {
+        "parent": "gtceu:block/casings/voltage/uev",
+        "textures": {
+          "overlay_front": "sftcore:block/machines/process_master_hatch/overlay_front"
+        }
+      }
+    },
+    "loaded=true,recipe_logic_status=idle": {
+      "model": {
+        "parent": "gtceu:block/casings/voltage/uev",
+        "textures": {
+          "overlay_front": "sftcore:block/machines/process_master_hatch/overlay_front_loaded",
+          "overlay_front_emissive": "sftcore:block/machines/process_master_hatch/overlay_front_loaded_emissive"
+        }
+      }
+    },
+    "loaded=true,recipe_logic_status=suspend": {
+      "model": {
+        "parent": "gtceu:block/casings/voltage/uev",
+        "textures": {
+          "overlay_front": "sftcore:block/machines/process_master_hatch/overlay_front_loaded",
+          "overlay_front_emissive": "sftcore:block/machines/process_master_hatch/overlay_front_loaded_emissive"
+        }
+      }
+    },
+    "loaded=true,recipe_logic_status=waiting": {
+      "model": {
+        "parent": "gtceu:block/casings/voltage/uev",
+        "textures": {
+          "overlay_front": "sftcore:block/machines/process_master_hatch/overlay_front_loaded",
+          "overlay_front_emissive": "sftcore:block/machines/process_master_hatch/overlay_front_loaded_emissive"
+        }
+      }
+    },
+    "loaded=true,recipe_logic_status=working": {
+      "model": {
+        "parent": "gtceu:block/casings/voltage/uev",
+        "textures": {
+          "overlay_front": "sftcore:block/machines/process_master_hatch/overlay_front_active",
+          "overlay_front_emissive": "sftcore:block/machines/process_master_hatch/overlay_front_active_emissive"
+        }
+      }
+    }
+  }
+}

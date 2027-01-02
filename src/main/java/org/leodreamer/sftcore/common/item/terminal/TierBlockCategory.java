@@ -55,6 +55,7 @@ enum TierBlockCategory {
             SFTBlocks.TUNGSTENSTEEL_SHOCKPROOF_GLASS.get()
         )
     ),
+    BONDING_HEADS(StructureLabels.BONDING_HEADS, SFTBlocks.BONDING_HEADS.stream().map(RegistryEntry::get).toList()),
     INPUT_CRYSTAL(StructureLabels.INPUT_CRYSTAL, IO.IN),
     OUTPUT_CRYSTAL(StructureLabels.OUTPUT_CRYSTAL, IO.OUT);
 

@@ -12,7 +12,7 @@ import java.util.TreeMap;
 
 /** A snapshot shared by the controllers in one connected component, never saved to disk. */
 public record ModularNetwork(
-    @Nullable ModularMultiblockMachine core,
+    @Nullable ModularCoreMachine core,
     Map<MultiblockMachineDefinition, Integer> modules,
     boolean conflict,
     boolean enabled
@@ -26,7 +26,7 @@ public record ModularNetwork(
     }
 
     static ModularNetwork of(Collection<ModularLink> links) {
-        ModularMultiblockMachine core = null;
+        ModularCoreMachine core = null;
         var modules = new TreeMap<MultiblockMachineDefinition, Integer>(
             Comparator.comparing(MultiblockMachineDefinition::getId)
         );
@@ -35,17 +35,16 @@ public record ModularNetwork(
             if (!machine.isFormed() || machine.isRemoved()) {
                 continue;
             }
-            if (link.isCore()) {
+            if (machine instanceof ModularCoreMachine controller) {
                 if (core != null) {
                     return CONFLICT;
                 }
-                core = (ModularMultiblockMachine) machine;
+                core = controller;
             } else {
                 modules.merge(machine.getDefinition(), 1, Integer::sum);
             }
         }
-        // A core set to stop after the current batch still runs until it enters SUSPEND.
         return core == null ? DISCONNECTED :
-            new ModularNetwork(core, Collections.unmodifiableMap(modules), false, !core.getRecipeLogic().isSuspend());
+            new ModularNetwork(core, Collections.unmodifiableMap(modules), false, core.isWorkingEnabled());
     }
 }

@@ -2,10 +2,8 @@ package org.leodreamer.sftcore.client.gui.recipe;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.gui.optical.OpticalRecipeUI;
-import org.leodreamer.sftcore.api.optics.OpticalFlux;
-import org.leodreamer.sftcore.api.recipe.capability.OpticalRecipeCapability;
 import org.leodreamer.sftcore.client.gui.FittedText;
+import org.leodreamer.sftcore.common.machine.multiblock.PrecisionCircuitFabricationLineMachine;
 import org.leodreamer.sftcore.common.recipe.condition.MagneticFieldCondition;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 
@@ -34,6 +32,7 @@ import brachy.modularui.widgets.layout.Flow;
 
 import static org.leodreamer.sftcore.client.gui.recipe.RecipePalette.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.ADIABATIC_DEMAGNETIZATION_RECIPES;
+import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.PRECISION_CIRCUIT_FABRICATION_RECIPES;
 
 @DataGenScanned
 final class RecipeRequirements {
@@ -58,6 +57,10 @@ final class RecipeRequirements {
     private static final String FIELD_DISPLAY = "gui.sftcore.recipe.field_display";
     @RegisterLanguage("A Mk2 hall at 12 T with sub-kelvin coolant waives magnetic checks")
     private static final String WAIVE = "gui.sftcore.recipe.field_waive";
+    @RegisterLanguage("Higher-tier heads halve the duration per extra tier and enable perfect overclocking")
+    private static final String HEAD_BONUS = "gui.sftcore.recipe.head_bonus";
+    @RegisterLanguage("Optional light boosts parallels and enables perfect overclocking at DUV or above")
+    private static final String LIGHT_BONUS = "gui.sftcore.recipe.light_bonus";
 
     private static final int NOTE_COLOR = 0xff364e66;
     private static final int SLOT_SIZE = 18;
@@ -70,6 +73,9 @@ final class RecipeRequirements {
         int first = column.getChildren().size();
         if (recipe.getType() == ADIABATIC_DEMAGNETIZATION_RECIPES.get()) {
             column.child(note(Component.translatable(PLATES), DRIVE, WAIT));
+        }
+        if (recipe.getType() == PRECISION_CIRCUIT_FABRICATION_RECIPES.get()) {
+            column.child(note(PrecisionCircuitFabricationLineMachine.requirement(recipe), HEAD_BONUS, LIGHT_BONUS));
         }
         for (var condition : recipe.conditions) {
             switch (condition) {
@@ -107,14 +113,6 @@ final class RecipeRequirements {
             if (modifier == GTRecipeUIModifiers.TEMP_COIL_INFO) {
                 if (recipe.data.contains("ebf_temp")) {
                     column.child(temperature(recipe.data.getInt("ebf_temp")));
-                }
-            } else if (modifier == OpticalRecipeUI.LIGHT) {
-                var cap = OpticalRecipeCapability.CAP;
-                for (var input : recipe.getTickInputContents(cap)) {
-                    column.child(opticalNote(OpticalFlux.INPUT, cap.of(input.content())));
-                }
-                for (var output : recipe.getTickOutputContents(cap)) {
-                    column.child(opticalNote(OpticalFlux.OUTPUT, cap.of(output.content())));
                 }
             } else {
                 modifier.buildRecipeUI(recipe, widget);
@@ -188,18 +186,6 @@ final class RecipeRequirements {
                 for (String key : details) {
                     tooltip.addLine(Component.literal(language.getOrDefault(key)).withStyle(ChatFormatting.GRAY));
                 }
-            });
-    }
-
-    private static Widget<?> opticalNote(String key, OpticalFlux light) {
-        var label = FittedText.of(Component.translatable(key, light.displayForPanel()));
-        var header = Component.translatable(key, light.display());
-        var description = light.band().description();
-        return new Widget<>().widthRel(1f).height(10)
-            .background((context, x, y, w, h, theme) -> label.draw(context.getGraphics(), 0, 2, NOTE_COLOR, w))
-            .tooltip(tooltip -> {
-                tooltip.addLine(header);
-                tooltip.addLine(description);
             });
     }
 

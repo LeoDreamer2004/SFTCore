@@ -188,6 +188,42 @@ public final class SFTMaterials {
     public static final MaterialRegistryEntry ELECTRONIC_GRADE_SOLVENT = molecule(
         "electronic_grade_solvent", "Electronic-Grade Solvent", 0xD8F7E4, "C3H6O"
     );
+    public static final MaterialRegistryEntry ACETYLACETONE = molecule(
+        "acetylacetone", "Acetylacetone", 0xF0D590, "C5H8O2"
+    );
+    public static final MaterialRegistryEntry MAGNESIUM_ACETYLACETONATE = liquid(
+        "magnesium_acetylacetonate", "Magnesium Acetylacetonate Solution", 0xADCCF4, "Mg(C5H7O2)2"
+    );
+    public static final MaterialRegistryEntry MAGNETARIUM_ACETYLACETONATE = liquid(
+        "magnetarium_acetylacetonate", "Magnetarium Acetylacetonate Solution", 0x37C2AF, "Mgt(C5H7O2)2"
+    );
+    public static final MaterialRegistryEntry SPIN_POLARIZED_INK = liquid(
+        "spin_polarized_ink", "Spin-Polarized Ink", 0x653D9F, null
+    );
+    public static final MaterialRegistryEntry MAGNETARIUM_PHOTORESIST = liquid(
+        "magnetarium_photoresist", "Magnetarium-Doped Photoresist", 0xD24D93, null
+    );
+    public static final MaterialRegistryEntry DIMETHYLDIETHOXYSILANE = molecule(
+        "dimethyldiethoxysilane", "Dimethyldiethoxysilane", 0x98E1ED, "(CH3)2Si(OC2H5)2"
+    );
+    public static final MaterialRegistryEntry SILOXANE_SOL = liquid(
+        "siloxane_sol", "Siloxane Sol", 0x8DABE5, null
+    );
+    public static final MaterialRegistryEntry SPIN_ON_GLASS = liquid(
+        "spin_on_glass", "Spin-On Glass", 0xE5E6FC, null
+    );
+    public static final MaterialRegistryEntry INDEX_MATCHING_GEL = liquid(
+        "index_matching_gel", "Index-Matching Gel", 0x67DDE2, null
+    );
+    public static final MaterialRegistryEntry ANISOTROPIC_CONDUCTIVE_ADHESIVE = liquid(
+        "anisotropic_conductive_adhesive", "Anisotropic Conductive Adhesive", 0xBF8237, null
+    );
+    public static final MaterialRegistryEntry NANOSILVER_PASTE = liquid(
+        "nanosilver_paste", "Nanosilver Sintering Paste", 0xACB6C4, null
+    );
+    public static final MaterialRegistryEntry DIAMOND_THERMAL_PASTE = liquid(
+        "diamond_thermal_paste", "Diamond Thermal Paste", 0x488EAD, null
+    );
     public static final MaterialRegistryEntry CROWN_ETHER = molecule(
         "crown_ether", "18-Crown-6", 0x38DACB, "C12H24O6"
     );

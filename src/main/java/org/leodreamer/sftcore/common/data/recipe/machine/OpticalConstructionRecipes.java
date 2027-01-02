@@ -148,7 +148,7 @@ public final class OpticalConstructionRecipes {
             .inputItems(foil, Europium, 8)
             .inputItems(foil, PHASE_SILICIDE, 8)
             .inputItems(ring, Osmiridium, 2)
-            .inputFluids(GERMANOSILICATE_SOL, 500)
+            .inputFluids(INDEX_MATCHING_GEL, 500)
             .outputItems(DICHROIC_SPLITTER_MIRROR)
             .cleanroom(CleanroomType.CLEANROOM)
             .duration(540).EUt(VA[UV]).save(provider);
@@ -184,7 +184,7 @@ public final class OpticalConstructionRecipes {
             .inputItems(PRINTED_SMD_DIODE, 32)
             .inputItems(plate, ZIRCONIA, 16)
             .inputItems(wireFine, Platinum, 64)
-            .inputFluids(SolderingAlloy, 16 * L)
+            .inputFluids(DIAMOND_THERMAL_PASTE, 1000)
             .outputItems(LASER_PUMP_RING, 4)
             .duration(960).EUt(VA[UHV]).save(provider);
 
@@ -206,7 +206,7 @@ public final class OpticalConstructionRecipes {
             .inputItems(lens, Diamond, 4)
             .inputItems(foil, Platinum, 8)
             .inputItems(wireFine, BorosilicateGlass, 16)
-            .inputFluids(GERMANOSILICATE_SOL, 500)
+            .inputFluids(INDEX_MATCHING_GEL, 500)
             .outputItems(BEAM_HOMOGENIZER, 2)
             .cleanroom(CleanroomType.CLEANROOM)
             .duration(450).EUt(VA[UV]).save(provider);
@@ -220,7 +220,7 @@ public final class OpticalConstructionRecipes {
             .inputItems(CustomTags.ZPM_CIRCUITS, 2)
             .inputItems(PRINTED_SMD_RESISTOR, 4)
             .inputItems(wireFine, SILVER_ZIRCONIUM_COPPER, 8)
-            .inputFluids(SolderingAlloy, 2 * L)
+            .inputFluids(ANISOTROPIC_CONDUCTIVE_ADHESIVE, 125)
             .outputItems(OPTICAL_MONITOR)
             .duration(330).EUt(VA[ZPM]).save(provider);
 
@@ -288,7 +288,7 @@ public final class OpticalConstructionRecipes {
             .inputItems(dust, Diamond, 4)
             .inputItems(gearSmall, HSSS, 4)
             .inputItems(SENSOR_ZPM)
-            .inputFluids(SolderingAlloy, 4 * L)
+            .inputFluids(NANOSILVER_PASTE, 250)
             .outputItems(WAFER_DICING_HEAD)
             .cleanroom(CleanroomType.CLEANROOM)
             .duration(440).EUt(VA[UV]).save(provider);
@@ -326,7 +326,7 @@ public final class OpticalConstructionRecipes {
             .inputItems(ELECTRIC_PUMP_ZPM)
             .inputItems(VOLTAGE_COIL_UHV)
             .inputItems(foil, TANTALUM_HAFNIUM_CARBIDE, 8)
-            .inputFluids(SolderingAlloy, 4 * L)
+            .inputFluids(DIAMOND_THERMAL_PASTE, 500)
             .outputItems(COOLED_BEAM_DUMP)
             .duration(480).EUt(VA[UHV]).save(provider);
     }
@@ -360,7 +360,7 @@ public final class OpticalConstructionRecipes {
             .inputItems(CustomTags.ZPM_CIRCUITS, 2)
             .inputItems(PRINTED_SMD_RESISTOR, 4)
             .inputItems(wireFine, SILVER_ZIRCONIUM_COPPER, 8)
-            .inputFluids(SolderingAlloy, 2 * L)
+            .inputFluids(ANISOTROPIC_CONDUCTIVE_ADHESIVE, 125)
             .outputItems(OPTICAL_MONITOR, 2)
             .duration(300).EUt(VA[UV]).save(provider);
     }

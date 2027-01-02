@@ -1,11 +1,13 @@
 package org.leodreamer.sftcore.common.data.recipe;
 
+import org.leodreamer.sftcore.api.gui.CircuitFabricationUI;
 import org.leodreamer.sftcore.api.gui.chemical.ChemicalRecipeUI;
 import org.leodreamer.sftcore.api.gui.chemical.ProcessRecipeUI;
 import org.leodreamer.sftcore.api.gui.magnetic.MagneticRecipeUI;
 import org.leodreamer.sftcore.api.gui.optical.OpticalRecipeUI;
 import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
 import org.leodreamer.sftcore.api.recipe.capability.OpticalRecipeCapability;
+import org.leodreamer.sftcore.common.machine.multiblock.chemical.AutomatedCatalysis;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.recipe.gui.ProgressBarTextureSet;
@@ -189,8 +191,10 @@ public final class SFTRecipeTypes {
 
     public static final GTRecipeTypeEntry CHEMICAL_PLANT_RECIPES = REGISTRATE
         .recipeType("chemical_plant", MULTIBLOCK)
+        .lang("Integrated Chemical Processing")
         .setEUIO(IO.IN)
         .setMaxIOSize(4, 2, 4, 3)
+        .addCustomRecipeLogic(AutomatedCatalysis.INSTANCE)
         .UI(builder -> builder.customRecipeTypeUI(ProcessRecipeUI.CHEMICAL_PLANT))
         .setSound(GTSoundEntries.CHEMICAL)
         .register();
@@ -212,6 +216,15 @@ public final class SFTRecipeTypes {
         .setMaxIOSize(2, 2, 2, 0)
         .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
         .setSound(GTSoundEntries.ELECTROLYZER)
+        .register();
+
+    public static final GTRecipeTypeEntry PRECISION_CIRCUIT_FABRICATION_RECIPES = REGISTRATE
+        .recipeType("precision_circuit_fabrication", MULTIBLOCK)
+        .lang("Precision Circuit Fabrication")
+        .setEUIO(IO.IN)
+        .setMaxIOSize(17, 1, 4, 0)
+        .UI(builder -> builder.customRecipeTypeUI(CircuitFabricationUI::buildMainRow))
+        .setSound(GTSoundEntries.ASSEMBLER)
         .register();
 
     public static final GTRecipeTypeEntry COMPONENT_WORKSHOP_RECIPES = REGISTRATE

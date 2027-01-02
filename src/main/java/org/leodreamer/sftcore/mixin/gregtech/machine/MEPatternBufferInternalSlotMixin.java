@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.ArrayList;
+import java.util.stream.Stream;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -60,10 +60,12 @@ public abstract class MEPatternBufferInternalSlotMixin implements PatternBufferC
         }
     }
 
-    @ModifyExpressionValue(method = "getItems", at = @At(value = "NEW", target = "java/util/ArrayList"))
-    private ArrayList<ItemStack> sftcore$includeCatalystsInLookup(ArrayList<ItemStack> stacks) {
-        stacks.addAll(sftcore$catalysts.items());
-        return stacks;
+    @ModifyReceiver(
+        method = "getItems", at = @At(value = "INVOKE", target = "Ljava/util/stream/Stream;toList()Ljava/util/List;")
+    )
+    private Stream<ItemStack> sftcore$includeCatalystsInLookup(Stream<ItemStack> stacks) {
+        var catalysts = sftcore$catalysts.items();
+        return catalysts.isEmpty() ? stacks : Stream.concat(catalysts.stream(), stacks);
     }
 
     @Inject(

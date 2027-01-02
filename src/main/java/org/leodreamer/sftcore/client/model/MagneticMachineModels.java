@@ -53,17 +53,23 @@ public final class MagneticMachineModels {
     public static MachineBuilder.ModelInitializer controller(BlockEntry<Block> casing) {
         return (ctx, provider, builder) -> {
             var front = builder.getOwner().getId().withPrefix(MAGNETIC);
-            var side = casing.getId().withPrefix(casing == CRYOGENIC_CHAMBER_CASING ? MAGNETIC : "block/casings/");
+            boolean refrigerator = casing == CRYOGENIC_CHAMBER_CASING;
+            var side = casing.getId().withPrefix(refrigerator ? MAGNETIC : "block/casings/");
             var body = provider.models().nested().texture("particle", "#side")
                 .texture("side", side).texture("front", front);
-            body.element().cube("#side").face(Direction.NORTH).texture("#front");
+            var cube = body.element().cube("#side");
+            if (refrigerator) {
+                // Keep only the instrument panel. Its painted two-pixel border would cover the connected casing.
+                body.element().from(2, 2, -0.005f).to(14, 14, -0.005f)
+                    .face(Direction.NORTH).texture("#front").cullface(Direction.NORTH).uvs(2, 2, 14, 14);
+                builder.addDynamicRenderer(StrokeSignalCasingRenderer::new);
+            } else {
+                cube.face(Direction.NORTH).texture("#front");
+            }
             builder.part(body);
             builder.part(glow(provider.models(), front.withSuffix("_active"), Direction.NORTH))
                 .condition(RECIPE_LOGIC_STATUS, RecipeLogic.Status.WORKING);
             builder.addTextureOverride("all", side);
-            if (casing == CRYOGENIC_CHAMBER_CASING) {
-                builder.addDynamicRenderer(StrokeSignalCasingRenderer::new);
-            }
         };
     }
 

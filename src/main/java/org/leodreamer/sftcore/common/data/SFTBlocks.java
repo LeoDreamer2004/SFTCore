@@ -39,8 +39,10 @@ import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import mekanism.common.util.text.TextUtils;
 import net.neoforged.neoforge.common.Tags;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
@@ -132,8 +134,7 @@ public final class SFTBlocks {
         FOCUSING_CRYSTAL_CONDUIT = glassCasing("focusing_crystal_conduit");
 
     public static final BlockEntry<CasingPanelBlock>
-        MAGNETIC_POLE_FACE = magneticPanel("magnetic_pole_face", "Magnetic Pole Face", true,
-            tips -> tips.entry(TEAL, "Face a 3×3 array toward the cryogenic chamber, framed by superconducting poles into a 5×5 moving plate")),
+        MAGNETIC_POLE_FACE = magneticPanel("magnetic_pole_face", "Magnetic Pole Face", true),
         FIELD_DISPLAY_BLOCK = magneticPanel("field_display_block", "Magnetic Field Display", false,
             tips -> tips.entry(TEAL, "Displays the live field distribution on a 21×21 grid")
                 .entry(LILAC, "Right-click a cell empty-handed to read field strength and mark its floor position, click again to clear"));
@@ -165,6 +166,12 @@ public final class SFTBlocks {
         LASER_PUMP_RING = opticalRing("laser_pump_ring");
 
     public static final BlockEntry<NonlinearCrystalBlock> NONLINEAR_CRYSTAL_BLOCK = optical("nonlinear_crystal_block", NonlinearCrystalBlock::new);
+
+    public static final List<BlockEntry<BondingHeadBlock>> BONDING_HEADS = List.of(
+        bondingHead("spin_bonding_head", "Spin Bonding Head I", 1),
+        bondingHead("high_energy_bonding_head", "High-Energy Bonding Head II", 2),
+        bondingHead("quantum_bonding_head", "Quantum Bonding Head III", 3)
+    );
 
     public static final BlockEntry<PressureAnvilBlock>
         BORON_NITRIDE_ANVIL = pressureAnvil("boron_nitride_anvil", "Cubic Boron Nitride Anvil", 1, 6, 11, 16),
@@ -524,6 +531,30 @@ final class BlockUtilities {
             .register();
     }
 
+    static BlockEntry<BondingHeadBlock> bondingHead(String name, String label, int tier) {
+        return REGISTRATE.block(name, p -> new BondingHeadBlock(p, tier))
+            .lang(label)
+            .machineProperties()
+            .addLayer(() -> RenderType::cutoutMipped)
+            .simpleItem()
+            .blockstate((ctx, provider) -> {
+                var path = CASING_TEXTURES.apply(name + "/");
+                var idle = provider.models().cubeBottomTop(
+                    name, path.withSuffix("side"), path.withSuffix("bottom"), path.withSuffix("top")
+                );
+                var active = provider.models()
+                    .withExistingParent(name + "_active", GTCEu.id("block/cube_2_layer/bottom_top"));
+                for (var face : List.of("side", "bottom", "top")) {
+                    active.texture("bot_" + face, path.withSuffix(face + "_active"))
+                        .texture("top_" + face, path.withSuffix(face + "_active_emissive"));
+                }
+                provider.getVariantBuilder(ctx.getEntry())
+                    .partialState().with(ACTIVE, false).modelForState().modelFile(idle).addModel()
+                    .partialState().with(ACTIVE, true).modelForState().modelFile(active).addModel();
+            })
+            .register();
+    }
+
     static BlockEntry<PressureAnvilBlock> pressureAnvil(String name, String label, int tier, int... heights) {
         return REGISTRATE.block(name, p -> new PressureAnvilBlock(p, tier, heights))
             .lang(label)
@@ -656,13 +687,22 @@ final class BlockUtilities {
             .register();
     }
 
+    static BlockEntry<CasingPanelBlock> magneticPanel(String name, String label, boolean emissive) {
+        return magneticPanel(name, label, emissive, null);
+    }
+
     static BlockEntry<CasingPanelBlock> magneticPanel(
-        String name, String label, boolean emissive, UnaryOperator<SFTTooltipsBuilder> tips
+        String name, String label, boolean emissive, @Nullable UnaryOperator<SFTTooltipsBuilder> tips
     ) {
-        return REGISTRATE.block(name, p -> new CasingPanelBlock(p, SFTBlocks.SUPERCONDUCTING_POLE_CASING))
+        var builder = REGISTRATE.block(name, p -> new CasingPanelBlock(p, SFTBlocks.SUPERCONDUCTING_POLE_CASING))
             .lang(label)
-            .machineProperties()
-            .tooltips(tips)
+            .machineProperties();
+        if (tips != null) {
+            builder.tooltips(tips);
+        } else {
+            builder.simpleItem();
+        }
+        return builder
             .blockstate((ctx, provider) -> {
                 var casing = MAGNETIC_TEXTURES.apply(SFTBlocks.SUPERCONDUCTING_POLE_CASING.getId().getPath());
                 var front = MAGNETIC_TEXTURES.apply(name);

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "sftcore:block/quantum_bonding_head"
+    },
+    "active=true": {
+      "model": "sftcore:block/quantum_bonding_head_active"
+    }
+  }
+}

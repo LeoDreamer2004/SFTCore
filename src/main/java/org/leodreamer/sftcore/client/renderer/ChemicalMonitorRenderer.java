@@ -85,7 +85,7 @@ public final class ChemicalMonitorRenderer extends DynamicRender<ChemicalControl
         var cursor = center(machine).mutable().move(right, -HALF);
         var transform = poses.last().pose().mul(MachineMonitor.controllerTransform(front), new Matrix4f());
         var screen = new Screen(buffers, transform);
-        int shift = machine.recipeLogic.isWorking() ? (int) (level.getGameTime() / 2 % Screen.TRACE_WIDTH) : 0;
+        int shift = (int) (level.getGameTime() / 2 % Screen.TRACE_WIDTH);
         for (int i = 0; i < STRIP_WIDTH; i++, cursor.move(right)) {
             if (!level.isLoaded(cursor)) {
                 continue;

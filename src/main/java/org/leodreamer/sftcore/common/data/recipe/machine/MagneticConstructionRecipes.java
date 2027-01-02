@@ -176,8 +176,8 @@ public final class MagneticConstructionRecipes {
             .inputItems(springSmall, SCANDIUM_STARWEAVE, 4)
             .inputItems(screw, HASTELLOY_E_20, 8)
             .inputItems(cableGtSingle, SCANDIUM_STARWEAVE, 2)
-            .inputFluids(SolderingAlloy, 4 * L)
-            .inputFluids(DIELECTRIC_INK, L)
+            .inputFluids(NANOSILVER_PASTE, 250)
+            .inputFluids(SPIN_POLARIZED_INK, 125)
             .inputFluids(SILVER_ZIRCONIUM_COPPER, L)
             .outputItems(ENERGY_CONTROL_CASING_MK2)
             .duration(720).EUt(VA[UHV]).save(provider);
@@ -191,7 +191,7 @@ public final class MagneticConstructionRecipes {
             .inputItems(PRINTED_SMD_DIODE, 8)
             .inputItems(foil, MU_METAL, 4)
             .inputItems(wireFine, SILVER_ZIRCONIUM_COPPER, 8)
-            .inputFluids(SolderingAlloy, L)
+            .inputFluids(ANISOTROPIC_CONDUCTIVE_ADHESIVE, 125)
             .outputItems(FIELD_DISPLAY_BLOCK)
             .duration(360).EUt(VA[LuV]).save(provider);
 
@@ -212,7 +212,7 @@ public final class MagneticConstructionRecipes {
             .inputItems(VOLTAGE_COIL_UEV, 2)
             .inputItems(CustomTags.UHV_CIRCUITS, 2)
             .inputItems(cableGtSingle, SCANDIUM_STARWEAVE, 4)
-            .inputFluids(SolderingAlloy, 4 * L)
+            .inputFluids(ANISOTROPIC_CONDUCTIVE_ADHESIVE, 250)
             .outputItems(MAGNETIC_CONTROL_HATCH)
             .duration(360).EUt(VA[UHV]).save(provider);
 
@@ -222,7 +222,7 @@ public final class MagneticConstructionRecipes {
             .inputItems(OPTICAL_QUARTZ_GLASS, 2)
             .inputItems(IRIS_DIAPHRAGM, 2)
             .inputItems(foil, MU_METAL, 16)
-            .inputFluids(SolderingAlloy, 2 * L)
+            .inputFluids(INDEX_MATCHING_GEL, 250)
             .outputItems(OPTICAL_PASSTHROUGH_HATCH)
             .duration(240).EUt(VA[UHV]).save(provider);
     }

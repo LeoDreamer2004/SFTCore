@@ -31,23 +31,20 @@ import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelPropertie
  */
 public class ModularLink extends MultiblockMachineTrait {
 
-    private final Class<? extends ModularMultiblockMachine> coreType;
+    private final Class<? extends ModularCoreMachine> coreType;
     private final Block dockingPort;
     private final Map<BlockPos, Direction> ports = new HashMap<>();
     private final ReferenceSet<ModularLink> neighbors = new ReferenceOpenHashSet<>();
     private ModularNetwork network = ModularNetwork.DISCONNECTED;
 
-    public ModularLink(Class<? extends ModularMultiblockMachine> coreType, Block dockingPort) {
+    public ModularLink(Class<? extends ModularCoreMachine> coreType, Block dockingPort) {
         this.coreType = coreType;
         this.dockingPort = dockingPort;
     }
 
-    final boolean isCore() {
-        return coreType.isInstance(getMachine());
-    }
-
     private boolean isEndpoint() {
-        return !isCore() && !(getMachine() instanceof ModularUnitMachine module && module.isJunction());
+        return !(getMachine() instanceof ModularUnitMachine module &&
+            (module instanceof ModularCoreMachine || module.isJunction()));
     }
 
     public final Block dockingPort() {
@@ -210,7 +207,7 @@ public class ModularLink extends MultiblockMachineTrait {
     }
 
     private static void updateNetwork(ReferenceSet<ModularLink> component, ModularNetwork updated) {
-        // Status callbacks can suspend the core. Publish the snapshot to everyone before notifying anyone.
+        // Publish the snapshot to everyone before notifying any controller.
         for (var node : component) {
             node.network = updated;
         }

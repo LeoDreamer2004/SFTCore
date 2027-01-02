@@ -39,6 +39,10 @@ import static org.leodreamer.sftcore.common.data.SFTBlocks.SUPERCONDUCTING_POLE_
 @DataGenScanned
 public final class AdiabaticRefrigeratorMachine extends WorkableElectricMultiblockMachine {
 
+    public static final int POLE_RADIUS = 2;
+    public static final int CLOSED_DISTANCE = 3;
+    public static final int OPEN_DISTANCE = 6;
+
     @RegisterLanguage("Waiting for both pole plates to close")
     private static final String CLOSE_POLES = "sftcore.magnetics.close_poles";
     @RegisterLanguage("Waiting for both pole plates to retract 3 blocks")
@@ -144,8 +148,6 @@ public final class AdiabaticRefrigeratorMachine extends WorkableElectricMultiblo
     /** Index the two travel paths for GT's block change notifications, independently of the static chamber. */
     private static final class PoleWatch extends PatternState {
 
-        private static final int CLOSED = 3;
-        private static final int OPEN = 6;
         private final ServerLevel level;
         private final ChunkPos[] chunks;
         private final Direction.Axis axis;
@@ -161,19 +163,19 @@ public final class AdiabaticRefrigeratorMachine extends WorkableElectricMultiblo
             axis = side.getAxis();
             origin = center.get(axis);
             chunks = ChunkPos.rangeClosed(
-                new ChunkPos(center.relative(side, -OPEN).relative(front, -2)),
-                new ChunkPos(center.relative(side, OPEN).relative(front, 2))
+                new ChunkPos(center.relative(side, -OPEN_DISTANCE).relative(front, -POLE_RADIUS)),
+                new ChunkPos(center.relative(side, OPEN_DISTANCE).relative(front, POLE_RADIUS))
             ).toArray(ChunkPos[]::new);
             var rim = new BlockInfo(SUPERCONDUCTING_POLE_CASING.get());
             for (var away : List.of(side, side.getOpposite())) {
                 var face = new BlockInfo(
                     MAGNETIC_POLE_FACE.getDefaultState().setValue(HORIZONTAL_FACING, away.getOpposite())
                 );
-                var min = center.relative(away, CLOSED).relative(front, -2).below(2);
-                var max = center.relative(away, OPEN).relative(front, 2).above(2);
+                var min = center.relative(away, CLOSED_DISTANCE).relative(front, -POLE_RADIUS).below(POLE_RADIUS);
+                var max = center.relative(away, OPEN_DISTANCE).relative(front, POLE_RADIUS).above(POLE_RADIUS);
                 for (var pos : BlockPos.betweenClosed(min, max)) {
-                    boolean edge = Math.abs(pos.getY() - center.getY()) == 2 ||
-                        Math.abs(pos.get(front.getAxis()) - center.get(front.getAxis())) == 2;
+                    boolean edge = Math.abs(pos.getY() - center.getY()) == POLE_RADIUS ||
+                        Math.abs(pos.get(front.getAxis()) - center.get(front.getAxis())) == POLE_RADIUS;
                     getCache().put(pos.asLong(), edge ? rim : face);
                 }
             }
@@ -205,7 +207,7 @@ public final class AdiabaticRefrigeratorMachine extends WorkableElectricMultiblo
             for (var cell : getCache().long2ObjectEntrySet()) {
                 pos.set(cell.getLongKey());
                 var state = level.getBlockState(pos);
-                if (Math.abs(pos.get(axis) - origin) == (open ? OPEN : CLOSED)) {
+                if (Math.abs(pos.get(axis) - origin) == (open ? OPEN_DISTANCE : CLOSED_DISTANCE)) {
                     if (state != cell.getValue().getBlockState()) {
                         return false;
                     }
