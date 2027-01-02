@@ -67,6 +67,7 @@ public final class SFTItems {
         ARAMID_FIBER = general("aramid_fiber", "Aramid Fiber", "High-Strength Synthetic Fiber"),
         VOLTAGE_COIL_UHV = voltageCoil(GTValues.UHV, "Ultra Coil"),
         VOLTAGE_COIL_UEV = voltageCoil(GTValues.UEV, "Unreal Coil"),
+        VOLTAGE_COIL_UIV = voltageCoil(GTValues.UIV, "Immense Coil"),
         CATALYST_CARTRIDGE = general("catalyst_cartridge", "Empty Catalyst Cartridge", "Fixed-Bed Catalyst Housing"),
         FLEXIBLE_CIRCUIT_BOARD = general("flexible_circuit_board", "Flexible Circuit Board", "Flexible Board"),
         FLEXIBLE_PRINTED_CIRCUIT_BOARD = general("flexible_printed_circuit_board", "Flexible Printed Circuit Board", "Flexible Circuit Board"),

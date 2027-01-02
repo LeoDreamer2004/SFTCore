@@ -622,6 +622,30 @@ public final class SFTMaterials {
             .cableProperties(V[UEV], 32, 0, true, 2)
     );
 
+    // All three alloys must be smeltable with UEV power and the existing 14,400 K coils.
+    public static final MaterialRegistryEntry MAGNETARIUM_STARWEAVE = alloy(
+        "magnetarium_starweave", 14400, UEV, 2400, builder -> builder.lang("Magnetarium-Doped Starweave")
+            .color(0xFFCA65).secondaryColor(0xA44241).iconSet(BRIGHT)
+            .components(SCANDIUM_STARWEAVE, 8, ASTERIUM_GADOLINIUM_CUPRATE, 2, MAGNETARIUM, 1, Iridium, 1)
+            .flags(GENERATE_FINE_WIRE, GENERATE_SPRING, GENERATE_SPRING_SMALL)
+            .cableProperties(V[UIV], 4, 4)
+    );
+    public static final MaterialRegistryEntry IRIDIUM_ECLIPSE_STEEL = alloy(
+        "iridium_eclipse_steel", 13800, UEV, 2400, builder -> builder.lang("Iridium-Reinforced Eclipse Steel")
+            .color(0xC9B5F2).secondaryColor(0x433C76).iconSet(METALLIC)
+            .components(ECLIPSE_STEEL, 6, HASTELLOY_E_20, 3, Iridium, 2, Neutronium, 1)
+            .flags(
+                GENERATE_GEAR, GENERATE_SMALL_GEAR, GENERATE_LONG_ROD, GENERATE_ROUND, GENERATE_ROTOR, GENERATE_FRAME
+            )
+    );
+    public static final MaterialRegistryEntry RHENIUM_HAFNIUM_DIBORIDE = alloy(
+        "rhenium_hafnium_diboride", 14400, UEV, 2700, builder -> builder.lang("Rhenium-Doped Hafnium Diboride")
+            .color(0xF99873).secondaryColor(0x783541).iconSet(SHINY)
+            .components(HAFNIUM_DIBORIDE, 4, Rhenium, 1, TANTALUM_HAFNIUM_CARBIDE, 1)
+            .flags(GENERATE_SPRING)
+            .cableProperties(V[UIV], 2, 32)
+    );
+
     private SFTMaterials() {}
 
     public static void init() {}
