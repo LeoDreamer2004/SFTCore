@@ -336,7 +336,9 @@ public final class SFTSpaceMachines {
         String id, SpaceNetwork network, String blueprint
     ) {
         boolean orbital = network == SpaceNetwork.ORBIT;
-        return facility(id, orbital ? SIX_WAY : "outpost_core", orbital, info -> new SpaceJunctionMachine(info, network))
+        return facility(
+            id, orbital ? SIX_WAY : "outpost_core", orbital, info -> new SpaceJunctionMachine(info, network)
+        )
             .recipeType(DUMMY_RECIPES).noRecipeModifier()
             .pattern(def -> {
                 // Both networks share the same openings and deck heights, but use different docking hardware.
