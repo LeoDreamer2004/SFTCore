@@ -75,6 +75,13 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
+modId = "ftbchunks"
+type = "required"
+versionRange = "[2101.1.14,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
 modId = "ftbquests"
 type = "required"
 versionRange = "[2101.1.21,)"

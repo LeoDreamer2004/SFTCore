@@ -42,7 +42,9 @@ public final class SpaceNetworkScenes extends SpaceLesson {
     private void orbit() {
         var core = new SpaceAssembly(STATION_CORE, BASE.west(12));
         view(BASE.west(12).above(4), 18, -25, 209);
-        show(core);
+        core.place(scene);
+        scene.world().showSection(core.body(util), DOWN);
+        scene.idle(18);
         mark(
             core.controller(), GREEN,
             "Start with one enabled station core in low Earth orbit. Every connected branch shares this core."
@@ -100,6 +102,12 @@ public final class SpaceNetworkScenes extends SpaceLesson {
             "Read heat demand at the core. If capacity runs short, work waits for cooling. A paused lab keeps its progress."
         );
         say("A second core on the same network stops every branch. Separate the networks or remove the extra core.");
+        scene.addKeyframe();
+        scene.world().hideSection(core.upperDeck(util), UP);
+        scene.idle(20);
+        showReturnDisplay(
+            core, "With your team's orbit gate online, right-click BACK beside the station core to return to ground."
+        );
     }
 
     @PonderScene(groups = PLANETARY_OUTPOST, file = "ponder_gt_base", order = 11)

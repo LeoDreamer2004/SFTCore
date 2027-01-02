@@ -68,7 +68,7 @@ record GateTransit(BlockPos controller, int startTick) {
         } else if (player.tickCount - transit.startTick >= DURATION) {
             player.removeData(TRANSIT);
             player.setPortalCooldown();
-            gate.depart(serverPlayer);
+            GateTravel.depart(serverPlayer, gate);
         }
     }
 
@@ -77,8 +77,13 @@ record GateTransit(BlockPos controller, int startTick) {
         var level = player.serverLevel();
         if (
             !player.getInBlockState().is(SFTBlocks.CAPTURE_FIELD.get()) ||
-                !SpaceNetwork.isGround(level) || player.isOnPortalCooldown() || CrewRocketEntity.inFlight(player)
+                !SpaceNetwork.isGround(level) || CrewRocketEntity.inFlight(player)
         ) {
+            return null;
+        }
+        if (player.isOnPortalCooldown()) {
+            // Leaving the field rearms it after a cancellation or a failed trip.
+            player.setPortalCooldown();
             return null;
         }
         long pos = player.blockPosition().asLong();

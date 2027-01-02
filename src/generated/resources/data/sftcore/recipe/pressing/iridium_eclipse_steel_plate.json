@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iridium_eclipse_steel"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:iridium_eclipse_steel_plate"
+    }
+  ]
+}

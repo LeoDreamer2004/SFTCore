@@ -2,9 +2,7 @@ package org.leodreamer.sftcore.integration.ponder.scene.gregtech.uiv;
 
 import org.leodreamer.sftcore.api.optics.OpticalBand;
 import org.leodreamer.sftcore.api.optics.OpticalFlux;
-import org.leodreamer.sftcore.common.block.SpacePanelBlock.FlightDisplay;
 import org.leodreamer.sftcore.common.dimension.space.OrbitPlatform;
-import org.leodreamer.sftcore.common.dimension.space.SpaceDestination;
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderScene;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScanned;
@@ -51,13 +49,13 @@ public final class SpaceTravelScenes extends SpaceLesson {
         super(scene, util);
     }
 
-    private void button(BlockPos pos, String action, SpaceDestination target) {
-        var name = Component.translatable(target.dimension().location().toLanguageKey("dimension"));
+    private void launchButton(BlockPos pos) {
+        var name = Component.translatable(ORBIT.dimension().location().toLanguageKey("dimension"));
         scene.mui(
             pos.getCenter(), CAPTION, (level, tick) -> new ModularPanel<>("ponder_launch").size(164, 18)
                 .child(
                     new ButtonWidget<>().size(164, 18).background(GuiTextures.MC_BUTTON)
-                        .overlay(Text.of(Component.translatable(action, name)))
+                        .overlay(Text.of(Component.translatable("gui.sftcore.launch.depart", name)))
                 )
         );
     }
@@ -100,9 +98,11 @@ public final class SpaceTravelScenes extends SpaceLesson {
         scene.addKeyframe();
         use(control);
         scene.idle(25);
-        button(control, "gui.sftcore.launch.depart", ORBIT);
+        launchButton(control);
         say("Select a destination. Switch from Landing Only to core deployment if you brought the materials.");
-        say("Bring spare gold insulation foil to orbit. Sneak-use it on the landing floor to collect solar wind.");
+        say(
+            "Plan your return before this one-way flight. In orbit, sneak-use gold insulation foil on the landing floor to sample solar wind."
+        );
         view(BASE.above(16), 34, -15, 208);
         var exhaust = scene.effects().particleEmitterWithinBlockSpace(ParticleTypes.FLAME, new Vec3(0, -.35, 0));
         var smoke = scene.effects().particleEmitterWithinBlockSpace(ParticleTypes.CLOUD, new Vec3(0, -.06, 0));
@@ -231,14 +231,11 @@ public final class SpaceTravelScenes extends SpaceLesson {
             opening, GREEN,
             "Each traveller must first reach this destination by rocket. Leave the front of the field clear for returning players."
         );
+        say("Travel requires at least 6 T at the modulator cavity. No optical beam is needed.");
         mark(
             box(center.north().west().below(), center.north().east().above()), INPUT,
-            "At 6 T, stand in the magnetic capture field for 4 seconds to travel. Step out to cancel."
+            "Stand in the magnetic capture field for 4 seconds to travel. Step out to cancel."
         );
-        use(gate.controller());
-        scene.idle(25);
-        button(gate.controller(), "gui.sftcore.space.gate.travel", EUROPA);
-        say("You can also select Travel to Europa on the controller. Neither method requires an optical beam.");
         var focus = center.north().getCenter();
         for (int radius = 5; radius > 0; radius--) {
             var edge = new Vec3(.5 * radius, .4 * radius, .03);
@@ -262,7 +259,8 @@ public final class SpaceTravelScenes extends SpaceLesson {
         scene.world().showSection(ice, DOWN);
         var outpost = new SpaceAssembly(OUTPOST_CORE, site);
         outpost.place(scene);
-        scene.world().showSection(box(site.offset(-6, 0, -6), site.offset(6, 3, 6)), DOWN);
+        var upperDeck = outpost.upperDeck(util);
+        scene.world().showSection(outpost.body(util).substract(upperDeck), DOWN);
         scene.idle(54);
         scene.addKeyframe();
         scene.effects().indicateSuccess(site);
@@ -270,18 +268,11 @@ public final class SpaceTravelScenes extends SpaceLesson {
             site, GREEN,
             "On either planet, expect to land inside your team's outpost. Without a safe cabin, you land near the original site."
         );
-        var back = outpost.find(state -> state.getOptionalValue(FlightDisplay.BACK).orElse(false));
-        view(back, 6, -20, 192);
-        scene.idle(18);
-        use(back);
-        mark(
-            back, GREEN,
-            "Right-click BACK beside the outpost core to return. You can also sneak and right-click the landing block with both hands empty."
-        );
-        scene.world().showSection(box(site.offset(-6, 4, -6), site.offset(6, 10, 6)), DOWN);
+        showReturnDisplay(outpost, "Right-click BACK beside the outpost core to return.");
+        scene.world().showSection(upperDeck, DOWN);
         view(site.above(4), 20, -30, 164);
         say(
-            "Rocket passengers can return to their launch site. Gate passengers need the matching gate and 6 T link."
+            "Confirm the prompt to force-load the uplink and gate chunks for both trips. Returning still requires a 6 T link."
         );
     }
 

@@ -106,6 +106,13 @@ final class SpaceAssembly {
         );
     }
 
+    Selection upperDeck(SceneBuildingUtil util) {
+        return util.select().fromTo(
+            new BlockPos(bounds.minX(), controller.getY() + 2, bounds.minZ()).offset(offset),
+            new BlockPos(bounds.maxX(), bounds.maxY(), bounds.maxZ()).offset(offset)
+        );
+    }
+
     void place(SFTSceneBuilder scene) {
         scene.addInstruction(
             ponder -> blocks.forEach((pos, state) -> ponder.getWorld().setBlockAndUpdate(pos.offset(offset), state))

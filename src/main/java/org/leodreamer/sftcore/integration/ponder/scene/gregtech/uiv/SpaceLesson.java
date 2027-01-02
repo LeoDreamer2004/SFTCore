@@ -1,5 +1,6 @@
 package org.leodreamer.sftcore.integration.ponder.scene.gregtech.uiv;
 
+import org.leodreamer.sftcore.common.block.SpacePanelBlock.FlightDisplay;
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 
 import net.minecraft.core.BlockPos;
@@ -67,6 +68,14 @@ abstract class SpaceLesson {
 
     void use(BlockPos pos) {
         scene.overlay().showControls(util.vector().topOf(pos), Pointing.DOWN, 42).rightClick();
+    }
+
+    void showReturnDisplay(SpaceAssembly core, String text) {
+        var back = core.find(state -> state.getOptionalValue(FlightDisplay.BACK).orElse(false));
+        view(back, 6, -20, 192);
+        scene.idle(18);
+        use(back);
+        mark(back, PonderPalette.GREEN, text);
     }
 
     ElementLink<WorldSectionElement> dock(

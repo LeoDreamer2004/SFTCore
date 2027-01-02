@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/magnetarium_starweave"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:magnetarium_starweave_dust"
+    }
+  ]
+}

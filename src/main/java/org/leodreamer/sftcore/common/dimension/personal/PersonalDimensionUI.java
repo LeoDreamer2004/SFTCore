@@ -2,6 +2,9 @@ package org.leodreamer.sftcore.common.dimension.personal;
 
 import org.leodreamer.sftcore.client.gui.dimension.DimensionEditor;
 import org.leodreamer.sftcore.common.block.VoidPortalBlockEntity;
+import org.leodreamer.sftcore.common.data.SFTDimensions;
+
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -50,6 +53,8 @@ public final class PersonalDimensionUI {
         var editor = new DimensionEditor();
         sync.registerServerSyncedAction(SAVE, ignored -> {});
         sync.registerClientSyncedAction(LOAD, packet -> editor.load(packet.readNullable(SETTINGS)));
-        return editor.build(panel, value -> sync.callSyncedAction(SAVE, packet -> SETTINGS.encode(packet, value)));
+        var title = GTUtil.getDimensionName(SFTDimensions.personal(data.getPlayer().getUUID()));
+        return editor
+            .build(panel, title, value -> sync.callSyncedAction(SAVE, packet -> SETTINGS.encode(packet, value)));
     }
 }

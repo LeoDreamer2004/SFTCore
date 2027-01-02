@@ -16,6 +16,12 @@ public final class SFTDimensions {
 
     private SFTDimensions() {}
 
+    @RegisterLanguage("Personal Dimension")
+    public static final String PERSONAL_DIMENSION_NAME = "dimension.sftcore.personal";
+    @RegisterLanguage("%s's Personal Dimension")
+    public static final String OWNED_DIMENSION_NAME = PERSONAL_DIMENSION_NAME + ".named";
+    @RegisterLanguage("[Unknown Player]")
+    public static final String UNKNOWN_OWNER = PERSONAL_DIMENSION_NAME + ".unknown_owner";
     @RegisterLanguage("Low Earth Orbit")
     public static final String LOW_EARTH_ORBIT_DIMENSION_NAME = "dimension.sftcore.low_earth_orbit";
     @RegisterLanguage("Europa")

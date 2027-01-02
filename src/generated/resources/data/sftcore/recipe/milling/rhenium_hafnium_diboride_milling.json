@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/rhenium_hafnium_diboride"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:rhenium_hafnium_diboride_dust"
+    }
+  ]
+}

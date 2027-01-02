@@ -98,7 +98,7 @@ public final class SFTSpaceMachines {
                 .entry(SKY, "Supply core materials through input buses to deploy a station or outpost on arrival")
                 .entry(MINT, "Tier I reaches Low Earth Orbit, Tier II unlocks Europa and Mercury")
                 .entry(ROSE, "One-way expendable rocket, the vehicle cannot be recovered after launch")
-                .entry(ROSE, "Sneak-use the landing floor empty-handed to return to the launch site")
+                .entry(ROSE, "Be sure to arrange your own return before ignition")
         )
         .register();
 
@@ -187,7 +187,7 @@ public final class SFTSpaceMachines {
             )
                 .entry(SKY, "Coordinates cooling across all linked modules and provides 4 passive cooling")
                 .entry(SKY, "Trusses and corridors connect on all six sides. Keep the industrial habitat upright")
-                .entry(MINT, "Controller UI provides direct return to the ground uplink")
+                .entry(MINT, "Right-click the BACK display beside the controller to return to ground")
         )
         .register();
 

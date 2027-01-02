@@ -18,14 +18,19 @@ import net.minecraft.server.level.ServerPlayer;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widgets.ButtonWidget;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import static com.gregtechceu.gtceu.api.GTValues.UEV;
 import static com.gregtechceu.gtceu.api.GTValues.VA;
@@ -180,7 +185,6 @@ public final class LaunchComplexMachine extends ExpandableMultiblockMachine impl
         }
 
         private void addTo(List<IWidget> widgets, PanelSyncManager sync) {
-            var pad = LaunchComplexMachine.this;
             var route = new IntSyncValue(() -> selected);
             var deploy = new BooleanSyncValue(() -> build);
             var ready = new BooleanSyncValue(this::armed);
@@ -188,8 +192,8 @@ public final class LaunchComplexMachine extends ExpandableMultiblockMachine impl
             sync.syncValue("payload", deploy);
             sync.syncValue("armed", ready);
             widgets.add(
-                CelestialGateMachine.button(
-                    pad, sync, DESTINATION, () -> Component.translatable(DESTINATION, name(route.getIntValue())),
+                button(
+                    sync, DESTINATION, () -> Component.translatable(DESTINATION, name(route.getIntValue())),
                     player -> {
                         selected = getExpansionTier() == 1 ? 0 : (selected + 1) % SpaceDestination.values().length;
                         armedUntil = 0;
@@ -197,8 +201,8 @@ public final class LaunchComplexMachine extends ExpandableMultiblockMachine impl
                 )
             );
             widgets.add(
-                CelestialGateMachine.button(
-                    pad, sync, DIRECT,
+                button(
+                    sync, DIRECT,
                     () -> Component
                         .translatable(!deploy.getBoolValue() ? DIRECT : route.getIntValue() == 0 ? STATION : OUTPOST),
                     player -> {
@@ -208,13 +212,33 @@ public final class LaunchComplexMachine extends ExpandableMultiblockMachine impl
                 )
             );
             widgets.add(
-                CelestialGateMachine.button(
-                    pad, sync, LAUNCH, () -> ready.getBoolValue() ?
+                button(
+                    sync, LAUNCH, () -> ready.getBoolValue() ?
                         Component.translatable(CONFIRM).withStyle(ChatFormatting.GOLD) :
                         Component.translatable(LAUNCH, name(route.getIntValue())),
                     this::confirm
                 )
             );
+        }
+
+        private ButtonWidget<?> button(
+            PanelSyncManager sync, String key, Supplier<Component> label,
+            Consumer<ServerPlayer> action
+        ) {
+            sync.registerServerSyncedAction(key, packet -> {
+                if (sync.getPlayer() instanceof ServerPlayer player) {
+                    action.accept(player);
+                }
+            });
+            return new ButtonWidget<>().widthRel(1).height(18).background(GuiTextures.MC_BUTTON)
+                .overlay(Text.dynamic(label)).setEnabledIf(widget -> isFormed())
+                .onMousePressed((context, button) -> {
+                    if (button != InputConstants.MOUSE_BUTTON_LEFT) {
+                        return false;
+                    }
+                    sync.callSyncedAction(key);
+                    return true;
+                });
         }
 
         private Component name(int index) {

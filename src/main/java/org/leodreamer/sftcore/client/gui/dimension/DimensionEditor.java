@@ -39,9 +39,6 @@ import java.util.regex.Pattern;
 @DataGenScanned
 public final class DimensionEditor {
 
-    @RegisterLanguage("Personal Dimension")
-    private static final String TITLE = "sftcore.void_portal.title";
-
     @RegisterLanguage("Sky color")
     private static final String SKY = "sftcore.void_portal.sky";
 
@@ -82,11 +79,11 @@ public final class DimensionEditor {
         loaded = true;
     }
 
-    public ModularPanel<?> build(ModularPanel<?> panel, Consumer<PersonalDimensionSettings> save) {
+    public ModularPanel<?> build(ModularPanel<?> panel, Component title, Consumer<PersonalDimensionSettings> save) {
         var picker = IPanelHandler.simple(panel, (parent, player) -> new PlatformSelector(view).build(parent), true);
         return panel.background(GTGuiTextures.BACKGROUND).draggable(false)
             .onCloseAction(ignored -> view.close())
-            .child(Text.lang(TITLE).asWidget().horizontalCenter().top(8))
+            .child(Text.of(title).asWidget().horizontalCenter().top(8))
             .child(new PlatformPreview(view).pos(9, 23).size(130).setEnabledIf(ignored -> !picker.isPanelOpen()))
             .child(Text.lang(SKY).asWidget().pos(147, 23))
             .child(

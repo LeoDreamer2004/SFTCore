@@ -9,6 +9,7 @@ import org.leodreamer.sftcore.api.machine.wireless.energy.WirelessEnergyContaine
 import org.leodreamer.sftcore.util.NumberFormatting;
 import org.leodreamer.sftcore.util.TeamUtils;
 
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
@@ -214,7 +215,7 @@ public record WirelessMonitorText(Statistics scope, Format format, Status status
     }
 
     private static MutableComponent position(GlobalPos pos) {
-        return Component.translatable("recipe_condition.gtceu.dimension", pos.dimension().location().toString())
+        return Component.translatable("recipe_condition.gtceu.dimension", GTUtil.getDimensionName(pos.dimension()))
             .append(" [").append(pos.pos().toShortString()).append("]");
     }
 

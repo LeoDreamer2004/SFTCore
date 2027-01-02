@@ -5,6 +5,7 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.modular.ModularCoreMachine;
 import org.leodreamer.sftcore.api.machine.modular.ModularLink;
 import org.leodreamer.sftcore.api.machine.modular.ModularNetwork;
+import org.leodreamer.sftcore.common.block.SpacePanelBlock.FlightDisplay;
 import org.leodreamer.sftcore.common.data.SFTDimensions;
 import org.leodreamer.sftcore.common.data.machine.misc.SpaceLayout;
 
@@ -96,6 +97,9 @@ public enum SpaceNetwork {
                 if (machine instanceof SpaceRoutes.Endpoint) {
                     SpaceRoutes.track(level, machine, network.enabled());
                 }
+                if (machine instanceof ModularCoreMachine core) {
+                    updateReturnDisplay(level, core, network.enabled());
+                }
                 if (machine instanceof Member member) {
                     member.onNetworkChanged(network);
                 } else {
@@ -103,6 +107,19 @@ public enum SpaceNetwork {
                 }
             }
         };
+    }
+
+    private static void updateReturnDisplay(ServerLevel level, ModularCoreMachine core, boolean enabled) {
+        var display = SpaceLayout.returnDisplay(core);
+        if (display == null || !level.isLoaded(display)) {
+            return;
+        }
+        var state = level.getBlockState(display);
+        if (state.getBlock() instanceof FlightDisplay && state.getValue(FlightDisplay.BACK) != enabled) {
+            level.setBlock(
+                display, state.setValue(FlightDisplay.BACK, enabled), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE
+            );
+        }
     }
 
     /** Passive modules use the same controller panels and lit blocks as GT recipe machines. */

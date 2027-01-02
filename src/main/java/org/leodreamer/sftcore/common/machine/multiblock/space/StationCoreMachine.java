@@ -85,7 +85,6 @@ public final class StationCoreMachine extends ModularCoreMachine implements Spac
         syncManager.syncValue("stationHeat", allocated);
         syncManager.syncValue("stationCooling", capacity);
         syncManager.syncValue("stationDemand", demand);
-        widgets.add(CelestialGateMachine.returnButton(this, syncManager));
         widgets.add(
             Text.dynamic(
                 () -> Component.translatable(HEAT, allocated.getIntValue(), capacity.getIntValue())

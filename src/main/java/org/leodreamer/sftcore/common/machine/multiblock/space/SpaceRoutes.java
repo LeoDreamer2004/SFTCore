@@ -3,7 +3,9 @@ package org.leodreamer.sftcore.common.machine.multiblock.space;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.machine.modular.ModularCoreMachine;
 import org.leodreamer.sftcore.api.machine.modular.ModularLink;
+import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.SFTDimensions;
+import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.machine.misc.SpaceLayout;
 import org.leodreamer.sftcore.common.dimension.space.SpaceDestination;
 import org.leodreamer.sftcore.common.dimension.space.SpaceLanding;
@@ -14,11 +16,14 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,6 +33,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jetbrains.annotations.Nullable;
@@ -49,10 +55,10 @@ public final class SpaceRoutes {
     interface Endpoint {}
 
     private static final AttachmentType<SpaceRoutes> ROUTES = AttachmentType.builder(SpaceRoutes::new).build();
-    static final AttachmentType<BlockPos> LANDING_FLOOR = AttachmentType
-        .builder(() -> BlockPos.ZERO).serialize(BlockPos.CODEC).build();
-    private static final AttachmentType<GlobalPos> RETURN_SITE = AttachmentType
-        .builder(() -> GlobalPos.of(Level.OVERWORLD, BlockPos.ZERO)).serialize(GlobalPos.CODEC).build();
+    static final AttachmentType<BlockPos> ORBITAL_SAMPLE_SITE = AttachmentType.builder(() -> BlockPos.ZERO)
+        .serialize(BlockPos.CODEC)
+        .sync((holder, player) -> holder == player, BlockPos.STREAM_CODEC)
+        .build();
     private static final AttachmentType<List<LandingSite>> LANDINGS = AttachmentType
         .builder(() -> List.<LandingSite>of()).serialize(LandingSite.CODEC.listOf()).build();
     private static final Comparator<MultiblockControllerMachine> ORDER = Comparator
@@ -101,7 +107,7 @@ public final class SpaceRoutes {
 
     static Stream<CoherentUplinkMachine> uplinks(ServerLevel target, UUID team) {
         return all(target, team, CelestialGateMachine.class)
-            .filter(gate -> gate.targets(target.dimension()))
+            .filter(gate -> gate.targetDimension() == target.dimension())
             .map(CelestialGateMachine::getHost)
             .filter(Objects::nonNull)
             .distinct();
@@ -109,21 +115,50 @@ public final class SpaceRoutes {
 
     @SubscribeEvent
     public static void register(RegisterEvent event) {
-        event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SFTCore.id("crew_return_site"), () -> RETURN_SITE);
-        event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SFTCore.id("landing_floor"), () -> LANDING_FLOOR);
+        event.register(
+            NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SFTCore.id("orbital_sample_site"), () -> ORBITAL_SAMPLE_SITE
+        );
         event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SFTCore.id("space_routes"), () -> ROUTES);
         event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SFTCore.id("landing_sites"), () -> LANDINGS);
     }
 
     @SubscribeEvent
     public static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {
-        event.getEntity().removeData(LANDING_FLOOR);
-        event.getEntity().removeData(RETURN_SITE);
+        if (event.getFrom() == SFTDimensions.LOW_EARTH_ORBIT) {
+            event.getEntity().removeData(ORBITAL_SAMPLE_SITE);
+        }
+    }
+
+    @SubscribeEvent
+    public static void sampleSolarWind(PlayerInteractEvent.RightClickBlock event) {
+        var level = event.getLevel();
+        var player = event.getEntity();
+        var pos = event.getPos();
+        if (
+            level.dimension() != SFTDimensions.LOW_EARTH_ORBIT || event.getHand() != InteractionHand.MAIN_HAND ||
+                !player.isShiftKeyDown() || !player.getMainHandItem().is(SFTBlocks.MLI_FOIL.asItem()) ||
+                !player.getOffhandItem().isEmpty() || !player.isAlive() || player.isSpectator() ||
+                player.isPassenger() || player.isVehicle() || event.getFace() != Direction.UP ||
+                !player.canInteractWithBlock(pos, 0) || level.getBlockEntity(pos) != null ||
+                !pos.equals(player.getExistingDataOrNull(ORBITAL_SAMPLE_SITE)) &&
+                    !SpaceLanding.isAnchorFloor(level, pos)
+        ) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+        if (player instanceof ServerPlayer serverPlayer) {
+            if (!hasLanded(serverPlayer, SpaceDestination.ORBIT)) {
+                serverPlayer.displayClientMessage(Component.translatable(CelestialGateMachine.FIRST_FLIGHT), true);
+                return;
+            }
+            serverPlayer.getMainHandItem().consume(1, serverPlayer);
+            serverPlayer.getInventory().placeItemBackInInventory(SFTItems.SOLAR_WIND_FOIL.asStack());
+        }
     }
 
     // Only a successful rocket arrival grants access. Dimension changes and gate trips never award it.
-    static void landed(ServerPlayer player, SpaceDestination destination, GlobalPos origin) {
-        player.setData(RETURN_SITE, origin);
+    static void landed(ServerPlayer player, SpaceDestination destination) {
         var advancement = player.serverLevel().getServer().getAdvancements()
             .get(SFTCore.id(destination.landingAdvancement()));
         if (advancement != null) {
@@ -135,10 +170,6 @@ public final class SpaceRoutes {
         var advancement = player.serverLevel().getServer().getAdvancements()
             .get(SFTCore.id(destination.landingAdvancement()));
         return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
-    }
-
-    static @Nullable GlobalPos returnSite(ServerPlayer player) {
-        return player.getExistingDataOrNull(RETURN_SITE);
     }
 
     static void invalidatePower(ServerLevel level) {

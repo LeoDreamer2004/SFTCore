@@ -70,6 +70,14 @@ public final class CoherentUplinkMachine extends RackControllerMachine {
     }
 
     @Override
+    public void onMachineDestroyed() {
+        if (getLevel() instanceof ServerLevel level) {
+            GateAddress.forget(level, getBlockPos());
+        }
+        super.onMachineDestroyed();
+    }
+
+    @Override
     public void onUnload() {
         disconnect();
         super.onUnload();

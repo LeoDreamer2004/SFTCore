@@ -59,6 +59,7 @@ dependencies {
     compileOnly 'maven.modrinth:worldedit:WTAFvuRx' // WorldEdit 7.3.8
     runtimeOnly 'maven.modrinth:worldedit:WTAFvuRx' // WorldEdit 7.3.8
     implementation 'dev.ftb.mods:ftb-teams-neoforge:2101.1.12'
+    implementation 'dev.ftb.mods:ftb-chunks-neoforge:2101.1.14'
     implementation 'dev.ftb.mods:ftb-quests-neoforge:2101.1.42'
     implementation 'dev.ftb.mods:ftb-ultimine-neoforge:2101.1.17'
     implementation 'dev.ftb.mods:ftb-library-neoforge:2101.1.41'
