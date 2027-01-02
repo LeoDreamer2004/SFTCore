@@ -3,9 +3,11 @@ package org.leodreamer.sftcore.common.dimension.space;
 import org.leodreamer.sftcore.common.data.SFTDimensions;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.DismountHelper;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -13,13 +15,36 @@ import org.jetbrains.annotations.Nullable;
 
 public final class SpaceLanding {
 
-    /** The station center and the two planetary landing sites share the same floor coordinates. */
+    /** First-arrival floor shared by the three destinations. */
     public static final BlockPos ANCHOR = new BlockPos(0, PlanetTerrain.LANDING_Y, 0);
 
     private SpaceLanding() {}
 
-    @Nullable
-    public static Vec3 find(ServerLevel level) {
+    public static boolean isAnchorFloor(Level level, BlockPos pos) {
+        if (Math.abs(pos.getX() - ANCHOR.getX()) > 4 || Math.abs(pos.getZ() - ANCHOR.getZ()) > 4) {
+            return false;
+        }
+        return Math.abs(pos.getY() - ANCHOR.getY()) <= 3 ||
+            level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).equals(pos.above());
+    }
+
+    /** The main cabin of both core blueprints is 7 × 3 × 7. Gravity always points down in world space. */
+    public static @Nullable Vec3 insideCore(ServerLevel level, BlockPos baseCenter, Direction up) {
+        var axis = up.getAxis();
+        var center = baseCenter.relative(up, 2);
+        var feet = center.below(axis.isVertical() ? 1 : 3);
+        int radiusX = axis == Direction.Axis.X ? 1 : 3;
+        int radiusZ = axis == Direction.Axis.Z ? 1 : 3;
+        for (var pos : BlockPos.withinManhattan(feet, radiusX, 0, radiusZ)) {
+            var safe = safePosition(level, pos);
+            if (safe != null) {
+                return safe;
+            }
+        }
+        return null;
+    }
+
+    public static @Nullable Vec3 atAnchor(ServerLevel level) {
         if (!SFTDimensions.isVacuum(level)) {
             return null;
         }

@@ -1,18 +1,27 @@
 package org.leodreamer.sftcore.common.machine.multiblock.space;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.api.machine.modular.ModularCoreMachine;
 import org.leodreamer.sftcore.api.machine.modular.ModularLink;
 import org.leodreamer.sftcore.common.data.SFTDimensions;
+import org.leodreamer.sftcore.common.data.machine.misc.SpaceLayout;
+import org.leodreamer.sftcore.common.dimension.space.SpaceLanding;
 import org.leodreamer.sftcore.util.TeamUtils;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -28,7 +37,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-/** Only live endpoints. Ownership is checked on use so that changing teams needs no world rescan. */
+/** Ownership is checked on use so that changing teams needs no world rescan. */
 @EventBusSubscriber(modid = SFTCore.MOD_ID)
 public final class SpaceRoutes {
 
@@ -36,6 +45,8 @@ public final class SpaceRoutes {
     interface Endpoint {}
 
     private static final AttachmentType<SpaceRoutes> ROUTES = AttachmentType.builder(SpaceRoutes::new).build();
+    private static final AttachmentType<List<LandingSite>> LANDINGS = AttachmentType
+        .builder(() -> List.<LandingSite>of()).serialize(LandingSite.CODEC.listOf()).build();
     private static final Comparator<MultiblockControllerMachine> ORDER = Comparator
         .comparing((MultiblockControllerMachine machine) -> machine.getLevel().dimension().location())
         .thenComparing(MultiblockControllerMachine::getBlockPos);
@@ -45,6 +56,17 @@ public final class SpaceRoutes {
     private long tick = Long.MIN_VALUE;
 
     private record PowerLink(UUID team, ResourceKey<Level> from, ResourceKey<Level> to) {}
+
+    /** Only the address survives chunk unload. A saved address never grants access on its own. */
+    private record LandingSite(BlockPos pos, UUID owner) {
+
+        private static final Codec<LandingSite> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                BlockPos.CODEC.fieldOf("pos").forGetter(LandingSite::pos),
+                UUIDUtil.CODEC.fieldOf("owner").forGetter(LandingSite::owner)
+            ).apply(instance, LandingSite::new)
+        );
+    }
 
     private SpaceRoutes() {}
 
@@ -80,9 +102,17 @@ public final class SpaceRoutes {
     @SubscribeEvent
     public static void register(RegisterEvent event) {
         event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SFTCore.id("space_routes"), () -> ROUTES);
+        event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SFTCore.id("landing_sites"), () -> LANDINGS);
+    }
+
+    static void invalidatePower(ServerLevel level) {
+        level.getServer().overworld().getData(ROUTES).power.clear();
     }
 
     static void track(ServerLevel level, MultiblockControllerMachine machine, boolean enabled) {
+        if (machine instanceof ModularCoreMachine && !machine.isRemoved()) {
+            updateSite(level, machine.getBlockPos(), enabled ? machine.getOwnerUUID() : null);
+        }
         var routes = level.getServer().overworld().getData(ROUTES);
         routes.power.clear();
         var group = routes.endpoints.computeIfAbsent(machine.getClass(), key -> new ArrayList<>());
@@ -92,6 +122,73 @@ public final class SpaceRoutes {
             group.add(machine);
             group.sort(ORDER);
         }
+    }
+
+    static void updateSite(ServerLevel level, BlockPos pos, @Nullable UUID owner) {
+        var sites = level.getData(LANDINGS);
+        var site = owner == null ? null : new LandingSite(pos, owner);
+        if (site != null && sites.contains(site)) {
+            return;
+        }
+        var updated = new ArrayList<>(sites);
+        boolean removed = updated.removeIf(entry -> entry.pos().equals(pos));
+        if (!removed && site == null) {
+            return;
+        }
+        if (site != null) {
+            updated.add(site);
+            updated.sort(Comparator.comparing(LandingSite::pos));
+        }
+        level.setData(LANDINGS, List.copyOf(updated));
+    }
+
+    public static @Nullable Vec3 landing(ServerPlayer player, ServerLevel target) {
+        if (!SFTDimensions.isVacuum(target)) {
+            return null;
+        }
+        var teamId = TeamUtils.getTeamUUID(player.getUUID());
+        var type = target.dimension() == SFTDimensions.LOW_EARTH_ORBIT ? StationCoreMachine.class :
+            OutpostCoreMachine.class;
+        var cores = all(target, teamId, type).filter(core -> core.getLevel() == target).toList();
+        for (var core : cores) {
+            var landing = inside(target, core);
+            if (landing != null) {
+                return landing;
+            }
+        }
+        // The immutable address list also covers loaded chunks waiting for GT's first structure check.
+        for (var site : target.getData(LANDINGS)) {
+            if (!teamId.equals(TeamUtils.getTeamUUID(site.owner()))) {
+                continue;
+            }
+            var pos = site.pos();
+            var blockEntity = target.getBlockEntity(pos);
+            if (!type.isInstance(blockEntity)) {
+                updateSite(target, pos, null);
+                continue;
+            }
+            var core = type.cast(blockEntity);
+            if (cores.contains(core)) {
+                continue;
+            }
+            core.checkAndFormStructure();
+            if (!core.isFormed() || !core.getModularNetwork().enabled()) {
+                updateSite(target, pos, null);
+                continue;
+            }
+            if (!teamId.equals(team(core))) {
+                continue;
+            }
+            var landing = inside(target, core);
+            if (landing != null) {
+                return landing;
+            }
+        }
+        return SpaceLanding.atAnchor(target);
+    }
+
+    private static @Nullable Vec3 inside(ServerLevel level, ModularCoreMachine core) {
+        return SpaceLanding.insideCore(level, SpaceLayout.baseCenter(core), PatternOrientation.of(core).upwards());
     }
 
     private static @Nullable UUID team(MetaMachine machine) {

@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.expandable.ExpandableMultiblockMachine;
 import org.leodreamer.sftcore.common.data.machine.misc.SpaceLayout;
 import org.leodreamer.sftcore.common.dimension.space.SpaceDestination;
-import org.leodreamer.sftcore.common.dimension.space.SpaceLanding;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
@@ -97,7 +96,7 @@ public final class LaunchComplexMachine extends ExpandableMultiblockMachine impl
             return;
         }
         var target = level.getServer().getLevel(destination.dimension());
-        var landing = target == null ? null : SpaceLanding.find(target);
+        var landing = target == null ? null : SpaceRoutes.landing(player, target);
         if (target == null || landing == null) {
             player.displayClientMessage(Component.translatable(CelestialGateMachine.NO_LANDING), true);
             return;
@@ -113,7 +112,7 @@ public final class LaunchComplexMachine extends ExpandableMultiblockMachine impl
             return;
         }
         commit();
-        CrewReturn.issue(player, origin);
+        CrewReturn.arrive(player, origin);
         recipeLogic.setStatus(RecipeLogic.Status.WORKING);
     }
 

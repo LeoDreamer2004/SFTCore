@@ -81,12 +81,20 @@ public final class SFTDataComponents {
                 .networkSynchronized(GenericStack.STREAM_CODEC.apply(ByteBufCodecs.list()))
         );
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> CWU_LINK = COMPONENTS
-        .registerComponentType(
-            "cwu_link", builder -> builder.persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC)
-        );
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> CWU_LINK = position(
+        "cwu_link"
+    );
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> UPLINK_PAIR = position(
+        "uplink_pair"
+    );
 
     private SFTDataComponents() {}
+
+    private static DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> position(String name) {
+        return COMPONENTS.registerComponentType(
+            name, builder -> builder.persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC)
+        );
+    }
 
     private static DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> flag(String name) {
         return COMPONENTS.registerComponentType(

@@ -8,6 +8,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,23 +26,35 @@ final class CrewReturn {
 
     private static final AttachmentType<GlobalPos> CAPSULE = AttachmentType
         .builder(() -> GlobalPos.of(Level.OVERWORLD, BlockPos.ZERO)).serialize(GlobalPos.CODEC).build();
+    private static final AttachmentType<BlockPos> LANDING_FLOOR = AttachmentType
+        .builder(() -> BlockPos.ZERO).serialize(BlockPos.CODEC).build();
 
     private CrewReturn() {}
 
     @SubscribeEvent
     public static void register(RegisterEvent event) {
         event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SFTCore.id("return_capsule"), () -> CAPSULE);
+        event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SFTCore.id("landing_floor"), () -> LANDING_FLOOR);
     }
 
-    static void issue(ServerPlayer player, GlobalPos origin) {
-        player.setData(CAPSULE, origin);
+    static void arrive(ServerPlayer player, @Nullable GlobalPos origin) {
+        if (origin != null) {
+            player.setData(CAPSULE, origin);
+        }
+        // The supporting block may still refer to the launch site until the next movement tick.
+        player.setData(LANDING_FLOOR, BlockPos.containing(player.getX(), Math.nextDown(player.getY()), player.getZ()));
         player.sendSystemMessage(Component.translatable(CelestialGateMachine.RETURN_HINT));
+    }
+
+    static boolean isLandingFloor(Player player, BlockPos pos) {
+        return pos.equals(player.getExistingDataOrNull(LANDING_FLOOR));
     }
 
     @SubscribeEvent
     public static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {
         // Also retire the capsule if the passenger found another way home.
         event.getEntity().removeData(CAPSULE);
+        event.getEntity().removeData(LANDING_FLOOR);
     }
 
     /** Called only from the landing site's server-side return interaction. */

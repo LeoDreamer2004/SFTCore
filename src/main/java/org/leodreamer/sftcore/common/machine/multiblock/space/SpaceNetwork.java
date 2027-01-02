@@ -83,6 +83,16 @@ public enum SpaceNetwork {
             }
 
             @Override
+            public void onMachineDestroyed() {
+                if (
+                    SpaceNetwork.this != GROUND && getMachine() instanceof ModularCoreMachine machine &&
+                        getLevel() instanceof ServerLevel level
+                ) {
+                    SpaceRoutes.updateSite(level, machine.getBlockPos(), null);
+                }
+            }
+
+            @Override
             protected void onNetworkChanged(ServerLevel level, ModularNetwork network) {
                 var machine = getMachine();
                 if (machine instanceof SpaceRoutes.Endpoint) {

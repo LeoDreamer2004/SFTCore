@@ -8,7 +8,6 @@ import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMachines;
-import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 import net.minecraft.data.recipes.RecipeOutput;
@@ -32,7 +31,6 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLER_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLY_LINE_RECIPES;
 import static com.gregtechceu.gtceu.data.recipe.GTCraftingComponents.*;
-import static org.leodreamer.sftcore.common.data.machine.SFTPartMachines.UHV_PARALLEL_HATCH;
 
 public final class FunctionalHatchRecipes {
 
@@ -44,7 +42,7 @@ public final class FunctionalHatchRecipes {
         mechanicalPatternHatch(provider);
         energyHatch(provider, true);
         energyHatch(provider, false);
-        parallelHatch(provider);
+        parallelHatches(provider);
         rotorHolder(provider);
         cleanroomHatches(provider);
     }
@@ -142,25 +140,24 @@ public final class FunctionalHatchRecipes {
             .save(provider);
     }
 
-    private static void parallelHatch(RecipeOutput provider) {
-        ASSEMBLY_LINE_RECIPES.recipeBuilder(UHV_PARALLEL_HATCH.getId())
-            .inputItems(HULL.get(UHV), 2)
-            .inputItems(GCYMMachines.PARALLEL_HATCH[UV], 2)
-            .inputItems(BETTER_CIRCUIT.get(UHV))
-            .inputItems(SENSOR.get(UHV), 2)
-            .inputItems(EMITTER.get(UHV), 2)
-            .inputItems(SFTItems.FLEXIBLE_PRINTED_CIRCUIT_BOARD, 4)
-            .inputItems(SFTItems.FERROELECTRIC_MEMORY, 16)
-            .inputItems(VOLTAGE_COIL.get(UHV), 2)
-            .inputItems(CABLE_DOUBLE.get(UHV), 4)
-            .inputItems(ring, SFTMaterials.POLYIMIDE, 32)
-            .inputFluids(SolderingAlloy, L * 16)
-            .inputFluids(SFTMaterials.FERROELECTRIC_POLYMER, L * 4)
-            .outputItems(UHV_PARALLEL_HATCH.asStack(2))
-            .stationResearch(b -> b.researchStack(GCYMMachines.PARALLEL_HATCH[UV].asStack()).CWUt(192).EUt(VA[UHV]))
-            .duration(1600)
-            .EUt(VA[UHV])
-            .save(provider);
+    private static void parallelHatches(RecipeOutput provider) {
+        for (var hatch : SFTPartMachines.PARALLEL_HATCH) {
+            if (hatch == null) {
+                continue;
+            }
+            int tier = hatch.getTier();
+            // GTM's sensors and emitters end at OpV. SFT's double cables currently end at UEV.
+            int componentTier = Math.min(tier, OpV);
+            SFTVanillaRecipeHelper.addShapedRecipe(hatch.getId())
+                .pattern("SZE", "ZHZ", "CZC")
+                .arg('S', SENSOR, componentTier)
+                .arg('E', EMITTER, componentTier)
+                .arg('Z', BETTER_CIRCUIT, tier)
+                .arg('H', HULL, tier)
+                .arg('C', CABLE_DOUBLE, Math.min(tier, UEV))
+                .output(hatch.asStack())
+                .save(provider);
+        }
     }
 
     private static void rotorHolder(RecipeOutput provider) {

@@ -4,6 +4,8 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.machine.expandable.ExpandablePattern;
 import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
 import org.leodreamer.sftcore.api.registry.SFTMultiblockMachineBuilder;
+import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
+import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.dimension.space.SpaceDestination;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalRecipeModifiers;
 import org.leodreamer.sftcore.common.machine.multiblock.space.*;
@@ -15,6 +17,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 
 import net.minecraft.world.level.block.Block;
@@ -30,7 +33,6 @@ import static com.gregtechceu.gtceu.api.machine.multiblock.PartAbility.EXPORT_IT
 import static com.gregtechceu.gtceu.api.machine.multiblock.PartAbility.IMPORT_FLUIDS;
 import static com.gregtechceu.gtceu.api.machine.multiblock.PartAbility.IMPORT_ITEMS;
 import static com.gregtechceu.gtceu.api.machine.multiblock.PartAbility.INPUT_ENERGY;
-import static com.gregtechceu.gtceu.api.machine.multiblock.PartAbility.OUTPUT_ENERGY;
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.*;
 import static com.gregtechceu.gtceu.common.data.GCYMRecipeTypes.ALLOY_BLAST_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.*;
@@ -43,22 +45,25 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.*;
 
 public final class SFTSpaceMachines {
 
+    private static final String SIX_WAY = "truss_node";
+    private static final String FOUR_WAY = "truss_crossing";
+
     private SFTSpaceMachines() {}
 
     public static void init() {}
 
     private static SFTMultiblockMachineBuilder<MultiblockControllerMachine> facility(
-        String id, boolean orbital, MachineInstanceFactory<MultiblockControllerMachine> factory
+        String id, boolean canTilt, MachineInstanceFactory<MultiblockControllerMachine> factory
     ) {
-        return facility(id, id, orbital, factory);
+        return facility(id, id, canTilt, factory);
     }
 
     private static SFTMultiblockMachineBuilder<MultiblockControllerMachine> facility(
-        String id, String panel, boolean orbital, MachineInstanceFactory<MultiblockControllerMachine> factory
+        String id, String panel, boolean canTilt, MachineInstanceFactory<MultiblockControllerMachine> factory
     ) {
         return REGISTRATE.multiblock(id, factory)
-            .rotationState(orbital ? RotationState.ALL : RotationState.NON_Y_AXIS)
-            .allowExtendedFacing(orbital).allowFlip(false)
+            .rotationState(canTilt ? RotationState.ALL : RotationState.NON_Y_AXIS)
+            .allowExtendedFacing(canTilt).allowFlip(false)
             .appearanceBlock(TITANIUM_ALUMINIUM_CASING)
             .workableCasingModel(
                 SFTCore.id("block/space/titanium_aluminium_casing"), SFTCore.id("block/multiblock/" + panel)
@@ -97,7 +102,7 @@ public final class SFTSpaceMachines {
     ).lang("Magneto-Optic Modulator")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
         .pattern(def -> layout(def, OBSERVATION_CONSOLE_PHASE, hull()))
-        .tooltips(tips -> tips.intro("Local field: 2 T for power, 3 T for light, 6 T for travel"))
+        .tooltips(tips -> pairingTips(tips.intro("Local field: 2 T for power, 3 T for light, 6 T for travel")))
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> COHERENT_UPLINK = facility(
@@ -109,8 +114,14 @@ public final class SFTSpaceMachines {
                 def, OBSERVATION_CONSOLE_TRACKING, hull().and(abilities(INPUT_ENERGY).setExactLimit(1))
             )
         )
-        .tooltips(tips -> tips.intro("Links the team’s ground grid to its orbital receiver"))
+        .tooltips(tips -> pairingTips(tips.intro("Sends power and light to the team’s orbital receiver")))
         .register();
+
+    private static SFTTooltipsBuilder pairingTips(SFTTooltipsBuilder tips) {
+        return tips.entry(TooltipEntry.SAND, "Pair one modulator with one uplink in the same dimension")
+            .entry(TooltipEntry.TEAL, "Sneak-right-click one controller with a data stick, then right-click the other")
+            .entry(TooltipEntry.NOTE, "Left-click either controller with a data stick to unpair");
+    }
 
     public static final MachineEntry<MultiblockMachineDefinition> CELESTIAL_GATE = facility(
         "celestial_gate", false, info -> new CelestialGateMachine(info, SpaceDestination.ORBIT)
@@ -143,31 +154,24 @@ public final class SFTSpaceMachines {
         "station_core", true, StationCoreMachine::new
     ).lang("Space Station Core")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(
-            def -> layout(
-                def, OBSERVATION_CONSOLE_FLIGHT, hull().and(abilities(OUTPUT_ENERGY).setMaxGlobalLimited(1, 1))
-            )
-        )
-        .tooltips(tips -> tips.intro("Schedules cooling and supplies emergency power"))
+        .pattern(def -> layout(def, OBSERVATION_CONSOLE_FLIGHT, hull()))
+        .tooltips(tips -> tips.intro("Manages cooling across the station"))
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> TRUSS_NODE = facility(
-        "truss_node", true, info -> new SpaceJunctionMachine(info, SpaceNetwork.ORBIT)
-    ).lang("Orbital Truss Node")
-        .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE, hull()))
+    public static final MachineEntry<MultiblockMachineDefinition> TRUSS_NODE = junction(
+        SIX_WAY, SpaceNetwork.ORBIT, SIX_WAY
+    ).lang("Six-Way Orbital Truss")
         .tooltips(tips -> tips.intro("Branches the station network in six directions"))
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> TRUSS_NODE_SPAN = facility(
-        "truss_node_span", "truss_node", true, info -> new SpaceJunctionMachine(info, SpaceNetwork.ORBIT)
-    ).lang("Straight Orbital Truss")
-        .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE, hull()))
+    public static final MachineEntry<MultiblockMachineDefinition> TRUSS_CROSSING = junction(
+        FOUR_WAY, SpaceNetwork.ORBIT, FOUR_WAY
+    ).lang("Four-Way Orbital Truss")
+        .tooltips(tips -> tips.intro("Connects four station branches on one level"))
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> ORBITAL_CORRIDOR = facility(
-        "orbital_corridor", "truss_node", true, info -> new SpaceJunctionMachine(info, SpaceNetwork.ORBIT)
+        "orbital_corridor", SIX_WAY, true, info -> new SpaceJunctionMachine(info, SpaceNetwork.ORBIT)
     ).lang("Orbital Corridor")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
         .pattern(def -> layout(def, OBSERVATION_CONSOLE, hull()))
@@ -235,12 +239,24 @@ public final class SFTSpaceMachines {
         .tooltips(tips -> tips.intro("Connects a planetary base to the team’s orbital station"))
         .register();
 
+    public static final MachineEntry<MultiblockMachineDefinition> OUTPOST_JUNCTION = junction(
+        "outpost_junction", SpaceNetwork.OUTPOST, SIX_WAY
+    ).lang("Six-Way Outpost Junction")
+        .tooltips(tips -> tips.intro("Connects four outpost branches and two vertical shafts"))
+        .register();
+
+    public static final MachineEntry<MultiblockMachineDefinition> OUTPOST_CROSSING = junction(
+        "outpost_crossing", SpaceNetwork.OUTPOST, FOUR_WAY
+    ).lang("Four-Way Outpost Junction")
+        .tooltips(tips -> tips.intro("Connects four outpost branches on one level"))
+        .register();
+
     public static final MachineEntry<MultiblockMachineDefinition> OUTPOST_CORRIDOR = facility(
-        "outpost_corridor", "outpost_core", false, info -> new SpaceJunctionMachine(info, SpaceNetwork.OUTPOST)
+        "outpost_corridor", "outpost_core", true, info -> new SpaceJunctionMachine(info, SpaceNetwork.OUTPOST)
     ).lang("Outpost Corridor")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
         .pattern(def -> layout(def, OBSERVATION_CONSOLE, hull()))
-        .tooltips(tips -> tips.intro("Extends the outpost across the terminator"))
+        .tooltips(tips -> tips.intro("Extends the outpost across the terminator or between floors"))
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> SHIELDED_HABITAT = facility(
@@ -315,6 +331,28 @@ public final class SFTSpaceMachines {
         .pattern(def -> layout(def, OBSERVATION_CONSOLE_PHASE, poweredHull()))
         .tooltips(tips -> tips.intro("Pumps an infrared laser on Mercury’s dayside without distilled water"))
         .register();
+
+    private static SFTMultiblockMachineBuilder<MultiblockControllerMachine> junction(
+        String id, SpaceNetwork network, String blueprint
+    ) {
+        boolean orbital = network == SpaceNetwork.ORBIT;
+        return facility(id, orbital ? SIX_WAY : "outpost_core", orbital, info -> new SpaceJunctionMachine(info, network))
+            .recipeType(DUMMY_RECIPES).noRecipeModifier()
+            .pattern(def -> {
+                // Both networks share the same openings and deck heights, but use different docking hardware.
+                var builder = MultiblockFileReader.start(blueprint)
+                    .where('S', controller(def))
+                    .where('.', air())
+                    .where('W', hull())
+                    .where('T', blocks(TITANIUM_SPAR.get()))
+                    .where('e', blocks(ORBITAL_LIGHT.get()))
+                    .where('H', blocks(orbital ? ORBITAL_TRUSS.get() : STORM_ARMOR.get()))
+                    .where('G', blocks(orbital ? PANORAMA_GLASS.get() : SHIELDING_GLASS.get()))
+                    .where('D', blocks(orbital ? ORBITAL_DOCKING_FRAME.get() : OUTPOST_DOCKING_FRAME.get()));
+                var port = orbital ? ORBITAL_DOCKING_PORT.get() : OUTPOST_DOCKING_PORT.get();
+                return withFittings(builder, Map.of('P', port, 'v', OBSERVATION_CONSOLE.get()));
+            });
+    }
 
     private static MultiPredicate hull() {
         return blocks(TITANIUM_ALUMINIUM_CASING.get());
@@ -408,6 +446,10 @@ public final class SFTSpaceMachines {
             entry('q', SFTOpticalMachines.INPUT_PORT.getBlock()),
             entry('o', SFTOpticalMachines.OUTPUT_PORT.getBlock())
         );
+        return withFittings(builder, fittings);
+    }
+
+    private static SpaceLayout withFittings(MultiblockPatternBuilder builder, Map<Character, Block> fittings) {
         fittings.forEach((symbol, block) -> builder.where(symbol, blocks(block)));
         return new SpaceLayout((BlockPattern) builder.build(), fittings);
     }

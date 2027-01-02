@@ -41,11 +41,61 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "has_sftcore_max_parallel_hatch": {
+      "conditions": {
+        "items": [
+          {
+            "items": "sftcore:max_parallel_hatch"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_sftcore_opv_parallel_hatch": {
+      "conditions": {
+        "items": [
+          {
+            "items": "sftcore:opv_parallel_hatch"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_sftcore_uev_parallel_hatch": {
+      "conditions": {
+        "items": [
+          {
+            "items": "sftcore:uev_parallel_hatch"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "has_sftcore_uhv_parallel_hatch": {
       "conditions": {
         "items": [
           {
             "items": "sftcore:uhv_parallel_hatch"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_sftcore_uiv_parallel_hatch": {
+      "conditions": {
+        "items": [
+          {
+            "items": "sftcore:uiv_parallel_hatch"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_sftcore_uxv_parallel_hatch": {
+      "conditions": {
+        "items": [
+          {
+            "items": "sftcore:uxv_parallel_hatch"
           }
         ]
       },
@@ -71,7 +121,12 @@
       "has_gtceu_luv_parallel_hatch",
       "has_gtceu_zpm_parallel_hatch",
       "has_gtceu_uv_parallel_hatch",
-      "has_sftcore_uhv_parallel_hatch"
+      "has_sftcore_uhv_parallel_hatch",
+      "has_sftcore_uev_parallel_hatch",
+      "has_sftcore_uiv_parallel_hatch",
+      "has_sftcore_uxv_parallel_hatch",
+      "has_sftcore_opv_parallel_hatch",
+      "has_sftcore_max_parallel_hatch"
     ]
   ],
   "sends_telemetry_event": true

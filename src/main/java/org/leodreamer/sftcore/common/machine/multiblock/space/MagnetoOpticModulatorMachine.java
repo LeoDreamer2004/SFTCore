@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +24,7 @@ import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
+import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
@@ -33,19 +35,28 @@ import java.util.List;
 
 @DataGenScanned
 public final class MagnetoOpticModulatorMachine extends MultiblockControllerMachine
-    implements SpaceRoutes.Endpoint, OpticalDevice, IMuiMachine {
+    implements OpticalDevice, IMuiMachine {
 
     @RegisterLanguage("Optical cavity: %s T")
     private static final String FIELD = "gui.sftcore.space.link.field";
     @RegisterLanguage("Requires a ground magnetic hall")
     private static final String NO_HALL = "gui.sftcore.space.link.hall";
-    @RegisterLanguage("Power 2 T · Light 3 T · Travel 6 T")
-    private static final String THRESHOLDS = "gui.sftcore.space.link.thresholds";
+    @RegisterLanguage("Wireless power (%s T): %s")
+    private static final String POWER_STATUS = "gui.sftcore.space.link.power";
+    @RegisterLanguage("Optical relay (%s T): %s")
+    private static final String LIGHT_STATUS = "gui.sftcore.space.link.light";
+    @RegisterLanguage("Teleportation (%s T): %s")
+    private static final String TRAVEL_STATUS = "gui.sftcore.space.link.travel";
+    @RegisterLanguage("Unlocked")
+    private static final String UNLOCKED = "gui.sftcore.space.link.unlocked";
+    @RegisterLanguage("Locked")
+    private static final String LOCKED = "gui.sftcore.space.link.locked";
 
     static final int POWER = 2;
     static final int LIGHT = 3;
     static final int TRAVEL = 6;
 
+    private final ModulationLink modulation = ModulationLink.attach(this);
     @Getter
     private final OpticalPorts opticalPorts = new OpticalPorts();
     private @Nullable OpticalFlux input;
@@ -74,9 +85,13 @@ public final class MagnetoOpticModulatorMachine extends MultiblockControllerMach
         return field.contains(cavity.min()) && field.contains(cavity.max()) ? field.strength(cavity.focus()) : -1;
     }
 
+    private boolean hasUplink() {
+        return modulation.partner() instanceof CoherentUplinkMachine uplink && uplink.ready();
+    }
+
     private void monitor() {
         if (getOffsetTimer() % 5 == 0) {
-            float field = strength();
+            float field = hasUplink() ? strength() : -1;
             if (field < LIGHT) {
                 release();
             }
@@ -89,7 +104,7 @@ public final class MagnetoOpticModulatorMachine extends MultiblockControllerMach
         super.formStructure(name);
         if (isFormed() && getLevel() instanceof ServerLevel serverLevel) {
             SpaceLayout.align(this);
-            SpaceRoutes.track(serverLevel, this, true);
+            SpaceRoutes.invalidatePower(serverLevel);
             var positions = getDefaultPatternState().getCache().keySet().longStream().mapToObj(BlockPos::of).toList();
             cavity = BoundingBox.encapsulatingPositions(positions).map(Cavity::new).orElse(null);
             opticalPorts.refresh(this);
@@ -124,7 +139,7 @@ public final class MagnetoOpticModulatorMachine extends MultiblockControllerMach
         release();
         opticalPorts.clear();
         if (getLevel() instanceof ServerLevel serverLevel) {
-            SpaceRoutes.track(serverLevel, this, false);
+            SpaceRoutes.invalidatePower(serverLevel);
             SpaceNetwork.setActive(this, false);
         }
     }
@@ -178,14 +193,29 @@ public final class MagnetoOpticModulatorMachine extends MultiblockControllerMach
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         var field = new IntSyncValue(() -> (int) Math.floor(strength() * 100.0));
+        var uplink = new BooleanSyncValue(this::hasUplink);
         syncManager.syncValue("cavityField", field);
+        syncManager.syncValue("uplinkReady", uplink);
         return List.of(
+            modulation.display(syncManager),
             Text.dynamic(
                 () -> field.getIntValue() < 0 ? Component.translatable(NO_HALL) :
                     Component.translatable(FIELD, MagneticField.formatTesla(field.getIntValue()))
             )
                 .asWidget().setEnabledIf(widget -> isFormed()),
-            Text.lang(THRESHOLDS).asWidget()
+            linkStatus(field, uplink, POWER_STATUS, POWER),
+            linkStatus(field, uplink, LIGHT_STATUS, LIGHT),
+            linkStatus(field, uplink, TRAVEL_STATUS, TRAVEL)
         );
+    }
+
+    private static IWidget linkStatus(IntSyncValue field, BooleanSyncValue uplink, String key, int threshold) {
+        int required = MagneticField.fieldUnits(threshold);
+        var unlocked = Component
+            .translatable(key, threshold, Component.translatable(UNLOCKED).withStyle(ChatFormatting.GREEN));
+        var locked = Component
+            .translatable(key, threshold, Component.translatable(LOCKED).withStyle(ChatFormatting.RED));
+        return Text.dynamic(() -> uplink.getBoolValue() && field.getIntValue() >= required ? unlocked : locked)
+            .asWidget();
     }
 }

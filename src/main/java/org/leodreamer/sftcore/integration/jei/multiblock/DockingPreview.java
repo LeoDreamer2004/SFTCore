@@ -48,15 +48,16 @@ record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
         ),
         new DockingPreview(
             ORBITAL_DOCKING_PORT.get(), List.of(
-                STATION_CORE.get(), TRUSS_NODE.get(), TRUSS_NODE_SPAN.get(), ORBITAL_CORRIDOR.get(),
+                STATION_CORE.get(), TRUSS_NODE.get(), TRUSS_CROSSING.get(), ORBITAL_CORRIDOR.get(),
                 ORBITAL_RECEIVER.get(), INDUSTRIAL_HABITAT.get(), ORBITAL_CAPTURE_RING.get(), MICROGRAVITY_LAB.get(),
                 SOLAR_WIND_SAIL.get(), RADIATOR_WING.get()
             )
         ),
         new DockingPreview(
             OUTPOST_DOCKING_PORT.get(), List.of(
-                OUTPOST_CORE.get(), OUTPOST_CORRIDOR.get(), SHIELDED_HABITAT.get(), FLUX_RESERVOIR.get(),
-                PLUME_LAUNCHER.get(), SOLAR_FURNACE.get(), MANTLE_EXTRACTOR.get(), MASS_DRIVER.get(), STELLAR_PUMP.get()
+                OUTPOST_CORE.get(), OUTPOST_JUNCTION.get(), OUTPOST_CROSSING.get(), OUTPOST_CORRIDOR.get(),
+                SHIELDED_HABITAT.get(), FLUX_RESERVOIR.get(), PLUME_LAUNCHER.get(), SOLAR_FURNACE.get(),
+                MANTLE_EXTRACTOR.get(), MASS_DRIVER.get(), STELLAR_PUMP.get()
             )
         )
     );

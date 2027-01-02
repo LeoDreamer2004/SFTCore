@@ -8,8 +8,6 @@ import org.leodreamer.sftcore.api.machine.modular.ModularNetwork;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableEnergyContainer;
-import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -17,16 +15,13 @@ import net.minecraft.network.chat.Component;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.LongSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.gregtechceu.gtceu.api.GTValues.EV;
 import static com.gregtechceu.gtceu.api.GTValues.SECONDS;
-import static com.gregtechceu.gtceu.api.GTValues.V;
 
 @DataGenScanned
 public final class StationCoreMachine extends ModularCoreMachine implements SpaceNetwork.Member, SpaceRoutes.Endpoint {
@@ -35,15 +30,11 @@ public final class StationCoreMachine extends ModularCoreMachine implements Spac
     private static final String HEAT = "gui.sftcore.station.heat";
     @RegisterLanguage("Demand: %s (cooling limited)")
     private static final String DEMAND = "gui.sftcore.station.demand";
-    @RegisterLanguage("Backup limit: %s")
-    private static final String BACKUP = "gui.sftcore.station.backup";
 
     private static final int PASSIVE_COOLING = 4;
     private final StationHeat heat = new StationHeat();
     private @Nullable TickableSubscription stationTick;
-    private @Nullable NotifiableEnergyContainer dynamo;
     private long nextRefresh;
-    private long backupPower;
 
     public StationCoreMachine(BlockEntityCreationInfo info) {
         super(info, SpaceNetwork.ORBIT.link());
@@ -53,49 +44,28 @@ public final class StationCoreMachine extends ModularCoreMachine implements Spac
     public void onNetworkChanged(ModularNetwork network) {
         SpaceNetwork.setActive(this, network.enabled());
         heat.reconnect(network);
+        nextRefresh = 0;
         if (!network.enabled()) {
             unsubscribe(stationTick);
             stationTick = null;
-            dynamo = null;
-            backupPower = 0;
-            nextRefresh = 0;
             heat.refresh(0, getLevel().getGameTime());
             return;
         }
-        dynamo = getTraitFromParts(NotifiableEnergyContainer.class);
-        backupPower = dynamo == null ? 0 : Math.min(V[EV], dynamo.getOutputVoltage() * dynamo.getOutputAmperage());
         refreshCooling(getLevel().getGameTime());
-        stationTick = subscribeServerTick(stationTick, this::tickStation);
-    }
-
-    @Override
-    public void onPartUnload() {
-        dynamo = null;
-        backupPower = 0;
-        super.onPartUnload();
-    }
-
-    private void tickStation() {
-        long now = getLevel().getGameTime();
-        if (now >= nextRefresh) {
-            refreshCooling(now);
-        }
-        // The emergency bus is independent of the receiver and its ground link.
-        if (dynamo != null) {
-            dynamo.addEnergy(backupPower);
-        }
+        stationTick = subscribeServerTick(stationTick, () -> refreshCooling(getLevel().getGameTime()));
     }
 
     boolean reserveHeat(MultiblockControllerMachine machine, int amount) {
         long now = getLevel().getGameTime();
         // A module can tick before the core. Never change slices halfway through a server tick.
-        if (now >= nextRefresh) {
-            refreshCooling(now);
-        }
+        refreshCooling(now);
         return heat.reserve(machine, amount, now);
     }
 
     private void refreshCooling(long now) {
+        if (now < nextRefresh) {
+            return;
+        }
         int cooling = PASSIVE_COOLING;
         for (var member : getModularNetwork().members()) {
             if (member instanceof RadiatorWingMachine wing && wing.isFormed() && !wing.isRemoved()) {
@@ -112,11 +82,9 @@ public final class StationCoreMachine extends ModularCoreMachine implements Spac
         var allocated = new IntSyncValue(heat::allocated);
         var capacity = new IntSyncValue(heat::capacity);
         var demand = new IntSyncValue(heat::demand);
-        var backup = new LongSyncValue(() -> backupPower);
         syncManager.syncValue("stationHeat", allocated);
         syncManager.syncValue("stationCooling", capacity);
         syncManager.syncValue("stationDemand", demand);
-        syncManager.syncValue("stationBackup", backup);
         widgets.add(CelestialGateMachine.returnButton(this, syncManager));
         widgets.add(
             Text.dynamic(
@@ -127,10 +95,6 @@ public final class StationCoreMachine extends ModularCoreMachine implements Spac
         widgets.add(
             Text.dynamic(() -> Component.translatable(DEMAND, demand.getIntValue()).withStyle(ChatFormatting.GOLD))
                 .asWidget().setEnabledIf(widget -> demand.getIntValue() > capacity.getIntValue())
-        );
-        widgets.add(
-            Text.dynamic(() -> Component.translatable(BACKUP, GTCommonComponents.euPerTick(backup.getLongValue())))
-                .asWidget().setEnabledIf(widget -> backup.getLongValue() > 0)
         );
         widgets.addAll(super.getWidgetsForDisplay(syncManager));
         return widgets;

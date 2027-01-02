@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @DataGenScanned
-public final class OutpostCoreMachine extends ModularCoreMachine {
+public final class OutpostCoreMachine extends ModularCoreMachine implements SpaceRoutes.Endpoint {
 
     @RegisterLanguage("Orbital station online")
     private static final String STATION = "gui.sftcore.space.station_online";

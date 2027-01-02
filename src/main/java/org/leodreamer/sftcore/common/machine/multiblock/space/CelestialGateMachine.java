@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -118,9 +117,9 @@ public final class CelestialGateMachine extends ModularUnitMachine implements Sp
         var target = player.serverLevel().getServer().getLevel(destination.dimension());
         if (
             target != null &&
-                teleport(player, target, SpaceLanding.find(target), destination.yaw(), destination.pitch())
+                teleport(player, target, SpaceRoutes.landing(player, target), destination.yaw(), destination.pitch())
         ) {
-            player.sendSystemMessage(Component.translatable(RETURN_HINT));
+            CrewReturn.arrive(player, null);
         } else {
             player.displayClientMessage(Component.translatable(NO_LANDING), true);
         }
@@ -134,7 +133,7 @@ public final class CelestialGateMachine extends ModularUnitMachine implements Sp
         returnThroughGate(player);
     }
 
-    // A first expedition has no local core yet. Only the empty-handed gesture at the landing pad is reserved.
+    // Reserve the gesture only at the original pad or on the block beneath this player's arrival.
     @SubscribeEvent
     public static void onLandingPadUse(PlayerInteractEvent.RightClickBlock event) {
         var player = event.getEntity();
@@ -145,11 +144,8 @@ public final class CelestialGateMachine extends ModularUnitMachine implements Sp
                 !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty() ||
                 !player.isAlive() || player.isSpectator() || player.isPassenger() || player.isVehicle() ||
                 event.getFace() != Direction.UP || !SFTDimensions.isVacuum(level) ||
-                Math.abs(pos.getX() - SpaceLanding.ANCHOR.getX()) > 4 ||
-                Math.abs(pos.getZ() - SpaceLanding.ANCHOR.getZ()) > 4 ||
                 !player.canInteractWithBlock(pos, 0) || level.getBlockEntity(pos) != null ||
-                Math.abs(pos.getY() - SpaceLanding.ANCHOR.getY()) > 3 &&
-                    !level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).equals(pos.above())
+                !CrewReturn.isLandingFloor(player, pos) && !SpaceLanding.isAnchorFloor(level, pos)
         ) {
             return;
         }

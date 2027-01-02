@@ -8,11 +8,17 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableEnergyContainer;
 
+import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.value.sync.PanelSyncManager;
 import com.google.common.math.LongMath;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class CoherentUplinkMachine extends ModularCoreMachine implements SpaceNetwork.Member {
 
+    private final ModulationLink modulation = ModulationLink.attach(this);
     private @Nullable NotifiableEnergyContainer supply;
 
     public CoherentUplinkMachine(BlockEntityCreationInfo info) {
@@ -23,40 +29,45 @@ public final class CoherentUplinkMachine extends ModularCoreMachine implements S
     public void onNetworkChanged(ModularNetwork network) {
         SpaceNetwork.setActive(this, network.enabled());
         supply = network.enabled() ? getTraitFromParts(NotifiableEnergyContainer.class) : null;
+        if (supply == null) {
+            modulation.stop();
+        }
     }
 
     @Override
     public void onPartUnload() {
         supply = null;
+        modulation.stop();
         super.onPartUnload();
     }
 
+    boolean ready() {
+        return supply != null && !supply.getMachine().isRemoved() && getModularNetwork().enabled();
+    }
+
     boolean supports(int threshold) {
-        return supply != null && !supply.getMachine().isRemoved() && getModularNetwork().enabled() &&
-            SpaceRoutes.all(this, MagnetoOpticModulatorMachine.class)
-                .anyMatch(
-                    modulator -> modulator.getLevel() == getLevel() &&
-                        modulator.strength() >= threshold
-                );
+        return ready() && modulation.partner() instanceof MagnetoOpticModulatorMachine modulator &&
+            modulator.strength() >= threshold;
     }
 
     @Nullable
     Signal signal() {
-        if (supply == null || supply.getMachine().isRemoved()) {
+        if (!ready() || !(modulation.partner() instanceof MagnetoOpticModulatorMachine modulator)) {
             return null;
         }
-        boolean powered = false;
-        for (var modulator : SpaceRoutes.all(this, MagnetoOpticModulatorMachine.class).toList()) {
-            if (modulator.getLevel() != getLevel()) {
-                continue;
-            }
-            float strength = modulator.strength();
-            powered |= strength >= MagnetoOpticModulatorMachine.POWER;
-            if (strength >= MagnetoOpticModulatorMachine.LIGHT && modulator.input() != null) {
-                return new Signal(supply, modulator);
-            }
+        float strength = modulator.strength();
+        if (strength < MagnetoOpticModulatorMachine.POWER) {
+            return null;
         }
-        return powered ? new Signal(supply, null) : null;
+        boolean relay = strength >= MagnetoOpticModulatorMachine.LIGHT && modulator.input() != null;
+        return new Signal(supply, relay ? modulator : null);
+    }
+
+    @Override
+    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
+        var widgets = new ArrayList<>(super.getWidgetsForDisplay(syncManager));
+        widgets.addFirst(modulation.display(syncManager));
+        return widgets;
     }
 
     record Signal(IEnergyContainer supply, @Nullable MagnetoOpticModulatorMachine source) {
