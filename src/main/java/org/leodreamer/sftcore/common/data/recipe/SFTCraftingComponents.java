@@ -61,6 +61,11 @@ public final class SFTCraftingComponents {
         CRATE.add(UEV, GTMachines.SUPER_CHEST[HV].asStack());
         DRUM.add(UEV, GTMachines.SUPER_TANK[HV].asStack());
         POWER_COMPONENT.add(UEV, GTItems.ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT.asStack());
+
+        // GT's generic hull pattern otherwise falls back to iron, wood and red alloy.
+        PLATE.add(UIV, plate, ECLIPSE_STEEL);
+        HULL_PLATE.add(UIV, plate, ZIRCONIA);
+        CABLE.add(UIV, cableGtDouble, SCANDIUM_STARWEAVE);
     }
 
     private static void heating(int tier, MaterialRegistryEntry material) {

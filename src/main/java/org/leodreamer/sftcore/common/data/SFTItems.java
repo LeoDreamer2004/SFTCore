@@ -59,6 +59,10 @@ public final class SFTItems {
     public static final ItemEntry<ComponentItem>
         UU_MATTER = general("uu_matter", "UU Matter", SFTTooltipsBuilder.of().textureComeFrom(Integrations.IC2_NAME)),
         INCOMPLETE_UU_MATTER = general("incomplete_uu_matter", "Incomplete UU Matter", SFTTooltipsBuilder.of().textureComeFrom(Integrations.IC2_NAME)),
+        SOLAR_WIND_FOIL = general(
+            "solar_wind_foil", "Solar Wind Implanted Foil",
+            "Sneak-use multilayer insulating gold foil on the orbital landing floor after a crewed flight"
+        ),
         PIEZOELECTRIC_FILM = general("piezoelectric_film", "Piezoelectric Film", "Piezoelectric Functional Film"),
         ARAMID_FIBER = general("aramid_fiber", "Aramid Fiber", "High-Strength Synthetic Fiber"),
         VOLTAGE_COIL_UHV = voltageCoil(GTValues.UHV, "Ultra Coil"),

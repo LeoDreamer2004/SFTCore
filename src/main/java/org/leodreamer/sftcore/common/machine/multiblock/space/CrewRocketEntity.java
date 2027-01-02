@@ -5,7 +5,6 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.dimension.space.SpaceDestination;
-import org.leodreamer.sftcore.common.dimension.space.SpaceLanding;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,6 +48,12 @@ public final class CrewRocketEntity extends ControlledContraptionEntity {
 
     @RegisterLanguage("Crew Rocket")
     private static final String NAME = "entity.sftcore.crew_rocket";
+    @RegisterLanguage("Sneak and right-click the landing floor with empty hands to return to your launch site.")
+    private static final String RETURN_HINT = "gui.sftcore.launch.return_hint";
+    @RegisterLanguage(
+        "Sneak and right-click the landing floor with multilayer insulating gold foil to collect solar wind."
+    )
+    private static final String SAMPLE_HINT = "gui.sftcore.launch.sample_hint";
     private static final String ID = "crew_rocket";
     public static final DeferredHolder<EntityType<?>, EntityType<CrewRocketEntity>> TYPE = DeferredHolder
         .create(Registries.ENTITY_TYPE, SFTCore.id(ID));
@@ -230,17 +235,16 @@ public final class CrewRocketEntity extends ControlledContraptionEntity {
                 destination.yaw(), destination.pitch()
             )
         ) {
+            SpaceRoutes.landed(player, destination, flight.origin());
+            if (destination == SpaceDestination.ORBIT) {
+                player.sendSystemMessage(Component.translatable(SAMPLE_HINT));
+            }
+            player.sendSystemMessage(Component.translatable(RETURN_HINT));
             return;
         }
         // The landing pad may disappear during ascent. Abort at the launch site instead of in midair.
         if (level.dimension() == flight.origin().dimension()) {
-            for (var pos : BlockPos.withinManhattan(flight.origin().pos(), 5, 4, 5)) {
-                var fallback = SpaceLanding.safePosition(level, pos);
-                if (fallback != null) {
-                    CelestialGateMachine.teleport(player, level, fallback, player.getYRot(), 0);
-                    break;
-                }
-            }
+            CelestialGateMachine.returnToLaunch(player, flight.origin());
         }
         player.displayClientMessage(Component.translatable(CelestialGateMachine.NO_LANDING), true);
     }

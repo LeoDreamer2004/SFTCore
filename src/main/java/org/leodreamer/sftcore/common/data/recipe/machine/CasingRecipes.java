@@ -43,19 +43,23 @@ public final class CasingRecipes {
             .output((ItemStack) GTCraftingComponents.HULL.get(LV))
             .save(provider);
 
-        SFTVanillaRecipeHelper.addShapedRecipe("casing_uev")
-            .pattern("PPP", "PwP", "PPP")
-            .arg('P', GTCraftingComponents.PLATE, UEV)
-            .output(GTBlocks.MACHINE_CASING_UEV.asStack())
-            .save(provider);
+        for (int tier : tiersBetween(UEV, UIV)) {
+            String id = "casing_" + VNL[tier];
+            var casing = tier == UEV ? GTBlocks.MACHINE_CASING_UEV : GTBlocks.MACHINE_CASING_UIV;
+            SFTVanillaRecipeHelper.addShapedRecipe(id)
+                .pattern("PPP", "PwP", "PPP")
+                .arg('P', GTCraftingComponents.PLATE, tier)
+                .output(casing.asStack())
+                .save(provider);
 
-        WELDER_RECIPES.recipeBuilder(SFTCore.id("casing_uev"))
-            .inputItems(GTCraftingComponents.PLATE.get(UEV), 8)
-            .circuitMeta(8)
-            .outputItems(GTBlocks.MACHINE_CASING_UEV)
-            .duration(50).EUt(16)
-            .addMaterialInfo(true)
-            .save(provider);
+            WELDER_RECIPES.recipeBuilder(SFTCore.id(id))
+                .inputItems(GTCraftingComponents.PLATE.get(tier), 8)
+                .circuitMeta(8)
+                .outputItems(casing)
+                .duration(50).EUt(16)
+                .addMaterialInfo(true)
+                .save(provider);
+        }
 
         // GT's europium and PBI assembler route remains available before zirconium recovery.
         ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("silver_zirconium_uhv_hull"))
@@ -72,6 +76,16 @@ public final class CasingRecipes {
             .inputFluids(PEEK, L * 2)
             .outputItems(HULL[UEV])
             .duration(50).EUt(16)
+            .addMaterialInfo(true)
+            .save(provider);
+
+        ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("hull_uiv"))
+            .inputItems(GTBlocks.MACHINE_CASING_UIV)
+            .inputItems(GTCraftingComponents.CABLE.get(UIV), 2)
+            .inputItems(plate, ZIRCONIA, 2)
+            .inputFluids(PEEK, L * 4)
+            .outputItems(HULL[UIV])
+            .duration(100).EUt(VA[UHV])
             .addMaterialInfo(true)
             .save(provider);
     }

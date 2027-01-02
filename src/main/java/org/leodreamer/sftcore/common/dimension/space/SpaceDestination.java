@@ -31,6 +31,12 @@ public enum SpaceDestination implements StringRepresentable {
         return dimension.location().getPath();
     }
 
+    public static final String LANDING_CRITERION = "crew_landing";
+
+    public String landingAdvancement() {
+        return "crew_landing_" + getSerializedName();
+    }
+
     public ResourceKey<Level> dimension() {
         return dimension;
     }

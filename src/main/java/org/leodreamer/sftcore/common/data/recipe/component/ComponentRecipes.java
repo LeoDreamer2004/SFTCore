@@ -50,6 +50,8 @@ public final class ComponentRecipes {
         new PolymerComponentRecipes(provider, true).register();
         new PrecisionComponentRecipes(provider, false).register();
         new PrecisionComponentRecipes(provider, true).register();
+        new SpaceComponentRecipes(provider, false).register();
+        new SpaceComponentRecipes(provider, true).register();
     }
 
     // Recipes list the cost of one component. Scale only the material inputs, not the EU/t or recycling values.

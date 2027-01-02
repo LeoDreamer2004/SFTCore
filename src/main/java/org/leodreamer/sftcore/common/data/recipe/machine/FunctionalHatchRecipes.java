@@ -138,6 +138,21 @@ public final class FunctionalHatchRecipes {
             .stationResearch(b -> b.researchStack(hatches[UHV].asStack()).CWUt(192).EUt(VA[UHV]))
             .duration(1200).EUt(VA[UHV])
             .save(provider);
+
+        // Bootstrap the first UIV supply from UEV power and a spintronic mainframe.
+        ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id(input ? "energy_hatch_uiv" : "dynamo_hatch_uiv"))
+            .inputItems(GTMachines.HULL[UIV])
+            .inputItems(input ? cableGtDouble : spring, SFTMaterials.SCANDIUM_STARWEAVE, 8)
+            .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 8)
+            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(wireGtQuadruple, SFTMaterials.ASTERIUM_GADOLINIUM_CUPRATE, 4)
+            .inputItems(SFTItems.MICROCHANNEL_COLD_PLATE, 8)
+            .inputFluids(SFTMaterials.SUB_KELVIN_COOLANT, 4000)
+            .inputFluids(SolderingAlloy, 64 * L)
+            .outputItems(hatches[UIV])
+            .stationResearch(b -> b.researchStack(hatches[UEV].asStack()).CWUt(256).EUt(VA[UEV]))
+            .duration(1800).EUt(VA[UEV])
+            .save(provider);
     }
 
     private static void parallelHatches(RecipeOutput provider) {

@@ -5,7 +5,9 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.modular.ModularCoreMachine;
 import org.leodreamer.sftcore.api.machine.rack.RackModuleMachine;
+import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.SFTDimensions;
+import org.leodreamer.sftcore.common.data.SFTItems;
 import org.leodreamer.sftcore.common.data.machine.misc.SpaceLayout;
 import org.leodreamer.sftcore.common.dimension.space.SpaceDestination;
 import org.leodreamer.sftcore.common.dimension.space.SpaceLanding;
@@ -17,6 +19,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -54,6 +57,8 @@ public final class CelestialGateMachine extends RackModuleMachine<CoherentUplink
     private static final String RETURN = "gui.sftcore.space.gate.return";
     @RegisterLanguage("With a live team gate, sneak and right-click the landing site empty-handed to return")
     static final String RETURN_HINT = "gui.sftcore.space.gate.return_hint";
+    @RegisterLanguage("Land here by crewed rocket before using this gate.")
+    private static final String FIRST_FLIGHT = "gui.sftcore.space.gate.first_flight";
     @RegisterLanguage("No active team gate for this destination")
     private static final String NO_GATE = "gui.sftcore.space.gate.missing";
     @RegisterLanguage("Uplink connected")
@@ -172,6 +177,10 @@ public final class CelestialGateMachine extends RackModuleMachine<CoherentUplink
             player.displayClientMessage(Component.translatable(NO_GATE), true);
             return;
         }
+        if (!SpaceRoutes.hasLanded(player, destination)) {
+            player.displayClientMessage(Component.translatable(FIRST_FLIGHT), true);
+            return;
+        }
         if (!online()) {
             player.displayClientMessage(Component.translatable(NO_FIELD), true);
             return;
@@ -199,7 +208,7 @@ public final class CelestialGateMachine extends RackModuleMachine<CoherentUplink
             player.displayClientMessage(Component.translatable(NO_GATE), true);
             return;
         }
-        returnThroughGate(player);
+        returnToGround(player);
     }
 
     // Reserve the gesture only at the original pad or on the block beneath this player's arrival.
@@ -208,9 +217,11 @@ public final class CelestialGateMachine extends RackModuleMachine<CoherentUplink
         var player = event.getEntity();
         var pos = event.getPos();
         var level = event.getLevel();
+        boolean sampling = level.dimension() == SFTDimensions.LOW_EARTH_ORBIT &&
+            player.getMainHandItem().is(SFTBlocks.MLI_FOIL.asItem());
         if (
             event.getHand() != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() ||
-                !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty() ||
+                (!sampling && !player.getMainHandItem().isEmpty()) || !player.getOffhandItem().isEmpty() ||
                 !player.isAlive() || player.isSpectator() || player.isPassenger() || player.isVehicle() ||
                 event.getFace() != Direction.UP || !SFTDimensions.isVacuum(level) ||
                 !player.canInteractWithBlock(pos, 0) || level.getBlockEntity(pos) != null ||
@@ -221,15 +232,43 @@ public final class CelestialGateMachine extends RackModuleMachine<CoherentUplink
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-        if (player instanceof ServerPlayer serverPlayer) {
-            returnThroughGate(serverPlayer);
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        if (sampling) {
+            if (!SpaceRoutes.hasLanded(serverPlayer, SpaceDestination.ORBIT)) {
+                serverPlayer.displayClientMessage(Component.translatable(FIRST_FLIGHT), true);
+                return;
+            }
+            serverPlayer.getMainHandItem().consume(1, serverPlayer);
+            serverPlayer.getInventory().placeItemBackInInventory(SFTItems.SOLAR_WIND_FOIL.asStack());
+        } else {
+            returnToGround(serverPlayer);
         }
     }
 
-    private static void returnThroughGate(ServerPlayer player) {
+    static boolean returnToLaunch(ServerPlayer player, GlobalPos origin) {
+        var level = player.serverLevel().getServer().getLevel(origin.dimension());
+        if (level == null || !SpaceNetwork.isGround(level)) {
+            return false;
+        }
+        for (var pos : BlockPos.withinManhattan(origin.pos(), 5, 4, 5)) {
+            var landing = SpaceLanding.safePosition(level, pos);
+            if (landing != null) {
+                return teleport(player, level, landing, player.getYRot(), 0);
+            }
+        }
+        return false;
+    }
+
+    private static void returnToGround(ServerPlayer player) {
+        var origin = SpaceRoutes.returnSite(player);
+        if (origin != null && returnToLaunch(player, origin)) {
+            return;
+        }
         var gates = SpaceRoutes.all(player, CelestialGateMachine.class)
             .filter(gate -> gate.targets(player.level().dimension())).toList();
-        String failure = NO_GATE;
+        String failure = origin == null ? NO_GATE : NO_LANDING;
         for (var gate : gates) {
             if (!gate.online()) {
                 if (NO_GATE.equals(failure)) {
