@@ -39,7 +39,8 @@ public final class RelativeBlockInfo extends BlockInfo {
     }
 
     private static BlockItemStateProperties orientation(Block block, Direction facing) {
-        if (block.defaultBlockState().hasProperty(AXIS)) {
+        // A directional part may additionally use an axis for a movable component (e.g. door rails).
+        if (!block.defaultBlockState().hasProperty(FACING) && block.defaultBlockState().hasProperty(AXIS)) {
             return BlockItemStateProperties.EMPTY.with(AXIS, facing.getAxis());
         }
         if (block.defaultBlockState().hasProperty(VERTICAL_DIRECTION)) {

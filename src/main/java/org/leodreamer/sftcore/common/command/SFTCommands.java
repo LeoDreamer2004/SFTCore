@@ -22,5 +22,6 @@ public class SFTCommands {
 
         registrar.accept(DumpCommand.builder());
         registrar.accept(HandCommand.builder());
+        registrar.accept(SpaceCommand.builder());
     }
 }

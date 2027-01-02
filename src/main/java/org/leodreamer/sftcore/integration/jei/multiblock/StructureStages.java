@@ -41,7 +41,8 @@ final class StructureStages {
     StructureStages(StructurePlan entry) {
         this.entry = entry;
         levels = entry.pattern instanceof ExpandablePattern pattern ? pattern.getLevels() : List.of();
-        docking = DockingPreview.find(entry.definition);
+        // The outpost page shows where the plume tower docks. Its own page shows both expansion tiers.
+        docking = levels.isEmpty() ? DockingPreview.find(entry.definition) : null;
     }
 
     int size() {

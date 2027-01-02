@@ -1,0 +1,6 @@
+{
+  "parent": "sftcore:block/space/instrument_console",
+  "textures": {
+    "front": "sftcore:block/space/instruments/tracking"
+  }
+}

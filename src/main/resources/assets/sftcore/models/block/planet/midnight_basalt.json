@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "all": "sftcore:block/planet/midnight_basalt",
+    "particle": "sftcore:block/planet/midnight_basalt"
+  }
+}

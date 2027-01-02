@@ -1,0 +1,13 @@
+{
+  "type": "sftcore:mercury",
+  "generator": {
+    "type": "sftcore:planet",
+    "planet": "mercury",
+    "biome_source": {
+      "type": "sftcore:mercury",
+      "day": "sftcore:mercury_day",
+      "twilight": "sftcore:mercury_twilight",
+      "night": "sftcore:mercury_night"
+    }
+  }
+}

@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternError;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
+import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 
 import net.minecraft.ChatFormatting;
@@ -44,6 +45,8 @@ public class ExpandableMultiblockMachine extends WorkableElectricMultiblockMachi
 
     @SyncToClient
     private int expansionTier;
+    // A pattern is shared across controllers. Keep its latest successful uncached match on this instance.
+    int matchedTier = 1;
     private long nextRecheck;
 
     public ExpandableMultiblockMachine(BlockEntityCreationInfo info) {
@@ -54,7 +57,7 @@ public class ExpandableMultiblockMachine extends WorkableElectricMultiblockMachi
         super(info, recipeLogic);
     }
 
-    /** Zero when unformed, otherwise the highest contiguous level built around this controller. */
+    /** Zero when unformed, otherwise the highest complete level built around this controller. */
     public int getExpansionTier() {
         return isFormed() ? expansionTier : 0;
     }
@@ -86,7 +89,7 @@ public class ExpandableMultiblockMachine extends WorkableElectricMultiblockMachi
             DEFAULT_STRUCTURE.equals(name) && state.getState() == PatternState.CheckState.VALID_UNCACHED &&
                 getLevel() instanceof ServerLevel serverLevel
         ) {
-            int tier = getDefaultStructurePattern().matchExtensions(serverLevel, this, 1);
+            int tier = getDefaultStructurePattern().matchExtensions(serverLevel, this, matchedTier);
             if (tier < expansionTier) {
                 // GTM adds chunks after formation but does not prune a still-valid, smaller layout.
                 MultiblockWorldSavedData.getOrCreate(serverLevel).removeMapping(state);
@@ -173,8 +176,8 @@ public class ExpandableMultiblockMachine extends WorkableElectricMultiblockMachi
         }
         var cache = getDefaultPatternState().getCache();
         for (long pos : activeBlocks) {
-            var info = cache.get(pos);
-            if (info != null && info.getBlockState().hasProperty(ACTIVE)) {
+            var info = cache.getOrDefault(pos, BlockInfo.EMPTY);
+            if (info.getBlockState().hasProperty(ACTIVE)) {
                 var toggled = info.getBlockState().cycle(ACTIVE);
                 if (level.getBlockState(BlockPos.of(pos)) == toggled) {
                     cache.put(pos, info.withBlockState(toggled));

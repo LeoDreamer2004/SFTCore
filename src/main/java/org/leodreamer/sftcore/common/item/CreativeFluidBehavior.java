@@ -2,10 +2,10 @@ package org.leodreamer.sftcore.common.item;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.machine.transfer.CreativeFluidHandlerItemStack;
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
+import com.gregtechceu.gtceu.api.capability.IThermalFluidHandlerItemStack;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.IComponentCapability;
 import com.gregtechceu.gtceu.api.item.component.IItemComponent;
@@ -43,6 +43,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
+import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack;
 
 import java.util.List;
 
@@ -98,7 +99,7 @@ public class CreativeFluidBehavior implements IItemComponent, IComponentCapabili
             var fluidStack = getStored(itemStack);
             int capacity = getAccurate(itemStack) ? getCapacity(itemStack) : Integer.MAX_VALUE;
             if (!fluidStack.isEmpty()) {
-                return new CreativeFluidHandlerItemStack(itemStack, capacity);
+                return new FluidHandler(itemStack, capacity);
             }
             return null;
         }, item);
@@ -190,5 +191,53 @@ public class CreativeFluidBehavior implements IItemComponent, IComponentCapabili
 
     private void setCapacity(ItemStack fluidCell, int capacity) {
         fluidCell.set(SFTDataComponents.CREATIVE_FLUID_CAPACITY, capacity);
+    }
+
+    private static final class FluidHandler extends FluidHandlerItemStack implements IThermalFluidHandlerItemStack {
+
+        private FluidHandler(ItemStack container, int capacity) {
+            super(GTDataComponents.FLUID_CONTENT, container, capacity);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return FluidStack.isSameFluidSameComponents(resource, getFluid()) ?
+                resource.copyWithAmount(Math.min(resource.getAmount(), capacity)) : FluidStack.EMPTY;
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction doFill) {
+            return resource.getAmount();
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return getFluid().copyWithAmount(Math.min(maxDrain, capacity));
+        }
+
+        @Override
+        public int getMaxFluidTemperature() {
+            return Integer.MAX_VALUE;
+        }
+
+        @Override
+        public boolean isGasProof() {
+            return true;
+        }
+
+        @Override
+        public boolean isAcidProof() {
+            return true;
+        }
+
+        @Override
+        public boolean isCryoProof() {
+            return true;
+        }
+
+        @Override
+        public boolean isPlasmaProof() {
+            return true;
+        }
     }
 }

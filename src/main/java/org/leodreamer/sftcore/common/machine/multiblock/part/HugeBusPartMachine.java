@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.machine.transfer.UnlimitedItemStackTransfer;
 import org.leodreamer.sftcore.common.machine.trait.CatalystItemStackHandler;
 
 import com.gregtechceu.gtceu.api.GTValues;
@@ -122,7 +121,7 @@ public class HugeBusPartMachine extends TieredIOPartMachine implements IDistinct
     }
 
     protected NotifiableItemStackHandler createInventory(IO io) {
-        return new NotifiableItemStackHandler(getInventorySize(), io, io, UnlimitedItemStackTransfer::new) {
+        return new NotifiableItemStackHandler(getInventorySize(), io, io, UnlimitedItemHandler::new) {
 
             @Override
             public boolean canCapOutput() {

@@ -1,5 +1,7 @@
 package org.leodreamer.sftcore.api.machine.modular;
 
+import org.leodreamer.sftcore.api.recipe.RecipeInterlock;
+
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
@@ -26,6 +28,11 @@ public class ModularMultiblockMachine extends WorkableElectricMultiblockMachine 
         this.link = attachTrait(link);
     }
 
+    protected ModularMultiblockMachine(BlockEntityCreationInfo info, ModularLink link, RecipeLogic logic) {
+        super(info, logic);
+        this.link = attachTrait(link);
+    }
+
     public final ModularNetwork getModularNetwork() {
         return link.network();
     }
@@ -43,7 +50,7 @@ public class ModularMultiblockMachine extends WorkableElectricMultiblockMachine 
         logic.markLastRecipeDirty();
         if (logic.isWorking() && !isRecipeLogicAvailable()) {
             // Pause an in-flight batch without consuming its inputs twice.
-            logic.setStatus(RecipeLogic.Status.WAITING);
+            RecipeInterlock.pause(logic, null);
         } else {
             logic.updateTickSubscription();
         }

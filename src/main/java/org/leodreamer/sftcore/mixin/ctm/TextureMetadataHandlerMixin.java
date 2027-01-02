@@ -36,16 +36,13 @@ import java.util.Set;
 public abstract class TextureMetadataHandlerMixin {
 
     @Unique
-    private static final String SFTCORE_MODIFY_BAKING_RESULT = "onModelBake(Lnet/neoforged/neoforge/client/event/ModelEvent$ModifyBakingResult;)V";
-
-    @Unique
     private static final ThreadLocal<DependencyPredicateCache<ResourceLocation, UnbakedModel>> SFTCORE_DEPENDENCIES = new ThreadLocal<>();
 
     @Shadow
     @Final
     private Multimap<ResourceLocation, Material> scrapedTextures;
 
-    @WrapMethod(method = SFTCORE_MODIFY_BAKING_RESULT)
+    @WrapMethod(method = "onModelBake(Lnet/neoforged/neoforge/client/event/ModelEvent$ModifyBakingResult;)V")
     private void sftcore$scopeDependencies(ModelEvent.ModifyBakingResult event, Operation<Void> original) {
         var previous = SFTCORE_DEPENDENCIES.get();
         var bakery = (ModelBakeryInvoker) event.getModelBakery();
@@ -90,7 +87,7 @@ public abstract class TextureMetadataHandlerMixin {
     }
 
     @ModifyExpressionValue(
-        method = SFTCORE_MODIFY_BAKING_RESULT,
+        method = "onModelBake(Lnet/neoforged/neoforge/client/event/ModelEvent$ModifyBakingResult;)V",
         at = @At(
             value = "INVOKE",
             target = "Lit/unimi/dsi/fastutil/objects/Object2BooleanMap;getOrDefault(Ljava/lang/Object;Z)Z"

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sftcore:block/space/heliostat"
+    },
+    "facing=east": {
+      "model": "sftcore:block/space/heliostat",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sftcore:block/space/heliostat",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/space/heliostat",
+      "y": 270
+    }
+  }
+}

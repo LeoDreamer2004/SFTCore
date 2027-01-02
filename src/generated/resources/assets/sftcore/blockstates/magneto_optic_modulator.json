@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/machine/magneto_optic_modulator",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/magneto_optic_modulator"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/magneto_optic_modulator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/magneto_optic_modulator",
+      "y": 270
+    }
+  }
+}

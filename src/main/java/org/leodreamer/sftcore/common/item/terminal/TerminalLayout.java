@@ -19,6 +19,8 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
+import static com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties.UPWARDS_FACING;
+
 /** One placement pass. Preview and construction use the same coordinates, constraints and tier selection. */
 final class TerminalLayout {
 
@@ -116,6 +118,9 @@ final class TerminalLayout {
         var rotation = info.definition().getRotationState();
         if (rotation != RotationState.NONE && rotation.test(info.facing())) {
             state = state.setValue(rotation.property, info.facing());
+        }
+        if (state.hasProperty(UPWARDS_FACING)) {
+            state = state.setValue(UPWARDS_FACING, selector.orientation.upwards());
         }
         result.put(BlockPos.ZERO, state);
         for (var cell : cells) {

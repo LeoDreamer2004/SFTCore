@@ -66,6 +66,10 @@ final class ModularDisplay {
     }
 
     private Component describe(ModularNetwork network, @Nullable GTRecipe failure) {
+        var unavailable = link.unavailableReason();
+        if (unavailable != null) {
+            return unavailable;
+        }
         if (network.conflict()) {
             return Component.translatable(CONFLICT).withStyle(ChatFormatting.RED);
         }

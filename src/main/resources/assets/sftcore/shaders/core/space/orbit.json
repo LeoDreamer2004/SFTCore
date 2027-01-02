@@ -1,0 +1,15 @@
+{
+  "vertex": "sftcore:space/sky",
+  "fragment": "sftcore:space/orbit",
+  "samplers": [
+    { "name": "deep_field" },
+    { "name": "surface" },
+    { "name": "clouds" },
+    { "name": "terminator" },
+    { "name": "city_lights" },
+    { "name": "airglow" }
+  ],
+  "uniforms": [
+    { "name": "InverseViewProjection", "type": "matrix4x4", "count": 16, "values": [ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 ] }
+  ]
+}

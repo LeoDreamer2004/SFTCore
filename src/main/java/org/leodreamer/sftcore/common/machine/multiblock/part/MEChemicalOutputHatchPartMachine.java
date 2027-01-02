@@ -2,8 +2,8 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 
 import org.leodreamer.sftcore.api.gui.chemical.ChemicalGuiHelper;
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
-import org.leodreamer.sftcore.common.machine.trait.MEOutputBuffer;
-import org.leodreamer.sftcore.common.machine.trait.chemical.NotifiableChemicalTank;
+import org.leodreamer.sftcore.common.machine.simple.me.MEOutputBuffer;
+import org.leodreamer.sftcore.common.machine.trait.NotifiableChemicalTank;
 import org.leodreamer.sftcore.integration.ae2.gui.AEChemicalStackDisplayWidget;
 import org.leodreamer.sftcore.integration.ae2.gui.MEOutputUI;
 

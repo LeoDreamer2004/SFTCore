@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/machine/launch_complex",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/launch_complex"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/launch_complex",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/launch_complex",
+      "y": 270
+    }
+  }
+}

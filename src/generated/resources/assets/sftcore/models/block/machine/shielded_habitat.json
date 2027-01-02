@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "sftcore:shielded_habitat",
+  "texture_overrides": {
+    "all": "sftcore:block/space/titanium_aluminium_casing"
+  },
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/space/titanium_aluminium_casing",
+          "overlay_front": "sftcore:block/multiblock/shielded_habitat/overlay_front"
+        }
+      }
+    },
+    "recipe_logic_status=suspend": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/space/titanium_aluminium_casing",
+          "overlay_front": "sftcore:block/multiblock/shielded_habitat/overlay_front"
+        }
+      }
+    },
+    "recipe_logic_status=waiting": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/space/titanium_aluminium_casing",
+          "overlay_front": "sftcore:block/multiblock/shielded_habitat/overlay_front_active",
+          "overlay_front_emissive": "sftcore:block/multiblock/shielded_habitat/overlay_front_active_emissive"
+        }
+      }
+    },
+    "recipe_logic_status=working": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "sftcore:block/space/titanium_aluminium_casing",
+          "overlay_front": "sftcore:block/multiblock/shielded_habitat/overlay_front_active",
+          "overlay_front_emissive": "sftcore:block/multiblock/shielded_habitat/overlay_front_active_emissive"
+        }
+      }
+    }
+  }
+}

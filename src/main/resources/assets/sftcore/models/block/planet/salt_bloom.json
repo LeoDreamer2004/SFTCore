@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cross",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cross": "sftcore:block/planet/salt_bloom",
+    "particle": "sftcore:block/planet/salt_bloom"
+  }
+}

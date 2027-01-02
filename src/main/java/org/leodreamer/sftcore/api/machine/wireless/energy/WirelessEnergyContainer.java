@@ -8,9 +8,10 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.common.machine.electric.BatteryBufferMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.PowerSubstationMachine;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.Level;
 
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
@@ -19,10 +20,6 @@ import java.math.BigInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.LongUnaryOperator;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class WirelessEnergyContainer {
 
     private static BooleanSupplier rateLimitEnabled = () -> true;
@@ -54,6 +51,10 @@ public final class WirelessEnergyContainer {
         this.markDirty = markDirty;
         this.storage = storage;
         this.bindPos = bindPos;
+    }
+
+    public ResourceKey<Level> home() {
+        return bindPos == null ? Level.OVERWORLD : bindPos.dimension();
     }
 
     public long addEnergy(long amount, MetaMachine machine) {
@@ -103,7 +104,7 @@ public final class WirelessEnergyContainer {
         return storage.min(BigInteger.valueOf(limit(amount))).longValueExact();
     }
 
-    private long limit(long amount) {
+    public long limit(long amount) {
         if (amount <= 0) {
             return 0;
         }

@@ -1,0 +1,11 @@
+{
+  "type": "sftcore:low_earth_orbit",
+  "generator": {
+    "type": "sftcore:planet",
+    "planet": "low_earth_orbit",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "sftcore:low_earth_orbit"
+    }
+  }
+}

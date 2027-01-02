@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.gui.chemical.ChemicalTankWidget;
-import org.leodreamer.sftcore.common.machine.trait.chemical.NotifiableChemicalTank;
+import org.leodreamer.sftcore.common.machine.trait.NotifiableChemicalTank;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;

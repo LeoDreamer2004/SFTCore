@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=north": {"model": "sftcore:block/space/observation_console_heat"},
+    "facing=east": {"model": "sftcore:block/space/observation_console_heat", "y": 90},
+    "facing=south": {"model": "sftcore:block/space/observation_console_heat", "y": 180},
+    "facing=west": {"model": "sftcore:block/space/observation_console_heat", "y": 270},
+    "facing=up": {"model": "sftcore:block/space/observation_console_heat", "x": 270},
+    "facing=down": {"model": "sftcore:block/space/observation_console_heat", "x": 90}
+  }
+}

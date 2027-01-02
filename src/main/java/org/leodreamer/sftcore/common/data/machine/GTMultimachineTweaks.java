@@ -2,6 +2,8 @@ package org.leodreamer.sftcore.common.data.machine;
 
 import org.leodreamer.sftcore.common.data.lang.GTMRewriteTooltips;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
+import org.leodreamer.sftcore.common.data.machine.misc.SFTMagneticMachines;
+import org.leodreamer.sftcore.common.machine.multiblock.space.MercuryCooling;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
@@ -54,7 +56,11 @@ public final class GTMultimachineTweaks {
             GTRecipeModifiers.PARALLEL_HATCH, OC_HALF_PERFECT_SUBTICK, GCYM_MACHINE_REDUCE
         );
         LARGE_GCYM_MACHINES.forEach(machine -> register(large, machine));
-        register(large, MEGA_VACUUM_FREEZER);
+        register(large.andThen(GTMultimachineTweaks::cryogenic), MEGA_VACUUM_FREEZER);
+        register(
+            GTMultimachineTweaks::cryogenic, VACUUM_FREEZER, SFTMultiMachines.CRYOGENIC_RECOVERY,
+            SFTMagneticMachines.ADIABATIC_DEMAGNETIZATION_REFRIGERATOR
+        );
 
         register(
             processing(
@@ -67,6 +73,18 @@ public final class GTMultimachineTweaks {
     }
 
     private GTMultimachineTweaks() {}
+
+    private static void cryogenic(Properties properties) {
+        // Keep the list flat: GT locates its batch switch by inspecting the top-level modifiers.
+        var original = properties.recipeModifier();
+        var modifiers = original instanceof RecipeModifierList list ? list.getModifiers() :
+            new RecipeModifier[] { original };
+        // Spoilage transfer must remain the final output modifier.
+        int batch = indexOf(modifiers, BATCH_MODE);
+        int index = batch < 0 ? modifiers.length : batch;
+        properties.recipeModifier(new RecipeModifierList(insert(index, modifiers, MercuryCooling::discount)));
+        of().component(MercuryCooling.TOOLTIP, MercuryCooling.MAX_SAVINGS).addTo(properties);
+    }
 
     private static void register(Consumer<Properties> tweak, MachineEntry<?>... machines) {
         for (var machine : machines) {

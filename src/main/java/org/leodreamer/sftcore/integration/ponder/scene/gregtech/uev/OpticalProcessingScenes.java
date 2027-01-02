@@ -403,9 +403,10 @@ public final class OpticalProcessingScenes {
     // Port rotation and panel updates normally happen in a ServerLevel, never in Ponder.
     private static void orientDockingPorts(OpticalDemo.Rig rig) {
         for (var pos : rig.positions(CHEMICAL_DOCKING_PORT.get())) {
-            var side = ModularLink.exposedSide(pos, rig.blocks::containsKey);
+            var state = CHEMICAL_DOCKING_PORT.getDefaultState();
+            var side = ModularLink.dockingSide(pos, state, rig.blocks::containsKey);
             if (side != null) {
-                rig.replace(pos, CHEMICAL_DOCKING_PORT.getDefaultState().setValue(HORIZONTAL_FACING, side));
+                rig.replace(pos, state.setValue(HORIZONTAL_FACING, side));
             }
         }
     }

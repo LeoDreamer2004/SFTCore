@@ -31,10 +31,13 @@ public final class MagneticFieldCondition extends RecipeCondition<MagneticFieldC
 
     public static final MapCodec<MagneticFieldCondition> CODEC = RecordCodecBuilder.mapCodec(
         instance -> RecipeCondition.isReverse(instance)
-            .and(StringRepresentable.fromEnum(FieldProfile::values).fieldOf("profile").forGetter(val -> val.profile))
+            .and(
+                StringRepresentable.fromEnum(FieldProfile::values).optionalFieldOf("profile", FieldProfile.ANY)
+                    .forGetter(val -> val.profile)
+            )
             .and(Codec.DOUBLE.fieldOf("min").forGetter(MagneticFieldCondition::getMin))
             .and(
-                Codec.DOUBLE.optionalFieldOf("max", (double) MagneticField.MAX_TESLA)
+                Codec.DOUBLE.optionalFieldOf("max", Double.POSITIVE_INFINITY)
                     .forGetter(MagneticFieldCondition::getMax)
             )
             .apply(instance, MagneticFieldCondition::new)
@@ -42,6 +45,8 @@ public final class MagneticFieldCondition extends RecipeCondition<MagneticFieldC
 
     @RegisterLanguage("Magnetic field: %1$s (%2$s T)")
     private static final String FIELD = "recipe_condition.sftcore.magnetic_field";
+    @RegisterLanguage("Magnetic field: %s T")
+    private static final String STRENGTH = "recipe_condition.sftcore.field_strength";
     @RegisterLanguage("Uniform")
     private static final String UNIFORM = "recipe_condition.sftcore.uniform_field";
     @RegisterLanguage("Gradient")
@@ -51,10 +56,14 @@ public final class MagneticFieldCondition extends RecipeCondition<MagneticFieldC
     private final int minExcitation;
     private final int maxExcitation;
 
+    public MagneticFieldCondition(boolean reverse, FieldProfile profile, double min) {
+        this(reverse, profile, min, Double.POSITIVE_INFINITY);
+    }
+
     public MagneticFieldCondition(boolean reverse, FieldProfile profile, double min, double max) {
         super(reverse);
-        minExcitation = MagneticField.toUnits(min);
-        maxExcitation = MagneticField.toUnits(max);
+        minExcitation = MagneticField.fieldUnits(min);
+        maxExcitation = max == Double.POSITIVE_INFINITY ? Integer.MAX_VALUE : MagneticField.fieldUnits(max);
         if (min <= 0 || min > max || min != getMin() || max != getMax()) {
             throw new IllegalArgumentException("Invalid magnetic field window " + min + ".." + max);
         }
@@ -66,7 +75,11 @@ public final class MagneticFieldCondition extends RecipeCondition<MagneticFieldC
     }
 
     public double getMax() {
-        return MagneticField.toTesla(maxExcitation);
+        return hasUpperBound() ? MagneticField.toTesla(maxExcitation) : Double.POSITIVE_INFINITY;
+    }
+
+    public boolean hasUpperBound() {
+        return maxExcitation != Integer.MAX_VALUE;
     }
 
     @Override
@@ -80,7 +93,7 @@ public final class MagneticFieldCondition extends RecipeCondition<MagneticFieldC
     }
 
     public static MagneticFieldCondition createDefault() {
-        return new MagneticFieldCondition(false, FieldProfile.UNIFORM, 6, MagneticField.MAX_TESLA);
+        return new MagneticFieldCondition(false, FieldProfile.UNIFORM, 6);
     }
 
     @Override
@@ -93,23 +106,19 @@ public final class MagneticFieldCondition extends RecipeCondition<MagneticFieldC
     }
 
     private Component format(int accent) {
-        var kind = Component.translatable(profile == FieldProfile.UNIFORM ? UNIFORM : GRADIENT).withColor(accent);
         String range = MagneticField.formatTesla(minExcitation);
         if (minExcitation != maxExcitation) {
-            range = maxExcitation == MagneticField.FULL ? "≥ " + range :
-                range + "–" + MagneticField.formatTesla(maxExcitation);
+            range = hasUpperBound() ? range + "–" + MagneticField.formatTesla(maxExcitation) : "≥ " + range;
         }
+        if (profile == FieldProfile.ANY) {
+            return Component.translatable(STRENGTH, range).withColor(accent);
+        }
+        var kind = Component.translatable(profile == FieldProfile.UNIFORM ? UNIFORM : GRADIENT).withColor(accent);
         return Component.translatable(FIELD, kind, range);
     }
 
     @Override
     public boolean testCondition(GTRecipe recipe, RecipeLogic logic) {
-        var machine = logic.getMachine();
-        var level = machine.getLevel();
-        if (level == null) {
-            return false;
-        }
-        var hall = MagneticFields.controllerAt(level, machine.getBlockPos());
-        return hall != null && hall.checkField(recipe, logic, this);
+        return MagneticFields.check(recipe, logic, this);
     }
 }

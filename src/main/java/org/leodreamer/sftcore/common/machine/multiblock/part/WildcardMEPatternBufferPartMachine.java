@@ -6,10 +6,10 @@ import org.leodreamer.sftcore.api.feature.IMEPatternBufferCache;
 import org.leodreamer.sftcore.api.recipe.cache.PatternRecipeCache;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternDecoder;
 import org.leodreamer.sftcore.common.item.wildcard.WildcardPatternLogic;
-import org.leodreamer.sftcore.common.machine.trait.PatternBufferCatalysts;
-import org.leodreamer.sftcore.common.machine.trait.PatternBufferInventory;
-import org.leodreamer.sftcore.common.machine.trait.PatternBufferInventory.PatternSlot;
-import org.leodreamer.sftcore.common.machine.trait.PatternBufferSlotHandler;
+import org.leodreamer.sftcore.common.machine.simple.me.PatternBufferCatalysts;
+import org.leodreamer.sftcore.common.machine.simple.me.PatternBufferInventory;
+import org.leodreamer.sftcore.common.machine.simple.me.PatternBufferInventory.PatternSlot;
+import org.leodreamer.sftcore.common.machine.simple.me.PatternBufferSlotHandler;
 import org.leodreamer.sftcore.integration.ae2.gui.WirelessMEPanel;
 import org.leodreamer.sftcore.integration.ae2.logic.GTMachineTarget;
 

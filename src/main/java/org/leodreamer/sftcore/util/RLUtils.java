@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.util;
 
 import org.leodreamer.sftcore.SFTCore;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -13,10 +12,6 @@ import net.minecraft.world.level.material.Fluid;
 
 import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public final class RLUtils {
 
     public static final ResourceLocation EMPTY = SFTCore.id("empty");

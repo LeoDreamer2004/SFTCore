@@ -1,0 +1,14 @@
+{
+  "vertex": "sftcore:space/sky",
+  "fragment": "sftcore:space/mercury",
+  "samplers": [
+    { "name": "deep_field" },
+    { "name": "sky_lut" },
+    { "name": "sky_x" },
+    { "name": "sun" }
+  ],
+  "uniforms": [
+    { "name": "InverseViewProjection", "type": "matrix4x4", "count": 16, "values": [ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 ] },
+    { "name": "NightFactor", "type": "float", "count": 1, "values": [ 0 ] }
+  ]
+}

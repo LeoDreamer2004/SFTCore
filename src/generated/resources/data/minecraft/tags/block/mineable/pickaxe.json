@@ -1,5 +1,19 @@
 {
   "values": [
+    "sftcore:planet/pressure_ice",
+    "sftcore:planet/linea_ice",
+    "sftcore:planet/frozen_salt",
+    "sftcore:planet/brine_strata",
+    "sftcore:planet/ice_breccia",
+    "sftcore:planet/ocean_fissure",
+    "sftcore:planet/vitrified_basalt",
+    "sftcore:planet/melt_crust",
+    "sftcore:planet/mantle_ore",
+    "sftcore:planet/twilight_basalt",
+    "sftcore:planet/midnight_basalt",
+    "sftcore:planet/rimed_basalt",
+    "sftcore:planet/polar_water_ice",
+    "sftcore:planet/deep_ice",
     "sftcore:void_portal",
     "sftcore:prismatic_mechanical_pipe"
   ]

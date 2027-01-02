@@ -3,12 +3,16 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 import org.leodreamer.sftcore.api.machine.kinetics.IKineticConsumer;
 import org.leodreamer.sftcore.api.machine.kinetics.IKineticInput;
 import org.leodreamer.sftcore.api.machine.kinetics.KineticPartHelper;
-import org.leodreamer.sftcore.common.machine.trait.NotifiableStressTrait;
+import org.leodreamer.sftcore.api.recipe.capability.StressRecipeCapability;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredIOPartMachine;
+import com.gregtechceu.gtceu.api.machine.trait.ICapabilityTrait;
+import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableRecipeHandlerTrait;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 
@@ -33,7 +37,7 @@ import java.util.List;
 public class KineticInputPartMachine extends TieredIOPartMachine
     implements IKineticConsumer, IKineticInput, IHaveGoggleInformation {
 
-    private final NotifiableStressTrait stressTrait;
+    private final StressHandler stressHandler;
 
     @Getter
     @Setter
@@ -64,7 +68,7 @@ public class KineticInputPartMachine extends TieredIOPartMachine
 
     public KineticInputPartMachine(BlockEntityCreationInfo info, int tier) {
         super(info, tier, IO.IN);
-        this.stressTrait = attachTrait(new NotifiableStressTrait(this, io, io));
+        stressHandler = attachTrait(new StressHandler());
     }
 
     @Override
@@ -138,7 +142,7 @@ public class KineticInputPartMachine extends TieredIOPartMachine
             drivingSourcePos = connection.sourcePos();
             KineticPartHelper.addToNetwork(this, connection.network());
             KineticPartHelper.updateKineticStatsFromNetwork(this);
-            stressTrait.notifyStressChanged();
+            stressHandler.notifyListeners();
         } finally {
             refreshingKinetics = false;
         }
@@ -193,7 +197,7 @@ public class KineticInputPartMachine extends TieredIOPartMachine
             syncDataHolder.markClientSyncFieldDirty("theoreticalSpeed");
             syncDataHolder.markClientSyncFieldDirty("shaftSpeed");
             syncDataHolder.markClientSyncFieldDirty("overstressed");
-            stressTrait.notifyStressChanged();
+            stressHandler.notifyListeners();
             notifyBlockUpdate();
         }
     }
@@ -254,4 +258,47 @@ public class KineticInputPartMachine extends TieredIOPartMachine
     }
 
     private record DriveConnection(KineticNetwork network, float speed, BlockPos sourcePos) {}
+
+    private final class StressHandler extends NotifiableRecipeHandlerTrait<Float> implements ICapabilityTrait {
+
+        @Override
+        public IO getHandlerIO() {
+            return IO.IN;
+        }
+
+        @Override
+        public IO getCapabilityIO() {
+            return IO.IN;
+        }
+
+        @Override
+        public List<Float> handleRecipeInner(IO io, @Nullable GTRecipe recipe, List<Float> left, boolean simulate) {
+            if (io != IO.IN || left.isEmpty()) {
+                return left;
+            }
+            float required = left.stream().reduce(0.0F, Float::sum);
+            float available = getAvailableStress();
+            return available >= required ? List.of() : List.of(required - available);
+        }
+
+        @Override
+        public List<Object> getContents() {
+            return List.of(getAvailableStress());
+        }
+
+        @Override
+        public double getTotalContentAmount() {
+            return getAvailableStress();
+        }
+
+        @Override
+        public RecipeCapability<Float> getCapability() {
+            return StressRecipeCapability.CAP;
+        }
+
+        @Override
+        public boolean shouldSearchContent() {
+            return false;
+        }
+    }
 }

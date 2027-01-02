@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.mixin.gregtech.machine;
 
-import org.leodreamer.sftcore.common.machine.trait.PatternBufferCatalysts;
+import org.leodreamer.sftcore.common.machine.simple.me.PatternBufferCatalysts;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;

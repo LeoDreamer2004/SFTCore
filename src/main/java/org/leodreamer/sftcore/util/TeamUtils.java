@@ -16,16 +16,15 @@ public final class TeamUtils {
 
     private TeamUtils() {}
 
-    @Nullable
-    public static UUID getTeamUUID(@Nullable UUID playerUUID) {
-        if (playerUUID != null && GTCEu.Mods.isFTBTeamsLoaded()) {
-            var api = FTBTeamsAPI.api();
-            if (api.isManagerLoaded()) {
-                var team = api.getManager().getTeamForPlayerID(playerUUID);
-                return team.map(Team::getTeamId).orElse(playerUUID);
-            }
+    public static UUID getTeamUUID(UUID playerUUID) {
+        if (!GTCEu.Mods.isFTBTeamsLoaded()) {
+            return playerUUID;
         }
-        return playerUUID;
+        var api = FTBTeamsAPI.api();
+        if (!api.isManagerLoaded()) {
+            return playerUUID;
+        }
+        return api.getManager().getTeamForPlayerID(playerUUID).map(Team::getTeamId).orElse(playerUUID);
     }
 
     public static Component getName(Player player) {

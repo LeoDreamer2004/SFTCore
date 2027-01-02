@@ -1,10 +1,13 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
 import org.leodreamer.sftcore.api.machine.modular.ModularLink;
+import org.leodreamer.sftcore.api.machine.modular.ModularLink.Port;
 import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
+import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,15 +15,17 @@ import net.minecraft.world.level.block.Block;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
-import static org.leodreamer.sftcore.common.data.SFTBlocks.CHEMICAL_DOCKING_PORT;
+import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
 import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines.*;
 import static org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines.PHOTOCHEMICAL_REACTION_MODULE;
+import static org.leodreamer.sftcore.common.data.machine.misc.SFTSpaceMachines.*;
 
 /** One optional attachment per page. Only the core is context, never another required module. */
 record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
@@ -34,61 +39,128 @@ record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
         )
     );
 
+    private static final List<DockingPreview> NETWORKS = List.of(
+        CHEMICAL,
+        new DockingPreview(
+            UPLINK_PORT.get(), List.of(
+                COHERENT_UPLINK.get(), CELESTIAL_GATE.get(), CELESTIAL_GATE_EUROPA.get(), CELESTIAL_GATE_MERCURY.get()
+            )
+        ),
+        new DockingPreview(
+            ORBITAL_DOCKING_PORT.get(), List.of(
+                STATION_CORE.get(), TRUSS_NODE.get(), TRUSS_NODE_SPAN.get(), ORBITAL_CORRIDOR.get(),
+                ORBITAL_RECEIVER.get(), INDUSTRIAL_HABITAT.get(), ORBITAL_CAPTURE_RING.get(), MICROGRAVITY_LAB.get(),
+                SOLAR_WIND_SAIL.get(), RADIATOR_WING.get()
+            )
+        ),
+        new DockingPreview(
+            OUTPOST_DOCKING_PORT.get(), List.of(
+                OUTPOST_CORE.get(), OUTPOST_CORRIDOR.get(), SHIELDED_HABITAT.get(), FLUX_RESERVOIR.get(),
+                PLUME_LAUNCHER.get(), SOLAR_FURNACE.get(), MANTLE_EXTRACTOR.get(), MASS_DRIVER.get(), STELLAR_PUMP.get()
+            )
+        )
+    );
+
     @Nullable
     static DockingPreview find(MultiblockMachineDefinition machine) {
-        return CHEMICAL.machines.contains(machine) ? CHEMICAL : null;
+        for (var network : NETWORKS) {
+            if (network.machines.contains(machine)) {
+                return network;
+            }
+        }
+        return null;
     }
 
     StructureIndex build(int index) {
-        var core = Objects.requireNonNull(StructurePlan.create(machines.getFirst()));
-        var base = core.populate().getStructureBlocks();
-        var side = core.front.getCounterClockWise();
-        var socket = locate(base, side);
+        var core = layout(Objects.requireNonNull(StructurePlan.create(machines.getFirst())));
         if (index == 0) {
-            return new StructureIndex(core, base, Map.of());
+            return core.index(Map.of());
         }
-        var module = Objects.requireNonNull(StructurePlan.create(machines.get(index))).facing(side);
-        var blocks = module.populate().getStructureBlocks();
-        var inlet = locate(blocks, side.getOpposite());
-        // A module may dock through a side port instead of the rear of its controller.
-        for (int turn = 1; inlet == null && turn < 4; turn++) {
-            module = module.facing(module.front.getClockWise());
-            blocks = module.populate().getStructureBlocks();
-            inlet = locate(blocks, side.getOpposite());
-        }
-        // Never include the core in the order, even if a future port layout cannot be placed.
-        if (socket == null || inlet == null) {
-            return new StructureIndex(module, blocks, Map.of());
-        }
-        var offset = inlet.relative(side.getOpposite()).subtract(socket);
-        var context = new HashMap<BlockPos, BlockInfo>();
-        for (var cell : base.entrySet()) {
-            var target = cell.getKey().offset(offset);
-            if (blocks.containsKey(target)) {
-                return new StructureIndex(module, blocks, Map.of());
+
+        var preferred = core.plan.orientation.absolute(RelativeDirection.LEFT);
+        core.ports.sort(Comparator.comparing(socket -> socket.side() != preferred));
+        var plan = Objects.requireNonNull(StructurePlan.create(machines.get(index)));
+        var module = layout(plan.definition.getRotationState().test(preferred) ? plan.facing(preferred) : plan);
+        var rotations = rotations(module.plan);
+        for (var socket : core.ports) {
+            for (var rotation : rotations) {
+                // Test the normals first. Incompatible orientations never need a populated GTM schema.
+                var facing = rotation.transformDirection(socket.side().getOpposite(), module.plan.orientation);
+                if (module.ports.stream().noneMatch(inlet -> inlet.side() == facing)) {
+                    continue;
+                }
+                var candidate = rotation.equals(module.plan.orientation) ? module : layout(plan.oriented(rotation));
+                var result = candidate.attach(socket, core.blocks);
+                if (result != null) {
+                    return result;
+                }
             }
-            context.put(target, cell.getValue());
         }
-        return new StructureIndex(module, blocks, context);
+        // The core is only a reference and must never enter an attachment's material order.
+        return module.index(Map.of());
     }
 
-    @Nullable
-    private BlockPos locate(Map<BlockPos, BlockInfo> blocks, Direction side) {
-        BlockPos found = null;
+    private record Layout(StructurePlan plan, Map<BlockPos, BlockInfo> blocks, List<Port> ports) {
+
+        StructureIndex index(Map<BlockPos, BlockInfo> context) {
+            return new StructureIndex(plan, blocks, context);
+        }
+
+        @Nullable
+        StructureIndex attach(Port socket, Map<BlockPos, BlockInfo> base) {
+            for (var inlet : ports) {
+                if (inlet.side() != socket.side().getOpposite()) {
+                    continue;
+                }
+                var offset = inlet.target().subtract(socket.center());
+                if (base.keySet().stream().anyMatch(pos -> blocks.containsKey(pos.offset(offset)))) {
+                    continue;
+                }
+                var context = new HashMap<BlockPos, BlockInfo>(base.size());
+                base.forEach((pos, block) -> context.put(pos.offset(offset), block));
+                return index(context);
+            }
+            return null;
+        }
+    }
+
+    private static List<PatternOrientation> rotations(StructurePlan plan) {
+        var result = new ArrayList<PatternOrientation>();
+        result.add(plan.orientation);
+        for (var front : Direction.values()) {
+            if (front != plan.front && plan.definition.getRotationState().test(front)) {
+                result.add(new PatternOrientation(front, Direction.UP, false));
+            }
+        }
+        if (plan.definition.isAllowExtendedFacing()) {
+            for (var upright : List.copyOf(result)) {
+                for (var up : Direction.values()) {
+                    if (up.getAxis() != upright.front().getAxis() && up != upright.upwards()) {
+                        result.add(new PatternOrientation(upright.front(), up, false));
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    private Layout layout(StructurePlan plan) {
+        var blocks = plan.populate().getStructureBlocks();
+        var ports = new ArrayList<Port>();
         for (var entry : blocks.entrySet()) {
             var state = entry.getValue().getBlockState();
             if (!state.is(port)) {
                 continue;
             }
-            var pos = entry.getKey();
-            var face = ModularLink.exposedSide(pos, blocks::containsKey);
-            if (face == side) {
-                found = pos;
-            }
-            if (face != null && state.hasProperty(HORIZONTAL_FACING)) {
-                entry.setValue(entry.getValue().withBlockState(state.setValue(HORIZONTAL_FACING, face)));
+            var socket = ModularLink.resolvePort(entry.getKey(), state, plan.orientation, blocks::containsKey);
+            if (socket != null) {
+                ports.add(socket);
+                var aligned = socket.aligned(state);
+                if (aligned != state) {
+                    entry.setValue(entry.getValue().withBlockState(aligned));
+                }
             }
         }
-        return found;
+        return new Layout(plan, blocks, ports);
     }
 }

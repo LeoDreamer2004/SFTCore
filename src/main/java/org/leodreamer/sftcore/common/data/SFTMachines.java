@@ -6,6 +6,7 @@ import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
 import org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines;
 import org.leodreamer.sftcore.common.data.machine.misc.SFTMagneticMachines;
 import org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines;
+import org.leodreamer.sftcore.common.data.machine.misc.SFTSpaceMachines;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
@@ -30,5 +31,6 @@ public final class SFTMachines {
         SFTChemicalMachines.init();
         SFTOpticalMachines.init();
         SFTMagneticMachines.init();
+        SFTSpaceMachines.init();
     }
 }

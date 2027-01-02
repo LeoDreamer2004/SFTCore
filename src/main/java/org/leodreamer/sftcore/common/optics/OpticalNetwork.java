@@ -1,8 +1,8 @@
 package org.leodreamer.sftcore.common.optics;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.common.machine.CreativeLightSourceMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
+import org.leodreamer.sftcore.common.machine.simple.CreativeLightSourceMachine;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

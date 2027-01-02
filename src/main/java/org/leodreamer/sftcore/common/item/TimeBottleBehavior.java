@@ -85,7 +85,8 @@ public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
         // Charge 4× the overclock voltage per skipped tick. Only the energy cost scales, not the progress.
         long billedTicks = skippedTicks * ENERGY_MULTIPLIER;
         long cost = voltage <= Long.MAX_VALUE / billedTicks ? voltage * billedTicks : 0;
-        if (cost == 0 || !WirelessNetworks.get(player.server).energy(player.getUUID()).tryConsume(cost)) {
+        var grid = WirelessNetworks.get(player.server).energyAt(player.serverLevel(), player.getUUID());
+        if (cost == 0 || grid == null || !grid.tryConsume(cost)) {
             logic.setProgress(progress);
             player.displayClientMessage(Component.translatable(ENERGY_LACK), true);
             return InteractionResult.PASS;

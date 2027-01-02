@@ -92,7 +92,11 @@ public final class WirelessNetworkEvents {
         networks.tick(server);
         for (var player : server.getPlayerList().getPlayers()) {
             if (SearchUtils.hasItem(player, SFTItems.WIRELESS_ENERGY_TERMINAL.asItem())) {
-                var snapshot = new Snapshot(WirelessMonitorText.hud(networks.energy(player.getUUID())));
+                var grid = networks.energyAt(player.serverLevel(), player.getUUID());
+                var snapshot = new Snapshot(
+                    grid == null ? List.of(Component.translatable(WirelessMonitorText.OFFLINE)) :
+                        WirelessMonitorText.hud(grid)
+                );
                 if (!snapshot.equals(HUD.put(player, snapshot))) {
                     PacketDistributor.sendToPlayer(player, snapshot);
                 }

@@ -300,7 +300,6 @@ public final class GTMRecipeTitles {
     }
 
     private static void functionalMaterials() {
-        addSft(BLAST_RECIPES, HEATING, "aluminium_scandium_nitride", "AlScN Synthesis");
         addSft(BLAST_RECIPES, HEATING, "gadolinium_gallium_garnet", "GGG Synthesis");
         add(LASER_ZONE_REFINER_RECIPES, HEATING, "magnetarium_crystal_growth", "Magnetarium Crystal Growth");
         add(ELECTRIC_IMPLOSION_RECIPES, PROCESSING, "cubic_boron_nitride", "Cubic Boron Nitride Crystallization");

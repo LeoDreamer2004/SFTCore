@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.save;
 
-import org.leodreamer.sftcore.common.machine.GTWirelessControllerMachine;
+import org.leodreamer.sftcore.common.machine.simple.GTWirelessControllerMachine;
 import org.leodreamer.sftcore.util.TeamUtils;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -69,13 +69,15 @@ public final class WirelessSavedData extends SavedData {
     }
 
     public static boolean mayConfigure(MetaMachine machine, Player player) {
-        return !machine.isRemoved() && machine.getLevel() == player.level() &&
-            Objects.equals(TeamUtils.getTeamUUID(player.getUUID()), TeamUtils.getTeamUUID(machine.getOwnerUUID()));
+        var owner = machine.getOwnerUUID();
+        return owner != null && !machine.isRemoved() && machine.getLevel() == player.level() &&
+            TeamUtils.getTeamUUID(player.getUUID()).equals(TeamUtils.getTeamUUID(owner));
     }
 
     public boolean owns(UUID id, MetaMachine machine) {
+        var owner = machine.getOwnerUUID();
         var network = networks.get(id);
-        return network != null && network.team().equals(TeamUtils.getTeamUUID(machine.getOwnerUUID()));
+        return owner != null && network != null && network.team().equals(TeamUtils.getTeamUUID(owner));
     }
 
     public Map<UUID, Network> forTeam(Player player) {
@@ -92,7 +94,7 @@ public final class WirelessSavedData extends SavedData {
     public @Nullable UUID name(Player player, @Nullable UUID current, String name) {
         var team = TeamUtils.getTeamUUID(player.getUUID());
         var previous = networks.get(current);
-        if (team == null || current != null && (previous == null || !team.equals(previous.team()))) {
+        if (current != null && (previous == null || !team.equals(previous.team()))) {
             return null;
         }
         for (var entry : networks.entrySet()) {

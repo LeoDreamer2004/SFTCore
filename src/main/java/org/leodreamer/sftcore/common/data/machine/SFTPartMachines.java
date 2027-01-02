@@ -8,7 +8,7 @@ import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 import org.leodreamer.sftcore.common.machine.multiblock.part.*;
-import org.leodreamer.sftcore.common.machine.trait.MEInputBuffer;
+import org.leodreamer.sftcore.common.machine.simple.me.MEInputBuffer;
 import org.leodreamer.sftcore.integration.Integrations;
 
 import com.gregtechceu.gtceu.GTCEu;

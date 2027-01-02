@@ -1182,8 +1182,7 @@ public final class SFTMultiMachines {
         .recipeType(SFTRecipeTypes.PRECISION_CIRCUIT_FABRICATION_RECIPES)
         .alwaysTryModifyRecipe(true)
         .recipeModifiers(
-            DEFAULT_ENVIRONMENT_REQUIREMENT, PrecisionCircuitFabricationLineMachine::parallel,
-            PrecisionCircuitFabricationLineMachine::overclock
+            DEFAULT_ENVIRONMENT_REQUIREMENT, PrecisionCircuitFabricationLineMachine::parallel, OC_NON_PERFECT
         )
         .tooltips(
             tips -> tips
@@ -1194,9 +1193,6 @@ public final class SFTMultiMachines {
                 .entry(
                     TooltipEntry.LILAC, "Optional light: +1 parallel per Φ at IR, doubles per band, up to +%s",
                     PrecisionCircuitFabricationLineMachine.MAX_LIGHT_BONUS
-                )
-                .entry(
-                    TooltipEntry.LILAC, "Standard overclocking becomes perfect with higher-tier heads or light ≥ DUV"
                 )
         )
         .appearanceBlock(CLEANROOM_LITHOGRAPHY_CASING)

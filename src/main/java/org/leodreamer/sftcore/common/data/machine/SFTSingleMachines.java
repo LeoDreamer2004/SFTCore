@@ -1,9 +1,9 @@
 package org.leodreamer.sftcore.common.data.machine;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.common.machine.GTWirelessControllerMachine;
-import org.leodreamer.sftcore.common.machine.OreReplicatorMachine;
-import org.leodreamer.sftcore.common.machine.WirelessMonitorMachine;
+import org.leodreamer.sftcore.common.machine.simple.GTWirelessControllerMachine;
+import org.leodreamer.sftcore.common.machine.simple.OreReplicatorMachine;
+import org.leodreamer.sftcore.common.machine.simple.WirelessMonitorMachine;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;

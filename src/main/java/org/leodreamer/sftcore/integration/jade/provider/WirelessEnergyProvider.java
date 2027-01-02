@@ -3,7 +3,8 @@ package org.leodreamer.sftcore.integration.jade.provider;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.machine.trait.IWirelessEnergyContainerHolder;
+import org.leodreamer.sftcore.api.gui.monitor.WirelessMonitorText;
+import org.leodreamer.sftcore.api.machine.wireless.energy.IWirelessEnergyContainerHolder;
 import org.leodreamer.sftcore.util.NumberFormatting;
 import org.leodreamer.sftcore.util.TeamUtils;
 
@@ -86,8 +87,10 @@ public class WirelessEnergyProvider implements IBlockComponentProvider, IServerD
         tag.putBoolean(COVER, holder != machine);
         var owner = holder.getOwnerUUID();
         var container = holder.getWirelessEnergyContainer(accessor.getLevel());
-        if (owner != null && container != null) {
+        if (owner != null) {
             tag.putUUID(OWNER, owner);
+        }
+        if (container != null) {
             tag.putByteArray(ENERGY, container.getStorage().toByteArray());
         }
     }
@@ -134,6 +137,10 @@ public class WirelessEnergyProvider implements IBlockComponentProvider, IServerD
                     cover ? COVER_BIND_3 : HATCH_3, owner
                 )
             );
+        }
+        if (!tag.contains(ENERGY)) {
+            tooltip.add(Component.translatable(WirelessMonitorText.OFFLINE).withStyle(ChatFormatting.RED));
+            return;
         }
         var energy = new BigDecimal(new BigInteger(tag.getByteArray(ENERGY)));
         var amount = Component.literal(NumberFormatting.formatNumberReadable(energy)).withStyle(ChatFormatting.GOLD);

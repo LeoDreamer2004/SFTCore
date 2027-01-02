@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "rail": "sftcore:block/space/titanium_spar",
+    "rim": "sftcore:block/space/titanium_aluminium_casing",
+    "particle": "#rim"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 2],
+      "faces": {
+        "north": {"texture": "#rail", "cullface": "north"},
+        "south": {"texture": "#rail"},
+        "east": {"texture": "#rim", "cullface": "east"},
+        "west": {"texture": "#rim", "cullface": "west"},
+        "up": {"texture": "#rim", "cullface": "up"},
+        "down": {"texture": "#rim", "cullface": "down"}
+      }
+    },
+    {
+      "from": [0, 0, 14],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {"texture": "#rail"},
+        "south": {"texture": "#rail", "cullface": "south"},
+        "east": {"texture": "#rim", "cullface": "east"},
+        "west": {"texture": "#rim", "cullface": "west"},
+        "up": {"texture": "#rim", "cullface": "up"},
+        "down": {"texture": "#rim", "cullface": "down"}
+      }
+    }
+  ]
+}

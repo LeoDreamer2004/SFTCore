@@ -47,12 +47,6 @@ public class CEPatternBehavior implements IItemUIHolder, IAddInformation {
     @RegisterLanguage("Combines several Create recipes into a single processing chain")
     private static final String DESCRIPTION = "item.sftcore.create_encapsulation_pattern.tooltip.description";
 
-    private static final SFTTooltipsBuilder INSTRUCTIONS = SFTTooltipsBuilder.of()
-        .description(DESCRIPTION)
-        .component(EDIT_TOOLTIP)
-        .component(USAGE_TOOLTIP)
-        .component(ENCODE_TOOLTIP);
-
     @Override
     public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
         var player = data.getPlayer();
@@ -71,7 +65,12 @@ public class CEPatternBehavior implements IItemUIHolder, IAddInformation {
         List<Component> tooltips,
         TooltipFlag isAdvanced
     ) {
-        INSTRUCTIONS.addTo(tooltips);
+        SFTTooltipsBuilder.of()
+            .description(DESCRIPTION)
+            .component(EDIT_TOOLTIP)
+            .component(USAGE_TOOLTIP)
+            .component(ENCODE_TOOLTIP)
+            .addTo(tooltips);
         var data = CEPatternData.read(stack);
         if (data.isEmpty()) {
             tooltips.add(Component.translatable(BLANK_TOOLTIP));

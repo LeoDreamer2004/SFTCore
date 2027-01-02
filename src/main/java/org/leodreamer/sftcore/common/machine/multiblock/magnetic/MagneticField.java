@@ -16,7 +16,12 @@ public record MagneticField(BlockPos center, int excitation, boolean shim, boole
     private static final float[][] RADIAL = { profile(1), profile(3) };
 
     public static int toUnits(double tesla) {
-        return (int) Math.round(Mth.clamp(tesla, 0, MAX_TESLA) * UNITS_PER_TESLA);
+        return fieldUnits(Mth.clamp(tesla, 0, MAX_TESLA));
+    }
+
+    /** Recipe bounds and natural fields are not limited by a magnetic hall's rated current. */
+    public static int fieldUnits(double tesla) {
+        return Math.toIntExact(Math.round(tesla * UNITS_PER_TESLA));
     }
 
     public static double toTesla(int units) {
@@ -70,7 +75,7 @@ public record MagneticField(BlockPos center, int excitation, boolean shim, boole
     /** Minimum excitation in the requested window, or zero when the recipe cannot run here. */
     int minimumExcitation(BlockPos focus, FieldProfile profile, int min, int max) {
         int low = Math.max(1, min);
-        int high = max;
+        int high = Math.min(max, FULL);
         if (low > high || !contains(focus)) {
             return 0;
         }
@@ -93,6 +98,9 @@ public record MagneticField(BlockPos center, int excitation, boolean shim, boole
     }
 
     private boolean matchesProfile(BlockPos focus, FieldProfile profile, int units) {
+        if (profile == FieldProfile.ANY) {
+            return true;
+        }
         int x = focus.getX() - center.getX();
         int y = focus.getY() - center.getY();
         int z = focus.getZ() - center.getZ();

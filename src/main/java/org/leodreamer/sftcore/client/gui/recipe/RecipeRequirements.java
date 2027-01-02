@@ -57,9 +57,9 @@ final class RecipeRequirements {
     private static final String FIELD_DISPLAY = "gui.sftcore.recipe.field_display";
     @RegisterLanguage("A Mk2 hall at 12 T with sub-kelvin coolant waives magnetic checks")
     private static final String WAIVE = "gui.sftcore.recipe.field_waive";
-    @RegisterLanguage("Higher-tier heads halve the duration per extra tier and enable perfect overclocking")
+    @RegisterLanguage("Bonding heads halve processing time per tier above the requirement")
     private static final String HEAD_BONUS = "gui.sftcore.recipe.head_bonus";
-    @RegisterLanguage("Optional light boosts parallels and enables perfect overclocking at DUV or above")
+    @RegisterLanguage("Optional light increases the parallel limit")
     private static final String LIGHT_BONUS = "gui.sftcore.recipe.light_bonus";
 
     private static final int NOTE_COLOR = 0xff364e66;

@@ -1,7 +1,5 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
-import org.leodreamer.sftcore.api.machine.transfer.UnlimitedItemStackTransfer;
-
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.blockentity.IPaintable;
@@ -51,12 +49,12 @@ public class CreativeInputBusPartMachine extends TieredIOPartMachine implements 
     protected final NotifiableItemStackHandler circuitInventory;
 
     @SaveField
-    private final UnlimitedItemStackTransfer creativeStorage;
+    private final UnlimitedItemHandler creativeStorage;
 
     public CreativeInputBusPartMachine(BlockEntityCreationInfo holder) {
         super(holder, GTValues.MAX, IO.IN);
         this.inventory = this.attachTrait(
-            new InfinityItemStackHandler(getInventorySize(), io, io, UnlimitedItemStackTransfer::new)
+            new InfinityItemStackHandler(getInventorySize(), io, io, UnlimitedItemHandler::new)
                 .shouldDropInventoryInWorld(false)
         );
         this.circuitInventory = this.attachTrait(
@@ -183,7 +181,7 @@ public class CreativeInputBusPartMachine extends TieredIOPartMachine implements 
         return true;
     }
 
-    private final class MarkerStorage extends UnlimitedItemStackTransfer {
+    private final class MarkerStorage extends UnlimitedItemHandler {
 
         private MarkerStorage(int slots) {
             super(slots);

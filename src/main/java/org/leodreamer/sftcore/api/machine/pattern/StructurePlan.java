@@ -43,7 +43,7 @@ public final class StructurePlan {
     public final MultiblockMachineDefinition definition;
     public final Direction front;
     public final List<Parameter> parameters;
-    private final PatternOrientation orientation;
+    public final PatternOrientation orientation;
     private final MultiblockSchemaInfo info;
     public final StructurePattern pattern;
     private final StructureHelper helper;
@@ -72,9 +72,11 @@ public final class StructurePlan {
     }
 
     public StructurePlan facing(Direction direction) {
-        return new StructurePlan(
-            definition, pattern, List.of(), new PatternOrientation(direction, Direction.UP, false)
-        );
+        return oriented(new PatternOrientation(direction, Direction.UP, false));
+    }
+
+    public StructurePlan oriented(PatternOrientation orientation) {
+        return new StructurePlan(definition, pattern, List.of(), orientation);
     }
 
     private StructurePlan(
@@ -264,6 +266,13 @@ public final class StructurePlan {
         var blocks = info.getStructureBlocks();
         StructureExamples.complete(this, info);
         blocks.values().removeIf(block -> block.getBlockState().isAir());
+        // GTM rotates machine parts, but leaves directional casing candidates in their north-facing pose.
+        if (front != Direction.NORTH || orientation.upwards() != Direction.UP || orientation.flipped()) {
+            blocks.replaceAll(
+                (pos, block) -> block instanceof RelativeBlockInfo relative ?
+                    block.withBlockState(relative.orientation(orientation).apply(block.getBlockState())) : block
+            );
+        }
         return info;
     }
 

@@ -2,9 +2,9 @@ package org.leodreamer.sftcore.client.gui.dimension;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.common.dimension.PersonalDimensionSettings;
-import org.leodreamer.sftcore.common.dimension.SkySettings;
-import org.leodreamer.sftcore.common.dimension.SkySettings.Daylight;
+import org.leodreamer.sftcore.common.dimension.personal.PersonalDimensionSettings;
+import org.leodreamer.sftcore.common.dimension.personal.SkySettings;
+import org.leodreamer.sftcore.common.dimension.personal.SkySettings.Daylight;
 
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
