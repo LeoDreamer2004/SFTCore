@@ -1,10 +1,16 @@
 {
   "variants": {
-    "facing=north": {"model": "sftcore:block/space/observation_console_flight"},
-    "facing=east": {"model": "sftcore:block/space/observation_console_flight", "y": 90},
-    "facing=south": {"model": "sftcore:block/space/observation_console_flight", "y": 180},
-    "facing=west": {"model": "sftcore:block/space/observation_console_flight", "y": 270},
-    "facing=up": {"model": "sftcore:block/space/observation_console_flight", "x": 270},
-    "facing=down": {"model": "sftcore:block/space/observation_console_flight", "x": 90}
+    "back=false,facing=north": {"model": "sftcore:block/space/observation_console_flight"},
+    "back=false,facing=east": {"model": "sftcore:block/space/observation_console_flight", "y": 90},
+    "back=false,facing=south": {"model": "sftcore:block/space/observation_console_flight", "y": 180},
+    "back=false,facing=west": {"model": "sftcore:block/space/observation_console_flight", "y": 270},
+    "back=false,facing=up": {"model": "sftcore:block/space/observation_console_flight", "x": 270},
+    "back=false,facing=down": {"model": "sftcore:block/space/observation_console_flight", "x": 90},
+    "back=true,facing=north": {"model": "sftcore:block/space/observation_console_flight_back"},
+    "back=true,facing=east": {"model": "sftcore:block/space/observation_console_flight_back", "y": 90},
+    "back=true,facing=south": {"model": "sftcore:block/space/observation_console_flight_back", "y": 180},
+    "back=true,facing=west": {"model": "sftcore:block/space/observation_console_flight_back", "y": 270},
+    "back=true,facing=up": {"model": "sftcore:block/space/observation_console_flight_back", "x": 270},
+    "back=true,facing=down": {"model": "sftcore:block/space/observation_console_flight_back", "x": 90}
   }
 }

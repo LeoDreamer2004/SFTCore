@@ -24,7 +24,6 @@ import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
@@ -193,9 +192,7 @@ public final class MagnetoOpticModulatorMachine extends MultiblockControllerMach
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         var field = new IntSyncValue(() -> (int) Math.floor(strength() * 100.0));
-        var uplink = new BooleanSyncValue(this::hasUplink);
         syncManager.syncValue("cavityField", field);
-        syncManager.syncValue("uplinkReady", uplink);
         return List.of(
             modulation.display(syncManager),
             Text.dynamic(
@@ -203,19 +200,18 @@ public final class MagnetoOpticModulatorMachine extends MultiblockControllerMach
                     Component.translatable(FIELD, MagneticField.formatTesla(field.getIntValue()))
             )
                 .asWidget().setEnabledIf(widget -> isFormed()),
-            linkStatus(field, uplink, POWER_STATUS, POWER),
-            linkStatus(field, uplink, LIGHT_STATUS, LIGHT),
-            linkStatus(field, uplink, TRAVEL_STATUS, TRAVEL)
+            fieldStatus(field, POWER_STATUS, POWER),
+            fieldStatus(field, LIGHT_STATUS, LIGHT),
+            fieldStatus(field, TRAVEL_STATUS, TRAVEL)
         );
     }
 
-    private static IWidget linkStatus(IntSyncValue field, BooleanSyncValue uplink, String key, int threshold) {
+    private static IWidget fieldStatus(IntSyncValue field, String key, int threshold) {
         int required = MagneticField.fieldUnits(threshold);
         var unlocked = Component
             .translatable(key, threshold, Component.translatable(UNLOCKED).withStyle(ChatFormatting.GREEN));
         var locked = Component
             .translatable(key, threshold, Component.translatable(LOCKED).withStyle(ChatFormatting.RED));
-        return Text.dynamic(() -> uplink.getBoolValue() && field.getIntValue() >= required ? unlocked : locked)
-            .asWidget();
+        return Text.dynamic(() -> field.getIntValue() >= required ? unlocked : locked).asWidget();
     }
 }

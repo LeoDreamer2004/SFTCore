@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.integration.ponder.scene.gregtech.uiv;
 
 import org.leodreamer.sftcore.api.optics.OpticalBand;
 import org.leodreamer.sftcore.api.optics.OpticalFlux;
+import org.leodreamer.sftcore.common.block.SpacePanelBlock.FlightDisplay;
 import org.leodreamer.sftcore.common.dimension.space.OrbitPlatform;
 import org.leodreamer.sftcore.common.dimension.space.SpaceDestination;
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
@@ -228,16 +229,16 @@ public final class SpaceTravelScenes extends SpaceLesson {
         view(center, 11, -12, 160);
         mark(
             opening, GREEN,
-            "Keep the space in front of the field clear for arrivals. Walking in does not trigger travel."
+            "Keep the space in front of the field clear for returning travellers."
         );
         mark(
-            gate.controller(), INPUT,
-            "At 6 T or more, open the gate controller. The modulator needs no incoming beam for travel."
+            box(center.north().west().below(), center.north().east().above()), INPUT,
+            "At 6 T, stand in the magnetic capture field for 4 seconds to travel. Step out to cancel."
         );
         use(gate.controller());
         scene.idle(25);
         button(gate.controller(), "gui.sftcore.space.gate.travel", EUROPA);
-        say("Select Travel to Europa. The gate determines the destination, not the uplink slot.");
+        say("You can also select Travel to Europa on the controller. Neither method requires an optical beam.");
         var focus = center.north().getCenter();
         for (int radius = 5; radius > 0; radius--) {
             var edge = new Vec3(.5 * radius, .4 * radius, .03);
@@ -269,10 +270,16 @@ public final class SpaceTravelScenes extends SpaceLesson {
             site, GREEN,
             "On either planet, expect to land inside your team's outpost. Without a safe cabin, you land near the original site."
         );
+        var back = outpost.find(state -> state.getOptionalValue(FlightDisplay.BACK).orElse(false));
+        view(back, 6, -20, 192);
+        scene.idle(18);
+        use(back);
+        mark(
+            back, GREEN,
+            "Right-click BACK beside the outpost core to return. You can also sneak and right-click the landing block with both hands empty."
+        );
         scene.world().showSection(box(site.offset(-6, 4, -6), site.offset(6, 10, 6)), DOWN);
-        view(outpost.controller(), 11, -22, 192);
-        use(outpost.controller());
-        say("Use Return to Ground at the core, or sneak and right-click the landing block with both hands empty.");
+        view(site.above(4), 20, -30, 164);
         say(
             "Keep the matching team gate, uplink and 6 T magnetic link online for the trip back."
         );

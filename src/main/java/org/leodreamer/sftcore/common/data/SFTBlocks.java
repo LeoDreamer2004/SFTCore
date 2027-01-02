@@ -191,7 +191,7 @@ public final class SFTBlocks {
         OBSERVATION_CONSOLE_PRESSURE = spacePanel("observation_console_pressure", "Pressure Display"),
         OBSERVATION_CONSOLE_POWER = spacePanel("observation_console_power", "Power Display"),
         OBSERVATION_CONSOLE_HEAT = spacePanel("observation_console_heat", "Thermal Display"),
-        OBSERVATION_CONSOLE_FLIGHT = spacePanel("observation_console_flight", "Flight Display"),
+        OBSERVATION_CONSOLE_FLIGHT = space("observation_console_flight", "Flight Display", p -> new SpacePanelBlock.FlightDisplay(p, TITANIUM_SPAR)),
         OBSERVATION_CONSOLE_FIELD = spacePanel("observation_console_field", "Field Display"),
         OBSERVATION_CONSOLE_DEPTH = spacePanel("observation_console_depth", "Depth Display"),
         OBSERVATION_CONSOLE_PHASE = spacePanel("observation_console_phase", "Phase Display"),

@@ -235,12 +235,16 @@ public final class SpaceRoutes {
     }
 
     static boolean canUse(MultiblockControllerMachine machine, ServerPlayer player) {
+        return canUse(machine, player, machine.getBlockPos());
+    }
+
+    static boolean canUse(MultiblockControllerMachine machine, ServerPlayer player, BlockPos interactionPos) {
         var level = player.serverLevel();
         var pos = machine.getBlockPos();
         if (
             !player.isAlive() || player.isSpectator() || player.isPassenger() || player.isVehicle() ||
                 level != machine.getLevel() || !level.isLoaded(pos) || level.getBlockEntity(pos) != machine ||
-                !player.canInteractWithBlock(pos, 0) || !machine.isFormed()
+                !player.canInteractWithBlock(interactionPos, 0) || !machine.isFormed()
         ) {
             return false;
         }

@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 
 /** Use the preview layout and the machine's own docking centres, including the off-centre rim markers. */
 final class SpaceAssembly {
@@ -76,7 +77,11 @@ final class SpaceAssembly {
     }
 
     BlockPos find(Block block) {
-        return blocks.entrySet().stream().filter(entry -> entry.getValue().is(block))
+        return find(state -> state.is(block));
+    }
+
+    BlockPos find(Predicate<BlockState> match) {
+        return blocks.entrySet().stream().filter(entry -> match.test(entry.getValue()))
             .findFirst().orElseThrow().getKey().offset(offset);
     }
 

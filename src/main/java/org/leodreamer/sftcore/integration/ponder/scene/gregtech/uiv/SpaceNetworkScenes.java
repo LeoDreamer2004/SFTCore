@@ -176,7 +176,7 @@ public final class SpaceNetworkScenes extends SpaceLesson {
         show(workshop);
         mark(
             workshop.controller(), GREEN,
-            "Inside a pressurized nightside workshop, eligible cryogenic machines save up to 50% EU. The colder, the better."
+            "Inside a pressurized nightside workshop, eligible cryogenic machines save up to 50%% EU. The colder, the better."
         );
         view(center.above(4), 112, -32, 180);
         say("Both wings share the same outpost. Only the local conditions differ.");

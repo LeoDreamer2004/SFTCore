@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.data.machine.misc;
 import org.leodreamer.sftcore.api.machine.expandable.ExpandableMultiblockMachine;
 import org.leodreamer.sftcore.api.machine.expandable.ExpandablePattern;
 import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
+import org.leodreamer.sftcore.common.block.SpacePanelBlock.FlightDisplay;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
@@ -41,6 +42,7 @@ public final class SpaceLayout extends BlockPattern {
 
     private final Map<BlockPos, Mount> mounts = new HashMap<>();
     private final BlockPos baseCenter;
+    private @Nullable BlockPos returnDisplay;
 
     SpaceLayout(BlockPattern pattern, Map<Character, Block> fittings) {
         super(
@@ -59,7 +61,7 @@ public final class SpaceLayout extends BlockPattern {
                 case 'P', 'p', 'q', 'o' -> outward(x, y, z);
                 case 'm' -> mirror(x, z);
                 // Vanilla door panels sit against the edge opposite their facing.
-                case 'v', 's', 'y', 'z' -> FRONT;
+                case 'v', '<', 's', 'y', 'z' -> FRONT;
                 case 'X' -> LEFT;
                 case 'Y', 'l', 'i' -> BACK;
                 case 'Z' -> RIGHT;
@@ -67,7 +69,10 @@ public final class SpaceLayout extends BlockPattern {
             };
             if (side != null) {
                 var state = fittings.get(symbol).defaultBlockState();
-                if (state.getBlock() instanceof DoorBlock) {
+                if (symbol == '<') {
+                    returnDisplay = pos.immutable();
+                    state = state.setValue(FlightDisplay.BACK, true);
+                } else if (state.getBlock() instanceof DoorBlock) {
                     var half = symbol == 'i' || symbol == 'z' ? DoubleBlockHalf.UPPER : DoubleBlockHalf.LOWER;
                     state = state.setValue(DoorBlock.HALF, half);
                 }
@@ -130,8 +135,16 @@ public final class SpaceLayout extends BlockPattern {
         if (layout == null) {
             throw new IllegalArgumentException("Not a space layout: " + machine.getDefinition().getName());
         }
-        var offset = BLUEPRINT.transformOffset(layout.baseCenter, PatternOrientation.of(machine));
-        return machine.getBlockPos().offset(offset);
+        return worldPosition(machine, layout.baseCenter);
+    }
+
+    public static @Nullable BlockPos returnDisplay(MultiblockControllerMachine machine) {
+        var layout = activeLayout(machine);
+        return layout == null || layout.returnDisplay == null ? null : worldPosition(machine, layout.returnDisplay);
+    }
+
+    private static BlockPos worldPosition(MultiblockControllerMachine machine, BlockPos offset) {
+        return machine.getBlockPos().offset(BLUEPRINT.transformOffset(offset, PatternOrientation.of(machine)));
     }
 
     /** Apply the matched orientation only after GTM has accepted the entire layout. */

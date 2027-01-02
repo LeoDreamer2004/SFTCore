@@ -124,7 +124,10 @@ public final class CelestialGateMachine extends RackModuleMachine<CoherentUplink
     }
 
     static IWidget returnButton(ModularCoreMachine core, PanelSyncManager syncManager) {
-        return button(core, syncManager, RETURN, Component.translatable(RETURN), player -> returnPlayer(player, core));
+        return button(
+            core, syncManager, RETURN, Component.translatable(RETURN),
+            player -> returnPlayer(player, core, core.getBlockPos())
+        );
     }
 
     static ButtonWidget<?> button(
@@ -158,13 +161,13 @@ public final class CelestialGateMachine extends RackModuleMachine<CoherentUplink
         return destination.dimension() == dimension;
     }
 
-    private boolean online() {
+    boolean online() {
         // Local UI actions and remote route lookup both verify ownership of this gate and its core.
         var uplink = getHost();
         return uplink != null && uplink.supports(MagnetoOpticModulatorMachine.TRAVEL);
     }
 
-    private void depart(ServerPlayer player) {
+    void depart(ServerPlayer player) {
         if (!SpaceRoutes.canUse(this, player)) {
             player.displayClientMessage(Component.translatable(NO_GATE), true);
             return;
@@ -184,8 +187,15 @@ public final class CelestialGateMachine extends RackModuleMachine<CoherentUplink
         }
     }
 
-    private static void returnPlayer(ServerPlayer player, ModularCoreMachine core) {
-        if (!SpaceRoutes.canUse(core, player) || !SFTDimensions.isVacuum(player.level())) {
+    public static void returnFromDisplay(ServerPlayer player, BlockPos pos) {
+        var core = SpaceRoutes.all(player, OutpostCoreMachine.class)
+            .filter(machine -> machine.getLevel() == player.level() && pos.equals(SpaceLayout.returnDisplay(machine)))
+            .findFirst().orElse(null);
+        returnPlayer(player, core, pos);
+    }
+
+    private static void returnPlayer(ServerPlayer player, @Nullable ModularCoreMachine core, BlockPos pos) {
+        if (core == null || !SpaceRoutes.canUse(core, player, pos) || !SFTDimensions.isVacuum(player.level())) {
             player.displayClientMessage(Component.translatable(NO_GATE), true);
             return;
         }

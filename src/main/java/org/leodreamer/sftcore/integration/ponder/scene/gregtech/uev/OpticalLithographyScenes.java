@@ -391,7 +391,7 @@ public final class OpticalLithographyScenes {
         scene.addKeyframe();
         mark(
             controller, PonderPalette.GREEN,
-            "Keep feeding the stepper. Each full second of uninterrupted work adds 1% speed to the next batch."
+            "Keep feeding the stepper. Each full second of uninterrupted work adds 1%% speed to the next batch."
         );
         scene.text(CAPTION, "After 100 seconds the next batch runs at 2× speed. Going idle resets the bonus.");
         var fast = new PonderGTRecipePanel(PROJECTION_STEPPER_RECIPES, SFTCore.id("photonic_wafer"), 16, 40);
