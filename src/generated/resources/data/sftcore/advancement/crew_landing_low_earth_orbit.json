@@ -1,0 +1,28 @@
+{
+  "parent": "sftcore:neutronium",
+  "criteria": {
+    "crew_landing": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "background": "sftcore:textures/gui/base/advancement_background.png",
+    "description": {
+      "translate": "advancements.sftcore.crew_landing_low_earth_orbit.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "sftcore:solar_wind_foil"
+    },
+    "title": {
+      "translate": "advancements.sftcore.crew_landing_low_earth_orbit.title"
+    }
+  },
+  "requirements": [
+    [
+      "crew_landing"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

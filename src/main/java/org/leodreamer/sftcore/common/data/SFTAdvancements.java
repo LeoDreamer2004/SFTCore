@@ -3,6 +3,7 @@ package org.leodreamer.sftcore.common.data;
 import org.leodreamer.sftcore.common.advancement.SFTAdvancementBuilder;
 import org.leodreamer.sftcore.common.advancement.SFTCriteriaTriggers;
 import org.leodreamer.sftcore.common.advancement.trigger.WireBurnedTrigger;
+import org.leodreamer.sftcore.common.dimension.space.SpaceDestination;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
@@ -19,8 +20,11 @@ import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.critereon.ImpossibleTrigger;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 
 import com.tterrag.registrate.providers.RegistrateAdvancementProvider;
 
@@ -838,6 +842,28 @@ public final class SFTAdvancements {
         )
         .obtain(GTItems.NAN_CERTIFICATE)
         .buildAndRegister();
+
+    public static final AdvancementHolder FIRST_ORBIT = landing(
+        SpaceDestination.ORBIT, SFTItems.SOLAR_WIND_FOIL, "Above the Atmosphere", "Ride a rocket to low Earth orbit"
+    );
+    public static final AdvancementHolder FIRST_EUROPA = landing(
+        SpaceDestination.EUROPA, SFTBlocks.ICE_SPIRES, "Under Jupiter", "Ride a rocket to Europa"
+    );
+    public static final AdvancementHolder FIRST_MERCURY = landing(
+        SpaceDestination.MERCURY, SFTBlocks.MANTLE_ORE, "At the Terminator", "Ride a rocket to Mercury"
+    );
+
+    private static AdvancementHolder landing(
+        SpaceDestination destination, ItemLike icon, String title, String description
+    ) {
+        return SFTAdvancementBuilder.create(destination.landingAdvancement())
+            .parent(NEUTRONIUM).goal().display(icon, title, description)
+            .criterion(
+                SpaceDestination.LANDING_CRITERION,
+                CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance())
+            )
+            .buildAndRegister();
+    }
 
     // GT allocates a full tier array even for machines registered at only a few tiers.
     private static List<Item> registeredItems(MachineEntry<?>[]... groups) {

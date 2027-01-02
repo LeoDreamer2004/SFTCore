@@ -102,7 +102,7 @@ public final class SpaceTravelScenes extends SpaceLesson {
         scene.idle(25);
         button(control, "gui.sftcore.launch.depart", ORBIT);
         say("Select a destination. Switch from Landing Only to core deployment if you brought the materials.");
-        say("One-way flight. Arrange your return before confirming ignition. You will board the cockpit seat.");
+        say("Bring spare gold insulation foil to orbit. Sneak-use it on the landing floor to collect solar wind.");
         view(BASE.above(16), 34, -15, 208);
         var exhaust = scene.effects().particleEmitterWithinBlockSpace(ParticleTypes.FLAME, new Vec3(0, -.35, 0));
         var smoke = scene.effects().particleEmitterWithinBlockSpace(ParticleTypes.CLOUD, new Vec3(0, -.06, 0));
@@ -229,7 +229,7 @@ public final class SpaceTravelScenes extends SpaceLesson {
         view(center, 11, -12, 160);
         mark(
             opening, GREEN,
-            "Keep the space in front of the field clear for returning travellers."
+            "Each traveller must first reach this destination by rocket. Leave the front of the field clear for returning players."
         );
         mark(
             box(center.north().west().below(), center.north().east().above()), INPUT,
@@ -281,7 +281,7 @@ public final class SpaceTravelScenes extends SpaceLesson {
         scene.world().showSection(box(site.offset(-6, 4, -6), site.offset(6, 10, 6)), DOWN);
         view(site.above(4), 20, -30, 164);
         say(
-            "Keep the matching team gate, uplink and 6 T magnetic link online for the trip back."
+            "Rocket passengers can return to their launch site. Gate passengers need the matching gate and 6 T link."
         );
     }
 
