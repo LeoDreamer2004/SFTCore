@@ -180,7 +180,7 @@ public final class SpaceTravelScenes extends SpaceLesson {
 
     private void gate() {
         var uplink = new SpaceAssembly(COHERENT_UPLINK, BASE);
-        var power = uplink.controller().west(3);
+        var power = uplink.controller().above();
         uplink.hatch(power, GTMachines.ENERGY_INPUT_HATCH[UEV].getBlock(), SOUTH);
         var gate = new SpaceAssembly(CELESTIAL_GATE_EUROPA, BASE.offset(6, 1, -15));
         var modulator = new SpaceAssembly(MAGNETO_OPTIC_MODULATOR, BASE.offset(25, 0, -12));
@@ -288,7 +288,7 @@ public final class SpaceTravelScenes extends SpaceLesson {
     private void downlink() {
         var ground = BASE.west(12);
         var array = new SpaceAssembly(COHERENT_UPLINK, ground);
-        var feed = array.controller().west(3);
+        var feed = array.controller().above();
         array.hatch(feed, GTMachines.ENERGY_INPUT_HATCH[UEV].getBlock(), SOUTH);
         var modulator = new SpaceAssembly(MAGNETO_OPTIC_MODULATOR, ground.north(22));
         var gate = new SpaceAssembly(CELESTIAL_GATE, ground.offset(6, 1, -15));

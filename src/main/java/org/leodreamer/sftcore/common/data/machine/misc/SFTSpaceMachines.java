@@ -578,7 +578,7 @@ public final class SFTSpaceMachines {
         fittings.forEach((symbol, block) -> builder.where(symbol, blocks(block)));
         if (definition == COHERENT_UPLINK.get()) {
             builder.where('B', ModuleRack.socket(CelestialGateMachine.class))
-                .where('b', hull().and(abilities(INPUT_ENERGY).setExactLimit(1)));
+                .where('b', abilities(INPUT_ENERGY));
         }
         return new SpaceLayout((BlockPattern) builder.build(), fittings);
     }
