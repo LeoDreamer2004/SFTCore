@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -111,12 +112,17 @@ record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
         var socket = core.blocks.entrySet().stream().filter(entry -> entry.getValue().getBlockState().is(port))
             .map(entry -> entry.getKey().above())
             .filter(pos -> Character.valueOf('B').equals(core.plan.symbolAt(pos)))
-            .min(Comparator.comparingDouble(controller::distSqr)).orElseThrow();
+            .min(Comparator.comparingDouble(controller::distSqr)).orElse(null);
+        if (socket == null) {
+            return gate.index(Map.of());
+        }
         var offset = gate.plan.controllerPos().subtract(socket);
+        var frame = BoundingBox.encapsulatingPositions(gate.blocks.keySet()).orElseThrow().inflatedBy(1);
         var context = new HashMap<BlockPos, BlockInfo>();
         core.blocks.forEach((pos, info) -> {
-            if (pos.getY() <= socket.getY() + 2 && pos.distManhattan(socket) <= 7) {
-                context.put(pos.offset(offset), info);
+            var local = pos.offset(offset);
+            if (local.getY() < frame.maxY() && frame.isInside(local) && !gate.blocks.containsKey(local)) {
+                context.put(local, info);
             }
         });
         return gate.index(context);

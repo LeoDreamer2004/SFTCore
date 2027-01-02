@@ -1420,7 +1420,7 @@
   "machine.sftcore.circuit_fabrication.mixed_heads": "All bonding heads must be of the same tier",
   "machine.sftcore.circuit_fabrication.requirement": "Requires tier %s bonding heads",
   "machine.sftcore.coherent_uplink": "Coherent Orbital Uplink",
-  "machine.sftcore.coherent_uplink.tooltip": "Four phased dishes lock onto a single speck in the dark, braiding megawatts and coherent light into an invisible bridge. When the uplink locks, orbit is no longer far away.",
+  "machine.sftcore.coherent_uplink.tooltip": "A vast phased array locks onto a single speck in the dark, braiding megawatts and coherent light into an invisible bridge. When the uplink locks, orbit is no longer far away.",
   "machine.sftcore.coherent_uplink.tooltip.0": "Supplies wireless grid power and relays the paired modulator's optical beam to orbit",
   "machine.sftcore.coherent_uplink.tooltip.1": "Eight optional gate slots. Duplicate destinations are allowed",
   "machine.sftcore.coherent_uplink.tooltip.2": "Pair one modulator with one uplink in the same dimension",

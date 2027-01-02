@@ -130,7 +130,7 @@ public final class SFTSpaceMachines {
         .tooltips(
             tips -> pairingTips(
                 tips.lore(
-                    "Four phased dishes lock onto a single speck in the dark, braiding megawatts and coherent light into an invisible bridge. When the uplink locks, orbit is no longer far away."
+                    "A vast phased array locks onto a single speck in the dark, braiding megawatts and coherent light into an invisible bridge. When the uplink locks, orbit is no longer far away."
                 )
                     .entry(SKY, "Supplies wireless grid power and relays the paired modulator's optical beam to orbit")
                     .entry(SKY, "Eight optional gate slots. Duplicate destinations are allowed")

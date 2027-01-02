@@ -992,7 +992,7 @@
   "machine.sftcore.celestial_gate_mercury.tooltip.0": "要求配对磁光调制器场强达到 6 T 及以上",
   "machine.sftcore.celestial_gate_mercury.tooltip.1": "同时为目标维度开通团队无线电网供电链路",
   "machine.sftcore.coherent_uplink": "地轨相干发射阵",
-  "machine.sftcore.coherent_uplink.tooltip": "四面相控盘锁死深空中的一点，将兆瓦电力与相干光束编织成无形的桥梁。当链路合闸，轨道便不再遥远。",
+  "machine.sftcore.coherent_uplink.tooltip": "巨型相控阵锁定深空中的一点，将兆瓦电力与相干光束编织成无形的桥梁。当链路合闸，轨道便不再遥远。",
   "machine.sftcore.coherent_uplink.tooltip.0": "将能源仓电力与配对调制器的入射光束跨维送至团队空间站",
   "machine.sftcore.coherent_uplink.tooltip.1": "8 个传输门插槽可留空，允许重复安装同一种门",
   "machine.sftcore.coherent_uplink.tooltip.2": "同维度内每台磁光调制器与发射阵一对一绑定",
