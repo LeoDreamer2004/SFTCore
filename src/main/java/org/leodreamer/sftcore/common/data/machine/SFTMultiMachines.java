@@ -124,6 +124,7 @@ public final class SFTMultiMachines {
                 .entry(TooltipEntry.TEAL, "Use 1 or 2 kinetic input boxes to supply the required speed and stress")
         )
         .recipeType(SFTRecipeTypes.WHALE_CULTIVATION_RECIPES)
+        .recipeModifiers(true, BATCH_MODE)
         .appearanceBlock(GeneratorsBlocks.FISSION_REACTOR_CASING)
         .pattern(
             definition -> MultiblockFileReader.start(definition)
@@ -173,7 +174,7 @@ public final class SFTMultiMachines {
                 .stressParallel()
         )
         .recipeType(SFTRecipeTypes.MECHANICAL_BOX_RECIPES)
-        .recipeModifier(SFTRecipeModifiers::stressParallel, true)
+        .recipeModifiers(true, SFTRecipeModifiers::stressParallel, BATCH_MODE)
         .appearanceBlock(AllBlocks.BRASS_CASING)
         .pattern(
             definition -> MultiblockFileReader.start(definition)
@@ -356,8 +357,8 @@ public final class SFTMultiMachines {
         .recipeModifiers(
             SFTRecipeModifiers::commonFactoryParallel,
             new SimpleMultiplierModifier(0.9, 0.8),
-            BATCH_MODE,
-            OC_NON_PERFECT
+            OC_NON_PERFECT,
+            BATCH_MODE
         )
         .appearanceBlock(MULTI_FUNCTIONAL_CASING)
         .pattern(
@@ -592,10 +593,10 @@ public final class SFTMultiMachines {
         .recipeType(GTRecipeTypes.CRACKING_RECIPES)
         .recipeModifiers(
             PARALLEL_HATCH,
-            BATCH_MODE,
             SFTRecipeModifiers::largeCrackerOverclock,
             OC_HALF_PERFECT,
-            GCYM_MACHINE_REDUCE
+            GCYM_MACHINE_REDUCE,
+            BATCH_MODE
         )
         .tooltips(
             tips -> tips
@@ -638,8 +639,8 @@ public final class SFTMultiMachines {
             PARALLEL_HATCH,
             OC_PERFECT_SUBTICK,
             DEFAULT_ENVIRONMENT_REQUIREMENT,
-            BATCH_MODE,
-            MEGA_COIL_MACHINE_REDUCE
+            MEGA_COIL_MACHINE_REDUCE,
+            BATCH_MODE
         )
         .tooltips(
             tips -> tips
@@ -677,10 +678,10 @@ public final class SFTMultiMachines {
         .rotationState(RotationState.ALL)
         .recipeModifiers(
             PARALLEL_HATCH,
-            BATCH_MODE,
             GTRecipeModifiers::ebfOverclock,
             GCYM_MACHINE_REDUCE,
-            MEGA_COIL_MACHINE_REDUCE
+            MEGA_COIL_MACHINE_REDUCE,
+            BATCH_MODE
         )
         .recipeType(GCYMRecipeTypes.ALLOY_BLAST_RECIPES)
         .tooltips(
@@ -771,7 +772,8 @@ public final class SFTMultiMachines {
         .recipeModifiers(
             DEFAULT_ENVIRONMENT_REQUIREMENT, AdvancedAssemblyLineMachine::assemble,
             AdvancedAssemblyLineMachine::overclock,
-            new SimpleMultiplierModifier(AdvancedAssemblyLineMachine.POWER, AdvancedAssemblyLineMachine.DURATION)
+            new SimpleMultiplierModifier(AdvancedAssemblyLineMachine.POWER, AdvancedAssemblyLineMachine.DURATION),
+            BATCH_MODE
         )
         .tooltips(
             tips -> tips

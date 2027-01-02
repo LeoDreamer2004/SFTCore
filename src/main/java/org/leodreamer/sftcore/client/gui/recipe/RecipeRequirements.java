@@ -52,6 +52,10 @@ final class RecipeRequirements {
     private static final String DRIVE = "gui.sftcore.recipe.adr_drive";
     @RegisterLanguage("Pauses EU draw while waiting for plates without losing progress")
     private static final String WAIT = "gui.sftcore.recipe.adr_wait";
+    @RegisterLanguage(
+        "Check actual excitation at the controller and local field variation on the Magnetic Hall display"
+    )
+    private static final String FIELD_DISPLAY = "gui.sftcore.recipe.field_display";
     @RegisterLanguage("A Mk2 hall at 12 T with sub-kelvin coolant waives magnetic checks")
     private static final String WAIVE = "gui.sftcore.recipe.field_waive";
 
@@ -73,7 +77,7 @@ final class RecipeRequirements {
                     // Shown alongside stress and duration in the statistics.
                 }
                 case MagneticFieldCondition field -> column.child(
-                    note(field.getPanelTooltips(), field.getTooltips(), WAIVE)
+                    note(field.getPanelTooltips(), field.getTooltips(), FIELD_DISPLAY, WAIVE)
                 );
                 case CleanroomCondition room -> {
                     if (room.getCleanroom() != null) {

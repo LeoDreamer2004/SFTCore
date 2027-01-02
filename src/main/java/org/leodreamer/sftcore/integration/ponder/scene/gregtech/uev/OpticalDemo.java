@@ -5,6 +5,7 @@ import org.leodreamer.sftcore.api.optics.OpticalFlux;
 import org.leodreamer.sftcore.client.renderer.OpticalFiberRenderer;
 import org.leodreamer.sftcore.common.block.OpticalComponentBlock;
 import org.leodreamer.sftcore.common.block.OpticalFiberBlock;
+import org.leodreamer.sftcore.common.block.OpticalFiberBlockEntity;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMonitorMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
 import org.leodreamer.sftcore.common.optics.OpticalBeam;
@@ -15,8 +16,11 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import net.createmod.ponder.api.level.PonderLevel;
@@ -81,8 +85,31 @@ final class OpticalDemo {
         var line = util.select().fromTo(first, last);
         var pipe = OPTICAL_FIBER_PIPE.getDefaultState().setValue(OpticalFiberBlock.AXIS, axis);
         scene.world().setBlocks(line, pipe);
+        refreshFibers();
         scene.world().showSection(line, Direction.DOWN);
         return line;
+    }
+
+    void toggleFiber(BlockPos pos, BooleanProperty property) {
+        scene.world().modifyBlock(pos, state -> state.cycle(property));
+        refreshFibers();
+    }
+
+    // Ponder skips neighbor updates. Reuse the block's shape rules on both sides of each edited joint.
+    private void refreshFibers() {
+        scene.addInstruction(ponder -> {
+            var world = ponder.getWorld();
+            for (var entity : world.getBlockEntities()) {
+                if (entity instanceof OpticalFiberBlockEntity) {
+                    var pos = entity.getBlockPos();
+                    var state = world.getBlockState(pos);
+                    var connected = Block.updateFromNeighbourShapes(state, world, pos);
+                    if (connected != state) {
+                        world.setBlockAndUpdate(pos, connected);
+                    }
+                }
+            }
+        });
     }
 
     private static Direction towards(BlockPos first, BlockPos last) {
@@ -135,6 +162,7 @@ final class OpticalDemo {
 
         void place() {
             scene.addInstruction(ponder -> blocks.forEach(ponder.getWorld()::setBlockAndUpdate));
+            refreshFibers();
             PonderMultiblock.form(scene, controller);
         }
 
@@ -184,9 +212,14 @@ final class OpticalDemo {
         }
 
         @Override
-        protected void renderLast(
-            PonderLevel level, MultiBufferSource buffers, GuiGraphics graphics, float fade, float partialTicks
+        protected void renderLayer(
+            PonderLevel level, MultiBufferSource buffers, RenderType layer, GuiGraphics graphics, float fade,
+            float partialTicks
         ) {
+            // The emissive pass writes color only. Draw over the opaque floor but before the glass.
+            if (layer != RenderType.cutout() || windows.isEmpty()) {
+                return;
+            }
             var pose = graphics.pose().last().pose();
             windows.forEach((pos, beam) -> {
                 var state = level.getBlockState(pos);

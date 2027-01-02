@@ -1,4 +1,4 @@
-package org.leodreamer.sftcore.integration.ponder.scene.gregtech.optics;
+package org.leodreamer.sftcore.integration.ponder.scene.gregtech.uev;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.optics.OpticalFlux;

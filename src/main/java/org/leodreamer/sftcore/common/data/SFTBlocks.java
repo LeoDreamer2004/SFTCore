@@ -135,7 +135,7 @@ public final class SFTBlocks {
         MAGNETIC_POLE_FACE = magneticPanel("magnetic_pole_face", "Magnetic Pole Face", true,
             tips -> tips.entry(TEAL, "Face a 3×3 array toward the cryogenic chamber, framed by superconducting poles into a 5×5 moving plate")),
         FIELD_DISPLAY_BLOCK = magneticPanel("field_display_block", "Magnetic Field Display", false,
-            tips -> tips.entry(TEAL, "Maps the central 21×21 field at pole-axis height")
+            tips -> tips.entry(TEAL, "Displays the live field distribution on a 21×21 grid")
                 .entry(LILAC, "Right-click a cell empty-handed to read field strength and mark its floor position, click again to clear"));
 
     public static final BlockEntry<ActiveBlock>

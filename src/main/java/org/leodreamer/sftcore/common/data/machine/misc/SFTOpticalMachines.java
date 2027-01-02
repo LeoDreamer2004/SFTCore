@@ -52,6 +52,7 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties.*;
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.*;
 import static com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection.*;
+import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.BATCH_MODE;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.OC_NON_PERFECT;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.PARALLEL_HATCH;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.DUMMY_RECIPES;
@@ -205,7 +206,7 @@ public final class SFTOpticalMachines {
     public static final MachineEntry<MultiblockMachineDefinition> MASTER_OSCILLATOR_LASER = machine(
         MASTER_OSCILLATOR_LASER_RECIPES, OpticalWorkableMachine::new, CLEANROOM_LITHOGRAPHY_CASING
     )
-        .recipeModifiers(true, PARALLEL_HATCH, OC_NON_PERFECT, OpticalRecipeModifiers::amplifyLaser)
+        .recipeModifiers(true, PARALLEL_HATCH, OC_NON_PERFECT, OpticalRecipeModifiers::amplifyLaser, BATCH_MODE)
         .partAppearance(partCasing(OpticalPortMachine.class, OPTICAL_ISOLATION_CASING))
         .tooltips(tips -> tips.intro("High-power industrial infrared source").parallelizable())
         .pattern(definition -> {
@@ -266,7 +267,7 @@ public final class SFTOpticalMachines {
                 .component(ARMS).component(PARALLEL)
         )
         .regressWhenWaiting(false)
-        .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT)
+        .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT, BATCH_MODE)
         .pattern(
             definition -> opticalPattern(definition, WAFER_STAGE)
                 .where('L', COLLIMATING_LENS_BLOCK.get().installedAs(Profile.Z))
@@ -299,7 +300,8 @@ public final class SFTOpticalMachines {
                 .component(EXPOSURE).component(PARALLEL)
         )
         .recipeModifiers(
-            true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT, ProjectionStepperMachine::continuousSpeed
+            true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT, ProjectionStepperMachine::continuousSpeed,
+            BATCH_MODE
         )
         .pattern(
             definition -> opticalPattern(definition, WAFER_STAGE)
@@ -330,7 +332,9 @@ public final class SFTOpticalMachines {
             tips -> tips.intro("Maskless precision laser direct writing")
                 .component(DIRECT).component(PARALLEL)
         )
-        .recipeModifiers(true, LaserDirectWriterMachine::exactBand, OpticalRecipeModifiers::parallel, OC_NON_PERFECT)
+        .recipeModifiers(
+            true, LaserDirectWriterMachine::exactBand, OpticalRecipeModifiers::parallel, OC_NON_PERFECT, BATCH_MODE
+        )
         .pattern(
             definition -> opticalPattern(definition, WAFER_STAGE)
                 .where('L', COLLIMATING_LENS_BLOCK.get().installedAs(Profile.Z))
@@ -355,7 +359,7 @@ public final class SFTOpticalMachines {
         LASER_ANNEALING_FURNACE_RECIPES, OpticalWorkableMachine::new, LASER_CAVITY_CASING
     )
         .tooltips(tips -> tips.intro("Non-contact laser thermal annealing").component(PARALLEL))
-        .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT)
+        .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT, BATCH_MODE)
         .partAppearance((controller, part, side) -> {
             // The roof inlet interrupts the white stripe. The two panel rows sit in different casings.
             if (part instanceof OpticalPortMachine) {
@@ -388,7 +392,7 @@ public final class SFTOpticalMachines {
             tips -> tips.intro("Drives chemical reactions with light")
                 .component(SFTChemicalMachines.REQUIRES_CORE).component(PARALLEL)
         )
-        .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT)
+        .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT, BATCH_MODE)
         .pattern(definition -> {
             var casing = blocks(CLEANROOM_LITHOGRAPHY_CASING.get());
             return SFTChemicalMachines.dockingAssembly(opticalPattern(definition))
@@ -417,7 +421,7 @@ public final class SFTOpticalMachines {
                 .component(SMELTING, LaserZoneRefinerMachine.PARALLELS_PER_GROUP)
                 .component(HEATING, OpticalBand.IR.label())
         )
-        .recipeModifier(LaserZoneRefinerMachine::opticalHeating, true)
+        .recipeModifiers(true, LaserZoneRefinerMachine::opticalHeating, BATCH_MODE)
         .partAppearance(partCasing(OpticalMonitorMachine.class, CLEANROOM_LITHOGRAPHY_CASING))
         .pattern(
             definition -> opticalPattern(definition, INFRARED_FOCUS_RING)

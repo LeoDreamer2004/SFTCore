@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,7 +38,6 @@ public final class MagneticFieldRenderer extends DynamicRender<MagneticControlHa
     );
 
     private final Map<MagneticControlHatchMachine, Panel> panels = new WeakHashMap<>();
-    private final Matrix4f pose = new Matrix4f();
 
     @Override
     public DynamicRenderType<MagneticControlHatchMachine, MagneticFieldRenderer> getType() {
@@ -84,35 +84,23 @@ public final class MagneticFieldRenderer extends DynamicRender<MagneticControlHa
         if (!level.isLoaded(panel.left) || !level.isLoaded(panel.right)) {
             return;
         }
-        panel.update(field);
-        poses.last().pose().mul(panel.transform, pose);
-        var mc = Minecraft.getInstance();
-        boolean detailed = level != mc.level ||
-            panel.center.closerToCenterThan(
-                mc.gameRenderer.getMainCamera().getPosition(), MagneticFieldSelection.READ_DISTANCE
-            );
-        var out = buffers.getBuffer(MagneticFieldAtlas.LAYER);
-        for (int y = 0; y < CELLS; y++) {
-            for (int x = 0; x < CELLS; x++) {
-                MagneticFieldAtlas.cell(out, pose, x, y, panel.tiles[y * CELLS + x], detailed);
-            }
-        }
-        if (level == mc.level) {
-            MagneticFieldSelection.draw(machine.getBlockPos(), front, field, pose, buffers, out);
-        }
+        panel.render(level, field, poses, buffers);
     }
 
-    private static final class Panel {
+    public static final class Panel {
 
+        private final BlockPos hatch;
         private final Direction front;
         private final BlockPos center;
         private final BlockPos left;
         private final BlockPos right;
         private final Matrix4f transform;
+        private final Matrix4f pose = new Matrix4f();
         private final int[] tiles = new int[CELLS * CELLS];
         private @Nullable MagneticField sampled;
 
-        private Panel(BlockPos hatch, Direction front) {
+        public Panel(BlockPos hatch, Direction front) {
+            this.hatch = hatch;
             this.front = front;
             center = hatch.above(CENTER_HEIGHT);
             var across = front.getCounterClockWise();
@@ -121,6 +109,25 @@ public final class MagneticFieldRenderer extends DynamicRender<MagneticControlHa
             transform = MachineMonitor.controllerTransform(front)
                 .translate(-WIDTH / 2, CENTER_HEIGHT + WIDTH / 2, 0.503f)
                 .scale(WIDTH / CELLS, -WIDTH / CELLS, 1);
+        }
+
+        public void render(Level level, MagneticField field, PoseStack poses, MultiBufferSource buffers) {
+            update(field);
+            poses.last().pose().mul(transform, pose);
+            var mc = Minecraft.getInstance();
+            boolean detailed = level != mc.level ||
+                center.closerToCenterThan(
+                    mc.gameRenderer.getMainCamera().getPosition(), MagneticFieldSelection.READ_DISTANCE
+                );
+            var out = buffers.getBuffer(MagneticFieldAtlas.LAYER);
+            for (int y = 0; y < CELLS; y++) {
+                for (int x = 0; x < CELLS; x++) {
+                    MagneticFieldAtlas.cell(out, pose, x, y, tiles[y * CELLS + x], detailed);
+                }
+            }
+            if (level == mc.level) {
+                MagneticFieldSelection.draw(hatch, front, field, pose, buffers, out);
+            }
         }
 
         private void update(MagneticField field) {

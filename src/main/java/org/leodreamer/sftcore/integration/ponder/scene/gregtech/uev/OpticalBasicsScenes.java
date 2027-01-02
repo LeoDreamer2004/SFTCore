@@ -185,12 +185,12 @@ public final class OpticalBasicsScenes {
         scene.addKeyframe();
         scene.focus(gap.getCenter(), 1.5f);
         useTool(gap, GTToolType.WRENCH);
-        scene.world().modifyBlock(gap, state -> state.cycle(OpticalFiberBlock.WINDOWED));
+        demo.toggleFiber(gap, OpticalFiberBlock.WINDOWED);
         mark(gap, PonderPalette.WHITE, "A wrench closes the viewing window. The beam still reaches the other end.");
         useTool(gap, GTToolType.WRENCH);
-        scene.world().modifyBlock(gap, state -> state.cycle(OpticalFiberBlock.WINDOWED));
+        demo.toggleFiber(gap, OpticalFiberBlock.WINDOWED);
         useTool(gap, GTToolType.WIRE_CUTTER);
-        scene.world().modifyBlock(gap, state -> state.cycle(OpticalFiberBlock.SLIM));
+        demo.toggleFiber(gap, OpticalFiberBlock.SLIM);
         mark(gap, PonderPalette.WHITE, "Wire cutters change the pipe diameter. Both sizes carry the same beam.");
         scene.resetFocus();
 
@@ -230,12 +230,12 @@ public final class OpticalBasicsScenes {
             demo.fiber(out.west(), in.east());
             scene.idle(14);
             scene.world().setMachineProperty(out, OpticalPortMachine.PORT_MODE, OpticalPortMachine.Mode.lit(band));
-            demo.light(out.west(), in.east(), band, 4);
+            demo.light(out.west(), in.east(), band, SOURCE_FLUX);
             demo.signal(in, band);
             if (band == IR) {
                 mark(
                     out, PonderPalette.WHITE,
-                    "On this test bench, each creative source supplies 4 Φ. Its controls set the band and flux."
+                    "On this test bench, each creative source supplies 64 Φ. Its controls set the band and flux."
                 );
                 mark(
                     out.west(2), PonderPalette.INPUT,

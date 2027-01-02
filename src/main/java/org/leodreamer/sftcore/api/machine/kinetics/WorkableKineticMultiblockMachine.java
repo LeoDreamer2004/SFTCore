@@ -5,8 +5,14 @@ import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
+import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
+import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
+import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
+import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -19,12 +25,20 @@ import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.value.sync.StringSyncValue;
 import brachy.modularui.widget.ParentWidget;
+import lombok.Getter;
+import lombok.Setter;
+import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @DataGenScanned
 public class WorkableKineticMultiblockMachine extends WorkableMultiblockMachine implements IMuiMachine {
+
+    @SaveField
+    @Getter
+    @Setter
+    private boolean batchEnabled;
 
     public WorkableKineticMultiblockMachine(BlockEntityCreationInfo info) {
         super(info);
@@ -44,6 +58,25 @@ public class WorkableKineticMultiblockMachine extends WorkableMultiblockMachine 
 
     @RegisterLanguage("Available Stress: %ssu")
     static final String AVAILABLE_STRESS = "multiblock.sftcore.kinetic.available_stress";
+
+    @Override
+    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
+        var builder = IMuiMachine.super.getPanelBuilder(data, syncManager, settings);
+        if (
+            !(getDefinition().getRecipeModifier() instanceof RecipeModifierList list) ||
+                !ArrayUtils.contains(list.getModifiers(), GTRecipeModifiers.BATCH_MODE)
+        ) {
+            return builder;
+        }
+        return builder.rightConfigurators(
+            right -> right.child(
+                GTMuiWidgets.createToggleButton(
+                    this::isBatchEnabled, this::setBatchEnabled,
+                    GTGuiTextures.BUTTON_BATCH[0], GTGuiTextures.BUTTON_BATCH[1], "machine.gtceu.batching"
+                )
+            )
+        );
+    }
 
     @Override
     public void buildMainUI(

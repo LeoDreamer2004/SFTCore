@@ -218,20 +218,7 @@ public final class ElementRecipes {
             .duration(240).EUt(VA[UHV]).save(provider);
     }
 
-    // The chamber itself needs all three materials, so their original routes remain available.
     private static void phaseTransition(RecipeOutput provider) {
-        SFTRecipeBuilder.of("asterium", PULSED_PHASE_TRANSITION_RECIPES)
-            .inputItems(ingot, Tritanium)
-            .inputFluids(Helium, 250)
-            .outputItems(ingot, ASTERIUM)
-            .duration(90).EUt(VA[UEV]).save(provider);
-
-        SFTRecipeBuilder.of("eclipsium", PULSED_PHASE_TRANSITION_RECIPES)
-            .inputItems(ingot, Duranium)
-            .inputFluids(Helium3, 250)
-            .outputItems(ingot, ECLIPSIUM, 2)
-            .duration(180).EUt(VA[UEV]).save(provider);
-
         SFTRecipeBuilder.of("scandium_starweave", PULSED_PHASE_TRANSITION_RECIPES)
             .inputItems(dust, STARWEAVE, 8)
             .inputItems(dust, RutheniumTriniumAmericiumNeutronate, 2)

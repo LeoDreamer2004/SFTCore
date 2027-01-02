@@ -88,9 +88,9 @@ public final class SFTMagneticMachines {
         .tooltips(
             tips -> tips.component(FIELD).component(MODE)
                 .entry(
-                    LILAC, "Right-click a display cell empty-handed to mark its floor coordinates, click again to clear"
+                    LILAC, "Right-click a display cell empty-handed to read local field strength"
                 )
-                .entry(TEAL, "Redstone overrides the controller, scaling from 0 to the coolant limit")
+                .entry(TEAL, "Redstone mode overrides the setpoint: signal 0–15 scales to the coolant limit")
         )
         .register();
 
@@ -189,10 +189,13 @@ public final class SFTMagneticMachines {
             tips -> tips.lore(
                 "Mu-metal walls seal out the noise of the world as four superconducting poles energize in near-absolute-zero silence. Step into this pale realm of twelve tesla, and even gravity feels small."
             )
-                .entry(SKY, "Liquid helium caps at 6 T (8 mB/t up to 3 T, then 16 mB/t)")
-                .entry(SKY, "Sub-kelvin coolant caps at 12 T (1 mB/t up to 6 T, then 2 mB/t)")
-                .entry(SKY, "Excitation consumes EU and returns equal helium gas via a fluid output hatch")
-                .entry(TEAL, "Set 0.01–12 T in 0.01 T steps, or 0 for automatic control")
+                .entry(SKY, "Liquid helium: 64 mB/s per tesla, up to 6 T")
+                .entry(SKY, "Sub-kelvin coolant: 8 mB/s per tesla, up to 12 T")
+                .entry(
+                    SKY, "Draws EU continuously and converts coolant to an equal volume of helium gas once per second"
+                )
+                .entry(TEAL, "Set 0.01–12 T with up to two decimal places, or 0 for automatic control")
+                .entry(TEAL, "Read the field distribution on the display; use the control hatch for redstone control")
                 .entry(SAND, "Upgrade all Energy Control Casings to MK II for precise shimming")
                 .entry(SAND, "Upgrade all main windings to UHV Confinement Coils to save 25% EU")
                 .entry(

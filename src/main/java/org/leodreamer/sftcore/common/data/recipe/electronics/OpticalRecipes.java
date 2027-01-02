@@ -49,12 +49,6 @@ public final class OpticalRecipes {
             .inputItems(Items.COPPER_INGOT).outputItems(ingot, AnnealedCopper)
             .EUt(VA[ZPM]).duration(100).save(provider);
 
-        SFTRecipeBuilder.of("photolysis", PHOTOCHEMICAL_REACTION_MODULE_RECIPES)
-            .minimumLight(NUV, 1)
-            .inputFluids(HydrogenPeroxide.getFluid(1000))
-            .outputFluids(DistilledWater.getFluid(1000))
-            .EUt(VA[ZPM]).duration(100).save(provider);
-
         SFTRecipeBuilder.of("silicon", LASER_ZONE_REFINER_RECIPES)
             .minimumLight(IR, 4)
             .inputItems(dust, Silicon).outputItems(ingot, Silicon)

@@ -9,7 +9,7 @@ public record MagneticField(BlockPos center, int excitation, boolean shim, boole
     public static final int RADIUS = 12;
     public static final int HALF_HEIGHT = 7;
     public static final int MAX_TESLA = 12;
-    private static final int UNITS_PER_TESLA = 100;
+    static final int UNITS_PER_TESLA = 100;
     public static final int FULL = MAX_TESLA * UNITS_PER_TESLA;
     private static final int SAMPLE_OFFSET = 2;
     private static final double MIN_GRADIENT = 0.57; // T/block, reached at radius 7 on direct helium

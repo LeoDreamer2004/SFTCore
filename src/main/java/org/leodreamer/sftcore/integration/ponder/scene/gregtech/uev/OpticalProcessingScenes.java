@@ -3,6 +3,10 @@ package org.leodreamer.sftcore.integration.ponder.scene.gregtech.uev;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.machine.modular.ModularLink;
 import org.leodreamer.sftcore.api.optics.OpticalBand;
+import org.leodreamer.sftcore.client.renderer.MagneticFieldRenderer;
+import org.leodreamer.sftcore.common.machine.multiblock.magnetic.MagneticField;
+import org.leodreamer.sftcore.common.machine.multiblock.part.MagneticControlHatchMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.part.MagneticFieldDisplay;
 import org.leodreamer.sftcore.integration.ponder.api.SFTSceneBuilder;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderScene;
 import org.leodreamer.sftcore.integration.ponder.api.annotation.PonderSceneScanned;
@@ -13,16 +17,24 @@ import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.item.tool.GTToolType;
+import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
 
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
+import net.createmod.ponder.api.level.PonderLevel;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
+import net.createmod.ponder.foundation.element.AnimatedSceneElementBase;
 import net.createmod.ponder.foundation.instruction.RotateSceneInstruction;
 
 import static com.gregtechceu.gtceu.api.GTValues.UHV;
@@ -38,14 +50,18 @@ import static org.leodreamer.sftcore.common.block.ChemicalPanelBlock.Display.STR
 import static org.leodreamer.sftcore.common.block.ChemicalPanelBlock.Display.STRIP_WIDTH;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.CHEMICAL_DISPLAY;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.CHEMICAL_DOCKING_PORT;
+import static org.leodreamer.sftcore.common.data.SFTBlocks.FIELD_DISPLAY_BLOCK;
+import static org.leodreamer.sftcore.common.data.SFTBlocks.MU_METAL_SHIELDING_CASING;
 import static org.leodreamer.sftcore.common.data.SFTItems.POLED_LITHIUM_NIOBATE_WAFER;
 import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines.CHEMICAL_CONTROL_CORE;
+import static org.leodreamer.sftcore.common.data.machine.misc.SFTMagneticMachines.MAGNETIC_CONTROL_HATCH;
 import static org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines.LASER_ANNEALING_FURNACE;
 import static org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines.LASER_ZONE_REFINER;
 import static org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines.PHOTOCHEMICAL_REACTION_MODULE;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LASER_ANNEALING_FURNACE_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LASER_ZONE_REFINER_RECIPES;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.PHOTOCHEMICAL_REACTION_MODULE_RECIPES;
+import static org.leodreamer.sftcore.integration.ponder.api.gregtech.PonderPowerLine.placeMachine;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.OPTICAL_ANNEALING;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.OPTICAL_PHOTOCHEMISTRY;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.OPTICAL_REFINER;
@@ -228,15 +244,73 @@ public final class OpticalProcessingScenes {
         );
     }
 
+    private void readField() {
+        var hatch = new BlockPos(7, 1, 7);
+        var center = hatch.above(MagneticFieldDisplay.CENTER_HEIGHT);
+        int r = MagneticFieldDisplay.RADIUS;
+        var screen = util.select().fromTo(center.west(r).below(r), center.east(r).above(r));
+        var wall = util.select().fromTo(hatch.west(r + 1), center.east(r + 1).above(r + 1));
+        var front = Direction.NORTH;
+        scene.world().setBlocks(wall, MU_METAL_SHIELDING_CASING.getDefaultState());
+        scene.world().setBlocks(screen, FIELD_DISPLAY_BLOCK.getDefaultState().setValue(HORIZONTAL_FACING, front));
+        placeMachine(scene, hatch, MAGNETIC_CONTROL_HATCH.getBlock(), front);
+        scene.world().showSection(wall, Direction.DOWN);
+        view(center, 0.92f, -8, 170);
+        var display = new AnimatedSceneElementBase() {
+
+            final MagneticFieldRenderer.Panel panel = new MagneticFieldRenderer.Panel(hatch, front);
+            MagneticField field;
+
+            void setField(double tesla) {
+                field = new MagneticField(BlockPos.ZERO, MagneticField.toUnits(tesla), false, false);
+            }
+
+            @Override
+            protected void renderLast(
+                PonderLevel level, MultiBufferSource buffers, GuiGraphics graphics, float fade, float partialTicks
+            ) {
+                graphics.pose().translate(hatch.getX(), hatch.getY(), hatch.getZ());
+                panel.render(level, field, graphics.pose(), buffers);
+            }
+        };
+        scene.addInstruction(ponder -> {
+            display.setVisible(true);
+            display.setField(3.75);
+            ponder.addElement(display);
+        });
+        say(
+            "Check the recipe's range against actual excitation at the controller. The hall display maps the local field."
+        );
+        view(center, 2.5f, 0, 180);
+        say("Right-click a cell empty-handed to read its field strength. Compare nearby readings for uniformity.");
+        scene.addKeyframe();
+        view(center, 0.92f, -8, 170);
+        scene.addInstruction(ponder -> display.setField(8.25));
+        say("Set 0.01–12 T or enter 0 for auto. Liquid helium caps at 6 T. Use sub-kelvin coolant above that.");
+        view(hatch.above(), 2.15f, -13, 165);
+        scene.overlay().showControls(util.vector().blockSurface(hatch, front), Pointing.DOWN, 60)
+            .rightClick().withItem(ToolHelper.get(GTToolType.SCREWDRIVER, GTMaterials.Bronze));
+        scene.world()
+            .setMachineProperty(hatch, MagneticControlHatchMachine.MODE, MagneticControlHatchMachine.Mode.REDSTONE);
+        scene.world().setMachineProperty(hatch, MagneticControlHatchMachine.LEVEL, 12);
+        scene.addInstruction(ponder -> display.setField(9.6));
+        mark(
+            hatch, PonderPalette.RED,
+            "For redstone control, switch the control hatch with a screwdriver. The signal overrides the setpoint."
+        );
+        scene.addInstruction(ponder -> display.setVisible(false));
+        scene.world().hideSection(wall, Direction.UP);
+        scene.idle(18);
+        scene.world().setBlocks(wall, Blocks.AIR.defaultBlockState());
+    }
+
     private void growCrystals() {
         demo.start(15, 12, 0.48f, -4.7f);
+        readField();
+        scene.addKeyframe();
         var refiner = demo.machine(LASER_ZONE_REFINER.get(), new BlockPos(7, 2, 3), Direction.NORTH);
         refiner.show();
         scene.idle(22);
-        say("Magnetarium crystal growth requires a uniform magnetic field of at least 6 T.");
-        say("Supply the magnetic hall with power and coolant. Set the field to 6 T or enter 0 for automatic control.");
-
-        scene.addKeyframe();
         view(refiner.input(), 1.4f, -25, 34);
         connect(refiner);
         shine(refiner, IR, 16);

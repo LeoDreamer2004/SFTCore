@@ -21,6 +21,7 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
@@ -50,17 +51,19 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.gregtechceu.gtceu.api.GTValues.SECONDS;
 import static com.gregtechceu.gtceu.api.GTValues.UEV;
 import static com.gregtechceu.gtceu.api.GTValues.VA;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.Helium;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
 import static org.leodreamer.sftcore.common.data.SFTMaterials.SUB_KELVIN_COOLANT;
 import static org.leodreamer.sftcore.common.machine.multiblock.magnetic.MagneticField.FULL;
+import static org.leodreamer.sftcore.common.machine.multiblock.magnetic.MagneticField.UNITS_PER_TESLA;
 
 @DataGenScanned
 public final class MagneticHallMachine extends ExpandableMultiblockMachine {
 
-    @RegisterLanguage("Field: %s / %s T")
+    @RegisterLanguage("Actual: %s T   Target: %s T")
     private static final String FIELD = "sftcore.magnetics.field";
     @RegisterLanguage("Set T (0 = auto)")
     private static final String SETPOINT = "sftcore.magnetics.setpoint";
@@ -72,16 +75,20 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
     private static final String BYPASS = "sftcore.magnetics.bypass";
     @RegisterLanguage("Check power, coolant and helium return")
     private static final String LIMITED = "sftcore.magnetics.limited";
-    @RegisterLanguage("%s: %s mB/t")
+    @RegisterLanguage("Liquid helium limit: 6 T")
+    private static final String HELIUM_CAP = "sftcore.magnetics.helium_cap";
+    @RegisterLanguage("%s: %s mB/s")
     private static final String COOLANT = "sftcore.magnetics.coolant";
 
     // Full excitation takes 30 ticks.
     static final int FIELD_INTERVAL = 5;
     private static final int STEP = FULL * FIELD_INTERVAL / 30;
     private static final int HELIUM_LIMIT = FULL / 2;
-    private static final int HELIUM_STEP = FULL / 4; // 8 mB/t per 3 T
-    private static final int HELIUM_PER_STEP = 8;
-    private static final int SUB_KELVIN_STEP = FULL / 2; // 1 mB/t per 6 T
+    private static final int HELIUM_PER_TESLA = 64;
+    private static final int SUB_KELVIN_PER_TESLA = 8;
+    private static final int STEPS_PER_SECOND = (int) SECONDS / FIELD_INTERVAL;
+    // One step at 0.01 T costs exactly 64 or 8 of these units. Only the hatch transfer rounds to whole mB.
+    private static final int UNITS_PER_MB = UNITS_PER_TESLA * STEPS_PER_SECOND;
 
     private final FieldRequests requests = new FieldRequests();
     private @Nullable MagneticControlHatchMachine control;
@@ -98,8 +105,14 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
     private boolean subKelvin;
     @SyncToClient
     private boolean shim;
+    @SaveField
+    private int heliumCredit;
+    @SaveField
+    private int subKelvinCredit;
+    @SaveField
+    private long nextCooling;
+    private int cooledTarget;
     private int target;
-    private int flow;
     private long usage;
 
     public MagneticHallMachine(BlockEntityCreationInfo info) {
@@ -255,69 +268,109 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
         }
         int level = control == null ? 0 : control.getFieldLevel();
         boolean signal = redstone();
-        requests.expire(getLevel().getGameTime());
+        long now = getLevel().getGameTime();
+        requests.expire(now);
         if (excitation == 0 && level == 0 && (signal || setpoint == 0 && requests.isEmpty())) {
             target = 0;
             return;
         }
 
         long rated = energyContainer.getInputVoltage() * energyContainer.getInputAmperage();
-        // Reserve a complete interval. Voltage, cooling limits and displayed rates remain per tick.
+        // Power is still reserved one excitation step at a time.
         long budget = Math.min(rated, energyContainer.getEnergyStored() / FIELD_INTERVAL);
         long fullCost = efficient ? VA[UEV] * 3L / 4 : VA[UEV];
         // Invert the rounded-up cost in integer units so exact budgets never lose 0.01 T to rounding.
         long squaredLimit = Math.min(budget, fullCost) * FULL * FULL / fullCost;
         int powerLimit = (int) Math.sqrt(squaredLimit);
 
-        int space = availableRate(IO.OUT, Helium.getFluid(HELIUM_LIMIT / HELIUM_STEP * HELIUM_PER_STEP));
-        int cold = availableRate(IO.IN, SUB_KELVIN_COOLANT.getFluid(Math.min(space, FULL / SUB_KELVIN_STEP)));
-        // One step of sub-kelvin coolant already covers the entire liquid helium range.
-        boolean useCold = cold > 0;
-        int thermalLimit = useCold ? cold * SUB_KELVIN_STEP :
-            availableRate(IO.IN, Helium.getFluid(FluidStorageKeys.LIQUID, space)) / HELIUM_PER_STEP * HELIUM_STEP;
+        // Between draws, stay within the paid ramp even if the requested field rises.
+        boolean refill = now >= nextCooling;
+        int thermalLimit = refill ? selectCoolant() : Math.max(cooledTarget, excitation - STEP);
         int available = Math.min(powerLimit, thermalLimit);
         if (signal) {
-            target = level * (useCold ? FULL : HELIUM_LIMIT) / 15;
+            target = level * (subKelvin ? FULL : HELIUM_LIMIT) / 15;
         } else if (setpoint > 0) {
             target = MagneticField.toUnits(setpoint);
         } else {
             target = requests.target(level * FULL / 15, available, getExpansionTier() == 2);
         }
-        int next = Math.min(available, excitation + Mth.clamp(target - excitation, -STEP, STEP));
-        supply(next, useCold, fullCost);
-    }
-
-    private int availableRate(IO io, FluidStack fluid) {
-        if (fluid.isEmpty()) {
-            return 0;
-        }
-        fluid.setAmount(fluid.getAmount() * FIELD_INTERVAL);
-        return transfer(io, fluid, FluidAction.SIMULATE) / FIELD_INTERVAL;
-    }
-
-    private void supply(int next, boolean useCold, long fullCost) {
-        if (next == 0 || energyContainer == null) {
-            publish(0, false, 0, 0);
-            return;
-        }
-        int rate = useCold ? Math.ceilDiv(next, SUB_KELVIN_STEP) : Math.ceilDiv(next, HELIUM_STEP) * HELIUM_PER_STEP;
-        int required = rate * FIELD_INTERVAL;
+        int next = Math.min(available, approach(excitation, target));
         long cost = Math.ceilDiv(fullCost * next * next, FULL * FULL);
         long charge = cost * FIELD_INTERVAL;
+        if (next == 0 || energyContainer.removeEnergy(charge) != charge) {
+            publish(0, 0);
+            return;
+        }
+        if (refill) {
+            nextCooling = now + SECONDS;
+            cooledTarget = Math.min(target, available);
+            if (!reserveCoolant(next)) {
+                cooledTarget = 0;
+                setChanged();
+                publish(0, cost);
+                return;
+            }
+        }
+        if (subKelvin) {
+            subKelvinCredit -= next * SUB_KELVIN_PER_TESLA;
+        } else {
+            heliumCredit -= next * HELIUM_PER_TESLA;
+        }
+        setChanged();
+        publish(next, cost);
+    }
 
-        if (energyContainer.removeEnergy(charge) != charge) {
-            publish(0, false, 0, 0);
-            return;
+    private static int approach(int current, int goal) {
+        return current + Mth.clamp(goal - current, -STEP, STEP);
+    }
+
+    private static FluidStack coolant(boolean cold, int amount) {
+        return cold ? SUB_KELVIN_COOLANT.getFluid(amount) : Helium.getFluid(FluidStorageKeys.LIQUID, amount);
+    }
+
+    private int selectCoolant() {
+        int maxReturn = HELIUM_LIMIT * HELIUM_PER_TESLA / UNITS_PER_TESLA;
+        int space = transfer(IO.OUT, Helium.getFluid(maxReturn), FluidAction.SIMULATE);
+        int cold = coolingLimit(true, space);
+        int liquid = cold >= HELIUM_LIMIT ? 0 : coolingLimit(false, space);
+        boolean useCold = cold > 0 && cold >= liquid;
+        if (subKelvin != useCold) {
+            subKelvin = useCold;
+            getSyncDataHolder().markClientSyncFieldDirty("subKelvin");
         }
-        var coolant = useCold ? SUB_KELVIN_COOLANT.getFluid(required) :
-            Helium.getFluid(FluidStorageKeys.LIQUID, required);
-        int consumed = transfer(IO.IN, coolant, FluidAction.EXECUTE);
+        return Math.max(cold, liquid);
+    }
+
+    private int coolingLimit(boolean cold, int space) {
+        int limit = cold ? FULL : HELIUM_LIMIT;
+        int rate = cold ? SUB_KELVIN_PER_TESLA : HELIUM_PER_TESLA;
+        int credit = cold ? subKelvinCredit : heliumCredit;
+        int amount = Math.min(space, limit * rate / UNITS_PER_TESLA);
+        int stock = transfer(IO.IN, coolant(cold, amount), FluidAction.SIMULATE);
+        return Math.min(limit, (stock * UNITS_PER_MB + credit) / (rate * STEPS_PER_SECOND));
+    }
+
+    private boolean reserveCoolant(int next) {
+        // Prepay the four steps of the ramp. Reducing the field leaves credit for the next second.
+        int total = 0;
+        for (int i = 0; i < STEPS_PER_SECOND; i++) {
+            total += next;
+            next = approach(next, cooledTarget);
+        }
+        int needed = subKelvin ? total * SUB_KELVIN_PER_TESLA - subKelvinCredit :
+            total * HELIUM_PER_TESLA - heliumCredit;
+        if (needed <= 0) {
+            return true;
+        }
+        int required = Math.ceilDiv(needed, UNITS_PER_MB);
+        int consumed = transfer(IO.IN, coolant(subKelvin, required), FluidAction.EXECUTE);
         int returned = transfer(IO.OUT, Helium.getFluid(consumed), FluidAction.EXECUTE);
-        if (consumed != required || returned != required) {
-            publish(0, false, consumed / FIELD_INTERVAL, cost);
-            return;
+        if (subKelvin) {
+            subKelvinCredit += returned * UNITS_PER_MB;
+        } else {
+            heliumCredit += returned * UNITS_PER_MB;
         }
-        publish(next, useCold, rate, cost);
+        return returned == required;
     }
 
     // A machine consumes from its inputs and inserts into its outputs, opposite to external pipe access.
@@ -341,19 +394,14 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
 
     private void stop() {
         target = 0;
-        publish(0, false, 0, 0);
+        publish(0, 0);
     }
 
-    private void publish(int value, boolean cold, int amount, long eu) {
-        flow = amount;
+    private void publish(int value, long eu) {
         usage = eu;
         if (excitation != value) {
             excitation = value;
             getSyncDataHolder().markClientSyncFieldDirty("excitation");
-        }
-        if (subKelvin != cold) {
-            subKelvin = cold;
-            getSyncDataHolder().markClientSyncFieldDirty("subKelvin");
         }
         if (!recipeLogic.isSuspend()) {
             recipeLogic.setStatus(value > 0 ? RecipeLogic.Status.WORKING : RecipeLogic.Status.IDLE);
@@ -374,19 +422,17 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
         widgets.add(GTMultiblockTextUtil.addWorkingStatusLine(this, syncManager));
         var selected = new DoubleSyncValue(() -> setpoint, this::setSetpoint).allowC2S();
         var demand = new IntSyncValue(() -> target);
-        var rate = new IntSyncValue(() -> flow);
         var power = new LongSyncValue(this::getRecipeEUt);
         var signal = new IntSyncValue(() -> redstone() ? 1 : 0);
         syncManager.syncValue("fieldSetpoint", selected);
         syncManager.syncValue("fieldTarget", demand);
-        syncManager.syncValue("flow", rate);
         syncManager.syncValue("fieldPower", power);
         syncManager.syncValue("fieldSignal", signal);
         widgets.add(
             Flow.row().height(19)
                 .child(Text.lang(SETPOINT).asWidget().expanded().verticalCenter())
                 .child(
-                    new TextFieldWidget().size(40, 18).value(selected)
+                    new TextFieldWidget().size(50, 18).value(selected)
                         .setNumbersDouble(MagneticHallMachine::normalizeSetpoint)
                         .setTextAlignment(Alignment.Center).setTextColor(Color.WHITE.main).verticalCenter()
                 )
@@ -409,15 +455,20 @@ public final class MagneticHallMachine extends ExpandableMultiblockMachine {
             Text.dynamic(
                 () -> Component.translatable(
                     COOLANT,
-                    (subKelvin ? SUB_KELVIN_COOLANT.getFluid(1) : Helium.getFluid(FluidStorageKeys.LIQUID, 1))
-                        .getHoverName(),
-                    rate.getIntValue()
+                    coolant(subKelvin, 1).getHoverName(),
+                    FormattingUtil.formatNumbers(
+                        MagneticField.toTesla(excitation) * (subKelvin ? SUB_KELVIN_PER_TESLA : HELIUM_PER_TESLA)
+                    )
                 )
-            ).asWidget().setEnabledIf(widget -> rate.getIntValue() > 0)
+            ).asWidget().setEnabledIf(widget -> excitation > 0)
         );
         widgets.add(Text.lang(SHIMMING).asWidget().setEnabledIf(widget -> isFormed() && shim));
         widgets
             .add(Text.lang(BYPASS).withStyle(ChatFormatting.GREEN).asWidget().setEnabledIf(widget -> field().bypass()));
+        widgets.add(
+            Text.lang(HELIUM_CAP).withStyle(ChatFormatting.GOLD).asWidget()
+                .setEnabledIf(widget -> !subKelvin && excitation == HELIUM_LIMIT && demand.getIntValue() > HELIUM_LIMIT)
+        );
         widgets.add(
             Text.lang(LIMITED).withStyle(ChatFormatting.GOLD).asWidget()
                 .setEnabledIf(widget -> demand.getIntValue() > 0 && excitation == 0)
