@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
+import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,6 +28,7 @@ public final class ExpandablePattern extends BlockPattern {
     /** Complete layouts in build order, starting with the base. */
     @Getter
     private final List<BlockPattern> levels;
+    private final boolean rebuildable;
 
     /** The base uses the machine ID. Each expansion adds a numbered file, e.g. _2.mbp. */
     public static ExpandablePattern fromFiles(
@@ -43,7 +45,16 @@ public final class ExpandablePattern extends BlockPattern {
             patterns[i] = (BlockPattern) builder.build();
             retainLayoutPredicates(patterns[i]);
         }
-        return new ExpandablePattern(patterns[0], List.of(patterns));
+        return new ExpandablePattern(patterns[0], List.of(patterns), false);
+    }
+
+    /** Complete, independent layouts. A higher tier may replace or remove parts of the lower tiers. */
+    public static ExpandablePattern rebuildable(List<BlockPattern> layouts) {
+        if (layouts.size() < 2) {
+            throw new IllegalArgumentException("A rebuildable structure needs at least two layouts");
+        }
+        layouts.forEach(ExpandablePattern::retainLayoutPredicates);
+        return new ExpandablePattern(layouts.getFirst(), List.copyOf(layouts), true);
     }
 
     // GTM checks global minima for every registered symbol, including those used only by later levels.
@@ -59,12 +70,13 @@ public final class ExpandablePattern extends BlockPattern {
         layout.getPredicates().keySet().retainAll(used);
     }
 
-    private ExpandablePattern(BlockPattern base, List<BlockPattern> levels) {
+    private ExpandablePattern(BlockPattern base, List<BlockPattern> levels, boolean rebuildable) {
         super(
             base.getSlices(), base.getSliceStrategy(), base.getDimensions(), base.getDirections(),
             base.getOffset(), null, base.getPredicates()
         );
         this.levels = levels;
+        this.rebuildable = rebuildable;
     }
 
     /** Read a fixed layout on either side without scanning the world or duplicating its coordinates. */
@@ -98,25 +110,29 @@ public final class ExpandablePattern extends BlockPattern {
     /** Probe each addition in isolation. Partial expansions must never claim hatches or leak errors. */
     int matchExtensions(Level level, ExpandableMultiblockMachine controller, int tier) {
         var main = controller.getDefaultPatternState();
-        if (tier == levels.size()) {
+        // A fresh replacement check already tried every larger layout in descending order.
+        if (tier == levels.size() || (rebuildable && main.getState() == PatternState.CheckState.VALID_UNCACHED)) {
             return tier;
         }
         var pos = controller.getBlockPos();
         var probe = new PatternState();
         probe.setController(controller, pos);
-        while (tier < levels.size()) {
+        for (int i = tier; i < levels.size(); i++) {
             probe.getCache().clear();
-            var extension = levels.get(tier);
+            var extension = levels.get(i);
             if (
                 !extension.checkPatternAt(
                     level, probe, pos, controller.getFrontFacing(), controller.getUpwardsFacing(), main.isFlipped()
                 )
             ) {
+                if (rebuildable) {
+                    continue;
+                }
                 break;
             }
             main.getCache().clear();
             main.getCache().putAll(probe.getCache());
-            tier++;
+            tier = i + 1;
         }
         return tier;
     }
@@ -125,17 +141,28 @@ public final class ExpandablePattern extends BlockPattern {
     public boolean checkPatternAt(
         Level level, PatternState state, BlockPos origin, Direction front, Direction up, boolean flipped
     ) {
-        if (!flipped) {
-            return super.checkPatternAt(level, state, origin, front, up, false);
+        // A failed layout must keep watching the blocks that would repair it, but must never
+        // contribute hatches to a successful layout (including GTM's second, mirrored attempt).
+        var failed = new Long2ObjectOpenHashMap<BlockInfo>();
+        if (flipped) {
+            failed.putAll(state.getCache());
         }
-        // GTM keeps the failed normal match when trying the mirror. Watch both only if neither forms:
-        // otherwise a hatch at the failed position would become part of the mirrored machine.
-        var normal = new Long2ObjectOpenHashMap<>(state.getCache());
-        state.getCache().clear();
-        if (super.checkPatternAt(level, state, origin, front, up, true)) {
-            return true;
+        for (int tier = rebuildable ? levels.size() : 1; tier > 0; tier--) {
+            state.getCache().clear();
+            if (levels.get(tier - 1).checkPatternAt(level, state, origin, front, up, flipped)) {
+                if (
+                    state.getController() instanceof ExpandableMultiblockMachine machine &&
+                        state == machine.getDefaultPatternState()
+                ) {
+                    machine.matchedTier = tier;
+                }
+                return true;
+            }
+            if (tier > 1) {
+                failed.putAll(state.getCache());
+            }
         }
-        state.getCache().putAll(normal);
+        state.getCache().putAll(failed);
         return false;
     }
 }

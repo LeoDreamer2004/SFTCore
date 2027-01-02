@@ -1,13 +1,22 @@
 package org.leodreamer.sftcore.mixin.gregtech.recipe;
 
 import org.leodreamer.sftcore.api.feature.IRecipeHandlerCache;
+import org.leodreamer.sftcore.api.recipe.RecipeInterlock;
 import org.leodreamer.sftcore.common.advancement.SFTCriteriaTriggers;
+import org.leodreamer.sftcore.common.data.SFTDimensions;
+import org.leodreamer.sftcore.common.machine.multiblock.magnetic.MagneticFields;
+import org.leodreamer.sftcore.common.machine.multiblock.space.HabitatMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.space.SpaceNetwork;
 import org.leodreamer.sftcore.integration.gregtech.MultiblockRecipeParts;
 import org.leodreamer.sftcore.integration.gregtech.PatternRecipeSearch;
 
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -17,6 +26,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Hooks shared by default and machine-specific recipe logic, including distillation and assembly lines. */
@@ -33,6 +43,67 @@ public abstract class RecipeLogicMixin extends MachineTrait {
 
     @Shadow
     protected boolean recipeDirty;
+
+    @Shadow
+    protected abstract void clearFailureReason();
+
+    @Shadow
+    protected abstract void recordFailureReason(@Nullable GTRecipe recipe, @Nullable Component reason, double score);
+
+    // Guard the subscribed callback rather than serverTick: miners and several other logics override it.
+    @ModifyArg(
+        method = "updateTickSubscription", at = @At(
+            value = "INVOKE",
+            target = "Lcom/gregtechceu/gtceu/api/machine/MetaMachine;subscribeServerTick(Lcom/gregtechceu/gtceu/api/machine/TickableSubscription;Ljava/lang/Runnable;)Lcom/gregtechceu/gtceu/api/machine/TickableSubscription;"
+        ), index = 1
+    )
+    private Runnable sftcore$requirePressure(Runnable tick) {
+        var machine = getMachine();
+        if (
+            !(machine.getLevel() instanceof ServerLevel level) || !SFTDimensions.isVacuum(level) ||
+                machine instanceof SpaceNetwork.Member
+        ) {
+            return tick;
+        }
+        var logic = (RecipeLogic) (Object) this;
+        return () -> {
+            if (HabitatMachine.isPressurized(level, machine.getBlockPos())) {
+                if (logic.getBestFailureReason() == HabitatMachine.VACUUM_REASON) {
+                    clearFailureReason();
+                }
+                tick.run();
+                return;
+            }
+            // Keep an idle machine idle: its cached last recipe may already have delivered its outputs.
+            if (logic.isWorking()) {
+                RecipeInterlock.pause(logic, HabitatMachine.VACUUM_REASON);
+            }
+            if (logic.getBestFailureReason() != HabitatMachine.VACUUM_REASON) {
+                clearFailureReason();
+                recordFailureReason(lastRecipe, HabitatMachine.VACUUM_REASON, Double.POSITIVE_INFINITY);
+            }
+        };
+    }
+
+    // A bonus step pays its full tick I/O. An unaffordable bonus must not trigger GT's power-loss regression.
+    @WrapOperation(
+        method = "serverTick", at = @At(
+            value = "INVOKE",
+            target = "Lcom/gregtechceu/gtceu/api/machine/trait/recipe/RecipeLogic;handleRecipeWorking()V"
+        )
+    )
+    private void sftcore$superfieldStep(RecipeLogic logic, Operation<Void> original) {
+        int progress = logic.getProgress();
+        original.call(logic);
+        if (
+            lastRecipe != null && !lastRecipe.conditions.isEmpty() && logic.isWorking() &&
+                logic.getProgress() > progress && logic.getProgress() < logic.getDuration() &&
+                MagneticFields.accelerates(getMachine(), lastRecipe) &&
+                RecipeHelper.matchTickRecipe(logic.getRLMachine(), lastRecipe).isSuccess()
+        ) {
+            original.call(logic);
+        }
+    }
 
     @Unique
     private @Nullable PatternRecipeSearch sftcore$patternSearch() {
@@ -79,15 +150,15 @@ public abstract class RecipeLogicMixin extends MachineTrait {
             target = "Lcom/gregtechceu/gtceu/api/machine/trait/recipe/RecipeLogic;checkMatchedRecipeAvailable(Lcom/gregtechceu/gtceu/api/recipe/GTRecipe;)Z"
         )
     )
-    private boolean sftcore$tryPatternSlot(RecipeLogic logic, GTRecipe recipe, Operation<Boolean> original) {
+    private boolean sftcore$tryPatternSlot(RecipeLogic logic, GTRecipe match, Operation<Boolean> original) {
         var patterns = sftcore$patternSearch();
         if (patterns == null) {
-            return original.call(logic, recipe);
+            return original.call(logic, match);
         }
-        if (!patterns.tryCandidate(logic, recipe)) {
+        if (!patterns.tryCandidate(logic, match)) {
             return false;
         }
-        lastOriginRecipe = recipe;
+        lastOriginRecipe = match;
         logic.lastFailedMatches = null;
         return true;
     }

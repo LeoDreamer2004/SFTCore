@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.common.machine.multiblock;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.optics.OpticalBand;
 import org.leodreamer.sftcore.common.block.BondingHeadBlock;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
@@ -19,7 +18,6 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
-import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
@@ -170,17 +168,6 @@ public final class PrecisionCircuitFabricationLineMachine extends OpticalWorkabl
             .eutMultiplier(parallels)
             .parallels(parallels)
             .build();
-    }
-
-    public static ModifierFunction overclock(MetaMachine machine, GTRecipe recipe) {
-        if (!(machine instanceof PrecisionCircuitFabricationLineMachine line)) {
-            return RecipeModifier.nullWrongType(PrecisionCircuitFabricationLineMachine.class, machine);
-        }
-        var port = line.incidentLight();
-        boolean perfect = line.getHeadTier() > recipe.data.getInt(REQUIRED_TIER) ||
-            port != null && port.getBand().compareTo(OpticalBand.DUV) >= 0;
-        return (perfect ? GTRecipeModifiers.OC_PERFECT : GTRecipeModifiers.OC_NON_PERFECT)
-            .getModifier(machine, recipe);
     }
 
     @Override

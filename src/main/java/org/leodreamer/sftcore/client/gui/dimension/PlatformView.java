@@ -1,10 +1,10 @@
 package org.leodreamer.sftcore.client.gui.dimension;
 
-import org.leodreamer.sftcore.common.dimension.PersonalDimensionSettings;
-import org.leodreamer.sftcore.common.dimension.SkySettings;
-import org.leodreamer.sftcore.common.dimension.SkySettings.Daylight;
-import org.leodreamer.sftcore.common.dimension.platform.PlatformPreset;
-import org.leodreamer.sftcore.common.dimension.platform.PlatformTile;
+import org.leodreamer.sftcore.common.dimension.personal.PersonalDimensionSettings;
+import org.leodreamer.sftcore.common.dimension.personal.PlatformPreset;
+import org.leodreamer.sftcore.common.dimension.personal.PlatformTile;
+import org.leodreamer.sftcore.common.dimension.personal.SkySettings;
+import org.leodreamer.sftcore.common.dimension.personal.SkySettings.Daylight;
 
 import net.minecraft.Util;
 import net.minecraft.util.Mth;

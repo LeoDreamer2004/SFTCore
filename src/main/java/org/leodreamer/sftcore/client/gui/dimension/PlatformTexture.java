@@ -1,8 +1,8 @@
 package org.leodreamer.sftcore.client.gui.dimension;
 
 import org.leodreamer.sftcore.common.data.SFTBlocks;
-import org.leodreamer.sftcore.common.dimension.platform.PlatformPreset;
-import org.leodreamer.sftcore.common.dimension.platform.PlatformTile;
+import org.leodreamer.sftcore.common.dimension.personal.PlatformPreset;
+import org.leodreamer.sftcore.common.dimension.personal.PlatformTile;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;

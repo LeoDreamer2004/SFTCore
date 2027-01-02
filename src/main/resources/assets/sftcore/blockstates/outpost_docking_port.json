@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=north": {"model": "sftcore:block/space/outpost_docking_port"},
+    "facing=east": {"model": "sftcore:block/space/outpost_docking_port", "y": 90},
+    "facing=south": {"model": "sftcore:block/space/outpost_docking_port", "y": 180},
+    "facing=west": {"model": "sftcore:block/space/outpost_docking_port", "y": 270},
+    "facing=up": {"model": "sftcore:block/space/outpost_docking_port", "x": 270},
+    "facing=down": {"model": "sftcore:block/space/outpost_docking_port", "x": 90}
+  }
+}

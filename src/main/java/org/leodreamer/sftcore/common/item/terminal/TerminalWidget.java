@@ -260,11 +260,10 @@ final class TerminalWidget extends Widget<TerminalWidget> implements Interactabl
         }
         port = Math.floorMod(port, count);
         var selected = model.ports.get(port);
-        var adjacent = selected.pos().relative(selected.side());
-        boolean linked = status.connected().contains(selected.pos());
+        boolean linked = status.connected().contains(selected.marker());
         focus = status.port();
-        if (model.whole() || model.layer() == selected.pos().getY() - model.bounds.minY() + 1) {
-            marker = selected.pos();
+        if (model.whole() || model.layer() == selected.marker().getY() - model.bounds.minY() + 1) {
+            marker = selected.marker();
         }
         ui.stepper(SIDE + 3, 103, WIDTH - 6, text(PORT, port + 1, count), delta -> {
             port = Math.floorMod(port + delta, count);
@@ -281,9 +280,8 @@ final class TerminalWidget extends Widget<TerminalWidget> implements Interactabl
         ui.center(text(direction), SIDE, 128, WIDTH, TEXT);
         ui.center(text(linked ? CONNECTED : AVAILABLE), SIDE, 143, WIDTH, linked ? GOOD : ACCENT);
         ui.center(text(TARGET), SIDE, 164, WIDTH, MUTED);
-        ui.center(
-            Component.literal(session.info.pos().pos().offset(adjacent).toShortString()), SIDE, 181, WIDTH, ACCENT
-        );
+        var target = session.info.pos().pos().offset(selected.target());
+        ui.center(Component.literal(target.toShortString()), SIDE, 181, WIDTH, ACCENT);
     }
 
     private static Component number(int value) {

@@ -26,8 +26,6 @@ final class TerminalModel implements PreviewScene.Source {
 
     record Material(Block block, int count) {}
 
-    record Port(BlockPos pos, Direction side) {}
-
     private record Slice(List<BlockPos> positions, BoundingBox bounds, Map<Block, List<BlockPos>> byBlock)
         implements PreviewScene.View {
 
@@ -39,11 +37,11 @@ final class TerminalModel implements PreviewScene.Source {
 
     private record Key(
         MultiblockMachineDefinition machine, Direction front, Direction up, boolean flipped,
-        List<Integer> dimensions, Map<String, Integer> tiers
+        List<Integer> dimensions, Map<String, Integer> tiers, Block port
     ) {}
 
     private record Layout(
-        Long2ReferenceMap<BlockState> states, Slice whole, List<Material> materials
+        Long2ReferenceMap<BlockState> states, Slice whole, List<Material> materials, List<ModularLink.Port> ports
     ) {}
 
     private static final PreviewCache<Key, Layout> LAYOUTS = new PreviewCache<>(
@@ -51,6 +49,7 @@ final class TerminalModel implements PreviewScene.Source {
     );
 
     private final TerminalSession session;
+    @Nullable
     private TerminalSettings settings;
     @Nullable
     private CompletableFuture<Layout> pending;
@@ -60,53 +59,39 @@ final class TerminalModel implements PreviewScene.Source {
     private int layer;
     BoundingBox bounds;
     List<Material> materials = List.of();
-    final List<Port> ports = new ArrayList<>();
+    List<ModularLink.Port> ports = List.of();
 
     TerminalModel(TerminalSession session) {
         this.session = session;
-        rebuild(session.settings());
     }
 
     void update() {
         var current = session.settings();
+        var port = session.docking.getValue().port();
         if (
-            !current.dimensions().equals(settings.dimensions()) || !current.tiers().equals(settings.tiers()) ||
+            settings == null || dockingPort != port ||
+                !current.dimensions().equals(settings.dimensions()) || !current.tiers().equals(settings.tiers()) ||
                 current.enabled(TerminalSettings.Option.FLIP) != settings.enabled(TerminalSettings.Option.FLIP)
         ) {
-            rebuild(current);
+            rebuild(current, port);
         }
         poll();
-        if (!ready()) {
-            return;
-        }
-        var port = session.docking.getValue().port();
-        if (port != dockingPort) {
-            dockingPort = port;
-            ports.clear();
-            for (var pos : layout.whole.positions(port)) {
-                var outward = ModularLink.exposedSide(pos, adjacent -> layout.states.containsKey(adjacent.asLong()));
-                if (outward != null) {
-                    ports.add(new Port(pos, outward));
-                }
-            }
-        }
     }
 
-    private void rebuild(TerminalSettings current) {
+    private void rebuild(TerminalSettings current, Block port) {
         settings = current;
+        dockingPort = port;
         var info = session.info;
         var key = new Key(
             info.definition(), info.facing(), info.upFace(),
             current.enabled(TerminalSettings.Option.FLIP) != info.flipped(),
-            current.dimensions(), current.tiers()
+            current.dimensions(), current.tiers(), port
         );
-        dockingPort = Blocks.AIR;
-        ports.clear();
+        ports = List.of();
         materials = List.of();
         pending = LAYOUTS.request(
-            key, () -> TerminalLayout.prepare(session.plan, current, plan -> layout(plan, info, current))
+            key, () -> TerminalLayout.prepare(session.plan, current, plan -> layout(plan, info, current, port))
         );
-        poll();
     }
 
     @Override
@@ -122,16 +107,25 @@ final class TerminalModel implements PreviewScene.Source {
         layout = pending.resultNow();
         pending = null;
         materials = layout.materials;
+        ports = layout.ports;
         bounds = layout.whole.bounds;
         selectLayer(Math.min(layer, bounds.getYSpan()));
     }
 
-    private static Layout layout(StructurePlan plan, ControllerInfo info, TerminalSettings current) {
+    private static Layout layout(StructurePlan plan, ControllerInfo info, TerminalSettings current, Block port) {
         var layout = new TerminalLayout(plan, info, current, BlockPos.ZERO);
         var blocks = layout.preview(info);
         var states = new Long2ReferenceOpenHashMap<BlockState>(blocks.size());
         var groups = new LinkedHashMap<Block, List<BlockPos>>();
+        var ports = new ArrayList<ModularLink.Port>();
         blocks.forEach((pos, state) -> {
+            if (state.is(port)) {
+                var socket = ModularLink.resolvePort(pos, state, layout.selector.orientation, blocks::containsKey);
+                if (socket != null) {
+                    ports.add(socket);
+                    state = socket.aligned(state);
+                }
+            }
             states.put(pos.asLong(), state);
             groups.computeIfAbsent(state.getBlock(), ignored -> new ArrayList<>()).add(pos);
         });
@@ -140,14 +134,17 @@ final class TerminalModel implements PreviewScene.Source {
         );
         var controller = info.definition().getBlock();
         var materials = groups.entrySet().stream()
-            .map(e -> new Material(e.getKey(), e.getValue().size() - (e.getKey() == controller ? 1 : 0)))
+            .map(e -> {
+                int count = StructurePlan.materialCount(e.getKey(), e.getValue(), states);
+                return new Material(e.getKey(), count - (e.getKey() == controller ? 1 : 0));
+            })
             .filter(material -> material.count() > 0)
             .sorted(Comparator.comparingInt(Material::count).reversed()).toList();
-        return new Layout(states, whole, materials);
+        return new Layout(states, whole, materials, List.copyOf(ports));
     }
 
     void selectLayer(int index) {
-        if (!ready()) {
+        if (layout == null || !ready()) {
             return;
         }
         layer = Math.floorMod(index, bounds.getYSpan() + 1);

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "sftcore:block/space/cold_focus"
+    },
+    "active=true": {
+      "model": "sftcore:block/space/cold_focus_active"
+    }
+  }
+}

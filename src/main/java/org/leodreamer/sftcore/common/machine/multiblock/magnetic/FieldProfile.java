@@ -9,7 +9,8 @@ import java.util.Locale;
 public enum FieldProfile implements StringRepresentable {
 
     UNIFORM(4),
-    GRADIENT(3);
+    GRADIENT(3),
+    ANY(0);
 
     private final int height;
 
@@ -18,7 +19,7 @@ public enum FieldProfile implements StringRepresentable {
     }
 
     public BlockPos focus(BlockPos controller, Direction front) {
-        return controller.relative(front, -3).above(height);
+        return this == ANY ? controller : controller.relative(front, -3).above(height);
     }
 
     @Override

@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.cover;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.api.machine.trait.IWirelessEnergyContainerHolder;
+import org.leodreamer.sftcore.api.machine.wireless.energy.IWirelessEnergyContainerHolder;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import com.gregtechceu.gtceu.api.GTValues;

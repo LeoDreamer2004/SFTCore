@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
-import org.leodreamer.sftcore.common.machine.trait.MEInputBuffer;
+import org.leodreamer.sftcore.common.machine.simple.me.MEInputBuffer;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;

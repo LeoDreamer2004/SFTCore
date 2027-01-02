@@ -12,7 +12,6 @@ import org.leodreamer.sftcore.common.block.OpticalComponentBlock;
 import org.leodreamer.sftcore.common.block.OpticalComponentBlock.Profile;
 import org.leodreamer.sftcore.common.block.TunedCrystalBlock;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry.Accent;
-import org.leodreamer.sftcore.common.machine.CreativeLightSourceMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.ActiveBeamSplitterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.FrequencyConversionTowerMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.InterferenceWriterMachine;
@@ -27,6 +26,7 @@ import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMaskHatchMac
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalMonitorMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine.Mode;
+import org.leodreamer.sftcore.common.machine.simple.CreativeLightSourceMachine;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -390,7 +390,7 @@ public final class SFTOpticalMachines {
     )
         .tooltips(
             tips -> tips.intro("Drives chemical reactions with light")
-                .component(SFTChemicalMachines.REQUIRES_CORE).component(PARALLEL)
+                .requiresCoreViaJunction(SFTChemicalMachines.CHEMICAL_CONTROL_CORE).component(PARALLEL)
         )
         .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT, BATCH_MODE)
         .pattern(definition -> {

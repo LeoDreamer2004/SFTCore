@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "sftcore:block/space/flux_coil"
+    },
+    "active=true": {
+      "model": "sftcore:block/space/flux_coil_active"
+    }
+  }
+}

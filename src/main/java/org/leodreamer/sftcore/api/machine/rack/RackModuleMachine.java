@@ -75,7 +75,11 @@ public class RackModuleMachine<H extends MultiblockControllerMachine> extends Wo
         } else {
             logic.updateTickSubscription();
         }
+        onRackChanged();
     }
+
+    /** Refresh non-recipe services when a host is attached, detached or switched. */
+    protected void onRackChanged() {}
 
     @Override
     public boolean isRecipeLogicAvailable() {

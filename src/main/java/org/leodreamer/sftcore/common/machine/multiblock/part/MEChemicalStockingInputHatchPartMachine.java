@@ -2,7 +2,7 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 
 import org.leodreamer.sftcore.api.gui.chemical.ChemicalGuiHelper;
 import org.leodreamer.sftcore.api.gui.chemical.ExportOnlyAEChemicalSlot;
-import org.leodreamer.sftcore.common.machine.trait.chemical.ExportOnlyAEChemicalList;
+import org.leodreamer.sftcore.common.machine.simple.me.ExportOnlyAEChemicalList;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;

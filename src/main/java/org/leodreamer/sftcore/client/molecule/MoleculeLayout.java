@@ -30,7 +30,7 @@ import static org.leodreamer.sftcore.client.molecule.MoleculeDiagram.SKELETON;
 @MethodsReturnNonnullByDefault
 final class MoleculeLayout {
 
-    private static final Pattern LABEL = Pattern.compile("([A-Z][a-z]?)(H[2-9]?)?([2-9]?[+-])?");
+    private static final Pattern LABEL = Pattern.compile("([A-Z][a-z]{0,2})(H[2-9]?)?([2-9]?[+-])?");
     private static final float SCRIPT = 0.75f;
     private static final int PADDING = 3;
     private static final int COMPONENT_GAP = 10;
@@ -306,6 +306,7 @@ final class MoleculeLayout {
         int color = color(element);
         text(element, x, y, 1, color);
         float edge = element.length() * 3;
+        float gap = Math.max(5.5f, edge + 1);
         if (hydrogen != null) {
             boolean numbered = hydrogen.length() == 2;
             float hx = x;
@@ -334,7 +335,7 @@ final class MoleculeLayout {
                 default -> throw new IllegalArgumentException("Unknown charge position " + side);
             }
         }
-        return element.length() == 2 ? 7 : 5.5f;
+        return gap;
     }
 
     private static int color(String element) {

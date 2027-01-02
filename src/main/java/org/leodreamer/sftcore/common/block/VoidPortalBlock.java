@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.common.block;
 
 import org.leodreamer.sftcore.common.data.SFTBlockEntities;
-import org.leodreamer.sftcore.common.dimension.PortalTravel;
+import org.leodreamer.sftcore.common.dimension.personal.PortalTravel;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;

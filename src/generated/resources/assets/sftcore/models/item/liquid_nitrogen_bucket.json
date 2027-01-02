@@ -1,0 +1,5 @@
+{
+  "parent": "neoforge:item/bucket",
+  "fluid": "sftcore:liquid_nitrogen",
+  "loader": "neoforge:fluid_container"
+}

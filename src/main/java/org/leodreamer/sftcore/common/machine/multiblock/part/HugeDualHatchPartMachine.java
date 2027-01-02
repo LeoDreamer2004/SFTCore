@@ -2,11 +2,12 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.common.machine.trait.CatalystFluidStackHandler;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.widgets.PopupPanel;
@@ -28,6 +29,8 @@ import brachy.modularui.widgets.layout.Grid;
 import brachy.modularui.widgets.slot.FluidSlot;
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -53,12 +56,12 @@ public class HugeDualHatchPartMachine extends HugeBusPartMachine {
 
     @SaveField
     @Getter
-    protected final CatalystFluidStackHandler shareTank;
+    protected final NotifiableFluidTank shareTank;
 
     public HugeDualHatchPartMachine(BlockEntityCreationInfo holder, int tier) {
         super(holder, tier, IO.IN, 9);
         this.tank = attachTrait(createTank());
-        this.shareTank = attachTrait(new CatalystFluidStackHandler(9, 16000, IO.IN, IO.NONE));
+        this.shareTank = attachTrait(new CatalystTank());
     }
 
     protected NotifiableFluidTank createTank() {
@@ -189,5 +192,34 @@ public class HugeDualHatchPartMachine extends HugeBusPartMachine {
             Component.translatable(HUGE_DUAL_HATCH_TOOLTIP_2, tankCount, getTankInventorySize())
                 .setStyle(Style.EMPTY.withColor(ChatFormatting.GREEN))
         );
+    }
+
+    private static final class CatalystTank extends NotifiableFluidTank {
+
+        private CatalystTank() {
+            super(9, 16_000, IO.IN, IO.NONE);
+        }
+
+        @Override
+        public List<SizedFluidIngredient> handleRecipeInner(
+            IO io, @Nullable GTRecipe recipe, List<SizedFluidIngredient> left, boolean simulate
+        ) {
+            if (recipe == null) {
+                return super.handleRecipeInner(io, null, left, simulate);
+            }
+            for (var content : recipe.getInputContents(FluidRecipeCapability.CAP)) {
+                if (content.chance() <= 0) {
+                    continue;
+                }
+                var ingredient = ((SizedFluidIngredient) content.content()).ingredient();
+                for (var storage : getStorages()) {
+                    var fluid = storage.getFluid();
+                    if (!fluid.isEmpty() && ingredient.test(fluid)) {
+                        return left;
+                    }
+                }
+            }
+            return super.handleRecipeInner(io, recipe, left, simulate);
+        }
     }
 }

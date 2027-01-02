@@ -2,8 +2,8 @@ package org.leodreamer.sftcore.integration.ae2.gui;
 
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
-import org.leodreamer.sftcore.common.machine.GTWirelessControllerMachine;
-import org.leodreamer.sftcore.common.machine.trait.WirelessGridHolder;
+import org.leodreamer.sftcore.common.machine.simple.GTWirelessControllerMachine;
+import org.leodreamer.sftcore.common.machine.simple.me.WirelessGridHolder;
 import org.leodreamer.sftcore.common.save.WirelessSavedData;
 import org.leodreamer.sftcore.common.save.WirelessSavedData.State;
 
@@ -39,7 +39,7 @@ import java.util.UUID;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static org.leodreamer.sftcore.common.machine.GTWirelessControllerMachine.NAME_LIMIT;
+import static org.leodreamer.sftcore.common.machine.simple.GTWirelessControllerMachine.NAME_LIMIT;
 
 @DataGenScanned
 @ParametersAreNonnullByDefault

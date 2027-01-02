@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
-import org.leodreamer.sftcore.common.machine.trait.WirelessGridHolder;
+import org.leodreamer.sftcore.common.machine.simple.me.WirelessGridHolder;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;

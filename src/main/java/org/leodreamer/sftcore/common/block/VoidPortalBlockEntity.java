@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.common.block;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.common.dimension.PersonalDimensionUI;
+import org.leodreamer.sftcore.common.dimension.personal.PersonalDimensionUI;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;

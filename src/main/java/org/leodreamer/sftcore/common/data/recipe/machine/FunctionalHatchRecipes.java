@@ -8,7 +8,6 @@ import org.leodreamer.sftcore.common.data.recipe.utils.SFTVanillaRecipeHelper;
 
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMachines;
-import com.gregtechceu.gtceu.common.data.machines.GCYMMachines;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 import net.minecraft.data.recipes.RecipeOutput;
@@ -32,7 +31,6 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLER_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLY_LINE_RECIPES;
 import static com.gregtechceu.gtceu.data.recipe.GTCraftingComponents.*;
-import static org.leodreamer.sftcore.common.data.machine.SFTPartMachines.UHV_PARALLEL_HATCH;
 
 public final class FunctionalHatchRecipes {
 
@@ -44,7 +42,7 @@ public final class FunctionalHatchRecipes {
         mechanicalPatternHatch(provider);
         energyHatch(provider, true);
         energyHatch(provider, false);
-        parallelHatch(provider);
+        parallelHatches(provider);
         rotorHolder(provider);
         cleanroomHatches(provider);
     }
@@ -128,10 +126,10 @@ public final class FunctionalHatchRecipes {
     private static void energyHatch(RecipeOutput provider, boolean input) {
         var hatches = input ? GTMachines.ENERGY_INPUT_HATCH : GTMachines.ENERGY_OUTPUT_HATCH;
         ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id(input ? "energy_hatch_uev" : "dynamo_hatch_uev"))
-            .inputItems(GTMachines.HULL[UEV])
-            .inputItems(input ? cableGtSingle : spring, SFTMaterials.SCANDIUM_STARWEAVE, 4)
-            .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 4)
-            .inputItems(CustomTags.UEV_CIRCUITS)
+            .inputItems(HULL.get(UEV))
+            .inputItems((input ? CABLE : SPRING).get(UEV), 4)
+            .inputItems(POWER_COMPONENT.get(UEV), 4)
+            .inputItems(CIRCUIT.get(UEV))
             .inputItems(wireGtQuadruple, RutheniumTriniumAmericiumNeutronate, 2)
             .inputItems(plate, SFTMaterials.BISMUTH_TELLURIDE, 4)
             .inputFluids(SodiumPotassium, 14000)
@@ -140,27 +138,41 @@ public final class FunctionalHatchRecipes {
             .stationResearch(b -> b.researchStack(hatches[UHV].asStack()).CWUt(192).EUt(VA[UHV]))
             .duration(1200).EUt(VA[UHV])
             .save(provider);
+
+        // The first UIV hatches must be buildable without a powered UIV production line.
+        ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id(input ? "energy_hatch_uiv" : "dynamo_hatch_uiv"))
+            .inputItems(HULL.get(UIV))
+            .inputItems((input ? CABLE : SPRING).get(UIV), 8)
+            .inputItems(POWER_COMPONENT.get(UIV), 8)
+            .inputItems(CIRCUIT.get(UIV))
+            .inputItems(wireGtQuadruple, SFTMaterials.ASTERIUM_GADOLINIUM_CUPRATE, 4)
+            .inputItems(SFTItems.MICROCHANNEL_COLD_PLATE, 8)
+            .inputFluids(SFTMaterials.SUB_KELVIN_COOLANT, 4000)
+            .inputFluids(SolderingAlloy, 64 * L)
+            .outputItems(hatches[UIV])
+            .stationResearch(b -> b.researchStack(hatches[UEV].asStack()).CWUt(256).EUt(VA[UEV]))
+            .duration(1800).EUt(VA[UEV])
+            .save(provider);
     }
 
-    private static void parallelHatch(RecipeOutput provider) {
-        ASSEMBLY_LINE_RECIPES.recipeBuilder(UHV_PARALLEL_HATCH.getId())
-            .inputItems(HULL.get(UHV), 2)
-            .inputItems(GCYMMachines.PARALLEL_HATCH[UV], 2)
-            .inputItems(BETTER_CIRCUIT.get(UHV))
-            .inputItems(SENSOR.get(UHV), 2)
-            .inputItems(EMITTER.get(UHV), 2)
-            .inputItems(SFTItems.FLEXIBLE_PRINTED_CIRCUIT_BOARD, 4)
-            .inputItems(SFTItems.FERROELECTRIC_MEMORY, 16)
-            .inputItems(VOLTAGE_COIL.get(UHV), 2)
-            .inputItems(CABLE_DOUBLE.get(UHV), 4)
-            .inputItems(ring, SFTMaterials.POLYIMIDE, 32)
-            .inputFluids(SolderingAlloy, L * 16)
-            .inputFluids(SFTMaterials.FERROELECTRIC_POLYMER, L * 4)
-            .outputItems(UHV_PARALLEL_HATCH.asStack(2))
-            .stationResearch(b -> b.researchStack(GCYMMachines.PARALLEL_HATCH[UV].asStack()).CWUt(192).EUt(VA[UHV]))
-            .duration(1600)
-            .EUt(VA[UHV])
-            .save(provider);
+    private static void parallelHatches(RecipeOutput provider) {
+        for (var hatch : SFTPartMachines.PARALLEL_HATCH) {
+            if (hatch == null) {
+                continue;
+            }
+            int tier = hatch.getTier();
+            // GTM's sensors and emitters end at OpV. SFT's double cables currently end at UIV.
+            int componentTier = Math.min(tier, OpV);
+            SFTVanillaRecipeHelper.addShapedRecipe(hatch.getId())
+                .pattern("SZE", "ZHZ", "CZC")
+                .arg('S', SENSOR, componentTier)
+                .arg('E', EMITTER, componentTier)
+                .arg('Z', BETTER_CIRCUIT, tier)
+                .arg('H', HULL, tier)
+                .arg('C', CABLE_DOUBLE, Math.min(tier, UIV))
+                .output(hatch.asStack())
+                .save(provider);
+        }
     }
 
     private static void rotorHolder(RecipeOutput provider) {

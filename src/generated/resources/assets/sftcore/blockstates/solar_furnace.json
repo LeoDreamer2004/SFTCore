@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/machine/solar_furnace",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/solar_furnace"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/solar_furnace",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/solar_furnace",
+      "y": 270
+    }
+  }
+}

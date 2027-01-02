@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.common.machine.multiblock.part;
 
 import org.leodreamer.sftcore.common.data.SFTDataComponents;
-import org.leodreamer.sftcore.common.machine.trait.MEOutputBuffer;
+import org.leodreamer.sftcore.common.machine.simple.me.MEOutputBuffer;
 import org.leodreamer.sftcore.integration.ae2.gui.MEOutputUI;
 import org.leodreamer.sftcore.integration.ae2.logic.MERecipeOutput;
 

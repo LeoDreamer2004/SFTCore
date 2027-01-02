@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "sftcore:block/space/aurora_light"
+    },
+    "active=true": {
+      "model": "sftcore:block/space/aurora_light_active"
+    }
+  }
+}

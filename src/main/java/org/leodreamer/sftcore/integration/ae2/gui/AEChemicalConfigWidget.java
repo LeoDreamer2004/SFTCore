@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.integration.ae2.gui;
 
 import org.leodreamer.sftcore.api.gui.chemical.ChemicalGuiHelper;
-import org.leodreamer.sftcore.common.machine.trait.chemical.ExportOnlyAEChemicalList;
+import org.leodreamer.sftcore.common.machine.simple.me.ExportOnlyAEChemicalList;
 
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.integration.ae2.gui.AEConfigSyncHandler;

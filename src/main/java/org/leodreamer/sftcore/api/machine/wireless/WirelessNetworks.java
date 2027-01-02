@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.api.machine.wireless;
 
 import org.leodreamer.sftcore.api.machine.wireless.cwu.WirelessCWUContainer;
 import org.leodreamer.sftcore.api.machine.wireless.energy.WirelessEnergyContainer;
+import org.leodreamer.sftcore.common.machine.multiblock.space.SpaceRoutes;
 import org.leodreamer.sftcore.util.TeamUtils;
 
 import net.minecraft.core.GlobalPos;
@@ -10,11 +11,13 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import org.jetbrains.annotations.Nullable;
 
 import java.math.BigInteger;
 import java.util.HashMap;
@@ -60,10 +63,19 @@ public final class WirelessNetworks extends SavedData {
     }
 
     public WirelessEnergyContainer energy(UUID owner) {
-        return energy.computeIfAbsent(
-            TeamUtils.getTeamUUID(owner),
-            id -> new WirelessEnergyContainer(this::setDirty, BigInteger.ZERO, null)
-        );
+        return account(TeamUtils.getTeamUUID(owner));
+    }
+
+    /** A gate extends the existing grid. It never moves, copies or partitions the team's balance. */
+    public @Nullable WirelessEnergyContainer energyAt(ServerLevel level, UUID owner) {
+        var team = TeamUtils.getTeamUUID(owner);
+        var grid = account(team);
+        var home = grid.home();
+        return level.dimension() == home || SpaceRoutes.supplies(level, team, home) ? grid : null;
+    }
+
+    private WirelessEnergyContainer account(UUID team) {
+        return energy.computeIfAbsent(team, id -> new WirelessEnergyContainer(this::setDirty, BigInteger.ZERO, null));
     }
 
     public WirelessCWUContainer computation(UUID owner) {

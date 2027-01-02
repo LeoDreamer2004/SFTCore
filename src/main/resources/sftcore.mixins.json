@@ -108,6 +108,7 @@
     "travelanchors.EventListenerMixin",
     "vanilla.AbstractContainerMenuMixin",
     "vanilla.ChunkMapMixin",
+    "vanilla.EntityMixin",
     "vanilla.GameRulesMixin",
     "vanilla.ImprovedNoiseMixin",
     "vanilla.IngredientMixin",

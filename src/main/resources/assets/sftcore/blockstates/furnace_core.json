@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "sftcore:block/space/furnace_core"
+    },
+    "active=true": {
+      "model": "sftcore:block/space/furnace_core_active"
+    }
+  }
+}

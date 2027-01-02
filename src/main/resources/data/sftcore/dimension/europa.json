@@ -1,0 +1,11 @@
+{
+  "type": "sftcore:europa",
+  "generator": {
+    "type": "sftcore:planet",
+    "planet": "europa",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "sftcore:europa"
+    }
+  }
+}

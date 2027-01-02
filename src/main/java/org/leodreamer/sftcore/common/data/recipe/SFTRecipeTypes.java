@@ -281,6 +281,32 @@ public final class SFTRecipeTypes {
     )
         .setEUIO(IO.IN).setMaxIOSize(4, 1, 1, 1).register();
 
+    // Space
+    public static final GTRecipeTypeEntry MICROGRAVITY_LAB_RECIPES = REGISTRATE
+        .recipeType("microgravity_lab", MULTIBLOCK)
+        .setEUIO(IO.IN).setMaxIOSize(6, 3, 3, 2)
+        .setSound(GTSoundEntries.SCIENCE)
+        .register();
+
+    public static final GTRecipeTypeEntry SOLAR_FURNACE_RECIPES = REGISTRATE
+        .recipeType("solar_furnace", MULTIBLOCK)
+        .setEUIO(IO.IN).setMaxIOSize(6, 3, 3, 2)
+        .UI(
+            builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW)
+                .addRecipeUIModifier(GTRecipeUIModifiers.TEMP_COIL_INFO)
+        )
+        .setSound(GTSoundEntries.FURNACE)
+        .register();
+
+    public static final GTRecipeTypeEntry MANTLE_EXTRACTOR_RECIPES = REGISTRATE
+        .recipeType("mantle_extractor", MULTIBLOCK)
+        .setEUIO(IO.IN).setMaxIOSize(0, 1, 0, 1)
+        .setSound(GTSoundEntries.MINER)
+        .register();
+
+    public static final GTRecipeTypeEntry STELLAR_PUMP_RECIPES = optical("stellar_pump", IO.OUT)
+        .setEUIO(IO.IN).setMaxIOSize(0, 0, 0, 0).register();
+
     // Optics
     public static final GTRecipeTypeEntry MASTER_OSCILLATOR_LASER_RECIPES = optical("master_oscillator_laser", IO.OUT)
         .setEUIO(IO.IN).setMaxIOSize(0, 0, 1, 0).register();

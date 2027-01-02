@@ -55,6 +55,7 @@ public final class SFTRecipes {
         PhaseTransitionConstructionRecipes.init(provider);
         OpticalConstructionRecipes.init(provider);
         MagneticConstructionRecipes.init(provider);
+        SpaceConstructionRecipes.init(provider);
         IOHatchRecipes.init(provider);
         FunctionalHatchRecipes.init(provider);
         WirelessRecipes.init(provider);

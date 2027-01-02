@@ -28,7 +28,7 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.COMPONENT
 
 public final class ComponentRecipes {
 
-    // Material per component before batch scaling, shared by LuV through UEV.
+    // Material per component before batch scaling, shared by LuV through UIV.
     static final int MOTOR_SHAFT_MELT = L + L / 4 + 2 * (L / 9); // Long rod, ring and two rounds.
     static final int PUMP_HOUSING_MELT = 2 * L + 8 * (L / 9); // Two plates and eight screws.
     static final int CONVEYOR_MELT = 3 * L + 20 * (L / 9); // Two plates, four rings, sixteen rounds and four screws.
@@ -41,6 +41,7 @@ public final class ComponentRecipes {
     public static void init(RecipeOutput provider) {
         voltageCoil(provider, UHV, STARWEAVE, VOLTAGE_COIL_UHV);
         voltageCoil(provider, UEV, SCANDIUM_STARWEAVE, VOLTAGE_COIL_UEV);
+        voltageCoil(provider, UIV, MAGNETARIUM_STARWEAVE, VOLTAGE_COIL_UIV);
         fluidRegulators(provider);
         polymerParts(provider);
 
@@ -50,6 +51,8 @@ public final class ComponentRecipes {
         new PolymerComponentRecipes(provider, true).register();
         new PrecisionComponentRecipes(provider, false).register();
         new PrecisionComponentRecipes(provider, true).register();
+        new SpaceComponentRecipes(provider, false).register();
+        new SpaceComponentRecipes(provider, true).register();
     }
 
     // Recipes list the cost of one component. Scale only the material inputs, not the EU/t or recycling values.
@@ -80,7 +83,7 @@ public final class ComponentRecipes {
     }
 
     private static void fluidRegulators(RecipeOutput provider) {
-        for (int tier : tiersBetween(UHV, UEV)) {
+        for (int tier : tiersBetween(UHV, UIV)) {
             var regulator = FLUID_REGULATORS[tier];
             ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id(regulator.getId().getPath()))
                 .inputItems(PUMP.get(tier))

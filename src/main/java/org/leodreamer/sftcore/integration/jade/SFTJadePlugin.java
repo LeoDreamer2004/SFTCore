@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.integration.jade;
 
 import org.leodreamer.sftcore.common.block.OpticalFiberBlock;
 import org.leodreamer.sftcore.common.block.OpticalFiberBlockEntity;
-import org.leodreamer.sftcore.common.machine.CreativeLightSourceMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.LaserZoneRefinerMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalRouterMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalWorkableMachine;
@@ -12,6 +11,7 @@ import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPassthroughH
 import org.leodreamer.sftcore.common.machine.multiblock.part.OpticalPortMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.TeamCWUHatchPartMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.WildcardMEPatternBufferPartMachine;
+import org.leodreamer.sftcore.common.machine.simple.CreativeLightSourceMachine;
 import org.leodreamer.sftcore.integration.jade.provider.ChemicalRecipeOutputProvider;
 import org.leodreamer.sftcore.integration.jade.provider.ConfigurableMaintenanceHatchProvider;
 import org.leodreamer.sftcore.integration.jade.provider.MachineTickTimeProvider;

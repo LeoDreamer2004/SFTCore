@@ -8,7 +8,6 @@ import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
 import org.leodreamer.sftcore.api.recipe.capability.OpticalRecipeCapability;
 import org.leodreamer.sftcore.api.recipe.capability.StressRecipeCapability;
 import org.leodreamer.sftcore.common.machine.multiblock.magnetic.FieldProfile;
-import org.leodreamer.sftcore.common.machine.multiblock.magnetic.MagneticField;
 import org.leodreamer.sftcore.common.recipe.condition.MagneticFieldCondition;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 
@@ -221,8 +220,17 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
         return light(new OpticalFlux(band, flux), true);
     }
 
+    public SFTRecipeBuilder magneticField(double min) {
+        return magneticField(FieldProfile.ANY, min);
+    }
+
+    public SFTRecipeBuilder magneticField(double min, double max) {
+        return magneticField(FieldProfile.ANY, min, max);
+    }
+
     public SFTRecipeBuilder magneticField(FieldProfile profile, double min) {
-        return magneticField(profile, min, MagneticField.MAX_TESLA);
+        addCondition(new MagneticFieldCondition(false, profile, min));
+        return this;
     }
 
     public SFTRecipeBuilder magneticField(FieldProfile profile, double min, double max) {

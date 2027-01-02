@@ -3,8 +3,8 @@ package org.leodreamer.sftcore.common.machine.multiblock.part;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.gui.chemical.ChemicalGuiHelper;
-import org.leodreamer.sftcore.common.machine.trait.chemical.ExportOnlyAEChemicalList;
-import org.leodreamer.sftcore.common.machine.trait.chemical.NotifiableChemicalTank;
+import org.leodreamer.sftcore.common.machine.simple.me.ExportOnlyAEChemicalList;
+import org.leodreamer.sftcore.common.machine.trait.NotifiableChemicalTank;
 import org.leodreamer.sftcore.integration.ae2.gui.AEChemicalConfigWidget;
 import org.leodreamer.sftcore.integration.ae2.gui.WirelessMEPanel;
 

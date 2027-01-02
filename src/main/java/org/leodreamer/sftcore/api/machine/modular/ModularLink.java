@@ -3,9 +3,11 @@ package org.leodreamer.sftcore.api.machine.modular;
 import com.gregtechceu.gtceu.api.machine.trait.multiblock.MultiblockMachineTrait;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -24,6 +26,8 @@ import java.util.function.Predicate;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties.IS_ACTIVE;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
 /**
  * One link per controller. The core class identifies a family even when two families reuse a port block.
@@ -33,7 +37,25 @@ public class ModularLink extends MultiblockMachineTrait {
 
     private final Class<? extends ModularCoreMachine> coreType;
     private final Block dockingPort;
-    private final Map<BlockPos, Direction> ports = new HashMap<>();
+
+    /** A marker on a walk-through frame need not be at the point that joins the two structures. */
+    public interface DockingFrame {
+
+        BlockPos dockingCenter(BlockPos marker, Direction side, PatternOrientation orientation);
+    }
+
+    public record Port(BlockPos marker, Direction side, BlockPos center) {
+
+        public BlockPos target() {
+            return center.relative(side);
+        }
+
+        public BlockState aligned(BlockState state) {
+            return state.hasProperty(HORIZONTAL_FACING) ? state.setValue(HORIZONTAL_FACING, side) : state;
+        }
+    }
+
+    private final Map<BlockPos, Port> ports = new HashMap<>();
     private final ReferenceSet<ModularLink> neighbors = new ReferenceOpenHashSet<>();
     private ModularNetwork network = ModularNetwork.DISCONNECTED;
 
@@ -53,13 +75,18 @@ public class ModularLink extends MultiblockMachineTrait {
 
     public final List<BlockPos> connectedPorts() {
         var result = new ArrayList<BlockPos>();
-        ports.forEach((port, side) -> {
-            var other = port.relative(side);
-            if (neighbors.stream().anyMatch(link -> link.ports.get(other) == side.getOpposite())) {
-                result.add(port);
+        for (var port : ports.values()) {
+            var other = port.target();
+            if (neighbors.stream().anyMatch(link -> link.faces(other, port.side().getOpposite()))) {
+                result.add(port.marker());
             }
-        });
+        }
         return result;
+    }
+
+    private boolean faces(BlockPos center, Direction side) {
+        var port = ports.get(center);
+        return port != null && port.side() == side;
     }
 
     public final ModularNetwork network() {
@@ -71,7 +98,12 @@ public class ModularLink extends MultiblockMachineTrait {
         if (!DEFAULT_STRUCTURE.equals(substructureName) || !(getLevel() instanceof ServerLevel level)) {
             return;
         }
+        if (unavailableReason() != null) {
+            disconnect();
+            return;
+        }
         clearStructure();
+        prepareStructure();
         readStructure(level, getMachine().getDefaultPatternState());
         // A functional module has a single inlet. An invalid layout must not turn it into a bridge.
         if (isEndpoint() && ports.size() != 1) {
@@ -125,8 +157,15 @@ public class ModularLink extends MultiblockMachineTrait {
         ports.clear();
     }
 
+    protected void prepareStructure() {}
+
+    protected @Nullable Component unavailableReason() {
+        return null;
+    }
+
     private void readStructure(ServerLevel level, PatternState pattern) {
         var cache = pattern.getCache();
+        var orientation = PatternOrientation.of(getMachine());
         for (var entry : cache.long2ObjectEntrySet()) {
             var state = entry.getValue().getBlockState();
             if (!state.is(dockingPort)) {
@@ -134,20 +173,42 @@ public class ModularLink extends MultiblockMachineTrait {
                 continue;
             }
             var pos = BlockPos.of(entry.getLongKey());
-            var side = exposedSide(pos, adjacent -> cache.containsKey(adjacent.asLong()));
-            if (side != null) {
-                ports.put(pos, side);
-                onPortLocated(level, pos, state, side);
+            var port = resolvePort(pos, state, orientation, adjacent -> cache.containsKey(adjacent.asLong()));
+            if (port == null) {
+                continue;
+            }
+            ports.put(port.center(), port);
+            var aligned = port.aligned(state);
+            if (aligned != state) {
+                level.setBlock(pos, aligned, Block.UPDATE_CLIENTS);
             }
         }
     }
 
-    /** The open side of the docking frame, independent of its block's initial facing. */
+    /** Six-way markers are oriented by the blueprint. Horizontal markers face out of the assembled frame. */
     @Nullable
-    public static Direction exposedSide(BlockPos port, Predicate<BlockPos> occupied) {
-        for (var side : Direction.Plane.HORIZONTAL) {
-            if (!occupied.test(port.relative(side))) {
-                return side;
+    public static Port resolvePort(
+        BlockPos marker, BlockState state, PatternOrientation orientation, Predicate<BlockPos> occupied
+    ) {
+        var side = dockingSide(marker, state, occupied);
+        if (side == null) {
+            return null;
+        }
+        var center = state.getBlock() instanceof DockingFrame frame ?
+            frame.dockingCenter(marker, side, orientation) : marker;
+        return new Port(marker, side, center);
+    }
+
+    @Nullable
+    public static Direction dockingSide(BlockPos marker, BlockState state, Predicate<BlockPos> occupied) {
+        if (state.hasProperty(FACING)) {
+            return state.getValue(FACING);
+        }
+        if (state.hasProperty(HORIZONTAL_FACING)) {
+            for (var side : Direction.Plane.HORIZONTAL) {
+                if (!occupied.test(marker.relative(side))) {
+                    return side;
+                }
             }
         }
         return null;
@@ -155,13 +216,11 @@ public class ModularLink extends MultiblockMachineTrait {
 
     protected void onStructureBlock(PatternState pattern, long pos, BlockState state) {}
 
-    protected void onPortLocated(ServerLevel level, BlockPos pos, BlockState state, Direction outward) {}
-
     // Consult GTM's chunk index and the neighbor's own validated faces, without loading any chunks.
     private void connectNeighbors(ServerLevel level) {
         var structures = MultiblockWorldSavedData.getOrCreate(level);
-        ports.forEach((pos, side) -> {
-            var adjacent = pos.relative(side);
+        for (var port : ports.values()) {
+            var adjacent = port.target();
             for (var pattern : structures.getPatternsInChunk(new ChunkPos(adjacent))) {
                 var other = pattern.getController();
                 if (
@@ -173,13 +232,13 @@ public class ModularLink extends MultiblockMachineTrait {
                 var link = other.getTrait(ModularLink.class);
                 if (
                     link != null && link != this && link.coreType == coreType &&
-                        link.ports.get(adjacent) == side.getOpposite() && !(isEndpoint() && link.isEndpoint())
+                        link.faces(adjacent, port.side().getOpposite()) && !(isEndpoint() && link.isEndpoint())
                 ) {
                     neighbors.add(link);
                     link.neighbors.add(this);
                 }
             }
-        });
+        }
     }
 
     private ReferenceSet<ModularLink> detach() {

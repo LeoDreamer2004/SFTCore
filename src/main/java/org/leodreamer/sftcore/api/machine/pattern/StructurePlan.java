@@ -15,9 +15,13 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
+import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -43,7 +47,7 @@ public final class StructurePlan {
     public final MultiblockMachineDefinition definition;
     public final Direction front;
     public final List<Parameter> parameters;
-    private final PatternOrientation orientation;
+    public final PatternOrientation orientation;
     private final MultiblockSchemaInfo info;
     public final StructurePattern pattern;
     private final StructureHelper helper;
@@ -72,9 +76,11 @@ public final class StructurePlan {
     }
 
     public StructurePlan facing(Direction direction) {
-        return new StructurePlan(
-            definition, pattern, List.of(), new PatternOrientation(direction, Direction.UP, false)
-        );
+        return oriented(new PatternOrientation(direction, Direction.UP, false));
+    }
+
+    public StructurePlan oriented(PatternOrientation orientation) {
+        return new StructurePlan(definition, pattern, List.of(), orientation);
     }
 
     private StructurePlan(
@@ -204,6 +210,18 @@ public final class StructurePlan {
         return true;
     }
 
+    public static boolean isUpperDoor(BlockState state) {
+        return state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER;
+    }
+
+    /** Both halves are rendered and selectable, but a single door item places them together. */
+    public static int materialCount(Block block, List<BlockPos> positions, Long2ReferenceMap<BlockState> states) {
+        if (!(block instanceof DoorBlock)) {
+            return positions.size();
+        }
+        return (int) positions.stream().filter(pos -> !isUpperDoor(states.get(pos.asLong()))).count();
+    }
+
     /** Only JEI's ingredient index needs counts for the minimum layout, independent of the displayed size. */
     public static Map<Block, Integer> minimumMaterials(MultiblockMachineDefinition definition) {
         var plan = create(definition);
@@ -213,7 +231,10 @@ public final class StructurePlan {
         var info = plan.populate();
         var counts = info.getBlockCounts();
         for (var block : info.getStructureBlocks().values()) {
-            counts.merge(block.getBlockState().getBlock(), 1, Integer::sum);
+            var state = block.getBlockState();
+            if (!isUpperDoor(state)) {
+                counts.merge(state.getBlock(), 1, Integer::sum);
+            }
         }
         return Map.copyOf(counts);
     }
@@ -264,6 +285,13 @@ public final class StructurePlan {
         var blocks = info.getStructureBlocks();
         StructureExamples.complete(this, info);
         blocks.values().removeIf(block -> block.getBlockState().isAir());
+        // GTM rotates machine parts, but leaves directional casing candidates in their north-facing pose.
+        if (front != Direction.NORTH || orientation.upwards() != Direction.UP || orientation.flipped()) {
+            blocks.replaceAll(
+                (pos, block) -> block instanceof RelativeBlockInfo relative ?
+                    block.withBlockState(relative.orientation(orientation).apply(block.getBlockState())) : block
+            );
+        }
         return info;
     }
 

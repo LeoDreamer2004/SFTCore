@@ -4,7 +4,7 @@ import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.machine.multiblock.part.MEInputPartMachine;
 import org.leodreamer.sftcore.common.machine.multiblock.part.MEStockingInputPartMachine;
-import org.leodreamer.sftcore.common.machine.trait.MEInputBuffer;
+import org.leodreamer.sftcore.common.machine.simple.me.MEInputBuffer;
 
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 import com.gregtechceu.gtceu.config.ConfigHolder;

@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.integration.jei;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
-import org.leodreamer.sftcore.common.machine.trait.MEInputBuffer;
+import org.leodreamer.sftcore.common.machine.simple.me.MEInputBuffer;
 import org.leodreamer.sftcore.integration.ae2.gui.MEInputConfigSync;
 
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;

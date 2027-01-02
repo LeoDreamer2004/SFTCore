@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/machine/mantle_extractor",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/mantle_extractor"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/mantle_extractor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/mantle_extractor",
+      "y": 270
+    }
+  }
+}

@@ -20,25 +20,35 @@ import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry
 import com.gregtechceu.gtceu.common.block.CoilBlock;
 import com.gregtechceu.gtceu.common.data.models.GTModels;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
+import com.gregtechceu.gtceu.utils.TagUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 
 import com.glodblock.github.extendedae.common.blocks.BlockMascot;
 import com.google.common.collect.Maps;
 import com.tterrag.registrate.util.entry.BlockEntry;
+import com.tterrag.registrate.util.entry.FluidEntry;
+import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import mekanism.common.util.text.TextUtils;
+import net.neoforged.neoforge.client.model.generators.loaders.DynamicFluidContainerModelBuilder;
+import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -131,7 +141,61 @@ public final class SFTBlocks {
         TUNGSTENSTEEL_IMPACT_ANVIL = columnCasing("tungstensteel_impact_anvil"),
         DUAL_PULSE_DISTRIBUTOR = columnCasing("dual_pulse_distributor"),
         TUNGSTENSTEEL_SHOCKPROOF_GLASS = glassCasing("tungstensteel_shockproof_glass"),
-        FOCUSING_CRYSTAL_CONDUIT = glassCasing("focusing_crystal_conduit");
+        FOCUSING_CRYSTAL_CONDUIT = glassCasing("focusing_crystal_conduit"),
+        PRESSURE_ICE = ice("pressure_ice", "High-Pressure Ice"),
+        LINEA_ICE = ice("linea_ice", "Linea Ice"),
+        FROZEN_SALT = ice("frozen_salt", "Frozen Salt"),
+        BRINE_STRATA = ice("brine_strata", "Brine Strata"),
+        ICE_BRECCIA = ice("ice_breccia", "Ice Breccia"),
+        OCEAN_FISSURE = terrain("ocean_fissure", "Ocean Fissure", Blocks.PACKED_ICE, 5),
+        ICE_SPIRES = planet("ice_spires", "Ice Spires", PlanetClusterBlock::new).register(),
+        SALT_BLOOM = planet("salt_bloom", "Salt Bloom", PlanetClusterBlock::new).register(),
+        VITRIFIED_BASALT = basalt("vitrified_basalt", "Vitrified Basalt"),
+        MELT_CRUST = terrain("melt_crust", "Melt Crust", Blocks.BASALT, 8),
+        MANTLE_ORE = basalt("mantle_ore", "Mantle Ore"),
+        TWILIGHT_BASALT = basalt("twilight_basalt", "Twilight Basalt"),
+        MIDNIGHT_BASALT = basalt("midnight_basalt", "Midnight Basalt"),
+        RIMED_BASALT = basalt("rimed_basalt", "Rimed Basalt"),
+        POLAR_WATER_ICE = ice("polar_water_ice", "Polar Water Ice"),
+        TITANIUM_ALUMINIUM_CASING = space("titanium_aluminium_casing", "Aerospace Titanium-Aluminium Casing"),
+        TITANIUM_SPAR = space("titanium_spar", "Dark Titanium Spar"),
+        MLI_FOIL = space("mli_foil", "Multilayer Insulating Gold Foil"),
+        ORBITAL_TRUSS = space("orbital_truss", "Open-Frame Orbital Truss", p -> new TransparentBlock(p.noOcclusion())),
+        STORM_ARMOR = space("storm_armor", "Outpost Radiation Armor"),
+        THERMAL_CERAMIC_CASING = space("thermal_ceramic_casing", "Thermal Shock-Resistant Ceramic Casing"),
+        OUTPOST_GIRDER = space("outpost_girder", "Reinforced Outpost Girder"),
+        SOLAR_LINING = space("solar_lining", "Solar Furnace Refractory Lining"),
+        ELECTROMAGNETIC_RAIL = space("electromagnetic_rail", "Electromagnetic Acceleration Rail"),
+        ORBITAL_DOCKING_FRAME = space("orbital_docking_frame", "Orbital Docking Frame"),
+        ORBITAL_DOCKING_PORT = spacePort("orbital_docking_port", "Orbital Docking Port", 2),
+        OUTPOST_DOCKING_FRAME = space("outpost_docking_frame", "Armored Outpost Docking Frame"),
+        OUTPOST_DOCKING_PORT = spacePort("outpost_docking_port", "Outpost Docking Port", OUTPOST_GIRDER, 2),
+        UPLINK_FRAME = space("uplink_frame", "Orbital Uplink Frame"),
+        UPLINK_PORT = spacePort("uplink_port", "Orbital Uplink Port", 3),
+        PANORAMA_GLASS = spaceGlass("panorama_glass", "Panoramic Viewport Glass"),
+        SHIELDING_GLASS = spaceGlass("shielding_glass", "Shielded Observation Glass"),
+        FLIGHT_TANK = space("flight_tank", "Main Propellant Tank Wall"),
+        ABLATIVE_TILE = space("ablative_tile", "Ablative Heat Shield Tile"),
+        STRAP_BOOSTER = space("strap_booster", "Strap-On Booster"),
+        PAYLOAD_FAIRING = space("payload_fairing", "Payload Fairing"),
+        ENGINE_BELL = space("engine_bell", "Rocket Engine Bell", EngineBellBlock::new),
+        ION_COLLECTOR = space("ion_collector", "Solar Wind Reflective Film", SpacePanelBlock.Collector::new),
+        HELIOSTAT = space("heliostat", "Stellar Concentrator Heliostat", SpacePanelBlock.Heliostat::new),
+        PHASED_ARRAY = space("phased_array", "Phased Array Transmitter Panel"),
+        CORE_DRILL = space("core_drill", "Deep Core Drill Rod"),
+        MAGMA_CONDUIT = space("magma_conduit", "Molten Metal Conduit"),
+        PULSE_CAPACITOR = space("pulse_capacitor", "Pulse Capacitor Bank"),
+        CREW_WINDOW = space("crew_window", "Reentry Capsule Thermal Viewport"),
+        OBSERVATION_CONSOLE = spacePanel("observation_console", "Navigation Display"),
+        OBSERVATION_CONSOLE_TRACKING = spacePanel("observation_console_tracking", "Tracking Display"),
+        OBSERVATION_CONSOLE_PRESSURE = spacePanel("observation_console_pressure", "Pressure Display"),
+        OBSERVATION_CONSOLE_POWER = spacePanel("observation_console_power", "Power Display"),
+        OBSERVATION_CONSOLE_HEAT = spacePanel("observation_console_heat", "Thermal Display"),
+        OBSERVATION_CONSOLE_FLIGHT = space("observation_console_flight", "Flight Display", p -> new SpacePanelBlock.FlightDisplay(p, TITANIUM_SPAR)),
+        OBSERVATION_CONSOLE_FIELD = spacePanel("observation_console_field", "Field Display"),
+        OBSERVATION_CONSOLE_DEPTH = spacePanel("observation_console_depth", "Depth Display"),
+        OBSERVATION_CONSOLE_PHASE = spacePanel("observation_console_phase", "Phase Display"),
+        CAPTURE_FIELD = space("capture_field", "Magnetic Capture Field", p -> new TransparentBlock(p.noCollission()));
 
     public static final BlockEntry<CasingPanelBlock>
         MAGNETIC_POLE_FACE = magneticPanel("magnetic_pole_face", "Magnetic Pole Face", true),
@@ -143,7 +207,16 @@ public final class SFTBlocks {
         ANNEALING_HEARTH_BLOCK = optical("annealing_hearth_block", ActiveBlock::new),
         IMPROVED_SUPERCONDUCTOR_COIL = magneticCoil("improved_superconductor_coil", "Improved Superconductor Coil", GTL_CREDIT, false),
         MAGNETIC_CONSTRAINT_COIL_UV = magneticCoil("magnetic_constraint_coil_uv", "UV Magnetic Confinement Coil", GTO_CREDIT, true),
-        MAGNETIC_CONSTRAINT_COIL_UHV = magneticCoil("magnetic_constraint_coil_uhv", "UHV Magnetic Confinement Coil", GTO_CREDIT, true);
+        MAGNETIC_CONSTRAINT_COIL_UHV = magneticCoil("magnetic_constraint_coil_uhv", "UHV Magnetic Confinement Coil", GTO_CREDIT, true),
+        HEAT_RADIATOR = activeSpaceBlock("heat_radiator", "High-Temperature Radiator", 7),
+        ACCELERATION_COIL = activeSpaceBlock("acceleration_coil", "Superconducting Acceleration Ring", 8),
+        ORBITAL_LIGHT = activeSpaceBlock("orbital_light", "Orbital Light Strip", 12),
+        OUTPOST_BEACON = activeSpaceBlock("outpost_beacon", "Sealed Amber Outpost Beacon", 12),
+        AURORA_LIGHT = activeSpaceBlock("aurora_light", "Aurora Light Strip", 12),
+        SOLAR_LIGHT = activeSpaceBlock("solar_light", "Solar Light Strip", 12),
+        FLUX_COIL = activeSpaceBlock("flux_coil", "Aurora Flux Winding", 9),
+        FURNACE_CORE = activeSpaceBlock("furnace_core", "Incandescent Concentrator Core", 15),
+        COLD_FOCUS = activeSpaceBlock("cold_focus", "Coherent Focusing Crystal", 12);
 
     public static final BlockEntry<OpticalComponentBlock>
         OPTICAL_RAIL_BASE = optical("optical_rail_base", X, Y, Z),
@@ -182,6 +255,34 @@ public final class SFTBlocks {
         COIL_TUNGSTEN_RHENIUM = heatingCoil("tungsten_rhenium", SFTMaterials.TUNGSTEN_RHENIUM, 12_600, 16, 16, 8),
         COIL_STARWEAVE_CERMET = heatingCoil("hafnium_diboride", SFTMaterials.STARWEAVE_CERMET, 14_400, 32, 16, 9);
     // spotless:on
+
+    public static final BlockEntry<AirlockBlock> AIRLOCK_DOOR = REGISTRATE
+        .block("airlock_door", AirlockBlock::new)
+        .lang("Airlock Door")
+        .machineProperties(() -> Blocks.IRON_DOOR)
+        .tag(BlockTags.DOORS)
+        .loot((table, block) -> table.add(block, table.createDoorTable(block)))
+        .blockstate(
+            (ctx, provider) -> provider.doorBlockWithRenderType(
+                ctx.getEntry(), SFTCore.id("block/space/airlock_door_bottom"),
+                SFTCore.id("block/space/airlock_door_top"), "minecraft:cutout"
+            )
+        )
+        .item(DoubleHighBlockItem::new)
+        .tag(ItemTags.DOORS)
+        .model(NonNullBiConsumer.noop())
+        .build()
+        .register();
+
+    public static final BlockEntry<Block> DEEP_ICE = planet("deep_ice", "Deep Ice", TransparentBlock::new)
+        .initialProperties(() -> Blocks.GLASS)
+        .properties(p -> p.mapColor(MapColor.ICE).friction(0.98F).strength(1.5F).requiresCorrectToolForDrops())
+        .tag(BlockTags.MINEABLE_WITH_PICKAXE).register();
+
+    public static final BlockEntry<Block> SCORCHED_REGOLITH = planet(
+        "scorched_regolith", "Scorched Regolith", Block::new
+    )
+        .initialProperties(() -> Blocks.GRAVEL).tag(BlockTags.MINEABLE_WITH_SHOVEL).register();
 
     public static final BlockEntry<Block> TIE_LOCK = REGISTRATE
         .block("tie_lock", Block::new)
@@ -411,6 +512,30 @@ public final class SFTBlocks {
         .machineProperties()
         .properties(BlockBehaviour.Properties::noOcclusion)
         .blockstate(OpticalFiberModel::generate)
+        .register();
+
+    public static final FluidEntry<BaseFlowingFluid.Flowing> LIQUID_NITROGEN = SFTCore.REGISTRATE
+        .fluid(
+            "liquid_nitrogen", SFTCore.id("block/planet/liquid_nitrogen_still"),
+            SFTCore.id("block/planet/liquid_nitrogen_flow")
+        )
+        .properties(
+            p -> p.temperature(77).density(808).lightLevel(6).canConvertToSource(false)
+                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
+        )
+        .renderType(() -> RenderType::translucent)
+        .tag(TagUtil.createFluidTag("liquid_nitrogen"))
+        .source(BaseFlowingFluid.Source::new)
+        .bucket()
+        .tag(Tags.Items.BUCKETS)
+        .model(
+            (ctx, provider) -> provider
+                .withExistingParent(ctx.getName(), ResourceLocation.parse("neoforge:item/bucket"))
+                .customLoader(DynamicFluidContainerModelBuilder::begin)
+                .fluid(ctx.getEntry().content)
+        )
+        .build()
         .register();
 
     public static void init() {}
@@ -718,5 +843,68 @@ final class BlockUtilities {
                 provider.horizontalBlock(ctx.getEntry(), model);
             })
             .register();
+    }
+
+    static BlockEntry<Block> ice(String id, String name) {
+        return terrain(id, name, Blocks.PACKED_ICE, 0);
+    }
+
+    static BlockEntry<Block> basalt(String id, String name) {
+        return terrain(id, name, Blocks.BASALT, 0);
+    }
+
+    static BlockEntry<Block> terrain(String id, String name, Block base, int light) {
+        return planet(id, name, Block::new)
+            .initialProperties(() -> base)
+            .properties(p -> p.requiresCorrectToolForDrops().lightLevel(state -> light))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .register();
+    }
+
+    static SFTBlockBuilder<Block> planet(
+        String id, String name, NonNullFunction<BlockBehaviour.Properties, Block> factory
+    ) {
+        return authoredBlock("planet/" + id, name, factory);
+    }
+
+    static BlockEntry<Block> space(String id, String name) {
+        return space(id, name, Block::new);
+    }
+
+    static BlockEntry<Block> spacePanel(String id, String name) {
+        return space(id, name, p -> new SpacePanelBlock.Display(p, SFTBlocks.TITANIUM_SPAR));
+    }
+
+    static BlockEntry<Block> spacePort(String id, String name, int inset) {
+        return spacePort(id, name, SFTBlocks.TITANIUM_SPAR, inset);
+    }
+
+    static BlockEntry<Block> spacePort(String id, String name, BlockEntry<Block> girder, int inset) {
+        return space(id, name, p -> new SpacePanelBlock.Port(p, girder, inset));
+    }
+
+    static BlockEntry<Block> spaceGlass(String id, String name) {
+        return BlockUtilities.<Block>authoredBlock(id, name, TransparentBlock::new)
+            .machineProperties(() -> Blocks.GLASS)
+            .register();
+    }
+
+    static BlockEntry<ActiveBlock> activeSpaceBlock(String id, String name, int light) {
+        return space(id, name, p -> new ActiveBlock(p.lightLevel(state -> state.getValue(ACTIVE) ? light : 0)));
+    }
+
+    static <B extends Block> BlockEntry<B> space(
+        String id, String name, NonNullFunction<BlockBehaviour.Properties, B> factory
+    ) {
+        return authoredBlock(id, name, factory).machineProperties().register();
+    }
+
+    private static <B extends Block> SFTBlockBuilder<B> authoredBlock(
+        String id, String name, NonNullFunction<BlockBehaviour.Properties, B> factory
+    ) {
+        // Preserve the supplied blockstates and models, including their render types and emissive layers.
+        var builder = REGISTRATE.block(id, factory).lang(name);
+        builder.blockstate(NonNullBiConsumer.noop()).item().model(NonNullBiConsumer.noop()).build();
+        return builder;
     }
 }

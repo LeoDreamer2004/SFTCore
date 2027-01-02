@@ -8,7 +8,7 @@ import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.machine.multiblock.SFTPartAbility;
 import org.leodreamer.sftcore.common.machine.multiblock.part.*;
-import org.leodreamer.sftcore.common.machine.trait.MEInputBuffer;
+import org.leodreamer.sftcore.common.machine.simple.me.MEInputBuffer;
 import org.leodreamer.sftcore.integration.Integrations;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -51,25 +51,27 @@ import static org.leodreamer.sftcore.common.machine.multiblock.part.ChemicalHatc
 @SuppressWarnings("unused")
 public final class SFTPartMachines {
 
-    public static final MachineEntry<MachineDefinition> UHV_PARALLEL_HATCH = REGISTRATE
-        .machine("uhv_parallel_hatch", info -> new ParallelHatchPartMachine(info, UHV))
-        .lang(VNF[UHV] + " Parallel Control Hatch")
-        .tier(UHV)
-        .rotationState(RotationState.ALL)
-        .abilities(PartAbility.PARALLEL_HATCH)
-        .modelProperty(IS_FORMED, false)
-        .modelProperty(RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
-        .model(
-            GTMachineModels.createWorkableTieredHullMachineModel(GTCEu.id("block/machines/parallel_hatch_mk4"))
-                .andThen((ctx, prov, model) -> model.addReplaceableTextures("bottom", "top", "side"))
-        )
-        .tooltips(
-            tips -> tips.component(
-                "machine.gtceu.parallel_hatch.tooltip",
-                GTCommonComponents.formattedNumber(ParallelHatchPartMachine.getMaxParallel(UHV))
-            ).enableSharing().modifiedBySFT()
-        )
-        .register();
+    public static final MachineEntry<MachineDefinition>[] PARALLEL_HATCH = REGISTRATE.tieredMachines(
+        "parallel_hatch", ParallelHatchPartMachine::new,
+        (tier, builder) -> builder
+            .lang(VNF[tier] + " Parallel Control Hatch")
+            .rotationState(RotationState.ALL)
+            .abilities(PartAbility.PARALLEL_HATCH)
+            .modelProperty(IS_FORMED, false)
+            .modelProperty(RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
+            .model(
+                GTMachineModels.createWorkableTieredHullMachineModel(GTCEu.id("block/machines/parallel_hatch_mk4"))
+                    .andThen((ctx, prov, model) -> model.addReplaceableTextures("bottom", "top", "side"))
+            )
+            .tooltips(
+                tips -> tips.component(
+                    "machine.gtceu.parallel_hatch.tooltip",
+                    GTCommonComponents.formattedNumber(ParallelHatchPartMachine.getMaxParallel(tier))
+                ).enableSharing().modifiedBySFT()
+            )
+            .register(),
+        tiersBetween(UHV, MAX)
+    );
 
     public static final MachineEntry<MachineDefinition> PROCESS_MASTER_HATCH = REGISTRATE
         .machine("process_master_hatch", ProcessMasterHatchMachine::new)

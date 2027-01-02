@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.mixin.gregtech.machine;
 
-import org.leodreamer.sftcore.common.machine.trait.WirelessGridHolder;
+import org.leodreamer.sftcore.common.machine.simple.me.WirelessGridHolder;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEBusPartMachine;

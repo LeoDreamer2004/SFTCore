@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
 
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Set;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
+import static com.gregtechceu.gtceu.api.multiblock.Predicates.builder;
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.machines;
 
 /**
@@ -37,6 +39,14 @@ public final class ModuleRack extends MultiblockMachineTrait implements IRecipeL
             throw new IllegalArgumentException("A wildcard would bypass the socket's module restrictions");
         }
         return vacant.or(machines(allowed));
+    }
+
+    /** The host's material list and automatic builder must leave optional slots empty. */
+    public static MultiPredicate socket(Class<? extends RackModuleMachine<?>> moduleType) {
+        return builder("RackSocket")
+            .predicate(ctx -> ctx.state().isAir() || moduleType.isInstance(ctx.blockEntity()))
+            .blocks(Blocks.AIR)
+            .toMultiPredicate();
     }
 
     /** Installed modules with an unambiguous owner, including those not yet formed. */

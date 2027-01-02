@@ -43,6 +43,9 @@ public record WirelessMonitorText(Statistics scope, Format format, Status status
     @RegisterLanguage("Total Energy: %1$s EU (%2$s A %3$s§r)")
     public static final String ENERGY_TOTAL = "machine.sftcore.wireless_energy_monitor.tooltip.1";
 
+    @RegisterLanguage("Dimension not connected to the wireless grid")
+    public static final String OFFLINE = "machine.sftcore.wireless_energy_monitor.offline";
+
     @RegisterLanguage("Single Transfer Limit: %1$s EU/t (%2$s A %3$s§r)")
     public static final String ENERGY_LIMIT = "machine.sftcore.wireless_energy_monitor.tooltip.2";
 
@@ -115,7 +118,10 @@ public record WirelessMonitorText(Statistics scope, Format format, Status status
             text.append("\n")
                 .append(readout(CWU_TOTAL, BigDecimal.valueOf(network.getAvailableCWUt()), ChatFormatting.GOLD, true));
         } else {
-            var network = networks.energy(owner);
+            var network = networks.energyAt(level, owner);
+            if (network == null) {
+                return text.append("\n").append(Component.translatable(OFFLINE).withStyle(ChatFormatting.RED));
+            }
             stats = network.getStats();
             sources = scope == Statistics.GLOBAL ? networks.energyStats() : Stream.of(stats);
             text.append("\n")

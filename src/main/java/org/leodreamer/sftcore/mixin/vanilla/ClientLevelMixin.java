@@ -1,7 +1,7 @@
 package org.leodreamer.sftcore.mixin.vanilla;
 
 import org.leodreamer.sftcore.common.data.SFTDimensions;
-import org.leodreamer.sftcore.common.dimension.SkySettings;
+import org.leodreamer.sftcore.common.dimension.personal.SkySettings;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.multiplayer.ClientLevel;

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/machine/outpost_crossing",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/outpost_crossing"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/outpost_crossing",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/outpost_crossing",
+      "y": 270
+    }
+  }
+}

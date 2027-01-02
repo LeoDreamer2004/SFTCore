@@ -1,6 +1,6 @@
 package org.leodreamer.sftcore.mixin.ae2.block;
 
-import org.leodreamer.sftcore.common.machine.trait.WirelessGridHolder;
+import org.leodreamer.sftcore.common.machine.simple.me.WirelessGridHolder;
 
 import net.minecraft.core.Direction;
 

@@ -1,0 +1,18 @@
+{
+  "vertex": "sftcore:space/sky",
+  "fragment": "sftcore:space/europa",
+  "samplers": [
+    { "name": "deep_field" },
+    { "name": "jupiter_bands" },
+    { "name": "jupiter_shade" },
+    { "name": "aurora" },
+    { "name": "sun" }
+  ],
+  "uniforms": [
+    { "name": "InverseViewProjection", "type": "matrix4x4", "count": 16, "values": [ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 ] },
+    { "name": "Horizon", "type": "float", "count": 3, "values": [ 0, 0, 0 ] },
+    { "name": "Longitude", "type": "float", "count": 1, "values": [ 0 ] },
+    { "name": "AuroraFrame", "type": "float", "count": 1, "values": [ 0 ] },
+    { "name": "Storm", "type": "float", "count": 1, "values": [ 0 ] }
+  ]
+}
