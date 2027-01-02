@@ -28,11 +28,9 @@ public record OpticalFlux(OpticalBand band, int flux, boolean minimum) {
 
     @RegisterLanguage("Optical input: %s")
     public static final String INPUT = "sftcore.optics.input";
-    @RegisterLanguage("Optical output: %s")
-    public static final String OUTPUT = "sftcore.optics.output";
-    @RegisterLanguage("%1$sΦ %2$s (%3$s)")
+    @RegisterLanguage("%1$s Φ %2$s (%3$s)")
     private static final String DISPLAY = "sftcore.optics.flux";
-    @RegisterLanguage("%1$sΦ ≥%2$s (%3$s)")
+    @RegisterLanguage("%1$s Φ ≥ %2$s (%3$s)")
     private static final String MINIMUM = "sftcore.optics.minimum";
 
     public OpticalFlux {

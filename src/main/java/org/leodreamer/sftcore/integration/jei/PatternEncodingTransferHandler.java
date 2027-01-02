@@ -142,6 +142,9 @@ public class PatternEncodingTransferHandler implements IUniversalRecipeTransferH
             }
             if (content.chance() == 0) {
                 var stack = SearchUtils.getFirstItem(ingredient.ingredient());
+                if (stack.is(SFTItems.CIRCUIT_MASTERS)) {
+                    continue;
+                }
                 if (stack.isEmpty()) {
                     if (includeCatalysts) {
                         return null;

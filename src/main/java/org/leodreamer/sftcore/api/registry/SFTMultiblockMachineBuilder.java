@@ -1,7 +1,6 @@
 package org.leodreamer.sftcore.api.registry;
 
 import org.leodreamer.sftcore.SFTCore;
-import org.leodreamer.sftcore.client.renderer.MultiblockModelRenderer;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -35,7 +34,6 @@ import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
 import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.core.Registry;
 import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.network.chat.Component;
@@ -71,7 +69,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.*;
 
 import static com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider.MODEL;
@@ -123,14 +120,8 @@ public final class SFTMultiblockMachineBuilder<M extends MultiblockControllerMac
 
     /** Configure dynamic rendering during model generation, after the base model is ready. */
     public SFTMultiblockMachineBuilder<M> dynamicModel(Consumer<MachineModelBuilder<BlockModelBuilder>> configure) {
-        var model = Objects.requireNonNull(getProperties().model(), "Configure the machine model first");
-        return model(model.andThen(configure))
-            .hasBER(false)
-            .onBlockEntityRegister(type -> {
-                if (GTCEu.isClientSide()) {
-                    BlockEntityRenderers.register(type, MultiblockModelRenderer::new);
-                }
-            });
+        SFTMachineBuilder.configureDynamicModel(this, configure);
+        return this;
     }
 
     private static ResourceLocation getCasingTexture(GTBlockstateProvider provider, MachineDefinition machine) {

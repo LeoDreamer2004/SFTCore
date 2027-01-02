@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/bismuth_telluride"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:bismuth_telluride_plate"
+    }
+  ]
+}

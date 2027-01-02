@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "mekanism:item/upgrade_stone_generator"
+    "layer0": "mekanism:item/upgrade_stone_generator",
+    "layer1": "sftcore:item/overlay/super_mek_upgrade"
   }
 }

@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.Vec3;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -27,6 +28,16 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public final class PreviewScene {
+
+    /** A moving model outside the structure. Its travel affects framing, never placement or material counts. */
+    public interface Animation {
+
+        BoundingBox bounds();
+
+        boolean occludes(Vec3 eye, Vec3 hit);
+
+        void draw(GuiGraphics graphics, long deadline);
+    }
 
     public interface View {
 
@@ -48,6 +59,11 @@ public final class PreviewScene {
         View view();
 
         boolean whole();
+
+        @Nullable
+        default Animation createAnimation() {
+            return null;
+        }
 
         @Nullable
         CompletableFuture<?> pending();
@@ -72,6 +88,8 @@ public final class PreviewScene {
     private final int center;
     @Nullable
     private PreviewBuild build;
+    @Nullable
+    private Animation animation;
     private long lastDraw;
     @Nullable
     private Block focusBlock;
@@ -93,8 +111,13 @@ public final class PreviewScene {
             focusBlock = null;
             focusBuilder = null;
             build = PreviewBuild.start(state, build);
+            animation = state.whole() ? state.createAnimation() : null;
         }
         return build;
+    }
+
+    private BoundingBox cameraBounds() {
+        return animation == null ? state.view().bounds() : animation.bounds();
     }
 
     @Nullable
@@ -130,15 +153,15 @@ public final class PreviewScene {
         if (active == null) {
             return null;
         }
-        var ray = camera.ray(state.view().bounds(), x, y);
+        var ray = camera.ray(cameraBounds(), x, y);
         var focus = pinned == null ? null : isolated.get(pinned);
         if (focus != null) {
-            var hit = focus.pick(ray, null);
+            var hit = focus.pick(ray, null, null);
             if (hit != null) {
                 return hit;
             }
         }
-        return active.pick(ray, build.context);
+        return active.pick(ray, build.context, focus == null ? animation : null);
     }
 
     private void progress(GuiGraphics graphics, double progress) {
@@ -190,7 +213,7 @@ public final class PreviewScene {
         try {
             graphics.flush();
             var bounds = state.view().bounds();
-            float scale = camera.apply(pose, bounds);
+            float scale = camera.apply(pose, cameraBounds());
             clearDepth();
             if (front.getAxis().isHorizontal()) {
                 drawFront(graphics, bounds, scale);
@@ -201,6 +224,9 @@ public final class PreviewScene {
                 job.context.drawRetained(graphics);
             }
             if (detail == null) {
+                if (animation != null) {
+                    animation.draw(graphics, until);
+                }
                 active.draw(graphics);
                 if (selected != null) {
                     highlight(graphics, List.of(selected), SELECTED, scale);

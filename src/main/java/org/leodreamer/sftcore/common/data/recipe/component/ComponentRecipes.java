@@ -1,9 +1,11 @@
 package org.leodreamer.sftcore.common.data.recipe.component;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder;
 
 import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
 import net.minecraft.data.recipes.RecipeOutput;
@@ -12,7 +14,7 @@ import com.tterrag.registrate.util.entry.ItemEntry;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
-import static com.gregtechceu.gtceu.common.data.GTItems.FLUID_REGULATOR_UHV;
+import static com.gregtechceu.gtceu.common.data.GTItems.FLUID_REGULATORS;
 import static com.gregtechceu.gtceu.common.data.GTItems.SHAPE_EXTRUDER_WIRE;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.Platinum;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.SamariumMagnetic;
@@ -26,7 +28,7 @@ import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.COMPONENT
 
 public final class ComponentRecipes {
 
-    // Material per component before batch scaling, shared by LuV through UHV.
+    // Material per component before batch scaling, shared by LuV through UEV.
     static final int MOTOR_SHAFT_MELT = L + L / 4 + 2 * (L / 9); // Long rod, ring and two rounds.
     static final int PUMP_HOUSING_MELT = 2 * L + 8 * (L / 9); // Two plates and eight screws.
     static final int CONVEYOR_MELT = 3 * L + 20 * (L / 9); // Two plates, four rings, sixteen rounds and four screws.
@@ -37,7 +39,8 @@ public final class ComponentRecipes {
     private ComponentRecipes() {}
 
     public static void init(RecipeOutput provider) {
-        voltageCoils(provider);
+        voltageCoil(provider, UHV, STARWEAVE, VOLTAGE_COIL_UHV);
+        voltageCoil(provider, UEV, SCANDIUM_STARWEAVE, VOLTAGE_COIL_UEV);
         fluidRegulators(provider);
         polymerParts(provider);
 
@@ -45,37 +48,48 @@ public final class ComponentRecipes {
         AdvancedComponentBatches.init(provider);
         new PolymerComponentRecipes(provider, false).register();
         new PolymerComponentRecipes(provider, true).register();
+        new PrecisionComponentRecipes(provider, false).register();
+        new PrecisionComponentRecipes(provider, true).register();
     }
 
     // Recipes list the cost of one component. Scale only the material inputs, not the EU/t or recycling values.
     static GTRecipeBuilder batch(ItemEntry<ComponentItem> output, int voltage, int duration) {
         return COMPONENT_WORKSHOP_RECIPES.recipeBuilder(SFTCore.id(output.getId().getPath()))
             .outputItems(output, 24)
-            .onSave((recipe, provider) -> recipe.input.putAll(BATCH_INPUTS.applyContents(recipe.input)))
+            .onSave(
+                (recipe, provider) -> recipe.input.forEach(
+                    (cap, entries) -> entries
+                        .replaceAll(entry -> SFTRecipeBuilder.scaleIngredient(cap, entry, BATCH_INPUTS))
+                )
+            )
             .removePreviousMaterialInfo()
             .duration(duration)
             .EUt(VA[voltage]);
     }
 
-    private static void voltageCoils(RecipeOutput provider) {
-        SPOOLING_RECIPES.recipeBuilder(VOLTAGE_COIL_UHV.getId())
+    private static void voltageCoil(
+        RecipeOutput provider, int tier, MaterialRegistryEntry conductor, ItemEntry<ComponentItem> coil
+    ) {
+        SPOOLING_RECIPES.recipeBuilder(coil.getId())
             .inputItems(rod, SamariumMagnetic)
-            .inputItems(wireFine, STARWEAVE, 16)
+            .inputItems(wireFine, conductor, 16)
             .inputItems(wireFine, POLYIMIDE, 8)
-            .outputItems(VOLTAGE_COIL_UHV)
-            .duration(200).EUt(VA[UHV])
+            .outputItems(coil)
+            .duration(200).EUt(VA[tier])
             .save(provider);
     }
 
     private static void fluidRegulators(RecipeOutput provider) {
-        ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id(FLUID_REGULATOR_UHV.getId().getPath()))
-            .inputItems(PUMP.get(UHV))
-            .inputItems(CIRCUIT.get(UHV), 2)
-            .circuitMeta(1)
-            .outputItems(FLUID_REGULATOR_UHV)
-            .duration(50)
-            .EUt(VA[UHV])
-            .save(provider);
+        for (int tier : tiersBetween(UHV, UEV)) {
+            var regulator = FLUID_REGULATORS[tier];
+            ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id(regulator.getId().getPath()))
+                .inputItems(PUMP.get(tier))
+                .inputItems(CIRCUIT.get(tier), 2)
+                .circuitMeta(1)
+                .outputItems(regulator)
+                .duration(50).EUt(VA[tier])
+                .save(provider);
+        }
     }
 
     private static void polymerParts(RecipeOutput provider) {
@@ -93,6 +107,15 @@ public final class ComponentRecipes {
             .inputFluids(FERROELECTRIC_POLYMER, L * 4)
             .outputItems(PIEZOELECTRIC_FILM, 16)
             .duration(320).EUt(VA[UV])
+            .save(provider);
+
+        ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("piezoelectric_film_alscn"))
+            .inputItems(foil, POLYIMIDE, 16)
+            .inputItems(plate, ALUMINIUM_SCANDIUM_NITRIDE, 4)
+            .inputItems(wireFine, SILVER_ZIRCONIUM_COPPER, 16)
+            .inputFluids(FERROELECTRIC_POLYMER, L * 4)
+            .outputItems(PIEZOELECTRIC_FILM, 32)
+            .duration(240).EUt(VA[UHV])
             .save(provider);
     }
 }

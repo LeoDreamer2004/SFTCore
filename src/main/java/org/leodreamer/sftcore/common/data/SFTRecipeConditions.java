@@ -2,6 +2,7 @@ package org.leodreamer.sftcore.common.data;
 
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.recipe.condition.ChemicalModulesCondition;
+import org.leodreamer.sftcore.common.recipe.condition.MagneticFieldCondition;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 
 import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
@@ -25,6 +26,12 @@ public class SFTRecipeConditions {
         .register(
             "chemical_modules",
             () -> new RecipeConditionType<>(ChemicalModulesCondition::new, ChemicalModulesCondition.CODEC)
+        );
+
+    public static final DeferredHolder<RecipeConditionType<?>, RecipeConditionType<MagneticFieldCondition>> MAGNETIC_FIELD = CONDITIONS
+        .register(
+            "magnetic_field",
+            () -> new RecipeConditionType<>(MagneticFieldCondition::createDefault, MagneticFieldCondition.CODEC)
         );
 
     public static void register(IEventBus bus) {

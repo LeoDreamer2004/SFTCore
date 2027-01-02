@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/machine/superconducting_magnetic_hall",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/machine/superconducting_magnetic_hall"
+    },
+    "facing=south": {
+      "model": "sftcore:block/machine/superconducting_magnetic_hall",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/machine/superconducting_magnetic_hall",
+      "y": 270
+    }
+  }
+}

@@ -3,7 +3,7 @@ package org.leodreamer.sftcore.common.recipe.condition;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.common.data.SFTRecipeConditions;
-import org.leodreamer.sftcore.common.machine.multiblock.chemical.ChemicalControlCoreMachine;
+import org.leodreamer.sftcore.common.machine.multiblock.chemical.IntegratedChemicalModuleMachine;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
@@ -66,6 +66,12 @@ public final class ChemicalModulesCondition extends RecipeCondition<ChemicalModu
         return modules;
     }
 
+    public ChemicalModulesCondition withModule(MultiblockMachineDefinition module) {
+        var required = new ArrayList<>(modules);
+        required.add(module);
+        return new ChemicalModulesCondition(isReverse(), required);
+    }
+
     @Override
     public RecipeConditionType<ChemicalModulesCondition> getType() {
         return SFTRecipeConditions.CHEMICAL_MODULES.get();
@@ -78,8 +84,8 @@ public final class ChemicalModulesCondition extends RecipeCondition<ChemicalModu
 
     @Override
     public boolean testCondition(GTRecipe recipe, RecipeLogic recipeLogic) {
-        return recipeLogic.getMachine() instanceof ChemicalControlCoreMachine core &&
-            core.getConnectedModules().keySet().containsAll(modules);
+        return recipeLogic.getMachine() instanceof IntegratedChemicalModuleMachine machine &&
+            machine.getModularNetwork().enabled() && machine.getConnectedModules().keySet().containsAll(modules);
     }
 
     @Override

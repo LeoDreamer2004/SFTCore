@@ -3,6 +3,10 @@ package org.leodreamer.sftcore.common.data.recipe;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.common.data.SFTItems;
 
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
+import com.gregtechceu.gtceu.common.data.GTBlocks;
+import com.gregtechceu.gtceu.common.data.GTItems;
+import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.data.recipe.event.CraftingComponentModificationEvent;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -12,14 +16,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static com.gregtechceu.gtceu.api.GTValues.UHV;
+import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.Neutronium;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.SamariumMagnetic;
 import static com.gregtechceu.gtceu.data.recipe.GTCraftingComponents.*;
-import static org.leodreamer.sftcore.common.data.SFTMaterials.ECLIPSE_STEEL;
-import static org.leodreamer.sftcore.common.data.SFTMaterials.EVERBURN_ALLOY;
-import static org.leodreamer.sftcore.common.data.SFTMaterials.STARWEAVE;
+import static org.leodreamer.sftcore.common.data.SFTMaterials.*;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -30,35 +32,63 @@ public final class SFTCraftingComponents {
 
     @SubscribeEvent
     public static void register(CraftingComponentModificationEvent ignored) {
-        CABLE.add(UHV, cableGtSingle, STARWEAVE);
-        CABLE_DOUBLE.add(UHV, cableGtDouble, STARWEAVE);
-        CABLE_QUAD.add(UHV, cableGtQuadruple, STARWEAVE);
-        CABLE_OCT.add(UHV, cableGtOctal, STARWEAVE);
-        CABLE_HEX.add(UHV, cableGtHex, STARWEAVE);
+        conductor(UHV, STARWEAVE);
+        conductor(UEV, SCANDIUM_STARWEAVE);
+        heating(UHV, EVERBURN_ALLOY);
+        heating(UEV, HAFNIUM_DIBORIDE);
 
-        // Both windings of UHV transformers use the new conductor. UV transformers still use europium.
-        CABLE_TIER_UP.add(UHV, cableGtSingle, STARWEAVE);
-        CABLE_TIER_UP_DOUBLE.add(UHV, cableGtDouble, STARWEAVE);
-        CABLE_TIER_UP_QUAD.add(UHV, cableGtQuadruple, STARWEAVE);
-        CABLE_TIER_UP_OCT.add(UHV, cableGtOctal, STARWEAVE);
-        SMALL_SPRING_TRANSFORMER.add(UHV, springSmall, STARWEAVE);
-        SPRING_TRANSFORMER.add(UHV, spring, STARWEAVE);
-
-        WIRE_ELECTRIC.add(UHV, wireGtSingle, STARWEAVE);
-        WIRE_QUAD.add(UHV, wireGtQuadruple, STARWEAVE);
-        WIRE_OCT.add(UHV, wireGtOctal, STARWEAVE);
-        WIRE_HEX.add(UHV, wireGtHex, STARWEAVE);
-        COIL_ELECTRIC.add(UHV, wireGtOctal, STARWEAVE);
-        ROD_ELECTROMAGNETIC.add(UHV, rodLong, SamariumMagnetic);
+        for (int tier : tiersBetween(UHV, UEV)) {
+            ROD_ELECTROMAGNETIC.add(tier, rodLong, SamariumMagnetic);
+            PIPE_NORMAL.add(tier, pipeNormalFluid, Neutronium);
+            SAWBLADE.add(tier, toolHeadBuzzSaw, Neutronium);
+        }
         VOLTAGE_COIL.add(UHV, SFTItems.VOLTAGE_COIL_UHV.asStack());
-
-        COIL_HEATING.add(UHV, wireGtDouble, EVERBURN_ALLOY);
-        COIL_HEATING_DOUBLE.add(UHV, wireGtQuadruple, EVERBURN_ALLOY);
-        ROD_DISTILLATION.add(UHV, spring, EVERBURN_ALLOY);
-
         FRAME.add(UHV, frameGt, ECLIPSE_STEEL);
         ROTOR.add(UHV, rotor, ECLIPSE_STEEL);
-        PIPE_NORMAL.add(UHV, pipeNormalFluid, Neutronium);
-        SAWBLADE.add(UHV, toolHeadBuzzSaw, Neutronium);
+
+        VOLTAGE_COIL.add(UEV, SFTItems.VOLTAGE_COIL_UEV.asStack());
+        PLATE.add(UEV, plate, DOPED_ASTERIUM);
+        HULL_PLATE.add(UEV, plate, PEEK);
+        FRAME.add(UEV, frameGt, HASTELLOY_E_20);
+        ROTOR.add(UEV, rotor, HASTELLOY_E_20);
+        GLASS.add(UEV, GTBlocks.FUSION_GLASS.asStack());
+        GRINDER.add(UEV, GTItems.COMPONENT_GRINDER_TUNGSTEN.asStack());
+        ROD_MAGNETIC.add(UEV, block, SamariumMagnetic);
+        ROD_RADIOACTIVE.add(UEV, rod, ECLIPSIUM);
+        PIPE_REACTOR.add(UEV, pipeLargeFluid, Neutronium);
+        PIPE_LARGE.add(UEV, pipeLargeFluid, Neutronium);
+        PIPE_NONUPLE.add(UEV, pipeNonupleFluid, Neutronium);
+        CRATE.add(UEV, GTMachines.SUPER_CHEST[HV].asStack());
+        DRUM.add(UEV, GTMachines.SUPER_TANK[HV].asStack());
+        POWER_COMPONENT.add(UEV, GTItems.ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT.asStack());
+    }
+
+    private static void heating(int tier, MaterialRegistryEntry material) {
+        COIL_HEATING.add(tier, wireGtDouble, material);
+        COIL_HEATING_DOUBLE.add(tier, wireGtQuadruple, material);
+        ROD_DISTILLATION.add(tier, spring, material);
+    }
+
+    private static void conductor(int tier, MaterialRegistryEntry metal) {
+        CABLE.add(tier, cableGtSingle, metal);
+        CABLE_DOUBLE.add(tier, cableGtDouble, metal);
+        CABLE_QUAD.add(tier, cableGtQuadruple, metal);
+        CABLE_OCT.add(tier, cableGtOctal, metal);
+        CABLE_HEX.add(tier, cableGtHex, metal);
+        WIRE_ELECTRIC.add(tier, wireGtSingle, metal);
+        WIRE_QUAD.add(tier, wireGtQuadruple, metal);
+        WIRE_OCT.add(tier, wireGtOctal, metal);
+        WIRE_HEX.add(tier, wireGtHex, metal);
+        COIL_ELECTRIC.add(tier, wireGtOctal, metal);
+        SPRING.add(tier, spring, metal);
+
+        // The UHV transformer now has a distinct UEV winding. Keep UV transformers on europium.
+        CABLE_TIER_UP.add(tier, cableGtSingle, SCANDIUM_STARWEAVE);
+        CABLE_TIER_UP_DOUBLE.add(tier, cableGtDouble, SCANDIUM_STARWEAVE);
+        CABLE_TIER_UP_QUAD.add(tier, cableGtQuadruple, SCANDIUM_STARWEAVE);
+        CABLE_TIER_UP_OCT.add(tier, cableGtOctal, SCANDIUM_STARWEAVE);
+        CABLE_TIER_UP_HEX.add(tier, cableGtHex, SCANDIUM_STARWEAVE);
+        SMALL_SPRING_TRANSFORMER.add(tier, springSmall, metal);
+        SPRING_TRANSFORMER.add(tier, spring, SCANDIUM_STARWEAVE);
     }
 }

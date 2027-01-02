@@ -6,10 +6,8 @@ import org.leodreamer.sftcore.client.renderer.structure.PreviewCache;
 import org.leodreamer.sftcore.client.renderer.structure.PreviewScene;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior.ControllerInfo;
 
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -105,7 +103,9 @@ final class TerminalModel implements PreviewScene.Source {
         dockingPort = Blocks.AIR;
         ports.clear();
         materials = List.of();
-        pending = LAYOUTS.request(key, () -> prepare(session.plan, info, current));
+        pending = LAYOUTS.request(
+            key, () -> TerminalLayout.prepare(session.plan, current, plan -> layout(plan, info, current))
+        );
         poll();
     }
 
@@ -124,16 +124,6 @@ final class TerminalModel implements PreviewScene.Source {
         materials = layout.materials;
         bounds = layout.whole.bounds;
         selectLayer(Math.min(layer, bounds.getYSpan()));
-    }
-
-    private static CompletableFuture<Layout> prepare(
-        StructurePlan plan, ControllerInfo info, TerminalSettings current
-    ) {
-        if (plan.pattern instanceof BlockPattern base && plan.large(TerminalLayout.selected(base, current))) {
-            var snapshot = plan.fixedSnapshot();
-            return CompletableFuture.supplyAsync(() -> layout(snapshot, info, current), Util.backgroundExecutor());
-        }
-        return CompletableFuture.completedFuture(layout(plan, info, current));
     }
 
     private static Layout layout(StructurePlan plan, ControllerInfo info, TerminalSettings current) {

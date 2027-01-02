@@ -32,7 +32,7 @@ public final class OpticalRecipes {
             .EUt(VA[ZPM]).duration(200).save(provider);
 
         SFTRecipeBuilder.of("optical_interconnect", PROJECTION_STEPPER_RECIPES)
-            .inputLight(DUV, 1)
+            .inputLight(VIS, 16)
             .inputItems(QUBIT_CENTRAL_PROCESSING_UNIT_WAFER)
             .notConsumable(OPTICAL_INTERCONNECT_PHOTOMASK.asStack())
             .inputFluids(PHOTORESIST.getFluid(250))
@@ -47,12 +47,6 @@ public final class OpticalRecipes {
         SFTRecipeBuilder.of("annealed_copper", LASER_ANNEALING_FURNACE_RECIPES)
             .minimumLight(IR, 1)
             .inputItems(Items.COPPER_INGOT).outputItems(ingot, AnnealedCopper)
-            .EUt(VA[ZPM]).duration(100).save(provider);
-
-        SFTRecipeBuilder.of("photolysis", PHOTOCHEMICAL_REACTION_MODULE_RECIPES)
-            .minimumLight(NUV, 1)
-            .inputFluids(HydrogenPeroxide.getFluid(1000))
-            .outputFluids(DistilledWater.getFluid(1000))
             .EUt(VA[ZPM]).duration(100).save(provider);
 
         SFTRecipeBuilder.of("silicon", LASER_ZONE_REFINER_RECIPES)

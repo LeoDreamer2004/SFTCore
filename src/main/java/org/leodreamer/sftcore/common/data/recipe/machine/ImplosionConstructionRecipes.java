@@ -34,30 +34,30 @@ public final class ImplosionConstructionRecipes {
             .save(provider);
 
         WELDER_RECIPES.recipeBuilder(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING.getId())
-            .inputItems(frameGt, TungstenSteel, 2)
-            .inputItems(plateDouble, TungstenSteel, 6)
-            .inputItems(plate, TungstenCarbide, 4)
-            .inputItems(bolt, TungstenSteel, 16)
-            .inputFluids(VanadiumSteel, 2 * L)
-            .outputItems(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING, 2)
-            .duration(160).EUt(VA[EV])
+            .inputItems(frameGt, TungstenSteel)
+            .inputItems(plateDouble, TungstenSteel, 3)
+            .inputItems(plate, TungstenCarbide, 2)
+            .inputItems(bolt, TungstenSteel, 8)
+            .inputFluids(VanadiumSteel, L)
+            .outputItems(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING)
+            .duration(240).EUt(VA[EV])
             .save(provider);
 
         FORMING_PRESS_RECIPES.recipeBuilder(TUNGSTENSTEEL_IMPACT_ANVIL.getId())
-            .inputItems(CASING_TUNGSTENSTEEL_ROBUST, 2)
-            .inputItems(block, TungstenSteel, 2)
-            .inputItems(plateDouble, TungstenCarbide, 4)
-            .outputItems(TUNGSTENSTEEL_IMPACT_ANVIL, 2)
-            .duration(160).EUt(VA[IV])
+            .inputItems(CASING_TUNGSTENSTEEL_ROBUST)
+            .inputItems(block, TungstenSteel)
+            .inputItems(plateDouble, TungstenCarbide, 2)
+            .outputItems(TUNGSTENSTEEL_IMPACT_ANVIL)
+            .duration(360).EUt(VA[IV])
             .save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(TUNGSTENSTEEL_SHOCKPROOF_GLASS.getId())
-            .inputItems(CASING_LAMINATED_GLASS, 2)
-            .inputItems(rod, TungstenSteel, 8)
-            .inputItems(bolt, TungstenSteel, 16)
-            .inputFluids(Polyethylene, 2 * L)
-            .outputItems(TUNGSTENSTEEL_SHOCKPROOF_GLASS, 2)
-            .duration(120).EUt(VA[IV])
+            .inputItems(CASING_LAMINATED_GLASS)
+            .inputItems(rod, TungstenSteel, 4)
+            .inputItems(bolt, TungstenSteel, 8)
+            .inputFluids(Polyethylene, L)
+            .outputItems(TUNGSTENSTEEL_SHOCKPROOF_GLASS)
+            .duration(270).EUt(VA[EV])
             .save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(DUAL_PULSE_DISTRIBUTOR.getId())
@@ -68,17 +68,17 @@ public final class ImplosionConstructionRecipes {
             .inputItems(HIGH_POWER_INTEGRATED_CIRCUIT, 16)
             .inputFluids(SolderingAlloy, 4 * L)
             .outputItems(DUAL_PULSE_DISTRIBUTOR)
-            .duration(240).EUt(VA[ZPM])
+            .duration(540).EUt(VA[ZPM])
             .save(provider);
 
         WELDER_RECIPES.recipeBuilder(TUNGSTEN_ALLOY_RADIATION_SHIELDING_CASING.getId())
-            .inputItems(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING, 2)
-            .inputItems(plate, Lead, 16)
-            .inputItems(plate, Iridium, 6)
-            .inputItems(NEUTRON_REFLECTOR, 4)
-            .inputFluids(TungstenCarbide, 2 * L)
-            .outputItems(TUNGSTEN_ALLOY_RADIATION_SHIELDING_CASING, 2)
-            .duration(220).EUt(VA[ZPM])
+            .inputItems(TUNGSTEN_ALLOY_IMPACT_RESISTANT_CASING)
+            .inputItems(plate, Lead, 8)
+            .inputItems(plate, Iridium, 3)
+            .inputItems(NEUTRON_REFLECTOR, 2)
+            .inputFluids(TungstenCarbide, L)
+            .outputItems(TUNGSTEN_ALLOY_RADIATION_SHIELDING_CASING)
+            .duration(330).EUt(VA[LuV])
             .save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(FOCUSING_CRYSTAL_CONDUIT.getId())
@@ -89,7 +89,7 @@ public final class ImplosionConstructionRecipes {
             .inputItems(plateDouble, Tritanium, 2)
             .inputFluids(NaquadahAlloy, 2 * L)
             .outputItems(FOCUSING_CRYSTAL_CONDUIT, 2)
-            .duration(280).EUt(VA[UV])
+            .duration(600).EUt(VA[ZPM])
             .save(provider);
     }
 }

@@ -68,9 +68,17 @@ public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
         if (!logic.isWorking() || recipe == null || recipe.getOutputEUt().getTotalEU() > 0) {
             return InteractionResult.PASS;
         }
-        int skippedTicks = (int) ((logic.getDuration() - logic.getProgress()) * (SKIP_PERCENT / 100.0));
+        int progress = logic.getProgress();
+        int requestedTicks = (int) ((logic.getDuration() - progress) * (SKIP_PERCENT / 100.0));
         long voltage = overclockMachine.getOverclockVoltage();
-        if (skippedTicks <= 0 || voltage <= 0) {
+        if (requestedTicks <= 0 || voltage <= 0) {
+            return InteractionResult.PASS;
+        }
+
+        // A machine can stop the skip at a physical checkpoint. GT commits outputs only on its next tick.
+        logic.setProgress(progress + requestedTicks);
+        int skippedTicks = logic.getProgress() - progress;
+        if (skippedTicks <= 0) {
             return InteractionResult.PASS;
         }
 
@@ -78,11 +86,11 @@ public class TimeBottleBehavior implements IInteractionItem, IAddInformation {
         long billedTicks = skippedTicks * ENERGY_MULTIPLIER;
         long cost = voltage <= Long.MAX_VALUE / billedTicks ? voltage * billedTicks : 0;
         if (cost == 0 || !WirelessNetworks.get(player.server).energy(player.getUUID()).tryConsume(cost)) {
+            logic.setProgress(progress);
             player.displayClientMessage(Component.translatable(ENERGY_LACK), true);
             return InteractionResult.PASS;
         }
 
-        logic.setProgress(logic.getProgress() + skippedTicks);
         player.displayClientMessage(
             Component.translatable(ACCELERATE, FormattingUtil.formatNumbers(cost), skippedTicks),
             true

@@ -24,10 +24,10 @@ import static org.leodreamer.sftcore.common.data.SFTBlocks.CHEMICAL_DISPLAY;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.CHEMICAL_DOCKING_PORT;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.CHEMICAL_DOCKING;
 import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderGroup.CHEMICAL_PLANT;
-import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.GT_MACHINES;
+import static org.leodreamer.sftcore.integration.ponder.misc.SFTPonderTag.MOLECULAR_CHEMISTRY;
 
 @PonderSceneScanned
-@WithPonderTags(GT_MACHINES)
+@WithPonderTags(MOLECULAR_CHEMISTRY)
 public final class ChemicalPlantScenes {
 
     private static final BlockPos SUBSTITUTION = new BlockPos(1, 3, 23);

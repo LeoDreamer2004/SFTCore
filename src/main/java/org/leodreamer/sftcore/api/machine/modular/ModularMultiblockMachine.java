@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Map;
 
-/** A control core or a working module with its own hatches and recipe logic. */
+/** A working endpoint with its own hatches, recipe logic and local power switch. */
 public class ModularMultiblockMachine extends WorkableElectricMultiblockMachine {
 
     private final ModularLink link;
@@ -38,21 +38,14 @@ public class ModularMultiblockMachine extends WorkableElectricMultiblockMachine 
 
     void updateModularStatus() {
         var logic = getRecipeLogic();
-        boolean suspendingCore = link.network().core() == this && !link.network().enabled();
-        if (logic.isWorking() && !suspendingCore && !isRecipeLogicAvailable()) {
+        // A changed network can unlock a recipe without changing anything in the hatches.
+        getRecipeVersions().inputVersion++;
+        logic.markLastRecipeDirty();
+        if (logic.isWorking() && !isRecipeLogicAvailable()) {
             // Pause an in-flight batch without consuming its inputs twice.
             logic.setStatus(RecipeLogic.Status.WAITING);
         } else {
             logic.updateTickSubscription();
-        }
-    }
-
-    @Override
-    public void recipeLogicStatusChanged(RecipeLogic.Status oldStatus, RecipeLogic.Status newStatus) {
-        super.recipeLogicStatusChanged(oldStatus, newStatus);
-        if (oldStatus == RecipeLogic.Status.SUSPEND || newStatus == RecipeLogic.Status.SUSPEND) {
-            // GTM fires this callback before storing the new status.
-            link.setCoreEnabled(newStatus != RecipeLogic.Status.SUSPEND);
         }
     }
 

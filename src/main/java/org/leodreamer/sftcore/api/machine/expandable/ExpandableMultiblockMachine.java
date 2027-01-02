@@ -206,12 +206,13 @@ public class ExpandableMultiblockMachine extends WorkableElectricMultiblockMachi
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         var widgets = super.getWidgetsForDisplay(syncManager);
-        widgets.addFirst(
-            Text.dynamic(
-                () -> Component.translatable(EXPANSION_TIER, getExpansionTier()).withStyle(ChatFormatting.GRAY)
-            )
-                .asWidget().setEnabledIf(widget -> getExpansionTier() > 0)
-        );
+        widgets.addFirst(expansionTierLine());
         return widgets;
+    }
+
+    protected IWidget expansionTierLine() {
+        return Text
+            .dynamic(() -> Component.translatable(EXPANSION_TIER, getExpansionTier()).withStyle(ChatFormatting.GRAY))
+            .asWidget().setEnabledIf(widget -> getExpansionTier() > 0);
     }
 }

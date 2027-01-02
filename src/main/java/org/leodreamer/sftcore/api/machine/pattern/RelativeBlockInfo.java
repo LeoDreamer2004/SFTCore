@@ -12,12 +12,13 @@ import net.minecraft.world.level.block.Block;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.VERTICAL_DIRECTION;
 
 public final class RelativeBlockInfo extends BlockInfo {
 
     private final RelativeDirection direction;
 
-    private RelativeBlockInfo(Block block, RelativeDirection direction) {
+    public RelativeBlockInfo(Block block, RelativeDirection direction) {
         super(
             orientation(block, direction.getRelativeFacing(Direction.NORTH, Direction.UP))
                 .apply(block.defaultBlockState())
@@ -40,6 +41,9 @@ public final class RelativeBlockInfo extends BlockInfo {
     private static BlockItemStateProperties orientation(Block block, Direction facing) {
         if (block.defaultBlockState().hasProperty(AXIS)) {
             return BlockItemStateProperties.EMPTY.with(AXIS, facing.getAxis());
+        }
+        if (block.defaultBlockState().hasProperty(VERTICAL_DIRECTION)) {
+            return BlockItemStateProperties.EMPTY.with(VERTICAL_DIRECTION, facing);
         }
         return BlockItemStateProperties.EMPTY.with(FACING, facing);
     }

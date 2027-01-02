@@ -1,0 +1,773 @@
+{
+  "parent": "minecraft:block/block",
+  "dynamic_renders": [
+    {
+      "type": "sftcore:magnetic_control_hatch"
+    }
+  ],
+  "loader": "gtceu:machine",
+  "machine": "sftcore:magnetic_control_hatch",
+  "multipart": [
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "down": {
+                  "cullface": "down",
+                  "texture": "#bottom"
+                },
+                "east": {
+                  "cullface": "east",
+                  "texture": "#side"
+                },
+                "north": {
+                  "cullface": "north",
+                  "texture": "#front"
+                },
+                "south": {
+                  "cullface": "south",
+                  "texture": "#back"
+                },
+                "up": {
+                  "cullface": "up",
+                  "texture": "#top"
+                },
+                "west": {
+                  "cullface": "west",
+                  "texture": "#side"
+                }
+              },
+              "from": [
+                0,
+                0,
+                0
+              ],
+              "to": [
+                16,
+                16,
+                16
+              ]
+            }
+          ],
+          "textures": {
+            "back": "sftcore:block/magnetic/magnetic_hatch_back",
+            "bottom": "sftcore:block/magnetic/magnetic_control_hatch_end",
+            "front": "sftcore:block/magnetic/magnetic_control_hatch",
+            "particle": "#side",
+            "side": "sftcore:block/magnetic/magnetic_control_hatch_side",
+            "top": "sftcore:block/magnetic/magnetic_control_hatch_end"
+          }
+        }
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_1",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_2",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_3",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_4",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_5",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_6",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_7",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_8",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_9",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "9"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_10",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "10"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_11",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "11"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_12",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "12"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_13",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "13"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_14",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "14"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_level_15",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "level": "15"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_auto",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "mode": "auto"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_shim",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "mode": "shim"
+      }
+    },
+    {
+      "apply": {
+        "model": {
+          "elements": [
+            {
+              "faces": {
+                "north": {
+                  "cullface": "north",
+                  "texture": "#light"
+                }
+              },
+              "from": [
+                0,
+                0,
+                -0.01
+              ],
+              "neoforge_data": {
+                "ambient_occlusion": false,
+                "block_light": 15,
+                "sky_light": 15
+              },
+              "shade": false,
+              "to": [
+                16,
+                16,
+                16.01
+              ]
+            }
+          ],
+          "textures": {
+            "light": "sftcore:block/magnetic/magnetic_control_hatch_redstone",
+            "particle": "#light"
+          }
+        }
+      },
+      "when": {
+        "mode": "redstone"
+      }
+    }
+  ],
+  "replaceable_textures": [
+    "bottom",
+    "top",
+    "side"
+  ]
+}

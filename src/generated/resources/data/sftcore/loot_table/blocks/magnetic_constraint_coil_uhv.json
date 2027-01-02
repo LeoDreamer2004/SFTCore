@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sftcore:magnetic_constraint_coil_uhv"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "sftcore:blocks/magnetic_constraint_coil_uhv"
+}

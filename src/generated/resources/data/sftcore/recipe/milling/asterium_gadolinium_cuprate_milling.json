@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/asterium_gadolinium_cuprate"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:asterium_gadolinium_cuprate_dust"
+    }
+  ]
+}

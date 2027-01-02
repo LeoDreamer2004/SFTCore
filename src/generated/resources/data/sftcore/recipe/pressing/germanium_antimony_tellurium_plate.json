@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/germanium_antimony_tellurium"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:germanium_antimony_tellurium_plate"
+    }
+  ]
+}

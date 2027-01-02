@@ -1,0 +1,52 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#particle"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#particle"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#particle"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#particle"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#particle"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#particle"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false,
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "shade": false,
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "sftcore:block/casings/improved_superconductor_coil_active"
+  }
+}

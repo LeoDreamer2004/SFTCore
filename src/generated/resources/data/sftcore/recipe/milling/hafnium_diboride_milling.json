@@ -1,0 +1,13 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:ingots/hafnium_diboride"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:hafnium_diboride_dust"
+    }
+  ]
+}

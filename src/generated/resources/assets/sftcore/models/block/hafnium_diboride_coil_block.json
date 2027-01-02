@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "sftcore:block/casings/machine_coil_hafnium_diboride"
+  }
+}

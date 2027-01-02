@@ -1,6 +1,7 @@
 package org.leodreamer.sftcore.mixin.ponder;
 
 import org.leodreamer.sftcore.SFTCore;
+import org.leodreamer.sftcore.client.gui.ChineseLineWrap;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
@@ -9,7 +10,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 
-import com.ibm.icu.text.BreakIterator;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -21,9 +21,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -57,35 +55,11 @@ public abstract class TextWindowElementMixin {
 
         // Ponder bakes the text once per element, but the available width changes with the camera.
         if (maxWidth != sftcore$width) {
-            sftcore$lines = sftcore$splitLines(splitter, content, maxWidth, style);
+            sftcore$lines = ChineseLineWrap.split(splitter, FormattedText.of(content, style), maxWidth);
             sftcore$width = maxWidth;
         }
         lineCount.set(sftcore$lines.size());
         return sftcore$lines;
-    }
-
-    @Unique
-    private static List<FormattedText> sftcore$splitLines(
-        StringSplitter splitter, String text, int width, Style style
-    ) {
-        var breaks = BreakIterator.getLineInstance(Locale.SIMPLIFIED_CHINESE);
-        // Keep units like EU/t intact without changing the rendered text or its indices.
-        breaks.setText(text.replace('/', '\u2060'));
-        var lines = new ArrayList<FormattedText>();
-        int start = 0;
-        while (start < text.length()) {
-            int fit = start + splitter.plainIndexAtWidth(text.substring(start), width, style);
-            if (fit == start) {
-                fit = text.offsetByCodePoints(start, 1);
-            }
-            int end = fit == text.length() ? fit : breaks.preceding(fit + 1);
-            if (end <= start) {
-                end = fit;
-            }
-            lines.add(FormattedText.of(text.substring(start, end), style));
-            start = end;
-        }
-        return lines;
     }
 
     @WrapOperation(

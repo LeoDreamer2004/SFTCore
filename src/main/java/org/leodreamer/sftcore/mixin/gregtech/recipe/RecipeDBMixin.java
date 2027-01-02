@@ -40,6 +40,9 @@ public abstract class RecipeDBMixin {
                 inputs.addAll(cache == null ? RecipeSearchCache.convert(handler, cap) : cache.get(handler, cap));
             }
         }
+        if (!inputs.isEmpty() && holder instanceof RecipeSearchCache.AdditionalInputs extra) {
+            extra.addSearchInputs(inputs);
+        }
         cir.setReturnValue(inputs.isEmpty() ? null : inputs);
     }
 }

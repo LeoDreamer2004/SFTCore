@@ -2,6 +2,6 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "sftcore:item/molecular_processor_assembly",
-    "layer1": "sftcore:item/overlay/circuit_voltage/uv"
+    "layer1": "sftcore:item/overlay/circuit_voltage/molecular_processor_assembly_uv"
   }
 }

@@ -42,6 +42,8 @@ public final class FunctionalHatchRecipes {
         maintenanceHatches(provider);
         kineticInputs(provider);
         mechanicalPatternHatch(provider);
+        energyHatch(provider, true);
+        energyHatch(provider, false);
         parallelHatch(provider);
         rotorHolder(provider);
         cleanroomHatches(provider);
@@ -119,6 +121,24 @@ public final class FunctionalHatchRecipes {
             .arg('B', GTMachines.HULL[LV])
             .arg('C', ELECTRIC_MOTOR_LV)
             .output(SFTPartMachines.MECHANICAL_PATTERN_HATCH.asStack())
+            .save(provider);
+    }
+
+    // Single-hatch machines need these before UEV optics and superconductors are available.
+    private static void energyHatch(RecipeOutput provider, boolean input) {
+        var hatches = input ? GTMachines.ENERGY_INPUT_HATCH : GTMachines.ENERGY_OUTPUT_HATCH;
+        ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id(input ? "energy_hatch_uev" : "dynamo_hatch_uev"))
+            .inputItems(GTMachines.HULL[UEV])
+            .inputItems(input ? cableGtSingle : spring, SFTMaterials.SCANDIUM_STARWEAVE, 4)
+            .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 4)
+            .inputItems(CustomTags.UEV_CIRCUITS)
+            .inputItems(wireGtQuadruple, RutheniumTriniumAmericiumNeutronate, 2)
+            .inputItems(plate, SFTMaterials.BISMUTH_TELLURIDE, 4)
+            .inputFluids(SodiumPotassium, 14000)
+            .inputFluids(SolderingAlloy, 48 * L)
+            .outputItems(hatches[UEV])
+            .stationResearch(b -> b.researchStack(hatches[UHV].asStack()).CWUt(192).EUt(VA[UHV]))
+            .duration(1200).EUt(VA[UHV])
             .save(provider);
     }
 

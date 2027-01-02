@@ -12,6 +12,8 @@ import net.minecraft.data.recipes.RecipeOutput;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.MethylAcetate;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.PCBCoolant;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.RutheniumTriniumAmericiumNeutronate;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.SolderingAlloy;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
@@ -84,7 +86,7 @@ public final class CircuitRecipes {
             .inputFluids(CONDUCTIVE_INK, 500)
             .inputFluids(SEMICONDUCTOR_INK, 500)
             .inputFluids(DIELECTRIC_INK, 500)
-            .inputFluids(CROWN_ETHER, 250)
+            .inputFluids(MethylAcetate, 250)
             .outputItems(MOLECULAR_PROCESSOR, 16)
             .EUt(VA[UHV])
             .duration(480)
@@ -99,7 +101,6 @@ public final class CircuitRecipes {
             .inputItems(wireFine, STARWEAVE, 16)
             .inputItems(GTItems.NANO_CENTRAL_PROCESSING_UNIT, 4)
             .inputItems(MEMORY_CONTROLLER_CHIP, 2)
-            .inputItems(PRINTED_SMD_RESISTOR, 4)
             .inputFluids(SolderingAlloy, L)
             .outputItems(MOLECULAR_PROCESSOR_ASSEMBLY, 2)
             .stationResearch(b -> b.researchStack(MOLECULAR_PROCESSOR.asStack()).CWUt(64).EUt(VA[ZPM]))
@@ -120,7 +121,6 @@ public final class CircuitRecipes {
             .inputItems(foil, POLYIMIDE, 16)
             .inputItems(wireFine, STARWEAVE, 32)
             .inputItems(plate, PHASE_SILICIDE, 4)
-            .inputItems(GTItems.NOR_MEMORY_CHIP, 16)
             .inputItems(MEMORY_CONTROLLER_CHIP, 4)
             .inputItems(OPTICAL_INTERCONNECT_CHIP, 4)
             .inputFluids(SolderingAlloy, L * 16)
@@ -133,15 +133,14 @@ public final class CircuitRecipes {
             .duration(1200)
             .save(provider);
 
-        ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id("molecular_mainframe_uev"))
+        var mainframe = ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id("molecular_mainframe_uev"))
             .inputItems(frameGt, ECLIPSE_STEEL, 2)
-            .inputItems(CustomTags.UHV_CIRCUITS, 2)
+            .inputItems(MOLECULAR_SUPERCOMPUTER, 2)
             .inputItems(FERROELECTRIC_MEMORY, 32)
             .inputItems(PRINTED_SMD_RESISTOR, 32)
             .inputItems(PRINTED_SMD_CAPACITOR, 32)
             .inputItems(PRINTED_SMD_INDUCTOR, 32)
             .inputItems(PRINTED_SMD_DIODE, 32)
-            .inputItems(PRINTED_SMD_TRANSISTOR, 32)
             .inputItems(PIEZOELECTRIC_FILM, 32)
             .inputItems(wireGtDouble, RutheniumTriniumAmericiumNeutronate, 16)
             .inputItems(plate, ASTERIUM, 8)
@@ -149,15 +148,18 @@ public final class CircuitRecipes {
             .inputItems(GTItems.SENSOR_UHV, 2)
             .inputItems(GTItems.EMITTER_UHV, 2)
             .inputItems(GTItems.FIELD_GENERATOR_UHV)
-            .inputItems(OPTICAL_INTERCONNECT_CHIP, 8)
             .inputFluids(SolderingAlloy, L * 32)
             .inputFluids(PEEK, L * 16)
             .inputFluids(FERROELECTRIC_POLYMER, L * 16)
-            .inputFluids(CROWN_ETHER, 1000)
+            .inputFluids(PCBCoolant, 1000)
             .outputItems(MOLECULAR_MAINFRAME)
             .stationResearch(b -> b.researchStack(MOLECULAR_ARRAY_PLATE.asStack()).CWUt(192).EUt(VA[UHV]))
             .EUt(VA[UHV])
-            .duration(2400)
-            .save(provider);
+            .duration(2400);
+
+        // The copy shares the research condition. Only the original generates the research station recipe.
+        var photonic = mainframe.copy(SFTCore.id("molecular_mainframe_uev_photonic"));
+        mainframe.inputItems(OPTICAL_INTERCONNECT_CHIP, 8).save(provider);
+        photonic.inputItems(ACTIVE_PHOTONIC_CHIP, 2).save(provider);
     }
 }

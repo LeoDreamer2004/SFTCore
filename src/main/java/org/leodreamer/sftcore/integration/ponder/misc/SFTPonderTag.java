@@ -37,6 +37,8 @@ public enum SFTPonderTag {
     AE_AUTOMATION_EXAMPLES("ae2_automation_examples"),
     MEK_MULTIBLOCK("mek_multiblock"),
     GT_MACHINES("gt_machines"),
+    MOLECULAR_CHEMISTRY("molecular_chemistry"),
+    OPTICS("optics"),
     GT_TOOLS("gt_tools"),
     GT_COVERS("gt_covers");
 
@@ -157,9 +159,6 @@ public enum SFTPonderTag {
             .add(GTMultiMachines.ASSEMBLY_LINE)
             .add(SFTPonderGroup.FUSION_REACTORS.representative());
         SFTPonderGroup.GT_RESEARCH.representatives().forEach(machines::add);
-        for (var machine : SFTPonderGroup.CHEMICAL_PLANT.getComponents()) {
-            machines.add(machine);
-        }
         machines
             .add(SFTPonderGroup.WIRELESS_POWER.representative())
             .add(SFTSingleMachines.WIRELESS_ENERGY_MONITOR)
@@ -190,6 +189,28 @@ public enum SFTPonderTag {
             iHelper.addToTag(AE_AUTOMATION.rl).add(buffer);
             machines.add(buffer);
         }
+
+        helper.registerTag(MOLECULAR_CHEMISTRY.rl)
+            .addToIndex()
+            .item(SFTPonderGroup.CHEMICAL_PLANT.representative(), true, false)
+            .title("[UHV] Molecular Chemistry")
+            .description("Connect process modules to the chemical control core")
+            .register();
+        var chemistry = iHelper.addToTag(MOLECULAR_CHEMISTRY.rl);
+        for (var part : SFTPonderGroup.CHEMICAL_PLANT.getComponents()) {
+            chemistry.add(part);
+        }
+        for (var part : SFTPonderGroup.CHEMICAL_DOCKING.getComponents()) {
+            chemistry.add(part);
+        }
+
+        helper.registerTag(OPTICS.rl)
+            .addToIndex()
+            .item(SFTPonderGroup.OPTICAL_LASER.representative(), true, false)
+            .title("[UEV] Industrial Optics")
+            .description("Generate light, route beams and supply optical machines")
+            .register();
+        SFTPonderGroup.OPTICAL_NETWORK.representatives().forEach(iHelper.addToTag(OPTICS.rl)::add);
 
         helper.registerTag(GT_TOOLS.rl)
             .addToIndex()

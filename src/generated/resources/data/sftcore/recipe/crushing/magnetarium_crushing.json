@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/magnetarium"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:magnetarium_dust"
+    }
+  ]
+}

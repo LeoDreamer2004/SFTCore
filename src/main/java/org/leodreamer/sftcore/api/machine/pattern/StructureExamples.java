@@ -1,6 +1,8 @@
 package org.leodreamer.sftcore.api.machine.pattern;
 
+import org.leodreamer.sftcore.common.data.SFTBlocks;
 import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
+import org.leodreamer.sftcore.common.data.machine.misc.SFTMagneticMachines;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
@@ -19,7 +21,9 @@ import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -65,6 +69,45 @@ final class StructureExamples {
         var blocks = info.getStructureBlocks();
         if (machine == GTMultiMachines.DISTILLATION_TOWER.get() || machine == GCYMMachines.LARGE_DISTILLERY.get()) {
             distillation(plan, info);
+        } else if (
+            machine == SFTMagneticMachines.SUPERCONDUCTING_MAGNETIC_HALL.get() ||
+                machine == SFTMagneticMachines.ADIABATIC_DEMAGNETIZATION_REFRIGERATOR.get() ||
+                machine == SFTMagneticMachines.CONTAINERLESS_LEVITATION_SMELTER.get() ||
+                machine == SFTMultiMachines.PULSED_PHASE_TRANSITION_CHAMBER.get()
+        ) {
+            // Show practical hatches without restricting the pattern.
+            var hatches = List.of(
+                GTMachines.ENERGY_INPUT_HATCH, GTMachines.ITEM_IMPORT_BUS, GTMachines.ITEM_EXPORT_BUS,
+                GTMachines.FLUID_IMPORT_HATCH, GTMachines.FLUID_EXPORT_HATCH
+            );
+            boolean hall = machine == SFTMagneticMachines.SUPERCONDUCTING_MAGNETIC_HALL.get();
+            blocks.replaceAll((pos, block) -> {
+                if (info.getUserGlobalBlockPreferences().containsKey(pos)) {
+                    return block;
+                }
+                var state = block.getBlockState();
+                if (hall && (state.is(Blocks.IRON_DOOR) || state.is(SFTBlocks.FIELD_DISPLAY_BLOCK.get()))) {
+                    var direction = state.is(SFTBlocks.FIELD_DISPLAY_BLOCK.get()) ? plan.front.getOpposite() :
+                        plan.front;
+                    return BlockInfo.fromBlockState(state.setValue(BlockStateProperties.HORIZONTAL_FACING, direction));
+                }
+                if (!(state.getBlock() instanceof MetaMachineBlock)) {
+                    return block;
+                }
+                for (var family : hatches) {
+                    if (state.is(family[GTValues.ULV].getBlock()) && family[GTValues.UEV] != null) {
+                        block = BlockInfo.fromBlockState(family[GTValues.UEV].getBlock().withPropertiesOf(state));
+                        break;
+                    }
+                }
+                if (!hall) {
+                    return block;
+                }
+                return facing(
+                    block, state.is(SFTMagneticMachines.MAGNETIC_CONTROL_HATCH.getBlock()) ?
+                        plan.front.getOpposite() : plan.front
+                );
+            });
         } else if (machine == SFTMultiMachines.ADVANCED_ASSEMBLY_LINE.get()) {
             // The line has one fluid port for up to four recipe fluids. Keep manual choices intact.
             blocks.replaceAll((pos, block) -> {

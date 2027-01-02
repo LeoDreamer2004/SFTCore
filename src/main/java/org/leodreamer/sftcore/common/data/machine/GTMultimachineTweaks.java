@@ -46,8 +46,7 @@ public final class GTMultimachineTweaks {
         register(GTMRewriteTooltips::steamMiner, STEAM_MINER.first(), STEAM_MINER.second());
         register(of().perfectOverlock()::addTo, LARGE_CHEMICAL_REACTOR);
 
-        // Keep batch mode on the assembly line with standard overclocking.
-        register(processing(of(), OC_NON_PERFECT), ASSEMBLY_LINE);
+        register(processing(OC_NON_PERFECT), ASSEMBLY_LINE);
         register(processing(of().halfPerfectOverlock(), OC_HALF_PERFECT), IMPLOSION_COMPRESSOR, PYROLYSE_OVEN);
 
         var large = processing(
@@ -78,15 +77,15 @@ public final class GTMultimachineTweaks {
         }
     }
 
-    private static Consumer<Properties> processing(SFTTooltipsBuilder tooltips, RecipeModifier... modifiers) {
+    private static Consumer<Properties> processing(RecipeModifier... modifiers) {
         var pipeline = new RecipeModifierList(
             spoilageEnabled() ? addAll(modifiers, BATCH_MODE, SPOILAGE_TRANSFER) : add(modifiers, BATCH_MODE)
         );
-        tooltips.modifiedBySFT();
-        return properties -> {
-            properties.recipeModifier(pipeline);
-            tooltips.addTo(properties);
-        };
+        return properties -> properties.recipeModifier(pipeline);
+    }
+
+    private static Consumer<Properties> processing(SFTTooltipsBuilder tooltips, RecipeModifier... modifiers) {
+        return processing(modifiers).andThen(tooltips.modifiedBySFT()::addTo);
     }
 
     public static void apply(ResourceLocation id, Properties properties) {

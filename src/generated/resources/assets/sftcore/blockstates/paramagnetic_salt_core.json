@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "phase=demagnetizing": {
+      "model": "sftcore:block/paramagnetic_salt_core_demagnetizing"
+    },
+    "phase=idle": {
+      "model": "sftcore:block/paramagnetic_salt_core"
+    },
+    "phase=magnetizing": {
+      "model": "sftcore:block/paramagnetic_salt_core_magnetizing"
+    }
+  }
+}

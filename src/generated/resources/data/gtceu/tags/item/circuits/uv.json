@@ -1,6 +1,7 @@
 {
   "values": [
     "sftcore:molecular_processor_assembly",
+    "sftcore:spintronic_processor",
     "sftcore:uv_universal_circuit"
   ]
 }

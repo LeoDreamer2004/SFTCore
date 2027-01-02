@@ -59,8 +59,7 @@ record PolymerComponentRecipes(RecipeOutput provider, boolean workshop) {
                 .inputItems(wireFine, STARWEAVE, 64)
                 .inputItems(wireGtSingle, STARWEAVE, 24);
         }
-        motor.inputItems(wireGtDouble, RutheniumTriniumAmericiumNeutronate, 4)
-            .inputItems(cableGtSingle, STARWEAVE, 2)
+        motor.inputItems(cableGtSingle, STARWEAVE, 2)
             .inputFluids(SolderingAlloy, 8 * L)
             .inputFluids(PFPE, 2000);
         if (!workshop) {
@@ -217,7 +216,7 @@ record PolymerComponentRecipes(RecipeOutput provider, boolean workshop) {
             .inputItems(cableGtSingle, STARWEAVE, 4)
             .inputFluids(SolderingAlloy, 16 * L)
             .inputFluids(FERROELECTRIC_POLYMER, 16 * L)
-            .inputFluids(CROWN_ETHER, 1000)
+            .inputFluids(PolychlorinatedBiphenyl, 1000)
             .save(provider);
     }
 }

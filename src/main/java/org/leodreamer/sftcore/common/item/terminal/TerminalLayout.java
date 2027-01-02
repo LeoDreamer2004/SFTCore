@@ -9,12 +9,15 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior.ControllerInfo;
 
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 /** One placement pass. Preview and construction use the same coordinates, constraints and tier selection. */
 final class TerminalLayout {
@@ -42,9 +45,31 @@ final class TerminalLayout {
         }
     }
 
+    static CompletableFuture<TerminalLayout> atController(
+        StructurePlan plan, ControllerInfo info, TerminalSettings settings, boolean preview
+    ) {
+        var origin = info.pos().pos();
+        if (preview) {
+            configure(plan, settings);
+            return CompletableFuture.completedFuture(new TerminalLayout(plan, info, settings, origin));
+        }
+        return prepare(plan, settings, snapshot -> new TerminalLayout(snapshot, info, settings, origin));
+    }
+
+    // Only fixed patterns can be expanded without touching the shared schema world.
+    static <T> CompletableFuture<T> prepare(
+        StructurePlan plan, TerminalSettings settings, Function<StructurePlan, T> factory
+    ) {
+        configure(plan, settings);
+        if (plan.pattern instanceof BlockPattern base && plan.large(selected(base, settings))) {
+            var snapshot = plan.fixedSnapshot();
+            return CompletableFuture.supplyAsync(() -> factory.apply(snapshot), Util.backgroundExecutor());
+        }
+        return CompletableFuture.completedFuture(factory.apply(plan));
+    }
+
     TerminalLayout(StructurePlan plan, ControllerInfo info, TerminalSettings settings, BlockPos origin) {
         selector = new BlockSelector(settings, info);
-        configure(plan, settings);
         if (plan.pattern instanceof BlockPattern base) {
             var pattern = selected(base, settings);
             StructurePlan.forEachCell(

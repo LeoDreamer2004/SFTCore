@@ -342,6 +342,7 @@ final class MoleculeLayout {
             case "H" -> 0xFFF8FAFF;
             case "O" -> 0xFFFF7474;
             case "N" -> 0xFF6EACFF;
+            case "P" -> 0xFFFFA34D;
             case "S" -> 0xFFFFDC60;
             case "F" -> 0xFF71F2D6;
             case "Cl" -> 0xFF7CE77A;

@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -17,9 +18,11 @@ import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
-import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
+import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
 import net.minecraft.network.chat.Component;
 
@@ -29,11 +32,11 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
 import com.google.common.collect.Iterators;
 import lombok.Getter;
+import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.List;
 
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.LASER_ZONE_REFINER_RECIPES;
 
@@ -45,8 +48,26 @@ public final class LaserZoneRefinerMachine extends WorkableMultiblockMachine imp
     @Getter
     private final OpticalPorts opticalPorts = new OpticalPorts();
 
+    @SaveField
+    @Getter
+    @Setter
+    private boolean batchEnabled;
+
     public LaserZoneRefinerMachine(BlockEntityCreationInfo info) {
         super(info, new RefiningLogic());
+    }
+
+    @Override
+    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
+        var builder = IMuiMachine.super.getPanelBuilder(data, syncManager, settings);
+        return builder.rightConfigurators(
+            right -> right.child(
+                GTMuiWidgets.createToggleButton(
+                    this::isBatchEnabled, this::setBatchEnabled,
+                    GTGuiTextures.BUTTON_BATCH[0], GTGuiTextures.BUTTON_BATCH[1], "machine.gtceu.batching"
+                )
+            )
+        );
     }
 
     @Override
@@ -138,11 +159,7 @@ public final class LaserZoneRefinerMachine extends WorkableMultiblockMachine imp
     private int parallelAmount(GTRecipe recipe, int groups) {
         // Light heats a whole group. GT still limits individual operations by available inputs and output space.
         int limit = (int) Math.min(Integer.MAX_VALUE, (long) groups * PARALLELS_PER_GROUP);
-        int available = ParallelLogic.getMaxByInput(
-            this, recipe, limit, List.of(EURecipeCapability.CAP, OpticalRecipeCapability.CAP)
-        );
-        return available == 0 ? 0 :
-            ParallelLogic.limitByOutputMerging(this, recipe, available, this::canVoidRecipeOutputs, List.of());
+        return OpticalRecipeModifiers.limitByMaterials(this, recipe, limit);
     }
 
     private static @Nullable OpticalFlux requiredLight(GTRecipe recipe) {

@@ -7,12 +7,22 @@ import org.leodreamer.sftcore.api.recipe.RecipeTitle;
 import org.leodreamer.sftcore.api.recipe.capability.ChemicalRecipeCapability;
 import org.leodreamer.sftcore.api.recipe.capability.OpticalRecipeCapability;
 import org.leodreamer.sftcore.api.recipe.capability.StressRecipeCapability;
+import org.leodreamer.sftcore.common.machine.multiblock.magnetic.FieldProfile;
+import org.leodreamer.sftcore.common.machine.multiblock.magnetic.MagneticField;
+import org.leodreamer.sftcore.common.recipe.condition.MagneticFieldCondition;
 import org.leodreamer.sftcore.common.recipe.condition.RPMCondition;
 
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.recipe.ResearchRecipeBuilder;
+import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
+import com.gregtechceu.gtceu.utils.ResearchManager;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Holder;
@@ -24,6 +34,7 @@ import net.minecraft.world.level.ItemLike;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -49,6 +60,33 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
 
     public static SFTRecipeBuilder of(ResourceLocation id, GTRecipeTypeEntry recipeType) {
         return of(id, recipeType.get());
+    }
+
+    public static Content scaleIngredient(RecipeCapability<?> capability, Content entry, ContentModifier batch) {
+        if (entry.chance() == 0) {
+            return entry;
+        }
+        // Fluid tags are still unbound here. GTM's normal multiplier treats them as empty.
+        if (entry.content() instanceof SizedFluidIngredient fluid) {
+            var scaled = new SizedFluidIngredient(fluid.ingredient(), batch.apply(fluid.amount()));
+            return new Content(scaled, entry.chance(), entry.maxChance());
+        }
+        return entry.copy(capability, batch);
+    }
+
+    public static GTRecipeBuilder assemblyLineWithExistingResearch(String id, ItemStack sample, int cwut) {
+        var builder = GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id(id));
+        if (!ConfigHolder.INSTANCE.machines.enableResearch) {
+            return builder;
+        }
+
+        // Share GTM's research unlock without registering a second research station recipe.
+        var research = new ResearchRecipeBuilder.StationRecipeBuilder().researchStack(sample).CWUt(cwut).build();
+        var data = research.dataStack();
+        data.set(
+            GTDataComponents.RESEARCH_ITEM, new ResearchManager.ResearchItem(research.researchId(), builder.recipeType)
+        );
+        return builder.researchWithoutRecipe(research.researchId(), data);
     }
 
     /** The key is translated on the client and travels with copies of this recipe. */
@@ -181,6 +219,15 @@ public class SFTRecipeBuilder extends GTRecipeBuilder {
 
     public SFTRecipeBuilder inputLight(OpticalBand band, int flux) {
         return light(new OpticalFlux(band, flux), true);
+    }
+
+    public SFTRecipeBuilder magneticField(FieldProfile profile, double min) {
+        return magneticField(profile, min, MagneticField.MAX_TESLA);
+    }
+
+    public SFTRecipeBuilder magneticField(FieldProfile profile, double min, double max) {
+        addCondition(new MagneticFieldCondition(false, profile, min, max));
+        return this;
     }
 
     public SFTRecipeBuilder minimumLight(OpticalBand band, int flux) {

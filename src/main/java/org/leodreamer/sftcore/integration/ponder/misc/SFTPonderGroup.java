@@ -8,6 +8,7 @@ import org.leodreamer.sftcore.common.data.machine.SFTMultiMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTPartMachines;
 import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
 import org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines;
+import org.leodreamer.sftcore.common.data.machine.misc.SFTMagneticMachines;
 import org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines;
 
 import com.gregtechceu.gtceu.api.GTValues;
@@ -454,6 +455,8 @@ public enum SFTPonderGroup {
         SFTChemicalMachines.CHEMICAL_CONTROL_CORE,
         SFTChemicalMachines.CHEMICAL_JUNCTION_MODULE,
         SFTChemicalMachines.CHEMICAL_RESEARCH_MODULE,
+        SFTChemicalMachines.INTEGRATED_CHEMICAL_MODULE,
+        SFTChemicalMachines.AUTOMATED_CATALYST_MODULE,
         SFTChemicalMachines.GROUP_SUBSTITUTION_MODULE,
         SFTChemicalMachines.MOLECULAR_COUPLING_MODULE,
         SFTChemicalMachines.MOLECULAR_CLEAVAGE_MODULE,
@@ -462,6 +465,32 @@ public enum SFTPonderGroup {
         SFTOpticalMachines.PHOTOCHEMICAL_REACTION_MODULE
     ),
     CHEMICAL_DOCKING(SFTBlocks.CHEMICAL_DOCKING_PORT, SFTBlocks.CHEMICAL_DOCKING_FRAME, SFTBlocks.CHEMICAL_DISPLAY),
+
+    OPTICAL_NETWORK(),
+    OPTICAL_TEST_SOURCE(SFTOpticalMachines.CREATIVE_LIGHT_SOURCE),
+    OPTICAL_LASER(OPTICAL_NETWORK, SFTOpticalMachines.MASTER_OSCILLATOR_LASER),
+    OPTICAL_OUTPUT(OPTICAL_NETWORK, SFTOpticalMachines.OUTPUT_PORT),
+    OPTICAL_FIBER(OPTICAL_NETWORK, SFTBlocks.OPTICAL_FIBER_PIPE),
+    OPTICAL_INPUT(OPTICAL_NETWORK, SFTOpticalMachines.INPUT_PORT),
+    OPTICAL_PANEL(OPTICAL_NETWORK, SFTOpticalMachines.OPTICAL_MONITOR),
+    OPTICAL_MIRROR(OPTICAL_NETWORK, SFTOpticalMachines.TURNING_MIRROR),
+    OPTICAL_COLLIMATOR(OPTICAL_NETWORK, SFTOpticalMachines.COLLIMATING_STATION),
+    OPTICAL_PASSTHROUGH(OPTICAL_NETWORK, SFTMagneticMachines.OPTICAL_PASSTHROUGH_HATCH),
+    OPTICAL_SPLITTER(OPTICAL_NETWORK, SFTOpticalMachines.ACTIVE_BEAM_SPLITTER),
+    OPTICAL_TOWER(OPTICAL_NETWORK, SFTOpticalMachines.FREQUENCY_CONVERSION_TOWER),
+    OPTICAL_CRYSTALS(
+        OPTICAL_NETWORK,
+        Stream.concat(Stream.of(SFTBlocks.NONLINEAR_CRYSTAL_BLOCK), SFTBlocks.TUNED_CRYSTALS.values().stream())
+            .toArray(ItemLike[]::new)
+    ),
+    OPTICAL_INTERFERENCE(OPTICAL_NETWORK, SFTOpticalMachines.INTERFERENCE_WRITER),
+    OPTICAL_DIRECT(OPTICAL_NETWORK, SFTOpticalMachines.LASER_DIRECT_WRITER),
+    OPTICAL_STEPPER(OPTICAL_NETWORK, SFTOpticalMachines.PROJECTION_STEPPER),
+    OPTICAL_MASK(OPTICAL_NETWORK, SFTOpticalMachines.MASK_HATCH),
+    OPTICAL_ANNEALING(OPTICAL_NETWORK, SFTOpticalMachines.LASER_ANNEALING_FURNACE),
+    OPTICAL_REFINER(OPTICAL_NETWORK, SFTOpticalMachines.LASER_ZONE_REFINER),
+    OPTICAL_PHOTOCHEMISTRY(OPTICAL_NETWORK, SFTOpticalMachines.PHOTOCHEMICAL_REACTION_MODULE),
+
     ASSEMBLY_LINE(GTMultiMachines.ASSEMBLY_LINE),
     FUSION_REACTORS(
         GTMultiMachines.FUSION_REACTOR[GTValues.LuV], GTMultiMachines.FUSION_REACTOR[GTValues.ZPM],

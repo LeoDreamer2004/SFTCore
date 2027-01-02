@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "sftcore:block/field_display_block",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "sftcore:block/field_display_block"
+    },
+    "facing=south": {
+      "model": "sftcore:block/field_display_block",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sftcore:block/field_display_block",
+      "y": 270
+    }
+  }
+}

@@ -1227,45 +1227,9 @@ public final class GTMRewriteTooltips {
             UV_NAQUADRIA_BATTERY = "item.gtceu.uv_naquadria_battery.tooltip",
             ZPM_NAQUADRIA_BATTERY = "item.gtceu.zpm_naquadria_battery.tooltip";
 
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: ULV")
-        private static final String ULV_VOLTAGE_COIL = "item.gtceu.ulv_voltage_coil.tooltip";
-
         @Accent(TEAL)
         @RegisterLanguage("Battery casing tier: %s")
         private static final String BATTERY_HULL = "item.gtceu.battery_hull.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: LV")
-        private static final String LV_VOLTAGE_COIL = "item.gtceu.lv_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: MV")
-        private static final String MV_VOLTAGE_COIL = "item.gtceu.mv_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: HV")
-        private static final String HV_VOLTAGE_COIL = "item.gtceu.hv_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: EV")
-        private static final String EV_VOLTAGE_COIL = "item.gtceu.ev_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: IV")
-        private static final String IV_VOLTAGE_COIL = "item.gtceu.iv_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: LuV")
-        private static final String LUV_VOLTAGE_COIL = "item.gtceu.luv_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: ZPM")
-        private static final String ZPM_VOLTAGE_COIL = "item.gtceu.zpm_voltage_coil.tooltip";
-
-        @Accent(SAND)
-        @RegisterLanguage("Coil voltage: UV")
-        private static final String UV_VOLTAGE_COIL = "item.gtceu.uv_voltage_coil.tooltip";
     }
 
     @DataGenScanned
@@ -1462,9 +1426,6 @@ public final class GTMRewriteTooltips {
 
         @RegisterLanguage(POINT + "Used in explosive crafting recipes")
         private static final String GELLED_TOLUENE = "item.gtceu.gelled_toluene.tooltip";
-
-        @RegisterLanguage(POINT + "Never loses durability")
-        private static final String NEUTRON_REFLECTOR = "item.gtceu.neutron_reflector.tooltip";
 
         @RegisterLanguage(POINT + "§eRight-click §7a controller to scan and preview")
         private static final String TERMINAL = "item.gtceu.terminal.tooltip";
@@ -1902,6 +1863,9 @@ public final class GTMRewriteTooltips {
 
         @RegisterLanguage(POINT + "Requires metal freezing")
         private static final String FLUID_REQUIRES_METAL_FREEZING = "gtceu.material.fluid_requires_metal_freezing";
+
+        @RegisterLanguage("Liquid %s")
+        private static final String LIQUID_NAME = "material.gtceu.fluid_type.liquid_generic";
 
         @Accent(MINT)
         @RegisterLanguage("State: Gas")

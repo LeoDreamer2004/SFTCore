@@ -1,7 +1,9 @@
 package org.leodreamer.sftcore.integration.jei.multiblock;
 
 import org.leodreamer.sftcore.api.machine.pattern.StructurePlan;
+import org.leodreamer.sftcore.client.renderer.structure.PolePlatePreview;
 import org.leodreamer.sftcore.client.renderer.structure.PreviewScene;
+import org.leodreamer.sftcore.common.data.machine.misc.SFTMagneticMachines;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,6 +33,13 @@ final class PreviewState implements PreviewScene.Source {
     @Override
     public boolean whole() {
         return layer == 0;
+    }
+
+    @Override
+    @Nullable
+    public PreviewScene.Animation createAnimation() {
+        return plan.definition == SFTMagneticMachines.ADIABATIC_DEMAGNETIZATION_REFRIGERATOR.get() ?
+            new PolePlatePreview(structure.bounds, plan.front) : null;
     }
 
     final StructurePlan plan;

@@ -29,7 +29,7 @@ final class TooltipLayout {
 
     TooltipLayout(TooltipStyle style, FormattedText name, Font font, int screenWidth, int maxWidth) {
         this.font = font;
-        // Leave enough room on either side of the pointer. Plain text is still wrapped by the host.
+        // Keep the same width budget for descriptions and list rows on either side of the pointer.
         int halfScreen = Math.max(1, screenWidth / 2 - 20);
         limit = maxWidth > 0 ? Math.min(halfScreen, maxWidth) : halfScreen;
         plate = new TooltipPlate(style, name, font, limit);

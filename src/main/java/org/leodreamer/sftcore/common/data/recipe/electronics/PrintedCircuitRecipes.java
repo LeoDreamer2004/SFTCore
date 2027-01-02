@@ -3,22 +3,17 @@ package org.leodreamer.sftcore.common.data.recipe.electronics;
 import org.leodreamer.sftcore.SFTCore;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
-import com.gregtechceu.gtceu.api.recipe.ResearchRecipeBuilder;
-import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
-import com.gregtechceu.gtceu.utils.ResearchManager;
 
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.world.item.ItemStack;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTItems.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
-import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLY_LINE_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.CIRCUIT_ASSEMBLER_RECIPES;
 import static org.leodreamer.sftcore.common.data.SFTItems.*;
+import static org.leodreamer.sftcore.common.data.recipe.builder.SFTRecipeBuilder.assemblyLineWithExistingResearch;
 
 public final class PrintedCircuitRecipes {
 
@@ -32,21 +27,6 @@ public final class PrintedCircuitRecipes {
         quantum(provider, processorCount);
         crystal(provider, processorCount);
         wetware(provider, processorCount);
-    }
-
-    private static GTRecipeBuilder assemblyLine(String id, ItemStack sample, int cwut) {
-        var builder = ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id(id));
-        if (!ConfigHolder.INSTANCE.machines.enableResearch) {
-            return builder;
-        }
-
-        // Share GTM's research unlock without registering a second research station recipe.
-        var research = new ResearchRecipeBuilder.StationRecipeBuilder().researchStack(sample).CWUt(cwut).build();
-        var data = research.dataStack();
-        data.set(
-            GTDataComponents.RESEARCH_ITEM, new ResearchManager.ResearchItem(research.researchId(), builder.recipeType)
-        );
-        return builder.researchWithoutRecipe(research.researchId(), data);
     }
 
     private static void nano(RecipeOutput provider, int processorCount) {
@@ -194,7 +174,7 @@ public final class PrintedCircuitRecipes {
             .duration(400)
             .save(provider);
 
-        assemblyLine("crystal_mainframe_uv_psmd", CRYSTAL_COMPUTER_ZPM.asStack(), 16)
+        assemblyLineWithExistingResearch("crystal_mainframe_uv_psmd", CRYSTAL_COMPUTER_ZPM.asStack(), 16)
             .inputItems(frameGt, HSSE, 2)
             .inputItems(CRYSTAL_COMPUTER_ZPM, 2)
             .inputItems(PRINTED_SMD_INDUCTOR)
@@ -238,7 +218,7 @@ public final class PrintedCircuitRecipes {
             .duration(800)
             .save(provider);
 
-        assemblyLine("wetware_super_computer_uv_psmd", WETWARE_PROCESSOR_ASSEMBLY_ZPM.asStack(), 16)
+        assemblyLineWithExistingResearch("wetware_super_computer_uv_psmd", WETWARE_PROCESSOR_ASSEMBLY_ZPM.asStack(), 16)
             .inputItems(WETWARE_CIRCUIT_BOARD)
             .inputItems(WETWARE_PROCESSOR_ASSEMBLY_ZPM, 2)
             .inputItems(PRINTED_SMD_DIODE)
@@ -253,7 +233,7 @@ public final class PrintedCircuitRecipes {
             .duration(200)
             .save(provider);
 
-        assemblyLine("wetware_mainframe_uhv_psmd", WETWARE_SUPER_COMPUTER_UV.asStack(), 96)
+        assemblyLineWithExistingResearch("wetware_mainframe_uhv_psmd", WETWARE_SUPER_COMPUTER_UV.asStack(), 96)
             .inputItems(frameGt, Tritanium, 2)
             .inputItems(WETWARE_SUPER_COMPUTER_UV, 2)
             .inputItems(PRINTED_SMD_DIODE, 4)

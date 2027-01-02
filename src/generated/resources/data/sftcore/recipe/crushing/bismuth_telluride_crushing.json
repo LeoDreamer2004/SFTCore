@@ -1,0 +1,13 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/bismuth_telluride"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:bismuth_telluride_dust"
+    }
+  ]
+}

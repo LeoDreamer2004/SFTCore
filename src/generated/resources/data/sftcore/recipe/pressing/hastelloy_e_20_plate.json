@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/hastelloy_e_20"
+    }
+  ],
+  "results": [
+    {
+      "id": "sftcore:hastelloy_e_20_plate"
+    }
+  ]
+}

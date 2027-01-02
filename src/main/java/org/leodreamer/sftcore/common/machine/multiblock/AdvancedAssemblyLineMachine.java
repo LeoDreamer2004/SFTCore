@@ -110,7 +110,7 @@ public final class AdvancedAssemblyLineMachine extends ExpandableMultiblockMachi
             .getModifier(machine, recipe);
     }
 
-    private int orderedLimit(GTRecipe recipe, int limit) {
+    public int orderedLimit(GTRecipe recipe, int limit) {
         var items = recipe.getInputContents(ItemRecipeCapability.CAP);
         if (items.size() > inputs.size()) {
             return 0;

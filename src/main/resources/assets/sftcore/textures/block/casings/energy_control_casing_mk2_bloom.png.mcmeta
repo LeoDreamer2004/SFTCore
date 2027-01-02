@@ -1,0 +1,6 @@
+{
+    "gtceu": {
+        "connection_texture": "sftcore:block/casings/energy_control_casing_mk2_bloom_ctm",
+        "bloom": true
+    }
+}

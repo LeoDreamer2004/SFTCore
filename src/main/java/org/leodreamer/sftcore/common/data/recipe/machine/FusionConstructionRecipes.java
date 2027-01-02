@@ -8,6 +8,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTBlocks.OPTICAL_PIPES;
+import static com.gregtechceu.gtceu.common.data.GTBlocks.SUPERCONDUCTING_COIL;
 import static com.gregtechceu.gtceu.common.data.GTItems.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
@@ -59,49 +60,58 @@ public final class FusionConstructionRecipes {
             .inputItems(foil, Europium, 8)
             .inputFluids(SolderingAlloy, L)
             .outputItems(FUSION_MONITOR_PANEL)
-            .duration(180).EUt(VA[LuV])
+            .duration(420).EUt(VA[LuV])
             .save(provider);
     }
 
     private static void magnets(RecipeOutput provider) {
-        SPOOLING_RECIPES.recipeBuilder(FUSION_MAGNET_CASING.getId())
+        SPOOLING_RECIPES.recipeBuilder(SUPERCONDUCTING_MAGNET.getId())
+            .inputItems(SUPERCONDUCTING_COIL)
             .inputItems(rodLong, SamariumMagnetic, 4)
-            .inputItems(wireGtDouble, IndiumTinBariumTitaniumCuprate, 8)
             .inputItems(foil, NiobiumTitanium, 8)
-            .inputFluids(TungstenSteel, 2 * L)
-            .outputItems(FUSION_MAGNET_CASING, 2)
-            .duration(150).EUt(VA[LuV])
+            .inputFluids(TungstenSteel, 4 * L)
+            .outputItems(SUPERCONDUCTING_MAGNET, 4)
+            .duration(420).EUt(VA[LuV])
+            .save(provider);
+
+        SPOOLING_RECIPES.recipeBuilder(FUSION_MAGNET_CASING.getId())
+            .inputItems(rodLong, SamariumMagnetic, 2)
+            .inputItems(wireGtDouble, IndiumTinBariumTitaniumCuprate, 4)
+            .inputItems(foil, NiobiumTitanium, 4)
+            .inputFluids(TungstenSteel, L)
+            .outputItems(FUSION_MAGNET_CASING)
+            .duration(210).EUt(VA[IV])
             .save(provider);
 
         SPOOLING_RECIPES.recipeBuilder(FUSION_MAGNET_CASING_MK2.getId())
-            .inputItems(rodLong, SamariumMagnetic, 4)
-            .inputItems(wireGtDouble, UraniumRhodiumDinaquadide, 8)
-            .inputItems(foil, NaquadahEnriched, 8)
-            .inputFluids(NaquadahAlloy, 2 * L)
-            .outputItems(FUSION_MAGNET_CASING_MK2, 2)
-            .duration(210).EUt(VA[ZPM])
+            .inputItems(rodLong, SamariumMagnetic, 2)
+            .inputItems(wireGtDouble, UraniumRhodiumDinaquadide, 4)
+            .inputItems(foil, NaquadahEnriched, 4)
+            .inputFluids(NaquadahAlloy, L)
+            .outputItems(FUSION_MAGNET_CASING_MK2)
+            .duration(240).EUt(VA[LuV])
             .save(provider);
 
         SPOOLING_RECIPES.recipeBuilder(FUSION_MAGNET_CASING_MK3.getId())
-            .inputItems(rodLong, SamariumMagnetic, 4)
-            .inputItems(wireGtDouble, EnrichedNaquadahTriniumEuropiumDuranide, 8)
-            .inputItems(foil, Naquadria, 8)
-            .inputFluids(Tritanium, 2 * L)
-            .outputItems(FUSION_MAGNET_CASING_MK3, 2)
-            .duration(300).EUt(VA[UV])
+            .inputItems(rodLong, SamariumMagnetic, 2)
+            .inputItems(wireGtDouble, EnrichedNaquadahTriniumEuropiumDuranide, 4)
+            .inputItems(foil, Naquadria, 4)
+            .inputFluids(Tritanium, L)
+            .outputItems(FUSION_MAGNET_CASING_MK3)
+            .duration(270).EUt(VA[ZPM])
             .save(provider);
     }
 
     private static void busbars(RecipeOutput provider) {
         ASSEMBLER_RECIPES.recipeBuilder(SUPERCONDUCTING_BUSBAR.getId())
-            .inputItems(plateDouble, Copper, 8)
-            .inputItems(wireGtQuadruple, IndiumTinBariumTitaniumCuprate, 4)
-            .inputItems(springSmall, Platinum, 8)
-            .inputItems(foil, Polybenzimidazole, 16)
-            .inputItems(bolt, TungstenSteel, 16)
-            .inputFluids(Helium.getFluid(FluidStorageKeys.LIQUID, 1000))
-            .outputItems(SUPERCONDUCTING_BUSBAR, 2)
-            .duration(240).EUt(VA[ZPM])
+            .inputItems(plateDouble, Copper, 4)
+            .inputItems(wireGtQuadruple, IndiumTinBariumTitaniumCuprate, 2)
+            .inputItems(springSmall, Platinum, 4)
+            .inputItems(foil, Polybenzimidazole, 8)
+            .inputItems(bolt, TungstenSteel, 8)
+            .inputFluids(Helium.getFluid(FluidStorageKeys.LIQUID, 500))
+            .outputItems(SUPERCONDUCTING_BUSBAR)
+            .duration(360).EUt(VA[LuV])
             .save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(SUPERCONDUCTING_BUSBAR_MK2.getId())
@@ -114,7 +124,7 @@ public final class FusionConstructionRecipes {
             .inputItems(ring, ECLIPSIUM, 4)
             .inputFluids(Helium.getFluid(FluidStorageKeys.LIQUID, 2000))
             .outputItems(SUPERCONDUCTING_BUSBAR_MK2, 2)
-            .duration(360).EUt(VA[UV])
+            .duration(540).EUt(VA[UV])
             .save(provider);
 
         ASSEMBLY_LINE_RECIPES.recipeBuilder(SUPERCONDUCTING_BUSBAR_MK3.getId())
@@ -133,29 +143,29 @@ public final class FusionConstructionRecipes {
             .inputFluids(PEEK, 2 * L)
             .outputItems(SUPERCONDUCTING_BUSBAR_MK3, 2)
             .stationResearch(b -> b.researchStack(SUPERCONDUCTING_BUSBAR_MK2.asStack()).CWUt(160).EUt(VA[UHV]))
-            .duration(540).EUt(VA[UHV])
+            .duration(720).EUt(VA[UHV])
             .save(provider);
     }
 
     private static void structuralParts(RecipeOutput provider) {
         WELDER_RECIPES.recipeBuilder(CRYOGENIC_RADIATOR_CASING.getId())
-            .inputItems(plateDouble, Aluminium, 6)
-            .inputItems(pipeTinyFluid, NiobiumTitanium, 12)
-            .inputItems(foil, Copper, 48)
-            .inputItems(rod, Silver, 8)
-            .inputFluids(Indium, L)
-            .outputItems(CRYOGENIC_RADIATOR_CASING, 2)
-            .duration(120).EUt(VA[IV])
+            .inputItems(plateDouble, Aluminium, 3)
+            .inputItems(pipeTinyFluid, NiobiumTitanium, 6)
+            .inputItems(foil, Copper, 24)
+            .inputItems(rod, Silver, 4)
+            .inputFluids(Indium, L / 2)
+            .outputItems(CRYOGENIC_RADIATOR_CASING)
+            .duration(240).EUt(VA[IV])
             .save(provider);
 
         WELDER_RECIPES.recipeBuilder(EXTREME_STRENGTH_TRITANIUM_CASING.getId())
-            .inputItems(frameGt, HAFNIUM_HIGH_ENTROPY_ALLOY, 2)
-            .inputItems(plateDouble, Tritanium, 6)
-            .inputItems(rodLong, ECLIPSE_STEEL, 4)
-            .inputItems(bolt, Neutronium, 16)
-            .inputFluids(TUNGSTEN_RHENIUM, 4 * L)
-            .outputItems(EXTREME_STRENGTH_TRITANIUM_CASING, 2)
-            .duration(390).EUt(VA[UV])
+            .inputItems(frameGt, HAFNIUM_HIGH_ENTROPY_ALLOY)
+            .inputItems(plateDouble, Tritanium, 3)
+            .inputItems(rodLong, ECLIPSE_STEEL, 2)
+            .inputItems(bolt, Neutronium, 8)
+            .inputFluids(TUNGSTEN_RHENIUM, 2 * L)
+            .outputItems(EXTREME_STRENGTH_TRITANIUM_CASING)
+            .duration(300).EUt(VA[ZPM])
             .save(provider);
     }
 }
