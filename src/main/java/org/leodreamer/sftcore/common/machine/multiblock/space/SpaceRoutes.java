@@ -25,6 +25,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jetbrains.annotations.Nullable;
@@ -34,6 +35,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -45,6 +47,8 @@ public final class SpaceRoutes {
     interface Endpoint {}
 
     private static final AttachmentType<SpaceRoutes> ROUTES = AttachmentType.builder(SpaceRoutes::new).build();
+    static final AttachmentType<BlockPos> LANDING_FLOOR = AttachmentType
+        .builder(() -> BlockPos.ZERO).serialize(BlockPos.CODEC).build();
     private static final AttachmentType<List<LandingSite>> LANDINGS = AttachmentType
         .builder(() -> List.<LandingSite>of()).serialize(LandingSite.CODEC.listOf()).build();
     private static final Comparator<MultiblockControllerMachine> ORDER = Comparator
@@ -94,15 +98,21 @@ public final class SpaceRoutes {
     static Stream<CoherentUplinkMachine> uplinks(ServerLevel target, UUID team) {
         return all(target, team, CelestialGateMachine.class)
             .filter(gate -> gate.targets(target.dimension()))
-            .map(gate -> gate.getModularNetwork().core())
-            .filter(CoherentUplinkMachine.class::isInstance)
-            .map(CoherentUplinkMachine.class::cast);
+            .map(CelestialGateMachine::getHost)
+            .filter(Objects::nonNull)
+            .distinct();
     }
 
     @SubscribeEvent
     public static void register(RegisterEvent event) {
+        event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SFTCore.id("landing_floor"), () -> LANDING_FLOOR);
         event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SFTCore.id("space_routes"), () -> ROUTES);
         event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SFTCore.id("landing_sites"), () -> LANDINGS);
+    }
+
+    @SubscribeEvent
+    public static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {
+        event.getEntity().removeData(LANDING_FLOOR);
     }
 
     static void invalidatePower(ServerLevel level) {
@@ -146,6 +156,11 @@ public final class SpaceRoutes {
         if (!SFTDimensions.isVacuum(target)) {
             return null;
         }
+        var landing = teamLanding(player, target);
+        return landing != null ? landing : SpaceLanding.atAnchor(target);
+    }
+
+    static @Nullable Vec3 teamLanding(ServerPlayer player, ServerLevel target) {
         var teamId = TeamUtils.getTeamUUID(player.getUUID());
         var type = target.dimension() == SFTDimensions.LOW_EARTH_ORBIT ? StationCoreMachine.class :
             OutpostCoreMachine.class;
@@ -184,7 +199,7 @@ public final class SpaceRoutes {
                 return landing;
             }
         }
-        return SpaceLanding.atAnchor(target);
+        return null;
     }
 
     private static @Nullable Vec3 inside(ServerLevel level, ModularCoreMachine core) {
@@ -197,15 +212,26 @@ public final class SpaceRoutes {
             return null;
         }
         var teamId = TeamUtils.getTeamUUID(owner);
-        var link = machine.getTrait(ModularLink.class);
-        if (link != null) {
-            var core = link.network().core();
-            var coreOwner = core == null ? null : core.getOwnerUUID();
-            if (coreOwner == null || !teamId.equals(TeamUtils.getTeamUUID(coreOwner))) {
+        MultiblockControllerMachine core;
+        if (machine instanceof CelestialGateMachine gate) {
+            var uplink = gate.getHost();
+            if (uplink == null || !uplink.ready() || !gate.isWorkingEnabled() || !gate.isRecipeLogicAvailable()) {
                 return null;
             }
+            core = uplink;
+        } else {
+            var link = machine.getTrait(ModularLink.class);
+            if (link == null) {
+                return teamId;
+            }
+            core = link.network().core();
         }
-        return teamId;
+        var coreOwner = core == null ? null : core.getOwnerUUID();
+        return coreOwner != null && teamId.equals(TeamUtils.getTeamUUID(coreOwner)) ? teamId : null;
+    }
+
+    static boolean connected(CelestialGateMachine gate) {
+        return team(gate) != null;
     }
 
     static boolean canUse(MultiblockControllerMachine machine, ServerPlayer player) {

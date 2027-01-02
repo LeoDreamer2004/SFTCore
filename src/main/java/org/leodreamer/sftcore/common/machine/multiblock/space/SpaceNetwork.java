@@ -29,12 +29,11 @@ import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
 @DataGenScanned
 public enum SpaceNetwork {
 
-    GROUND(CoherentUplinkMachine.class, UPLINK_PORT),
     ORBIT(StationCoreMachine.class, ORBITAL_DOCKING_PORT),
     OUTPOST(OutpostCoreMachine.class, OUTPOST_DOCKING_PORT);
 
     @RegisterLanguage("Requires the Overworld or a personal dimension")
-    private static final String GROUND_ONLY = "gui.sftcore.space.ground_only";
+    static final String GROUND_ONLY = "gui.sftcore.space.ground_only";
     @RegisterLanguage("Requires low Earth orbit")
     private static final String ORBIT_ONLY = "gui.sftcore.space.orbit_only";
     @RegisterLanguage("Requires Europa or Mercury")
@@ -48,9 +47,12 @@ public enum SpaceNetwork {
         this.port = port;
     }
 
+    static boolean isGround(Level level) {
+        return level.dimension() == Level.OVERWORLD || SFTDimensions.isPersonal(level);
+    }
+
     public boolean accepts(Level level) {
         return switch (this) {
-            case GROUND -> level.dimension() == Level.OVERWORLD || SFTDimensions.isPersonal(level);
             case ORBIT -> level.dimension() == SFTDimensions.LOW_EARTH_ORBIT;
             case OUTPOST -> level.dimension() == SFTDimensions.EUROPA || level.dimension() == SFTDimensions.MERCURY;
         };
@@ -70,7 +72,6 @@ public enum SpaceNetwork {
                     return null;
                 }
                 String reason = switch (SpaceNetwork.this) {
-                    case GROUND -> GROUND_ONLY;
                     case ORBIT -> ORBIT_ONLY;
                     case OUTPOST -> OUTPOST_ONLY;
                 };
@@ -84,10 +85,7 @@ public enum SpaceNetwork {
 
             @Override
             public void onMachineDestroyed() {
-                if (
-                    SpaceNetwork.this != GROUND && getMachine() instanceof ModularCoreMachine machine &&
-                        getLevel() instanceof ServerLevel level
-                ) {
+                if (getMachine() instanceof ModularCoreMachine machine && getLevel() instanceof ServerLevel level) {
                     SpaceRoutes.updateSite(level, machine.getBlockPos(), null);
                 }
             }

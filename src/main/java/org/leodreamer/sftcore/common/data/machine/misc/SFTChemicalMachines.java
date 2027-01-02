@@ -1,11 +1,8 @@
 package org.leodreamer.sftcore.common.data.machine.misc;
 
-import org.leodreamer.sftcore.api.annotation.DataGenScanned;
-import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
 import org.leodreamer.sftcore.api.registry.SFTMultiblockMachineBuilder;
 import org.leodreamer.sftcore.client.renderer.ChemicalMonitorRenderer;
-import org.leodreamer.sftcore.common.data.lang.TooltipEntry.Accent;
 import org.leodreamer.sftcore.common.machine.multiblock.chemical.*;
 
 import com.gregtechceu.gtceu.api.data.RotationState;
@@ -30,17 +27,11 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.DUMMY_RECIPES;
 import static org.leodreamer.sftcore.api.registry.SFTRegistrate.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
-import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.*;
 
-@DataGenScanned
 public final class SFTChemicalMachines {
 
     public static void init() {}
-
-    @Accent(TEAL)
-    @RegisterLanguage("Requires an enabled Chemical Control Core, directly or via a junction")
-    static final String REQUIRES_CORE = "machine.sftcore.chemical_module.requires_core";
 
     public static final MachineEntry<MultiblockMachineDefinition> CHEMICAL_CONTROL_CORE = controllerBuilder(
         "chemical_control_core", ChemicalControlCoreMachine::new, 'C', THREE_PROOF_COMPUTER_CASING, DUMMY_RECIPES
@@ -94,9 +85,9 @@ public final class SFTChemicalMachines {
             .tooltips(tips -> {
                 tips.intro(description);
                 if (type != DUMMY_RECIPES) {
-                    tips.availableTypes(type).parallelizable().perfectOverlock().component(REQUIRES_CORE);
+                    tips.availableTypes(type).parallelizable().perfectOverlock();
                 }
-                return tips;
+                return tips.requiresCoreViaJunction(CHEMICAL_CONTROL_CORE);
             })
             .register();
     }

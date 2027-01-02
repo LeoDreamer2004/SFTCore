@@ -7,9 +7,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Arrays;
 
-final class OrbitPlatform {
+public final class OrbitPlatform {
 
-    private static final int RADIUS = 6;
+    public static final int RADIUS = 6;
 
     private OrbitPlatform() {}
 
@@ -19,17 +19,21 @@ final class OrbitPlatform {
     }
 
     static int fill(int x, int z, BlockState[] column) {
-        int outer = Math.max(Math.abs(x), Math.abs(z));
-        int inner = Math.min(Math.abs(x), Math.abs(z));
-        if (outer > RADIUS || outer + inner > 2 * RADIUS - 2) {
+        var block = tile(x, z);
+        if (block == Blocks.AIR) {
             return -1;
         }
         Arrays.fill(column, 0, PlanetTerrain.LANDING_Y, Blocks.AIR.defaultBlockState());
-        column[PlanetTerrain.LANDING_Y] = tile(outer, inner).defaultBlockState();
+        column[PlanetTerrain.LANDING_Y] = block.defaultBlockState();
         return PlanetTerrain.LANDING_Y;
     }
 
-    static Block tile(int outer, int inner) {
+    public static Block tile(int x, int z) {
+        int outer = Math.max(Math.abs(x), Math.abs(z));
+        int inner = Math.min(Math.abs(x), Math.abs(z));
+        if (outer > RADIUS || outer + inner > 2 * RADIUS - 2) {
+            return Blocks.AIR;
+        }
         if (outer == RADIUS || outer + inner == 2 * RADIUS - 2) {
             return inner == 0 || inner == 4 ? Blocks.SEA_LANTERN : Blocks.GRAY_CONCRETE;
         }

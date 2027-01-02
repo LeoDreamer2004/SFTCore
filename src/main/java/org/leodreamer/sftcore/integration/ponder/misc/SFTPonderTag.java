@@ -39,6 +39,7 @@ public enum SFTPonderTag {
     GT_MACHINES("gt_machines"),
     MOLECULAR_CHEMISTRY("molecular_chemistry"),
     OPTICS("optics"),
+    SPACEFLIGHT("spaceflight"),
     GT_TOOLS("gt_tools"),
     GT_COVERS("gt_covers");
 
@@ -211,6 +212,17 @@ public enum SFTPonderTag {
             .description("Generate light, route beams and supply optical machines")
             .register();
         SFTPonderGroup.OPTICAL_NETWORK.representatives().forEach(iHelper.addToTag(OPTICS.rl)::add);
+
+        helper.registerTag(SPACEFLIGHT.rl)
+            .addToIndex()
+            .item(SFTPonderGroup.CREW_LAUNCH.representative(), true, false)
+            .title("[UIV] Space Exploration")
+            .description("Launch a rocket, open celestial gates and connect stations and outposts")
+            .register();
+        var space = iHelper.addToTag(SPACEFLIGHT.rl);
+        SFTPonderGroup.GROUND_FACILITIES.representatives().forEach(space::add);
+        SFTPonderGroup.SPACE_STATION.representatives().forEach(space::add);
+        SFTPonderGroup.PLANETARY_OUTPOST.representatives().forEach(space::add);
 
         helper.registerTag(GT_TOOLS.rl)
             .addToIndex()

@@ -14,12 +14,16 @@ import org.leodreamer.sftcore.client.renderer.PulsedPhaseTransitionRenderer;
 import org.leodreamer.sftcore.client.renderer.StrokeSignalCasingRenderer;
 import org.leodreamer.sftcore.common.block.OpticalFiberBlockEntity;
 import org.leodreamer.sftcore.common.config.SFTClientConfig;
+import org.leodreamer.sftcore.common.machine.multiblock.space.CrewRocketEntity;
 import org.leodreamer.sftcore.integration.mek.render.TransmitterVisual;
 import org.leodreamer.sftcore.integration.mek.render.WindGeneratorVisual;
 import org.leodreamer.sftcore.integration.ponder.SFTPonderPlugin;
 
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderManager;
 
+import com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer;
+import com.simibubi.create.content.contraptions.render.ContraptionVisual;
+import dev.engine_room.flywheel.lib.visualization.SimpleEntityVisualizer;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +31,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -49,7 +54,12 @@ public final class SFTClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         bus.addListener(OpticalMachineRenderer::registerModels);
         bus.addListener(this::registerHud);
+        bus.addListener(this::registerRenderers);
         bus.addListener(this::clientSetup);
+    }
+
+    private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(CrewRocketEntity.TYPE.get(), ContraptionEntityRenderer::new);
     }
 
     private void registerHud(RegisterGuiLayersEvent event) {
@@ -62,6 +72,8 @@ public final class SFTClient {
             PonderIndex.addPlugin(new SFTPonderPlugin());
             TransmitterVisual.register();
             WindGeneratorVisual.register();
+            SimpleEntityVisualizer.builder(CrewRocketEntity.TYPE.get()).factory(ContraptionVisual::new)
+                .skipVanillaRender(entity -> false).apply();
         });
     }
 }

@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "sftcore:lock_lower"
+          "name": "sftcore:outpost_girder"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "sftcore:blocks/lock_lower"
+  "random_sequence": "sftcore:blocks/outpost_girder"
 }

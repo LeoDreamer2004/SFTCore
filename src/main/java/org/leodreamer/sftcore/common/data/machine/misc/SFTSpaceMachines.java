@@ -3,9 +3,9 @@ package org.leodreamer.sftcore.common.data.machine.misc;
 import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.machine.expandable.ExpandablePattern;
 import org.leodreamer.sftcore.api.machine.pattern.MultiblockFileReader;
+import org.leodreamer.sftcore.api.machine.rack.ModuleRack;
 import org.leodreamer.sftcore.api.registry.SFTMultiblockMachineBuilder;
 import org.leodreamer.sftcore.common.data.lang.SFTTooltipsBuilder;
-import org.leodreamer.sftcore.common.data.lang.TooltipEntry;
 import org.leodreamer.sftcore.common.dimension.space.SpaceDestination;
 import org.leodreamer.sftcore.common.machine.multiblock.optical.OpticalRecipeModifiers;
 import org.leodreamer.sftcore.common.machine.multiblock.space.*;
@@ -17,11 +17,12 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 
+import com.simibubi.create.AllBlocks;
 import com.tterrag.registrate.util.entry.BlockEntry;
 
 import java.util.List;
@@ -41,12 +42,10 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.DUMMY_RECIPES;
 import static java.util.Map.entry;
 import static org.leodreamer.sftcore.api.registry.SFTRegistrate.REGISTRATE;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
+import static org.leodreamer.sftcore.common.data.lang.TooltipEntry.*;
 import static org.leodreamer.sftcore.common.data.recipe.SFTRecipeTypes.*;
 
 public final class SFTSpaceMachines {
-
-    private static final String SIX_WAY = "truss_node";
-    private static final String FOUR_WAY = "truss_crossing";
 
     private SFTSpaceMachines() {}
 
@@ -61,40 +60,46 @@ public final class SFTSpaceMachines {
     private static SFTMultiblockMachineBuilder<MultiblockControllerMachine> facility(
         String id, String panel, boolean canTilt, MachineInstanceFactory<MultiblockControllerMachine> factory
     ) {
+        return facility(id, panel, canTilt, TITANIUM_ALUMINIUM_CASING, factory);
+    }
+
+    private static SFTMultiblockMachineBuilder<MultiblockControllerMachine> outpost(
+        String id, MachineInstanceFactory<MultiblockControllerMachine> factory
+    ) {
+        return facility(id, id, false, THERMAL_CERAMIC_CASING, factory);
+    }
+
+    private static SFTMultiblockMachineBuilder<MultiblockControllerMachine> facility(
+        String id, String panel, boolean canTilt, BlockEntry<Block> casing,
+        MachineInstanceFactory<MultiblockControllerMachine> factory
+    ) {
         return REGISTRATE.multiblock(id, factory)
             .rotationState(canTilt ? RotationState.ALL : RotationState.NON_Y_AXIS)
             .allowExtendedFacing(canTilt).allowFlip(false)
-            .appearanceBlock(TITANIUM_ALUMINIUM_CASING)
+            .appearanceBlock(casing)
             .workableCasingModel(
-                SFTCore.id("block/space/titanium_aluminium_casing"), SFTCore.id("block/multiblock/" + panel)
+                casing.getId().withPrefix("block/space/"), SFTCore.id("block/multiblock/" + panel)
             );
     }
 
     // Ground
-    public static final MachineEntry<MultiblockMachineDefinition> LAUNCH_COMPLEX = facility(
-        "launch_complex", false, info -> new LaunchComplexMachine(info, false)
-    ).lang("Cargo Launch Complex")
-        .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(
-            def -> tiered(
-                def, "launch_complex_2", OBSERVATION_CONSOLE_FLIGHT,
-                () -> poweredHull().and(required(IMPORT_ITEMS)).and(required(IMPORT_FLUIDS))
-            )
-        )
-        .tooltips(tips -> tips.intro("Launches cargo to an orbital capture ring using rocket fuel"))
-        .register();
-
     public static final MachineEntry<MultiblockMachineDefinition> LAUNCH_COMPLEX_CREW = facility(
-        "launch_complex_crew", "launch_complex", false, info -> new LaunchComplexMachine(info, true)
+        "launch_complex_crew", "launch_complex", false, LaunchComplexMachine::new
     ).lang("Crew Launch Complex")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
         .pattern(
             def -> tiered(
                 def, "launch_complex_2_crew", OBSERVATION_CONSOLE_FLIGHT,
-                () -> poweredHull().and(required(IMPORT_FLUIDS))
+                () -> poweredHull().and(required(IMPORT_FLUIDS)).and(abilities(IMPORT_ITEMS).setPreviewCount(1))
             )
         )
-        .tooltips(tips -> tips.intro("Tier I reaches orbit, Tier II also reaches Europa and Mercury"))
+        .tooltips(
+            tips -> tips.intro("Crewed planetary launch pad")
+                .entry(SKY, "Supply core materials through input buses to deploy a station or outpost on arrival")
+                .entry(MINT, "Tier I reaches Low Earth Orbit, Tier II unlocks Europa and Mercury")
+                .entry(ROSE, "One-way expendable rocket, the vehicle cannot be recovered after launch")
+                .entry(ROSE, "Be sure to arrange your own return before ignition")
+        )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> MAGNETO_OPTIC_MODULATOR = facility(
@@ -102,52 +107,72 @@ public final class SFTSpaceMachines {
     ).lang("Magneto-Optic Modulator")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
         .pattern(def -> layout(def, OBSERVATION_CONSOLE_PHASE, hull()))
-        .tooltips(tips -> pairingTips(tips.intro("Local field: 2 T for power, 3 T for light, 6 T for travel")))
+        .tooltips(
+            tips -> pairingTips(
+                tips.intro("Bridges magnetic halls to space uplinks")
+                    .entry(
+                        SKY,
+                        "Must sit completely inside a ground superconducting magnetic hall, no uniformity check required"
+                    )
+                    .entry(
+                        SKY,
+                        "Local field unlocks 2 T for remote power, 3 T for optical relay, and 6 T for player travel"
+                    )
+            )
+        )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> COHERENT_UPLINK = facility(
         "coherent_uplink", false, CoherentUplinkMachine::new
     ).lang("Coherent Orbital Uplink")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(
-            def -> layout(
-                def, OBSERVATION_CONSOLE_TRACKING, hull().and(abilities(INPUT_ENERGY).setExactLimit(1))
+        .pattern(def -> layout(def, OBSERVATION_CONSOLE_TRACKING, hull()))
+        .tooltips(
+            tips -> pairingTips(
+                tips.lore(
+                    "Four phased dishes lock onto a single speck in the dark, braiding megawatts and coherent light into an invisible bridge. When the uplink locks, orbit is no longer far away."
+                )
+                    .entry(SKY, "Supplies wireless grid power and relays the paired modulator's optical beam to orbit")
+                    .entry(SKY, "Eight optional gate slots. Duplicate destinations are allowed")
             )
         )
-        .tooltips(tips -> pairingTips(tips.intro("Sends power and light to the team’s orbital receiver")))
         .register();
 
     private static SFTTooltipsBuilder pairingTips(SFTTooltipsBuilder tips) {
-        return tips.entry(TooltipEntry.SAND, "Pair one modulator with one uplink in the same dimension")
-            .entry(TooltipEntry.TEAL, "Sneak-right-click one controller with a data stick, then right-click the other")
-            .entry(TooltipEntry.NOTE, "Left-click either controller with a data stick to unpair");
+        return tips.entry(SAND, "Pair one modulator with one uplink in the same dimension")
+            .entry(TEAL, "Sneak-right-click one controller with a data stick, then right-click the other")
+            .entry(NOTE, "Left-click either controller with a data stick to unpair");
     }
 
-    public static final MachineEntry<MultiblockMachineDefinition> CELESTIAL_GATE = facility(
-        "celestial_gate", false, info -> new CelestialGateMachine(info, SpaceDestination.ORBIT)
-    ).lang("Celestial Gate: Low Earth Orbit")
-        .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE_TRACKING, hull()))
-        .tooltips(tips -> tips.intro("Requires a linked uplink and a field of at least 6 T"))
-        .register();
+    public static final MachineEntry<MultiblockMachineDefinition> CELESTIAL_GATE = gate(
+        "celestial_gate", "Low Earth Orbit", SpaceDestination.ORBIT
+    );
+    public static final MachineEntry<MultiblockMachineDefinition> CELESTIAL_GATE_EUROPA = gate(
+        "celestial_gate_europa", "Europa", SpaceDestination.EUROPA
+    );
+    public static final MachineEntry<MultiblockMachineDefinition> CELESTIAL_GATE_MERCURY = gate(
+        "celestial_gate_mercury", "Mercury", SpaceDestination.MERCURY
+    );
 
-    public static final MachineEntry<MultiblockMachineDefinition> CELESTIAL_GATE_EUROPA = facility(
-        "celestial_gate_europa", "celestial_gate", false,
-        info -> new CelestialGateMachine(info, SpaceDestination.EUROPA)
-    ).lang("Celestial Gate: Europa")
-        .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE_TRACKING, hull()))
-        .tooltips(tips -> tips.intro("Requires a linked uplink and a field of at least 6 T"))
-        .register();
+    public static final List<MachineEntry<MultiblockMachineDefinition>> GATE_MODULES = List.of(
+        CELESTIAL_GATE, CELESTIAL_GATE_EUROPA, CELESTIAL_GATE_MERCURY
+    );
 
-    public static final MachineEntry<MultiblockMachineDefinition> CELESTIAL_GATE_MERCURY = facility(
-        "celestial_gate_mercury", "celestial_gate", false,
-        info -> new CelestialGateMachine(info, SpaceDestination.MERCURY)
-    ).lang("Celestial Gate: Mercury")
-        .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE_TRACKING, hull()))
-        .tooltips(tips -> tips.intro("Requires a linked uplink and a field of at least 6 T"))
-        .register();
+    private static MachineEntry<MultiblockMachineDefinition> gate(
+        String id, String name, SpaceDestination destination
+    ) {
+        return facility(id, "celestial_gate", false, info -> new CelestialGateMachine(info, destination))
+            .lang("Celestial Gate: " + name)
+            .recipeType(DUMMY_RECIPES).noRecipeModifier()
+            .pattern(def -> layout(def, OBSERVATION_CONSOLE_TRACKING, hull()))
+            .tooltips(
+                tips -> tips.intro("Direct transit gate to " + name)
+                    .requiresCore(COHERENT_UPLINK)
+                    .entry(SKY, "Requires the paired magneto-optic modulator to reach at least 6 T")
+                    .entry(SKY, "Also authorizes wireless power delivery to the target dimension")
+            )
+            .register();
+    }
 
     // Low Earth orbit
     public static final MachineEntry<MultiblockMachineDefinition> STATION_CORE = facility(
@@ -155,27 +180,44 @@ public final class SFTSpaceMachines {
     ).lang("Space Station Core")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
         .pattern(def -> layout(def, OBSERVATION_CONSOLE_FLIGHT, hull()))
-        .tooltips(tips -> tips.intro("Manages cooling across the station"))
+        .tooltips(
+            tips -> tips.lore(
+                "Beneath the viewport hangs a curved blue horizon, quiet as glass. Out here there is no ground to lean on, only steel trusses, clear radiators, and the steady hum of an artificial sky."
+            )
+                .entry(SKY, "Coordinates cooling across all linked modules and provides 4 passive cooling")
+                .entry(SKY, "Trusses and corridors connect on all six sides. Keep the industrial habitat upright")
+                .entry(MINT, "Controller UI provides direct return to the ground uplink")
+        )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> TRUSS_NODE = junction(
-        SIX_WAY, SpaceNetwork.ORBIT, SIX_WAY
+        "truss_node", SpaceNetwork.ORBIT, true
     ).lang("Six-Way Orbital Truss")
-        .tooltips(tips -> tips.intro("Branches the station network in six directions"))
+        .tooltips(
+            tips -> tips.intro("Six-axis structural hub for orbital expansion")
+                .requiresCoreViaJunction(STATION_CORE)
+                .entry(SKY, "Branches the station network across all six faces with no heat draw")
+        )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> TRUSS_CROSSING = junction(
-        FOUR_WAY, SpaceNetwork.ORBIT, FOUR_WAY
+        "truss_crossing", SpaceNetwork.ORBIT, true
     ).lang("Four-Way Orbital Truss")
-        .tooltips(tips -> tips.intro("Connects four station branches on one level"))
+        .tooltips(
+            tips -> tips.intro("Four-way planar hub for orbital decks")
+                .requiresCoreViaJunction(STATION_CORE)
+                .entry(SKY, "Connects four coplanar station branches with no heat draw")
+        )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> ORBITAL_CORRIDOR = facility(
-        "orbital_corridor", SIX_WAY, true, info -> new SpaceJunctionMachine(info, SpaceNetwork.ORBIT)
+    public static final MachineEntry<MultiblockMachineDefinition> ORBITAL_CORRIDOR = junction(
+        "orbital_corridor", SpaceNetwork.ORBIT, true
     ).lang("Orbital Corridor")
-        .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE, hull()))
-        .tooltips(tips -> tips.intro("Extends the station without drawing power or cooling"))
+        .tooltips(
+            tips -> tips.intro("Straight extension span for orbital layouts")
+                .requiresCoreViaJunction(STATION_CORE)
+                .entry(SKY, "Extends station reach without consuming power or cooling")
+        )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> ORBITAL_RECEIVER = facility(
@@ -183,15 +225,26 @@ public final class SFTSpaceMachines {
     ).lang("Orbital Receiver")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
         .pattern(def -> layout(def, OBSERVATION_CONSOLE_TRACKING, hull()))
-        .tooltips(tips -> tips.intro("Feeds the wireless grid and relays the incoming beam at full flux"))
+        .tooltips(
+            tips -> tips.intro("Downlink terminal for ground power and light")
+                .requiresCoreViaJunction(STATION_CORE)
+                .entry(SKY, "Draws EU from paired ground uplinks into the team's wireless grid")
+                .entry(SKY, "Relays the modulator's beam at original band and full flux with reset range")
+                .entry(PEACH, "Consumes 2 station cooling while active")
+        )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> INDUSTRIAL_HABITAT = facility(
-        "industrial_habitat", true, info -> new HabitatMachine(info, false)
+        "industrial_habitat", false, info -> new HabitatMachine(info, false)
     ).lang("Pressurized Industrial Habitat")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
         .pattern(def -> layout(def, OBSERVATION_CONSOLE_PRESSURE, hull()))
-        .tooltips(tips -> tips.intro("Maintains operating pressure for enclosed machines"))
+        .tooltips(
+            tips -> tips.intro("Pressurized orbital workshop bay")
+                .requiresCoreViaJunction(STATION_CORE)
+                .entry(SKY, "Regular machines cannot run in vacuum, place them inside the sealed workshop")
+                .entry(SKY, "Keep at least one door closed in each airlock to maintain pressure")
+        )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> ORBITAL_CAPTURE_RING = facility(
@@ -199,15 +252,26 @@ public final class SFTSpaceMachines {
     ).lang("Orbital Capture Ring")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
         .pattern(def -> layout(def, OBSERVATION_CONSOLE_FIELD, hull().and(required(EXPORT_ITEMS))))
-        .tooltips(tips -> tips.intro("NUV captures cargo, DUV captures Europa’s plumes"))
+        .tooltips(
+            tips -> tips.intro("Optical capture aperture for orbital deliveries")
+                .requiresCoreViaJunction(STATION_CORE)
+                .entry(SKY, "Supply NUV light to capture cargo from Mercury's mass driver")
+                .entry(SKY, "Supply DUV light to capture ionized plumes launched from Europa")
+                .entry(PEACH, "Requires 8 station cooling per capture and an item output bus")
+        )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> MICROGRAVITY_LAB = facility(
         "microgravity_lab", true, MicrogravityLabMachine::new
     ).lang("Microgravity Laboratory")
         .recipeType(MICROGRAVITY_LAB_RECIPES).recipeModifiers(OC_NON_PERFECT, BATCH_MODE)
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE_FIELD, processingHull()))
-        .tooltips(tips -> tips.intro("Suspends processing when cooling runs short"))
+        .pattern(def -> layout(def, OBSERVATION_CONSOLE_FIELD, processingHull(hull())))
+        .tooltips(
+            tips -> tips.intro("Zero-gravity precision fabrication bay")
+                .requiresCoreViaJunction(STATION_CORE)
+                .entry(SKY, "Runs orbital-exclusive recipes in microgravity")
+                .entry(PEACH, "Requires 10 station cooling, pauses without losing progress when cooling runs short")
+        )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> SOLAR_WIND_SAIL = facility(
@@ -219,7 +283,12 @@ public final class SFTSpaceMachines {
                 def, OBSERVATION_CONSOLE_POWER, hull().and(abilities(EXPORT_FLUIDS).setMinGlobalLimited(1, 2))
             )
         )
-        .tooltips(tips -> tips.intro("Harvests hydrogen and helium-3 from the solar wind"))
+        .tooltips(
+            tips -> tips.intro("Passive collector for solar wind gases")
+                .requiresCoreViaJunction(STATION_CORE)
+                .entry(SKY, "Continuously harvests 1,000 mB/s Hydrogen and 10 mB/s Helium-3 into fluid hatches")
+                .entry(PEACH, "Requires 4 station cooling while collecting")
+        )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> RADIATOR_WING = facility(
@@ -227,133 +296,186 @@ public final class SFTSpaceMachines {
     ).lang("Radiator Wing")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
         .pattern(def -> layout(def, OBSERVATION_CONSOLE_HEAT, hull()))
-        .tooltips(tips -> tips.intro("Supplies cooling when both radiating faces are clear"))
+        .tooltips(
+            tips -> tips.intro("Thermal rejection fin array")
+                .requiresCoreViaJunction(STATION_CORE)
+                .entry(MINT, "Provides +20 station cooling when both front and back radiator faces are unobstructed")
+        )
         .register();
 
     // Planetary outposts
-    public static final MachineEntry<MultiblockMachineDefinition> OUTPOST_CORE = facility(
-        "outpost_core", false, OutpostCoreMachine::new
+    public static final MachineEntry<MultiblockMachineDefinition> OUTPOST_CORE = outpost(
+        "outpost_core", OutpostCoreMachine::new
     ).lang("Planetary Outpost Core")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE_FLIGHT, hull()))
-        .tooltips(tips -> tips.intro("Connects a planetary base to the team’s orbital station"))
+        .pattern(def -> layout(def, OBSERVATION_CONSOLE_FLIGHT, outpostHull()))
+        .tooltips(
+            tips -> tips.lore(
+                "Wherever a beacon takes root, across fractured ice plains or scorched twilight dust, a hostile world becomes a workshop. Step out of the airlock, and the horizon belongs to industry."
+            )
+                .entry(SKY, "Shared core for all planetary outposts, binds attached modules to your team")
+                .entry(MINT, "Controller UI provides direct return to the ground uplink")
+        )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> OUTPOST_JUNCTION = junction(
-        "outpost_junction", SpaceNetwork.OUTPOST, SIX_WAY
+        "outpost_junction", SpaceNetwork.OUTPOST, false
     ).lang("Six-Way Outpost Junction")
-        .tooltips(tips -> tips.intro("Connects four outpost branches and two vertical shafts"))
+        .tooltips(
+            tips -> tips.intro("Six-way hub for multi-level outposts")
+                .requiresCoreViaJunction(OUTPOST_CORE)
+                .entry(SKY, "Branches four horizontal bays and two vertical shafts")
+        )
         .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> OUTPOST_CROSSING = junction(
-        "outpost_crossing", SpaceNetwork.OUTPOST, FOUR_WAY
+        "outpost_crossing", SpaceNetwork.OUTPOST, false
     ).lang("Four-Way Outpost Junction")
-        .tooltips(tips -> tips.intro("Connects four outpost branches on one level"))
+        .tooltips(
+            tips -> tips.intro("Four-way hub for surface outpost wings")
+                .requiresCoreViaJunction(OUTPOST_CORE)
+                .entry(SKY, "Connects four outpost branches on the same level")
+        )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> OUTPOST_CORRIDOR = facility(
-        "outpost_corridor", "outpost_core", true, info -> new SpaceJunctionMachine(info, SpaceNetwork.OUTPOST)
+    public static final MachineEntry<MultiblockMachineDefinition> OUTPOST_CORRIDOR = junction(
+        "outpost_corridor", SpaceNetwork.OUTPOST, true
     ).lang("Outpost Corridor")
-        .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE, hull()))
-        .tooltips(tips -> tips.intro("Extends the outpost across the terminator or between floors"))
+        .tooltips(
+            tips -> tips.intro("Modular bridge for spanning planetary zones")
+                .requiresCoreViaJunction(OUTPOST_CORE)
+                .entry(SKY, "Chains horizontally across Mercury's terminator or vertically between floors")
+        )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> SHIELDED_HABITAT = facility(
-        "shielded_habitat", false, info -> new HabitatMachine(info, true)
+    public static final MachineEntry<MultiblockMachineDefinition> SHIELDED_HABITAT = outpost(
+        "shielded_habitat", info -> new HabitatMachine(info, true)
     ).lang("Shielded Habitat")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE_PRESSURE, hull()))
-        .tooltips(tips -> tips.intro("Admits Europa’s magnetic field while maintaining pressure"))
+        .pattern(def -> layout(def, OBSERVATION_CONSOLE_PRESSURE, outpostHull()))
+        .tooltips(
+            tips -> tips.intro("Radiation-shielded planetary workshop")
+                .requiresCoreViaJunction(OUTPOST_CORE)
+                .entry(SKY, "Maintains operating pressure for regular machines on Europa and Mercury")
+                .entry(
+                    SKY,
+                    "Admits Europa's periodic Jovian magnetic field, and enables Mercury nightside cooling discounts"
+                )
+        )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> FLUX_RESERVOIR = facility(
-        "flux_reservoir", false, FluxReservoirMachine::new
+    public static final MachineEntry<MultiblockMachineDefinition> FLUX_RESERVOIR = outpost(
+        "flux_reservoir", FluxReservoirMachine::new
     ).lang("Magnetic Flux Reservoir")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE_FIELD, hull()))
-        .tooltips(tips -> tips.intro("Stabilizes the field inside linked Europan habitats at 16 T"))
+        .pattern(def -> layout(def, OBSERVATION_CONSOLE_FIELD, outpostHull()))
+        .tooltips(
+            tips -> tips.intro("Jovian magnetic storm stabilizer")
+                .requiresCoreViaJunction(OUTPOST_CORE)
+                .entry(SKY, "Operates on Europa, smooths storm peaks to lock linked shielded habitats at 16 T")
+                .entry(SAND, "Accelerates recipes with minimum field thresholds without bypassing field-type checks")
+        )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> PLUME_LAUNCHER = facility(
-        "plume_launcher", false, PlumeLauncherMachine::new
+    public static final MachineEntry<MultiblockMachineDefinition> PLUME_LAUNCHER = outpost(
+        "plume_launcher", PlumeLauncherMachine::new
     ).lang("Cryoplume Launcher")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
         .pattern(
             def -> tiered(
                 def, "plume_launcher_2", OBSERVATION_CONSOLE_FIELD,
-                () -> poweredHull().and(abilities(EXPORT_ITEMS).setExactLimit(1))
+                () -> poweredHull(outpostHull()).and(abilities(EXPORT_ITEMS).setExactLimit(1))
             )
         )
-        .tooltips(tips -> tips.intro("Tier II can launch plume material into orbit during storms"))
+        .tooltips(
+            tips -> tips.intro("Cryovolcanic plume harvester and launcher")
+                .requiresCoreViaJunction(OUTPOST_CORE)
+                .entry(SKY, "Center the base 6 blocks above an active Europa plume vent with a clear intake shaft")
+                .entry(
+                    MINT,
+                    "Tier I harvests cryoplume ice locally, Tier II launches ionized plumes to a DUV capture ring during storms"
+                )
+        )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> SOLAR_FURNACE = facility(
-        "solar_furnace", false, SolarFurnaceMachine::new
+    public static final MachineEntry<MultiblockMachineDefinition> SOLAR_FURNACE = outpost(
+        "solar_furnace", SolarFurnaceMachine::new
     ).lang("Solar Concentrator Furnace")
         .recipeTypes(BLAST_RECIPES, ALLOY_BLAST_RECIPES, SOLAR_FURNACE_RECIPES)
         .pattern(
             def -> layout(
-                def, OBSERVATION_CONSOLE_HEAT, processingHull().and(autoAbilities(false, false, true))
+                def, OBSERVATION_CONSOLE_HEAT, processingHull(outpostHull()).and(autoAbilities(false, false, true))
             )
         )
         .recipeModifiers(true, PARALLEL_HATCH, SolarFurnaceMachine::solarOverclock, BATCH_MODE)
         .tooltips(
-            tips -> tips.intro("Mercury’s dayside supplies up to 12,600 K")
+            tips -> tips.intro("Heliostat high-temperature smelter")
+                .requiresCoreViaJunction(OUTPOST_CORE)
+                .entry(SKY, "Operates on Mercury's dayside, focusing sunlight to a fixed 12,600 K thermal ceiling")
+                .entry(SKY, "Runs native solar furnace recipes alongside switchable EBF and ABS modes")
                 .availableTypes(BLAST_RECIPES, ALLOY_BLAST_RECIPES).parallelizable()
         )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> MANTLE_EXTRACTOR = facility(
-        "mantle_extractor", false, MantleExtractorMachine::new
+    public static final MachineEntry<MultiblockMachineDefinition> MANTLE_EXTRACTOR = outpost(
+        "mantle_extractor", MantleExtractorMachine::new
     ).lang("Deep Mantle Extractor")
         .recipeType(MANTLE_EXTRACTOR_RECIPES).recipeModifiers(OC_NON_PERFECT)
         .pattern(
             def -> layout(
-                def, OBSERVATION_CONSOLE_DEPTH, poweredHull().and(required(EXPORT_ITEMS)).and(abilities(EXPORT_FLUIDS))
+                def, OBSERVATION_CONSOLE_DEPTH,
+                poweredHull(outpostHull()).and(required(EXPORT_ITEMS)).and(abilities(EXPORT_FLUIDS))
             )
         )
-        .tooltips(tips -> tips.intro("Extracts mantle rock anywhere on Mercury"))
+        .tooltips(
+            tips -> tips.intro("Deep-crust metallic mantle drill")
+                .requiresCoreViaJunction(OUTPOST_CORE)
+                .entry(SKY, "Operates anywhere on Mercury, extracting 16 Mantle Ore every 10 seconds")
+        )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> MASS_DRIVER = facility(
-        "mass_driver", false, MassDriverMachine::new
+    public static final MachineEntry<MultiblockMachineDefinition> MASS_DRIVER = outpost(
+        "mass_driver", MassDriverMachine::new
     ).lang("Mercurian Mass Driver")
         .recipeType(DUMMY_RECIPES).noRecipeModifier()
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE_POWER, poweredHull().and(required(IMPORT_ITEMS))))
-        .tooltips(tips -> tips.intro("Launches bulk cargo to an orbital capture ring"))
+        .pattern(def -> layout(def, OBSERVATION_CONSOLE_POWER, poweredHull(outpostHull()).and(required(IMPORT_ITEMS))))
+        .tooltips(
+            tips -> tips.intro("Electromagnetic orbital cargo railgun")
+                .requiresCoreViaJunction(OUTPOST_CORE)
+                .entry(SKY, "Operates anywhere on Mercury, launching up to 8 stacks per pulse to an NUV capture ring")
+        )
         .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> STELLAR_PUMP = facility(
-        "stellar_pump", false, StellarPumpMachine::new
+    public static final MachineEntry<MultiblockMachineDefinition> STELLAR_PUMP = outpost(
+        "stellar_pump", StellarPumpMachine::new
     ).lang("Stellar-Pumped Laser Array")
         .recipeType(STELLAR_PUMP_RECIPES).recipeModifiers(true, OC_NON_PERFECT, OpticalRecipeModifiers::amplifyLaser)
-        .pattern(def -> layout(def, OBSERVATION_CONSOLE_PHASE, poweredHull()))
-        .tooltips(tips -> tips.intro("Pumps an infrared laser on Mercury’s dayside without distilled water"))
+        .pattern(def -> layout(def, OBSERVATION_CONSOLE_PHASE, poweredHull(outpostHull())))
+        .tooltips(
+            tips -> tips.lore(
+                "Seven suns' worth of glare pour straight into the crystal spine, leaving water pumps and oscillators to the past. Out on Mercury's dayside, the star itself becomes the laser."
+            )
+                .requiresCoreViaJunction(OUTPOST_CORE)
+                .entry(SKY, "Operates on Mercury's dayside, pumping 16× IR laser flux without distilled water")
+                .entry(SAND, "Open the top optical output port pointing upward to emit the beam")
+        )
         .register();
 
     private static SFTMultiblockMachineBuilder<MultiblockControllerMachine> junction(
-        String id, SpaceNetwork network, String blueprint
+        String id, SpaceNetwork network, boolean canTilt
     ) {
         boolean orbital = network == SpaceNetwork.ORBIT;
+        var casing = orbital ? TITANIUM_ALUMINIUM_CASING : THERMAL_CERAMIC_CASING;
         return facility(
-            id, orbital ? SIX_WAY : "outpost_core", orbital, info -> new SpaceJunctionMachine(info, network)
+            id, orbital ? "truss_node" : "outpost_core", canTilt, casing,
+            info -> new SpaceJunctionMachine(info, network)
         )
             .recipeType(DUMMY_RECIPES).noRecipeModifier()
-            .pattern(def -> {
-                // Both networks share the same openings and deck heights, but use different docking hardware.
-                var builder = MultiblockFileReader.start(blueprint)
-                    .where('S', controller(def))
-                    .where('.', air())
-                    .where('W', hull())
-                    .where('T', blocks(TITANIUM_SPAR.get()))
-                    .where('e', blocks(ORBITAL_LIGHT.get()))
-                    .where('H', blocks(orbital ? ORBITAL_TRUSS.get() : STORM_ARMOR.get()))
-                    .where('G', blocks(orbital ? PANORAMA_GLASS.get() : SHIELDING_GLASS.get()))
-                    .where('D', blocks(orbital ? ORBITAL_DOCKING_FRAME.get() : OUTPOST_DOCKING_FRAME.get()));
-                var port = orbital ? ORBITAL_DOCKING_PORT.get() : OUTPOST_DOCKING_PORT.get();
-                return withFittings(builder, Map.of('P', port, 'v', OBSERVATION_CONSOLE.get()));
-            });
+            .pattern(def -> layout(def, OBSERVATION_CONSOLE, blocks(casing.get())));
+    }
+
+    private static MultiPredicate outpostHull() {
+        return blocks(THERMAL_CERAMIC_CASING.get());
     }
 
     private static MultiPredicate hull() {
@@ -365,11 +487,15 @@ public final class SFTSpaceMachines {
     }
 
     private static MultiPredicate poweredHull() {
-        return hull().and(abilities(INPUT_ENERGY).setGlobalMinMax(1, 2).setPreviewCount(1));
+        return poweredHull(hull());
     }
 
-    private static MultiPredicate processingHull() {
-        return poweredHull()
+    private static MultiPredicate poweredHull(MultiPredicate casing) {
+        return casing.and(abilities(INPUT_ENERGY).setGlobalMinMax(1, 2).setPreviewCount(1));
+    }
+
+    private static MultiPredicate processingHull(MultiPredicate casing) {
+        return poweredHull(casing)
             .and(abilities(IMPORT_ITEMS).setPreviewCount(1))
             .and(abilities(EXPORT_ITEMS).setPreviewCount(1))
             .and(abilities(IMPORT_FLUIDS).setPreviewCount(1))
@@ -401,8 +527,8 @@ public final class SFTSpaceMachines {
             .where('W', hull)
             .where('D', blocks(ORBITAL_DOCKING_FRAME.get()))
             .where('d', blocks(OUTPOST_DOCKING_FRAME.get()))
-            .where('B', blocks(UPLINK_FRAME.get()))
             .where('T', blocks(TITANIUM_SPAR.get()))
+            .where('f', blocks(OUTPOST_GIRDER.get()))
             .where('F', blocks(MLI_FOIL.get()))
             .where('H', blocks(ORBITAL_TRUSS.get()))
             .where('A', blocks(STORM_ARMOR.get()))
@@ -419,6 +545,7 @@ public final class SFTSpaceMachines {
             .where('M', blocks(ACCELERATION_COIL.get()))
             .where('a', blocks(PHASED_ARRAY.get()))
             .where('e', blocks(ORBITAL_LIGHT.get()))
+            .where('n', blocks(OUTPOST_BEACON.get()))
             .where('j', blocks(AURORA_LIGHT.get()))
             .where('k', blocks(SOLAR_LIGHT.get()))
             .where('J', blocks(FLUX_COIL.get()))
@@ -428,19 +555,19 @@ public final class SFTSpaceMachines {
             .where('r', blocks(MAGMA_CONDUIT.get()))
             .where('E', blocks(PULSE_CAPACITOR.get()))
             .where('t', blocks(CREW_WINDOW.get()))
+            .where('Q', blocks(AllBlocks.SEATS.get(DyeColor.CYAN).get()))
             .where('c', blocks(CAPTURE_FIELD.get()))
             .where('w', blocks(CLEANROOM_LITHOGRAPHY_CASING.get()));
 
         var fittings = Map.ofEntries(
             entry('P', ORBITAL_DOCKING_PORT.get()),
             entry('p', OUTPOST_DOCKING_PORT.get()),
-            entry('b', UPLINK_PORT.get()),
             entry('s', ION_COLLECTOR.get()),
             entry('m', HELIOSTAT.get()),
-            entry('l', LOCK_LOWER.get()),
-            entry('i', LOCK_UPPER.get()),
-            entry('y', LOCK_LOWER.get()),
-            entry('z', LOCK_UPPER.get()),
+            entry('l', AIRLOCK_DOOR.get()),
+            entry('i', AIRLOCK_DOOR.get()),
+            entry('y', AIRLOCK_DOOR.get()),
+            entry('z', AIRLOCK_DOOR.get()),
             entry('v', console.get()),
             entry('X', console.get()),
             entry('Y', console.get()),
@@ -448,11 +575,11 @@ public final class SFTSpaceMachines {
             entry('q', SFTOpticalMachines.INPUT_PORT.getBlock()),
             entry('o', SFTOpticalMachines.OUTPUT_PORT.getBlock())
         );
-        return withFittings(builder, fittings);
-    }
-
-    private static SpaceLayout withFittings(MultiblockPatternBuilder builder, Map<Character, Block> fittings) {
         fittings.forEach((symbol, block) -> builder.where(symbol, blocks(block)));
+        if (definition == COHERENT_UPLINK.get()) {
+            builder.where('B', ModuleRack.socket(CelestialGateMachine.class))
+                .where('b', hull().and(abilities(INPUT_ENERGY).setExactLimit(1)));
+        }
         return new SpaceLayout((BlockPattern) builder.build(), fittings);
     }
 }

@@ -30,6 +30,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -155,7 +156,8 @@ final class TerminalBuilder {
         try {
             for (int step = 0; step < MAX_STEPS && hasNext(layout); step++) {
                 if (remove) {
-                    dismantle(player, materials, layout, layout.cells.get(scanned++));
+                    // Remove doors and other supported blocks before taking out their floor.
+                    dismantle(player, materials, layout, layout.cells.get(layout.cells.size() - 1 - scanned++));
                 } else {
                     populateNext(layout, place);
                 }
@@ -230,6 +232,9 @@ final class TerminalBuilder {
         structure.put(cell.pos(), target);
         if (target.getBlock() instanceof MetaMachineBlock) {
             placedParts.add(cell.pos());
+        } else if (!level.isClientSide() && target.getBlock() instanceof DoorBlock) {
+            var above = cell.pos().above();
+            structure.put(above, level.getBlockState(above));
         }
         return true;
     }
@@ -267,6 +272,15 @@ final class TerminalBuilder {
         var current = level.getBlockState(pos);
         if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, terminal)) {
             return false;
+        }
+        if (target.getBlock() instanceof DoorBlock) {
+            var above = pos.above();
+            if (
+                StructurePlan.isUpperDoor(target) || !level.isLoaded(above) || !level.isEmptyBlock(above) ||
+                    !level.mayInteract(player, above) || !player.mayUseItemAt(above, Direction.UP, terminal)
+            ) {
+                return false;
+            }
         }
         if (target.getBlock() instanceof LiquidBlock) {
             return current.isAir() && materials.placeFluid(pos, target);
@@ -311,8 +325,8 @@ final class TerminalBuilder {
         }
         var state = level.getBlockState(pos);
         if (
-            state.isAir() || !layout.selector.matches(cell.predicate(), state.getBlock()) ||
-                removalBlocked(player, pos, state)
+            state.isAir() || StructurePlan.isUpperDoor(state) ||
+                !layout.selector.matches(cell.predicate(), state.getBlock()) || removalBlocked(player, pos, state)
         ) {
             return;
         }

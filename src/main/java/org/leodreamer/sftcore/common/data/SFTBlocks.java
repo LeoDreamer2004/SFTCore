@@ -29,6 +29,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TransparentBlock;
@@ -160,12 +162,14 @@ public final class SFTBlocks {
         MLI_FOIL = space("mli_foil", "Multilayer Insulating Gold Foil"),
         ORBITAL_TRUSS = space("orbital_truss", "Open-Frame Orbital Truss", p -> new TransparentBlock(p.noOcclusion())),
         STORM_ARMOR = space("storm_armor", "Outpost Radiation Armor"),
+        THERMAL_CERAMIC_CASING = space("thermal_ceramic_casing", "Thermal Shock-Resistant Ceramic Casing"),
+        OUTPOST_GIRDER = space("outpost_girder", "Reinforced Outpost Girder"),
         SOLAR_LINING = space("solar_lining", "Solar Furnace Refractory Lining"),
         ELECTROMAGNETIC_RAIL = space("electromagnetic_rail", "Electromagnetic Acceleration Rail"),
         ORBITAL_DOCKING_FRAME = space("orbital_docking_frame", "Orbital Docking Frame"),
         ORBITAL_DOCKING_PORT = spacePort("orbital_docking_port", "Orbital Docking Port", 2),
         OUTPOST_DOCKING_FRAME = space("outpost_docking_frame", "Armored Outpost Docking Frame"),
-        OUTPOST_DOCKING_PORT = spacePort("outpost_docking_port", "Outpost Docking Port", 2),
+        OUTPOST_DOCKING_PORT = spacePort("outpost_docking_port", "Outpost Docking Port", OUTPOST_GIRDER, 2),
         UPLINK_FRAME = space("uplink_frame", "Orbital Uplink Frame"),
         UPLINK_PORT = spacePort("uplink_port", "Orbital Uplink Port", 3),
         PANORAMA_GLASS = spaceGlass("panorama_glass", "Panoramic Viewport Glass"),
@@ -182,8 +186,6 @@ public final class SFTBlocks {
         MAGMA_CONDUIT = space("magma_conduit", "Molten Metal Conduit"),
         PULSE_CAPACITOR = space("pulse_capacitor", "Pulse Capacitor Bank"),
         CREW_WINDOW = space("crew_window", "Reentry Capsule Thermal Viewport"),
-        LOCK_LOWER = space("lock_lower", "Airlock Door (Lower)", AirlockBlock::new),
-        LOCK_UPPER = space("lock_upper", "Airlock Door (Upper)", AirlockBlock::new),
         OBSERVATION_CONSOLE = spacePanel("observation_console", "Navigation Display"),
         OBSERVATION_CONSOLE_TRACKING = spacePanel("observation_console_tracking", "Tracking Display"),
         OBSERVATION_CONSOLE_PRESSURE = spacePanel("observation_console_pressure", "Pressure Display"),
@@ -209,6 +211,7 @@ public final class SFTBlocks {
         HEAT_RADIATOR = activeSpaceBlock("heat_radiator", "High-Temperature Radiator", 7),
         ACCELERATION_COIL = activeSpaceBlock("acceleration_coil", "Superconducting Acceleration Ring", 8),
         ORBITAL_LIGHT = activeSpaceBlock("orbital_light", "Orbital Light Strip", 12),
+        OUTPOST_BEACON = activeSpaceBlock("outpost_beacon", "Sealed Amber Outpost Beacon", 12),
         AURORA_LIGHT = activeSpaceBlock("aurora_light", "Aurora Light Strip", 12),
         SOLAR_LIGHT = activeSpaceBlock("solar_light", "Solar Light Strip", 12),
         FLUX_COIL = activeSpaceBlock("flux_coil", "Aurora Flux Winding", 9),
@@ -252,6 +255,24 @@ public final class SFTBlocks {
         COIL_TUNGSTEN_RHENIUM = heatingCoil("tungsten_rhenium", SFTMaterials.TUNGSTEN_RHENIUM, 12_600, 16, 16, 8),
         COIL_STARWEAVE_CERMET = heatingCoil("hafnium_diboride", SFTMaterials.STARWEAVE_CERMET, 14_400, 32, 16, 9);
     // spotless:on
+
+    public static final BlockEntry<AirlockBlock> AIRLOCK_DOOR = REGISTRATE
+        .block("airlock_door", AirlockBlock::new)
+        .lang("Airlock Door")
+        .machineProperties(() -> Blocks.IRON_DOOR)
+        .tag(BlockTags.DOORS)
+        .loot((table, block) -> table.add(block, table.createDoorTable(block)))
+        .blockstate(
+            (ctx, provider) -> provider.doorBlockWithRenderType(
+                ctx.getEntry(), SFTCore.id("block/space/airlock_door_bottom"),
+                SFTCore.id("block/space/airlock_door_top"), "minecraft:cutout"
+            )
+        )
+        .item(DoubleHighBlockItem::new)
+        .tag(ItemTags.DOORS)
+        .model(NonNullBiConsumer.noop())
+        .build()
+        .register();
 
     public static final BlockEntry<Block> DEEP_ICE = planet("deep_ice", "Deep Ice", TransparentBlock::new)
         .initialProperties(() -> Blocks.GLASS)
@@ -855,7 +876,11 @@ final class BlockUtilities {
     }
 
     static BlockEntry<Block> spacePort(String id, String name, int inset) {
-        return space(id, name, p -> new SpacePanelBlock.Port(p, SFTBlocks.TITANIUM_SPAR, inset));
+        return spacePort(id, name, SFTBlocks.TITANIUM_SPAR, inset);
+    }
+
+    static BlockEntry<Block> spacePort(String id, String name, BlockEntry<Block> girder, int inset) {
+        return space(id, name, p -> new SpacePanelBlock.Port(p, girder, inset));
     }
 
     static BlockEntry<Block> spaceGlass(String id, String name) {

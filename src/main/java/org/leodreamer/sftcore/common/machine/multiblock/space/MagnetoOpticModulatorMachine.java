@@ -71,7 +71,7 @@ public final class MagnetoOpticModulatorMachine extends MultiblockControllerMach
     float strength() {
         var level = getLevel();
         if (
-            level == null || cavity == null || isRemoved() || !isFormed() || !SpaceNetwork.GROUND.accepts(level) ||
+            level == null || cavity == null || isRemoved() || !isFormed() || !SpaceNetwork.isGround(level) ||
                 opticalPorts.getInputs().size() != 1 || opticalPorts.getInputs().getFirst().isRemoved()
         ) {
             return -1;

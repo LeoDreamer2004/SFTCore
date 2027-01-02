@@ -41,7 +41,7 @@ final class StructureIndex {
 
     record Cell(BlockPos pos, PreviewPart part, List<Group> groups, @Nullable Component limit) {}
 
-    record Material(PreviewPart part, List<BlockPos> positions, @Nullable Component limit) {}
+    record Material(PreviewPart part, List<BlockPos> positions, int count, @Nullable Component limit) {}
 
     record View(List<BlockPos> positions, List<BlockPos> context, List<Material> materials, BoundingBox bounds)
         implements PreviewScene.View {
@@ -159,7 +159,7 @@ final class StructureIndex {
                 var item = block.asItem();
                 // Standard builds omit sample hatches. An extension is an exact list, including dedicated ports.
                 if (item != Items.AIR && (additions || block == controller || !SFTPartAbility.isPartBlock(block))) {
-                    counts.merge(item, material.positions().size(), Integer::sum);
+                    counts.merge(item, material.count(), Integer::sum);
                 }
             }
             orderInputs = Collections.unmodifiableMap(counts);
@@ -186,11 +186,13 @@ final class StructureIndex {
                     break;
                 }
             }
-            materials.add(new Material(first.part, locations, limit));
+            int count = layer == 0 ? StructurePlan.materialCount(first.part.block(), locations, states) :
+                locations.size();
+            materials.add(new Material(first.part, locations, count, limit));
         }
         materials.sort(
             Comparator.comparing((Material m) -> m.part.block() != controller)
-                .thenComparingInt(m -> -m.positions.size())
+                .thenComparingInt(m -> -m.count())
                 .thenComparing(m -> BuiltInRegistries.BLOCK.getKey(m.part.block()))
         );
         if (layer == 0) {

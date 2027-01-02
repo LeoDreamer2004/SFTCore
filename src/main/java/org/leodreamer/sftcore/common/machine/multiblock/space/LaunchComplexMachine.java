@@ -10,20 +10,22 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
-import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 
-import net.minecraft.core.GlobalPos;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.value.sync.BooleanSyncValue;
+import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
 
 import static com.gregtechceu.gtceu.api.GTValues.UEV;
 import static com.gregtechceu.gtceu.api.GTValues.VA;
@@ -34,6 +36,18 @@ public final class LaunchComplexMachine extends ExpandableMultiblockMachine impl
 
     @RegisterLanguage("Launch to %s")
     private static final String LAUNCH = "gui.sftcore.launch.depart";
+    @RegisterLanguage("Destination: %s")
+    private static final String DESTINATION = "gui.sftcore.launch.destination";
+    @RegisterLanguage("Landing only")
+    private static final String DIRECT = "gui.sftcore.launch.direct";
+    @RegisterLanguage("Deploy station core")
+    private static final String STATION = "gui.sftcore.launch.station";
+    @RegisterLanguage("Deploy outpost core")
+    private static final String OUTPOST = "gui.sftcore.launch.outpost";
+    @RegisterLanguage("Confirm ignition")
+    private static final String CONFIRM = "gui.sftcore.launch.confirm";
+    @RegisterLanguage("Rocket or flight path blocked")
+    private static final String OBSTRUCTED = "gui.sftcore.launch.obstructed";
     @RegisterLanguage("Ground launch required")
     private static final String GROUND = "gui.sftcore.launch.ground";
     @RegisterLanguage("Insufficient rocket fuel")
@@ -45,13 +59,11 @@ public final class LaunchComplexMachine extends ExpandableMultiblockMachine impl
 
     private static final int FUEL = 1_000;
     private static final long POWER = 4L * VA[UEV];
-    private final boolean crew;
     @SaveField
     private int reservedFuel;
 
-    public LaunchComplexMachine(BlockEntityCreationInfo info, boolean crew) {
+    public LaunchComplexMachine(BlockEntityCreationInfo info) {
         super(info, new CargoLogic());
-        this.crew = crew;
     }
 
     @Override
@@ -65,58 +77,58 @@ public final class LaunchComplexMachine extends ExpandableMultiblockMachine impl
     }
 
     @Override
-    public @Nullable String runCargoCycle() {
-        if (!SpaceNetwork.GROUND.accepts(getLevel())) {
+    public String runCargoCycle() {
+        if (!SpaceNetwork.isGround(getLevel())) {
             return GROUND;
         }
-        var reason = prepare(false);
-        if (reason != null || crew) {
-            return reason == null ? "" : reason;
-        }
-        var result = CargoTransfer.dispatch(this, scale(), () -> prepare(true));
-        if (result == null) {
-            commit();
-        }
-        return result;
+        return Objects.requireNonNullElse(prepare(false), "");
     }
 
-    private void depart(ServerPlayer player, SpaceDestination destination) {
+    private @Nullable Component depart(ServerPlayer player, SpaceDestination destination, boolean deploy) {
         var level = player.serverLevel();
         if (
-            !crew || !SpaceRoutes.canUse(this, player) || !isRecipeLogicAvailable() ||
-                !recipeLogic.isWorkingEnabled() || !SpaceNetwork.GROUND.accepts(level) ||
+            !SpaceRoutes.canUse(this, player) || CrewRocketEntity.inFlight(player) || !isRecipeLogicAvailable() ||
+                !recipeLogic.isWorkingEnabled() || !SpaceNetwork.isGround(level) ||
                 destination != SpaceDestination.ORBIT && getExpansionTier() < 2
         ) {
-            player.displayClientMessage(Component.translatable(BLOCKED), true);
-            return;
+            return Component.translatable(BLOCKED);
         }
         var reason = prepare(false);
         if (reason != null) {
-            player.displayClientMessage(Component.translatable(reason), true);
-            return;
+            return Component.translatable(reason);
         }
         var target = level.getServer().getLevel(destination.dimension());
-        var landing = target == null ? null : SpaceRoutes.landing(player, target);
-        if (target == null || landing == null) {
-            player.displayClientMessage(Component.translatable(CelestialGateMachine.NO_LANDING), true);
-            return;
+        if (target == null || !deploy && SpaceRoutes.landing(player, target) == null) {
+            return Component.translatable(CelestialGateMachine.NO_LANDING);
         }
-        reason = prepare(true);
-        if (reason != null) {
-            player.displayClientMessage(Component.translatable(reason), true);
-            return;
+        var rocket = new RocketContraption();
+        if (!rocket.assemble(level, getBlockPos()) || !rocket.canLaunch(player)) {
+            return Component.translatable(OBSTRUCTED);
         }
-        var origin = GlobalPos.of(level.dimension(), player.blockPosition());
-        if (!CelestialGateMachine.teleport(player, target, landing, destination.yaw(), destination.pitch())) {
-            player.displayClientMessage(Component.translatable(CelestialGateMachine.NO_LANDING), true);
-            return;
+        // Liftoff unforms the multiblock and clears the expansion tier. Freeze the price before release.
+        int factor = scale();
+        try (var payload = new CoreDeployment(this)) {
+            if (deploy) {
+                var error = payload.deploy(player, target);
+                if (error != null) {
+                    return error;
+                }
+            }
+            reason = prepare(true);
+            if (reason != null) {
+                return Component.translatable(reason);
+            }
+            if (!CrewRocketEntity.launch(player, getBlockPos(), rocket, destination)) {
+                return Component.translatable(BLOCKED);
+            }
+            payload.commit();
+            reservedFuel -= FUEL * factor;
+            ((CargoLogic) recipeLogic).commit(POWER * factor);
+            return null;
         }
-        commit();
-        CrewReturn.arrive(player, origin);
-        recipeLogic.setStatus(RecipeLogic.Status.WORKING);
     }
 
-    /** Keep partial network withdrawals or a cancelled dimension change credited to the next launch. */
+    /** Keep partial network withdrawals or a cancelled boarding credited to the next launch. */
     @Nullable
     private String prepare(boolean reserve) {
         int fuel = FUEL * scale() - reservedFuel;
@@ -143,11 +155,6 @@ public final class LaunchComplexMachine extends ExpandableMultiblockMachine impl
         return reserve && !cargo.reserve(energyContainer, cost) ? CargoLogic.NO_POWER : null;
     }
 
-    private void commit() {
-        reservedFuel -= FUEL * scale();
-        ((CargoLogic) recipeLogic).commit(POWER * scale());
-    }
-
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         var widgets = CargoLogic.display(this, syncManager);
@@ -156,18 +163,79 @@ public final class LaunchComplexMachine extends ExpandableMultiblockMachine impl
         widgets.add(
             Text.dynamic(() -> Component.translatable(COST, FUEL * scale())).asWidget().setEnabledIf(w -> isFormed())
         );
-        if (crew) {
-            for (var destination : SpaceDestination.values()) {
-                var name = Component.translatable(destination.dimension().location().toLanguageKey("dimension"));
-                int required = destination == SpaceDestination.ORBIT ? 1 : 2;
-                widgets.add(
-                    CelestialGateMachine.button(
-                        this, syncManager, LAUNCH + "." + destination.getSerializedName(),
-                        Component.translatable(LAUNCH, name), player -> depart(player, destination)
-                    ).setEnabledIf(w -> getExpansionTier() >= required)
-                );
+        new Controls().addTo(widgets, syncManager);
+        return widgets;
+    }
+
+    /** Per open menu: another player's choices can never redirect or confirm this flight. */
+    private final class Controls {
+
+        private int selected;
+        private boolean build;
+        private long armedUntil;
+        private int armedTier;
+
+        private boolean armed() {
+            return armedTier == getExpansionTier() && armedUntil > getLevel().getGameTime();
+        }
+
+        private void addTo(List<IWidget> widgets, PanelSyncManager sync) {
+            var pad = LaunchComplexMachine.this;
+            var route = new IntSyncValue(() -> selected);
+            var deploy = new BooleanSyncValue(() -> build);
+            var ready = new BooleanSyncValue(this::armed);
+            sync.syncValue("destination", route);
+            sync.syncValue("payload", deploy);
+            sync.syncValue("armed", ready);
+            widgets.add(
+                CelestialGateMachine.button(
+                    pad, sync, DESTINATION, () -> Component.translatable(DESTINATION, name(route.getIntValue())),
+                    player -> {
+                        selected = getExpansionTier() == 1 ? 0 : (selected + 1) % SpaceDestination.values().length;
+                        armedUntil = 0;
+                    }
+                )
+            );
+            widgets.add(
+                CelestialGateMachine.button(
+                    pad, sync, DIRECT,
+                    () -> Component
+                        .translatable(!deploy.getBoolValue() ? DIRECT : route.getIntValue() == 0 ? STATION : OUTPOST),
+                    player -> {
+                        build = !build;
+                        armedUntil = 0;
+                    }
+                )
+            );
+            widgets.add(
+                CelestialGateMachine.button(
+                    pad, sync, LAUNCH, () -> ready.getBoolValue() ?
+                        Component.translatable(CONFIRM).withStyle(ChatFormatting.GOLD) :
+                        Component.translatable(LAUNCH, name(route.getIntValue())),
+                    this::confirm
+                )
+            );
+        }
+
+        private Component name(int index) {
+            return Component
+                .translatable(SpaceDestination.values()[index].dimension().location().toLanguageKey("dimension"));
+        }
+
+        private void confirm(ServerPlayer player) {
+            if (!armed()) {
+                armedTier = getExpansionTier();
+                armedUntil = getLevel().getGameTime() + 160;
+                return;
+            }
+            if (armedUntil - getLevel().getGameTime() > 150) {
+                return;
+            }
+            armedUntil = 0;
+            var failure = depart(player, SpaceDestination.values()[selected], build);
+            if (failure != null) {
+                player.sendSystemMessage(failure);
             }
         }
-        return widgets;
     }
 }

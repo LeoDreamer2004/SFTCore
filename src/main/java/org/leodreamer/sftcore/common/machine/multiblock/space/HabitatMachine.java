@@ -20,7 +20,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
@@ -266,7 +268,12 @@ public final class HabitatMachine extends ModularUnitMachine implements SpaceNet
                 var cached = getCache().getOrDefault(pos.asLong(), BlockInfo.EMPTY);
                 if (cached != BlockInfo.EMPTY && getController() instanceof HabitatMachine habitat) {
                     getCache().put(pos.asLong(), cached.withBlockState(after));
-                    habitat.refreshPressure();
+                    if (
+                        after.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER &&
+                            before.getValue(DoorBlock.OPEN) != after.getValue(DoorBlock.OPEN)
+                    ) {
+                        habitat.refreshPressure();
+                    }
                 }
                 return;
             }

@@ -390,7 +390,7 @@ public final class SFTOpticalMachines {
     )
         .tooltips(
             tips -> tips.intro("Drives chemical reactions with light")
-                .component(SFTChemicalMachines.REQUIRES_CORE).component(PARALLEL)
+                .requiresCoreViaJunction(SFTChemicalMachines.CHEMICAL_CONTROL_CORE).component(PARALLEL)
         )
         .recipeModifiers(true, OpticalRecipeModifiers::parallel, OC_NON_PERFECT, BATCH_MODE)
         .pattern(definition -> {

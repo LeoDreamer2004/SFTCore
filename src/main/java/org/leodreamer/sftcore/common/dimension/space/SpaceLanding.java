@@ -68,11 +68,7 @@ public final class SpaceLanding {
             // Repair an entirely dismantled landing pad without clearing player builds.
             for (var pos : BlockPos.betweenClosed(ANCHOR.offset(-2, 0, -2), ANCHOR.offset(2, 0, 2))) {
                 if (level.isEmptyBlock(pos)) {
-                    int dx = Math.abs(pos.getX());
-                    int dz = Math.abs(pos.getZ());
-                    level.setBlockAndUpdate(
-                        pos, OrbitPlatform.tile(Math.max(dx, dz), Math.min(dx, dz)).defaultBlockState()
-                    );
+                    level.setBlockAndUpdate(pos, OrbitPlatform.tile(pos.getX(), pos.getZ()).defaultBlockState());
                 }
             }
             return safePosition(level, ANCHOR.above());

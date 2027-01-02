@@ -4,14 +4,17 @@ import org.leodreamer.sftcore.SFTCore;
 import org.leodreamer.sftcore.api.annotation.DataGenScanned;
 import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
 import org.leodreamer.sftcore.api.machine.modular.ModularCoreMachine;
-import org.leodreamer.sftcore.api.machine.modular.ModularUnitMachine;
+import org.leodreamer.sftcore.api.machine.rack.RackModuleMachine;
 import org.leodreamer.sftcore.common.data.SFTDimensions;
+import org.leodreamer.sftcore.common.data.machine.misc.SpaceLayout;
 import org.leodreamer.sftcore.common.dimension.space.SpaceDestination;
 import org.leodreamer.sftcore.common.dimension.space.SpaceLanding;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -27,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.GuiTextures;
+import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.ButtonWidget;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -35,22 +39,27 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 @DataGenScanned
 @EventBusSubscriber(modid = SFTCore.MOD_ID)
-public final class CelestialGateMachine extends ModularUnitMachine implements SpaceRoutes.Endpoint {
+public final class CelestialGateMachine extends RackModuleMachine<CoherentUplinkMachine>
+    implements SpaceRoutes.Endpoint {
 
     @RegisterLanguage("Travel to %s")
     private static final String TRAVEL = "gui.sftcore.space.gate.travel";
     @RegisterLanguage("Return to ground")
     private static final String RETURN = "gui.sftcore.space.gate.return";
-    @RegisterLanguage("Sneak and right-click the ground empty-handed at the landing site to return")
+    @RegisterLanguage("With a live team gate, sneak and right-click the landing site empty-handed to return")
     static final String RETURN_HINT = "gui.sftcore.space.gate.return_hint";
     @RegisterLanguage("No active team gate for this destination")
     private static final String NO_GATE = "gui.sftcore.space.gate.missing";
+    @RegisterLanguage("Uplink connected")
+    private static final String CONNECTED = "gui.sftcore.space.gate.connected";
+    @RegisterLanguage("No active uplink")
+    private static final String DISCONNECTED = "gui.sftcore.space.gate.disconnected";
     @RegisterLanguage("A 6 T magneto-optic link is required")
     private static final String NO_FIELD = "gui.sftcore.space.gate.field";
     @RegisterLanguage("No safe landing site")
@@ -59,16 +68,59 @@ public final class CelestialGateMachine extends ModularUnitMachine implements Sp
     private final SpaceDestination destination;
 
     public CelestialGateMachine(BlockEntityCreationInfo info, SpaceDestination destination) {
-        super(info, SpaceNetwork.GROUND.link());
+        super(info, CoherentUplinkMachine.class);
         this.destination = destination;
     }
 
     @Override
+    public void formStructure(String name) {
+        super.formStructure(name);
+        SpaceLayout.align(this);
+        onRackChanged();
+    }
+
+    @Override
+    public void invalidateStructure(String name) {
+        super.invalidateStructure(name);
+        onRackChanged();
+    }
+
+    @Override
+    public void onUnload() {
+        if (getLevel() instanceof ServerLevel level) {
+            SpaceRoutes.track(level, this, false);
+        }
+        super.onUnload();
+    }
+
+    @Override
+    public void recipeLogicStatusChanged(RecipeLogic.Status oldStatus, RecipeLogic.Status newStatus) {
+        super.recipeLogicStatusChanged(oldStatus, newStatus);
+        scheduleForNextServerTick(this::onRackChanged);
+    }
+
+    @Override
+    protected void onRackChanged() {
+        if (!isRemoved() && getLevel() instanceof ServerLevel level) {
+            boolean active = isRecipeLogicAvailable() && isWorkingEnabled() && SpaceNetwork.isGround(level);
+            SpaceRoutes.track(level, this, active);
+            SpaceNetwork.setActive(this, active);
+        }
+    }
+
+    @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        var widgets = new ArrayList<>(super.getWidgetsForDisplay(syncManager));
+        var connected = new BooleanSyncValue(() -> SpaceRoutes.connected(this));
+        syncManager.syncValue("gateConnected", connected);
         var name = Component.translatable(destination.dimension().location().toLanguageKey("dimension"));
-        widgets.add(button(this, syncManager, TRAVEL, Component.translatable(TRAVEL, name), this::depart));
-        return widgets;
+        return List.of(
+            Text.dynamic(
+                () -> connected.getBoolValue() ?
+                    Component.translatable(CONNECTED).withStyle(ChatFormatting.AQUA) :
+                    Component.translatable(DISCONNECTED).withStyle(ChatFormatting.YELLOW)
+            ).asWidget(),
+            button(this, syncManager, TRAVEL, Component.translatable(TRAVEL, name), this::depart)
+        );
     }
 
     static IWidget returnButton(ModularCoreMachine core, PanelSyncManager syncManager) {
@@ -79,13 +131,20 @@ public final class CelestialGateMachine extends ModularUnitMachine implements Sp
         MultiblockControllerMachine machine, PanelSyncManager syncManager, String key, Component label,
         Consumer<ServerPlayer> action
     ) {
+        return button(machine, syncManager, key, () -> label, action);
+    }
+
+    static ButtonWidget<?> button(
+        MultiblockControllerMachine machine, PanelSyncManager syncManager, String key, Supplier<Component> label,
+        Consumer<ServerPlayer> action
+    ) {
         syncManager.registerServerSyncedAction(key, packet -> {
             if (syncManager.getPlayer() instanceof ServerPlayer player) {
                 action.accept(player);
             }
         });
         return new ButtonWidget<>().widthRel(1).height(18).background(GuiTextures.MC_BUTTON)
-            .overlay(Text.of(label)).setEnabledIf(widget -> machine.isFormed())
+            .overlay(Text.dynamic(label)).setEnabledIf(widget -> machine.isFormed())
             .onMousePressed((context, button) -> {
                 if (button != InputConstants.MOUSE_BUTTON_LEFT) {
                     return false;
@@ -101,8 +160,8 @@ public final class CelestialGateMachine extends ModularUnitMachine implements Sp
 
     private boolean online() {
         // Local UI actions and remote route lookup both verify ownership of this gate and its core.
-        return getModularNetwork().core() instanceof CoherentUplinkMachine uplink &&
-            uplink.supports(MagnetoOpticModulatorMachine.TRAVEL);
+        var uplink = getHost();
+        return uplink != null && uplink.supports(MagnetoOpticModulatorMachine.TRAVEL);
     }
 
     private void depart(ServerPlayer player) {
@@ -119,7 +178,7 @@ public final class CelestialGateMachine extends ModularUnitMachine implements Sp
             target != null &&
                 teleport(player, target, SpaceRoutes.landing(player, target), destination.yaw(), destination.pitch())
         ) {
-            CrewReturn.arrive(player, null);
+            player.sendSystemMessage(Component.translatable(RETURN_HINT));
         } else {
             player.displayClientMessage(Component.translatable(NO_LANDING), true);
         }
@@ -145,13 +204,14 @@ public final class CelestialGateMachine extends ModularUnitMachine implements Sp
                 !player.isAlive() || player.isSpectator() || player.isPassenger() || player.isVehicle() ||
                 event.getFace() != Direction.UP || !SFTDimensions.isVacuum(level) ||
                 !player.canInteractWithBlock(pos, 0) || level.getBlockEntity(pos) != null ||
-                !CrewReturn.isLandingFloor(player, pos) && !SpaceLanding.isAnchorFloor(level, pos)
+                !pos.equals(player.getExistingDataOrNull(SpaceRoutes.LANDING_FLOOR)) &&
+                    !SpaceLanding.isAnchorFloor(level, pos)
         ) {
             return;
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-        if (player instanceof ServerPlayer serverPlayer && !CrewReturn.tryReturn(serverPlayer)) {
+        if (player instanceof ServerPlayer serverPlayer) {
             returnThroughGate(serverPlayer);
         }
     }
@@ -206,6 +266,12 @@ public final class CelestialGateMachine extends ModularUnitMachine implements Sp
         }
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
+        if (SFTDimensions.isVacuum(target)) {
+            player.setData(
+                SpaceRoutes.LANDING_FLOOR,
+                BlockPos.containing(player.getX(), Math.nextDown(player.getY()), player.getZ())
+            );
+        }
         return true;
     }
 }

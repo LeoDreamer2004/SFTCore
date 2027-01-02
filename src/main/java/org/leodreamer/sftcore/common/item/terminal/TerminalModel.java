@@ -134,7 +134,10 @@ final class TerminalModel implements PreviewScene.Source {
         );
         var controller = info.definition().getBlock();
         var materials = groups.entrySet().stream()
-            .map(e -> new Material(e.getKey(), e.getValue().size() - (e.getKey() == controller ? 1 : 0)))
+            .map(e -> {
+                int count = StructurePlan.materialCount(e.getKey(), e.getValue(), states);
+                return new Material(e.getKey(), count - (e.getKey() == controller ? 1 : 0));
+            })
             .filter(material -> material.count() > 0)
             .sorted(Comparator.comparingInt(Material::count).reversed()).toList();
         return new Layout(states, whole, materials, List.copyOf(ports));

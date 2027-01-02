@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.common.data.machines.GTMachineUtils;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.DualHatchPartMachine;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
@@ -141,6 +142,22 @@ public class SFTTooltipsBuilder {
         String key = registerTooltip("tooltip." + nextLine++, text);
         ENTRIES.put(key, accent);
         return component(key, args);
+    }
+
+    @Accent(TEAL)
+    @RegisterLanguage("Requires an enabled %s")
+    private static final String REQUIRES_CORE = "multiblock.sftcore.modular.requires_core";
+
+    @Accent(TEAL)
+    @RegisterLanguage("Requires an enabled %s, directly or via a junction")
+    private static final String REQUIRES_CORE_VIA_JUNCTION = "multiblock.sftcore.modular.requires_core_via_junction";
+
+    public SFTTooltipsBuilder requiresCore(MachineEntry<?> core) {
+        return component(REQUIRES_CORE, Component.translatable(core.getId().toLanguageKey("machine")));
+    }
+
+    public SFTTooltipsBuilder requiresCoreViaJunction(MachineEntry<?> core) {
+        return component(REQUIRES_CORE_VIA_JUNCTION, Component.translatable(core.getId().toLanguageKey("machine")));
     }
 
     @Accent(ROSE)

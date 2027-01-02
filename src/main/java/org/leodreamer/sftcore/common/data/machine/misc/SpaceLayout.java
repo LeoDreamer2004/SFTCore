@@ -15,6 +15,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import it.unimi.dsi.fastutil.chars.CharOpenHashSet;
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +37,7 @@ public final class SpaceLayout extends BlockPattern {
 
     private static final int PRIVATE_USE_START = 0xE000;
 
-    private record Mount(Block block, RelativeDirection side) {}
+    private record Mount(BlockState state, RelativeDirection side) {}
 
     private final Map<BlockPos, Mount> mounts = new HashMap<>();
     private final BlockPos baseCenter;
@@ -53,22 +56,28 @@ public final class SpaceLayout extends BlockPattern {
             int x = pos.getX() - start.getX();
             int y = pos.getY() - start.getY();
             var side = switch (symbol) {
-                case 'P', 'p', 'b', 'q', 'o' -> outward(x, y, z);
+                case 'P', 'p', 'q', 'o' -> outward(x, y, z);
                 case 'm' -> mirror(x, z);
-                case 'v', 's', 'l', 'i' -> FRONT;
+                // Vanilla door panels sit against the edge opposite their facing.
+                case 'v', 's', 'y', 'z' -> FRONT;
                 case 'X' -> LEFT;
-                case 'Y', 'y', 'z' -> BACK;
+                case 'Y', 'l', 'i' -> BACK;
                 case 'Z' -> RIGHT;
                 default -> null;
             };
             if (side != null) {
-                var mount = new Mount(fittings.get(symbol), side);
+                var state = fittings.get(symbol).defaultBlockState();
+                if (state.getBlock() instanceof DoorBlock) {
+                    var half = symbol == 'i' || symbol == 'z' ? DoubleBlockHalf.UPPER : DoubleBlockHalf.LOWER;
+                    state = state.setValue(DoorBlock.HALF, half);
+                }
+                var mount = new Mount(state, side);
                 mounts.put(pos.immutable(), mount);
                 // GTM's preview and the terminal both resolve candidates by character. Keep the first
                 // orientation under the file symbol and give other faces private in-memory aliases.
                 char key = variants.computeIfAbsent(mount, part -> {
                     char alias = used.contains(symbol) ? (char) (PRIVATE_USE_START + variants.size()) : symbol;
-                    getPredicates().put(alias, orientedBlock(part.block(), part.side()));
+                    getPredicates().put(alias, orientedBlock(part.state(), part.side()));
                     return alias;
                 });
                 slices[z].getPattern()[y][x] = key;
@@ -145,7 +154,7 @@ public final class SpaceLayout extends BlockPattern {
             }
             var state = level.getBlockState(pos);
             var side = orientation.absolute(mount.side());
-            if (!state.is(mount.block())) {
+            if (!state.is(mount.state().getBlock())) {
                 continue;
             }
             if (info.getBlockEntity() instanceof OpticalPortMachine port) {

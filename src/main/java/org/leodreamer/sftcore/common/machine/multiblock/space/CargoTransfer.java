@@ -14,20 +14,15 @@ import net.minecraft.world.item.ItemStack;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.BooleanSupplier;
+
 /** All legs complete synchronously on the server. Nothing is queued across a chunk unload. */
 final class CargoTransfer {
-
-    @FunctionalInterface
-    interface Charge {
-
-        @Nullable
-        String pay();
-    }
 
     private CargoTransfer() {}
 
     @Nullable
-    static String dispatch(WorkableMultiblockMachine source, int capacity, Charge charge) {
+    static String dispatch(WorkableMultiblockMachine source, int capacity, BooleanSupplier reservePower) {
         var rings = SpaceRoutes.all(source, OrbitalCaptureRingMachine.class)
             .filter(ring -> ring.accepts(OpticalBand.NUV)).toList();
         if (rings.isEmpty()) {
@@ -57,9 +52,8 @@ final class CargoTransfer {
                         slot++;
                         continue;
                     }
-                    var reason = charge.pay();
-                    if (reason != null) {
-                        return reason;
+                    if (!reservePower.getAsBoolean()) {
+                        return CargoLogic.NO_POWER;
                     }
                 } else if (!insert(receiver, sample, true).isEmpty()) {
                     slot++;
@@ -87,7 +81,7 @@ final class CargoTransfer {
         return hasCargo ? CargoLogic.NO_RING : CargoLogic.NO_CARGO;
     }
 
-    private static void restore(
+    static void restore(
         WorkableMultiblockMachine source, NotifiableItemStackHandler bus, int slot, ItemStack remainder
     ) {
         // Network-backed inventories may change during a debit and need not have a writable backing slot.

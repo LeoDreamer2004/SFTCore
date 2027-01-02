@@ -10,6 +10,7 @@ import org.leodreamer.sftcore.common.data.machine.SFTSingleMachines;
 import org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines;
 import org.leodreamer.sftcore.common.data.machine.misc.SFTMagneticMachines;
 import org.leodreamer.sftcore.common.data.machine.misc.SFTOpticalMachines;
+import org.leodreamer.sftcore.common.data.machine.misc.SFTSpaceMachines;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
@@ -490,6 +491,41 @@ public enum SFTPonderGroup {
     OPTICAL_ANNEALING(OPTICAL_NETWORK, SFTOpticalMachines.LASER_ANNEALING_FURNACE),
     OPTICAL_REFINER(OPTICAL_NETWORK, SFTOpticalMachines.LASER_ZONE_REFINER),
     OPTICAL_PHOTOCHEMISTRY(OPTICAL_NETWORK, SFTOpticalMachines.PHOTOCHEMICAL_REACTION_MODULE),
+
+    GROUND_FACILITIES(),
+    CREW_LAUNCH(
+        GROUND_FACILITIES, SFTSpaceMachines.LAUNCH_COMPLEX_CREW, SFTBlocks.CREW_WINDOW, SFTBlocks.PAYLOAD_FAIRING
+    ),
+    MODULATOR(GROUND_FACILITIES, SFTSpaceMachines.MAGNETO_OPTIC_MODULATOR),
+    UPLINK(GROUND_FACILITIES, SFTSpaceMachines.COHERENT_UPLINK),
+    CELESTIAL_GATES(GROUND_FACILITIES, SFTSpaceMachines.GATE_MODULES.toArray(ItemLike[]::new)),
+
+    SPACE_STATION(),
+    STATION_HUB(
+        SPACE_STATION, SFTSpaceMachines.STATION_CORE, SFTSpaceMachines.ORBITAL_CORRIDOR, SFTSpaceMachines.TRUSS_NODE,
+        SFTSpaceMachines.TRUSS_CROSSING, SFTBlocks.ORBITAL_DOCKING_PORT, SFTBlocks.ORBITAL_DOCKING_FRAME
+    ),
+    STATION_COOLING(SPACE_STATION, SFTSpaceMachines.RADIATOR_WING, SFTBlocks.HEAT_RADIATOR),
+    STATION_RECEIVER(SPACE_STATION, SFTSpaceMachines.ORBITAL_RECEIVER),
+    STATION_CAPTURE(SPACE_STATION, SFTSpaceMachines.ORBITAL_CAPTURE_RING),
+    STATION_WORKSHOP(SPACE_STATION, SFTSpaceMachines.INDUSTRIAL_HABITAT),
+    STATION_PRODUCTION(SPACE_STATION, SFTSpaceMachines.MICROGRAVITY_LAB, SFTSpaceMachines.SOLAR_WIND_SAIL),
+
+    PLANETARY_OUTPOST(),
+    OUTPOST_HUB(
+        PLANETARY_OUTPOST, SFTSpaceMachines.OUTPOST_CORE, SFTSpaceMachines.OUTPOST_CORRIDOR,
+        SFTSpaceMachines.OUTPOST_JUNCTION, SFTSpaceMachines.OUTPOST_CROSSING,
+        SFTBlocks.OUTPOST_DOCKING_PORT, SFTBlocks.OUTPOST_DOCKING_FRAME
+    ),
+    OUTPOST_WORKSHOP(PLANETARY_OUTPOST, SFTSpaceMachines.SHIELDED_HABITAT),
+    OUTPOST_FIELD(PLANETARY_OUTPOST, SFTSpaceMachines.FLUX_RESERVOIR),
+    PLUME_COLLECTION(PLANETARY_OUTPOST, SFTSpaceMachines.PLUME_LAUNCHER),
+    MERCURY_FREIGHT(PLANETARY_OUTPOST, SFTSpaceMachines.MASS_DRIVER),
+    MERCURY_PRODUCTION(
+        PLANETARY_OUTPOST, SFTSpaceMachines.SOLAR_FURNACE, SFTSpaceMachines.STELLAR_PUMP,
+        SFTSpaceMachines.MANTLE_EXTRACTOR
+    ),
+    HABITAT_DOORS(SFTBlocks.AIRLOCK_DOOR),
 
     ASSEMBLY_LINE(GTMultiMachines.ASSEMBLY_LINE),
     FUSION_REACTORS(

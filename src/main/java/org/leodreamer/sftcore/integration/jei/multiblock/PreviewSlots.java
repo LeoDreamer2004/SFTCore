@@ -155,7 +155,7 @@ final class PreviewSlots {
                     state.selected != null && state.selected.part().block() == block;
                 PreviewSkin.slot(g, x, y, SLOT, selected, index == hovered);
                 material.part().draw(g, x + 1, y + 1);
-                PreviewSkin.count(g, material.positions().size(), x + SLOT - 1, y + SLOT - 1);
+                PreviewSkin.count(g, material.count(), x + SLOT - 1, y + SLOT - 1);
             } else if (state.selected != null) {
                 var part = state.selected.groups().get(state.group).choices().get(index);
                 PreviewSkin.slot(g, x, y, SLOT, part.block() == state.selected.part().block(), index == hovered);

@@ -7,10 +7,10 @@ import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
-import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import org.jetbrains.annotations.Nullable;
@@ -27,8 +27,8 @@ final class HabitatVolume {
 
     private static final class Airlock {
 
-        private final LongArrayList inner = new LongArrayList();
-        private final LongArrayList outer = new LongArrayList();
+        private @Nullable BlockPos inner;
+        private @Nullable BlockPos outer;
     }
 
     private HabitatVolume() {}
@@ -41,11 +41,15 @@ final class HabitatVolume {
         }
         for (var entry : shell.long2ObjectEntrySet()) {
             var state = entry.getValue().getBlockState();
-            if (state.getBlock() instanceof AirlockBlock) {
-                var face = state.getValue(BlockStateProperties.FACING);
+            if (state.getBlock() instanceof AirlockBlock && state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {
+                var face = state.getValue(DoorBlock.FACING);
                 var airlock = volume.airlocks.computeIfAbsent(face, key -> new Airlock());
                 long pos = entry.getLongKey();
-                (volume.touchesWorkshop(pos) ? airlock.inner : airlock.outer).add(pos);
+                if (volume.touchesWorkshop(pos)) {
+                    airlock.inner = BlockPos.of(pos);
+                } else {
+                    airlock.outer = BlockPos.of(pos);
+                }
             }
         }
         return volume.airlocks.isEmpty() ? null : volume;
@@ -108,8 +112,8 @@ final class HabitatVolume {
         // The inner door at one end and the outer door at the opposite end can be open safely.
         for (var lock : airlocks.values()) {
             if (
-                lock.inner.isEmpty() || lock.inner.size() != lock.outer.size() ||
-                    hasGap(pattern, lock.inner) && hasGap(pattern, lock.outer)
+                lock.inner == null || lock.outer == null ||
+                    open(pattern, lock.inner) && open(pattern, lock.outer)
             ) {
                 return false;
             }
@@ -117,13 +121,8 @@ final class HabitatVolume {
         return true;
     }
 
-    private static boolean hasGap(PatternState pattern, LongArrayList door) {
-        for (long pos : door) {
-            var state = pattern.getCache().getOrDefault(pos, BlockInfo.EMPTY).getBlockState();
-            if (!(state.getBlock() instanceof AirlockBlock) || state.getValue(BlockStateProperties.OPEN)) {
-                return true;
-            }
-        }
-        return false;
+    private static boolean open(PatternState pattern, BlockPos pos) {
+        var state = pattern.getCache().getOrDefault(pos.asLong(), BlockInfo.EMPTY).getBlockState();
+        return !(state.getBlock() instanceof AirlockBlock) || state.getValue(DoorBlock.OPEN);
     }
 }

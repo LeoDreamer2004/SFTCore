@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
 import static org.leodreamer.sftcore.common.data.machine.misc.SFTChemicalMachines.*;
@@ -39,13 +40,13 @@ record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
         )
     );
 
+    private static final DockingPreview UPLINK = new DockingPreview(
+        MLI_FOIL.get(),
+        Stream.concat(Stream.of(COHERENT_UPLINK), GATE_MODULES.stream()).map(entry -> entry.get()).toList()
+    );
+
     private static final List<DockingPreview> NETWORKS = List.of(
-        CHEMICAL,
-        new DockingPreview(
-            UPLINK_PORT.get(), List.of(
-                COHERENT_UPLINK.get(), CELESTIAL_GATE.get(), CELESTIAL_GATE_EUROPA.get(), CELESTIAL_GATE_MERCURY.get()
-            )
-        ),
+        CHEMICAL, UPLINK,
         new DockingPreview(
             ORBITAL_DOCKING_PORT.get(), List.of(
                 STATION_CORE.get(), TRUSS_NODE.get(), TRUSS_CROSSING.get(), ORBITAL_CORRIDOR.get(),
@@ -78,9 +79,12 @@ record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
             return core.index(Map.of());
         }
 
+        var plan = Objects.requireNonNull(StructurePlan.create(machines.get(index)));
+        if (this == UPLINK) {
+            return gatePreview(core, layout(plan.facing(core.plan.front)));
+        }
         var preferred = core.plan.orientation.absolute(RelativeDirection.LEFT);
         core.ports.sort(Comparator.comparing(socket -> socket.side() != preferred));
-        var plan = Objects.requireNonNull(StructurePlan.create(machines.get(index)));
         var module = layout(plan.definition.getRotationState().test(preferred) ? plan.facing(preferred) : plan);
         var rotations = rotations(module.plan);
         for (var socket : core.ports) {
@@ -99,6 +103,23 @@ record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
         }
         // The core is only a reference and must never enter an attachment's material order.
         return module.index(Map.of());
+    }
+
+    private StructureIndex gatePreview(Layout core, Layout gate) {
+        // Only show the bay around the nearest socket. The full array would hide the gate behind its roof.
+        var controller = core.plan.controllerPos();
+        var socket = core.blocks.entrySet().stream().filter(entry -> entry.getValue().getBlockState().is(port))
+            .map(entry -> entry.getKey().above())
+            .filter(pos -> Character.valueOf('B').equals(core.plan.symbolAt(pos)))
+            .min(Comparator.comparingDouble(controller::distSqr)).orElseThrow();
+        var offset = gate.plan.controllerPos().subtract(socket);
+        var context = new HashMap<BlockPos, BlockInfo>();
+        core.blocks.forEach((pos, info) -> {
+            if (pos.getY() <= socket.getY() + 2 && pos.distManhattan(socket) <= 7) {
+                context.put(pos.offset(offset), info);
+            }
+        });
+        return gate.index(context);
     }
 
     private record Layout(StructurePlan plan, Map<BlockPos, BlockInfo> blocks, List<Port> ports) {
@@ -150,7 +171,7 @@ record DockingPreview(Block port, List<MultiblockMachineDefinition> machines) {
         var ports = new ArrayList<Port>();
         for (var entry : blocks.entrySet()) {
             var state = entry.getValue().getBlockState();
-            if (!state.is(port)) {
+            if (this == UPLINK || !state.is(port)) {
                 continue;
             }
             var socket = ModularLink.resolvePort(entry.getKey(), state, plan.orientation, blocks::containsKey);

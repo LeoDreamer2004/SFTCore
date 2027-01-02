@@ -1,48 +1,88 @@
 package org.leodreamer.sftcore.common.machine.multiblock.space;
 
-import org.leodreamer.sftcore.api.machine.modular.ModularCoreMachine;
-import org.leodreamer.sftcore.api.machine.modular.ModularNetwork;
+import org.leodreamer.sftcore.api.annotation.DataGenScanned;
+import org.leodreamer.sftcore.api.annotation.RegisterLanguage;
+import org.leodreamer.sftcore.api.machine.rack.RackControllerMachine;
 import org.leodreamer.sftcore.api.machine.wireless.energy.WirelessEnergyContainer;
+import org.leodreamer.sftcore.common.data.machine.misc.SpaceLayout;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableEnergyContainer;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import com.google.common.math.LongMath;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public final class CoherentUplinkMachine extends ModularCoreMachine implements SpaceNetwork.Member {
+@DataGenScanned
+public final class CoherentUplinkMachine extends RackControllerMachine {
+
+    @RegisterLanguage("Installed gates: %s / 8")
+    private static final String GATES = "gui.sftcore.space.link.gates";
 
     private final ModulationLink modulation = ModulationLink.attach(this);
     private @Nullable NotifiableEnergyContainer supply;
 
     public CoherentUplinkMachine(BlockEntityCreationInfo info) {
-        super(info, SpaceNetwork.GROUND.link());
+        super(info);
     }
 
     @Override
-    public void onNetworkChanged(ModularNetwork network) {
-        SpaceNetwork.setActive(this, network.enabled());
-        supply = network.enabled() ? getTraitFromParts(NotifiableEnergyContainer.class) : null;
-        if (supply == null) {
-            modulation.stop();
+    public void formStructure(String name) {
+        super.formStructure(name);
+        if (isFormed() && getLevel() instanceof ServerLevel) {
+            SpaceLayout.align(this);
+            supply = getTraitFromParts(NotifiableEnergyContainer.class);
+            SpaceNetwork.setActive(this, ready());
         }
     }
 
     @Override
+    public void recipeLogicStatusChanged(RecipeLogic.Status oldStatus, RecipeLogic.Status newStatus) {
+        super.recipeLogicStatusChanged(oldStatus, newStatus);
+        if (newStatus == RecipeLogic.Status.SUSPEND) {
+            modulation.stop();
+        } else if (oldStatus == RecipeLogic.Status.SUSPEND) {
+            scheduleForNextServerTick(() -> SpaceNetwork.setActive(this, ready()));
+        }
+    }
+
+    @Override
+    public void invalidateStructure(String name) {
+        disconnect();
+        super.invalidateStructure(name);
+    }
+
+    @Override
     public void onPartUnload() {
-        supply = null;
-        modulation.stop();
+        disconnect();
         super.onPartUnload();
     }
 
+    @Override
+    public void onUnload() {
+        disconnect();
+        super.onUnload();
+    }
+
+    private void disconnect() {
+        supply = null;
+        modulation.stop();
+    }
+
     boolean ready() {
-        return supply != null && !supply.getMachine().isRemoved() && getModularNetwork().enabled();
+        return supply != null && !supply.getMachine().isRemoved() && !isRemoved() && isFormed() &&
+            isWorkingEnabled() && SpaceNetwork.isGround(getLevel());
     }
 
     boolean supports(int threshold) {
@@ -65,9 +105,16 @@ public final class CoherentUplinkMachine extends ModularCoreMachine implements S
 
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        var widgets = new ArrayList<>(super.getWidgetsForDisplay(syncManager));
-        widgets.addFirst(modulation.display(syncManager));
-        return widgets;
+        var gates = new IntSyncValue(() -> getModules().size());
+        syncManager.syncValue("installedGates", gates);
+        return List.of(
+            modulation.display(syncManager),
+            Text.dynamic(
+                () -> SpaceNetwork.isGround(getLevel()) ?
+                    Component.translatable(GATES, gates.getIntValue()).withStyle(ChatFormatting.AQUA) :
+                    Component.translatable(SpaceNetwork.GROUND_ONLY).withStyle(ChatFormatting.RED)
+            ).asWidget()
+        );
     }
 
     record Signal(IEnergyContainer supply, @Nullable MagnetoOpticModulatorMachine source) {

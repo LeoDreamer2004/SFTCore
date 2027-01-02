@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "sftcore:lock_upper"
+          "name": "sftcore:outpost_beacon"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "sftcore:blocks/lock_upper"
+  "random_sequence": "sftcore:blocks/outpost_beacon"
 }

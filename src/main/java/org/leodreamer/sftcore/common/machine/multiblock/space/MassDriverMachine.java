@@ -27,9 +27,7 @@ public final class MassDriverMachine extends MercuryMachine implements CargoLogi
         if (!cargo.canPay(energyContainer, PULSE)) {
             return CargoLogic.NO_POWER;
         }
-        var result = CargoTransfer.dispatch(
-            this, STACKS, () -> cargo.reserve(energyContainer, PULSE) ? null : CargoLogic.NO_POWER
-        );
+        var result = CargoTransfer.dispatch(this, STACKS, () -> cargo.reserve(energyContainer, PULSE));
         if (result == null) {
             cargo.commit(PULSE);
         }
