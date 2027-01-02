@@ -126,10 +126,10 @@ public final class FunctionalHatchRecipes {
     private static void energyHatch(RecipeOutput provider, boolean input) {
         var hatches = input ? GTMachines.ENERGY_INPUT_HATCH : GTMachines.ENERGY_OUTPUT_HATCH;
         ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id(input ? "energy_hatch_uev" : "dynamo_hatch_uev"))
-            .inputItems(GTMachines.HULL[UEV])
-            .inputItems(input ? cableGtSingle : spring, SFTMaterials.SCANDIUM_STARWEAVE, 4)
-            .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 4)
-            .inputItems(CustomTags.UEV_CIRCUITS)
+            .inputItems(HULL.get(UEV))
+            .inputItems((input ? CABLE : SPRING).get(UEV), 4)
+            .inputItems(POWER_COMPONENT.get(UEV), 4)
+            .inputItems(CIRCUIT.get(UEV))
             .inputItems(wireGtQuadruple, RutheniumTriniumAmericiumNeutronate, 2)
             .inputItems(plate, SFTMaterials.BISMUTH_TELLURIDE, 4)
             .inputFluids(SodiumPotassium, 14000)
@@ -139,12 +139,12 @@ public final class FunctionalHatchRecipes {
             .duration(1200).EUt(VA[UHV])
             .save(provider);
 
-        // Bootstrap the first UIV supply from UEV power and a spintronic mainframe.
+        // The first UIV hatches must be buildable without a powered UIV production line.
         ASSEMBLY_LINE_RECIPES.recipeBuilder(SFTCore.id(input ? "energy_hatch_uiv" : "dynamo_hatch_uiv"))
-            .inputItems(GTMachines.HULL[UIV])
-            .inputItems(input ? cableGtDouble : spring, SFTMaterials.SCANDIUM_STARWEAVE, 8)
-            .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 8)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(HULL.get(UIV))
+            .inputItems((input ? CABLE : SPRING).get(UIV), 8)
+            .inputItems(POWER_COMPONENT.get(UIV), 8)
+            .inputItems(CIRCUIT.get(UIV))
             .inputItems(wireGtQuadruple, SFTMaterials.ASTERIUM_GADOLINIUM_CUPRATE, 4)
             .inputItems(SFTItems.MICROCHANNEL_COLD_PLATE, 8)
             .inputFluids(SFTMaterials.SUB_KELVIN_COOLANT, 4000)
@@ -161,7 +161,7 @@ public final class FunctionalHatchRecipes {
                 continue;
             }
             int tier = hatch.getTier();
-            // GTM's sensors and emitters end at OpV. SFT's double cables currently end at UEV.
+            // GTM's sensors and emitters end at OpV. SFT's double cables currently end at UIV.
             int componentTier = Math.min(tier, OpV);
             SFTVanillaRecipeHelper.addShapedRecipe(hatch.getId())
                 .pattern("SZE", "ZHZ", "CZC")
@@ -169,7 +169,7 @@ public final class FunctionalHatchRecipes {
                 .arg('E', EMITTER, componentTier)
                 .arg('Z', BETTER_CIRCUIT, tier)
                 .arg('H', HULL, tier)
-                .arg('C', CABLE_DOUBLE, Math.min(tier, UEV))
+                .arg('C', CABLE_DOUBLE, Math.min(tier, UIV))
                 .output(hatch.asStack())
                 .save(provider);
         }

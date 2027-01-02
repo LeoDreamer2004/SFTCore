@@ -71,8 +71,8 @@ public final class CasingRecipes {
             .save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("hull_uev"))
-            .inputItems(GTBlocks.MACHINE_CASING_UEV)
-            .inputItems(cableGtSingle, SCANDIUM_STARWEAVE, 2)
+            .inputItems(GTCraftingComponents.CASING.get(UEV))
+            .inputItems(GTCraftingComponents.CABLE.get(UEV), 2)
             .inputFluids(PEEK, L * 2)
             .outputItems(HULL[UEV])
             .duration(50).EUt(16)
@@ -80,9 +80,9 @@ public final class CasingRecipes {
             .save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(SFTCore.id("hull_uiv"))
-            .inputItems(GTBlocks.MACHINE_CASING_UIV)
+            .inputItems(GTCraftingComponents.CASING.get(UIV))
             .inputItems(GTCraftingComponents.CABLE.get(UIV), 2)
-            .inputItems(plate, ZIRCONIA, 2)
+            .inputItems(GTCraftingComponents.HULL_PLATE.get(UIV), 2)
             .inputFluids(PEEK, L * 4)
             .outputItems(HULL[UIV])
             .duration(100).EUt(VA[UHV])

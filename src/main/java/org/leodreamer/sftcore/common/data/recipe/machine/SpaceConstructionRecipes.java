@@ -2,7 +2,6 @@ package org.leodreamer.sftcore.common.data.recipe.machine;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
-import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
@@ -12,9 +11,9 @@ import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTBlocks.CASING_LAMINATED_GLASS;
 import static com.gregtechceu.gtceu.common.data.GTItems.*;
-import static com.gregtechceu.gtceu.common.data.GTMachines.HULL;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
+import static com.gregtechceu.gtceu.data.recipe.GTCraftingComponents.*;
 import static org.leodreamer.sftcore.common.data.SFTBlocks.*;
 import static org.leodreamer.sftcore.common.data.SFTItems.*;
 import static org.leodreamer.sftcore.common.data.SFTMaterials.*;
@@ -115,7 +114,7 @@ public final class SpaceConstructionRecipes {
             .duration(150).EUt(VA[LuV]).save(provider);
 
         WELDER_RECIPES.recipeBuilder(ENGINE_BELL.getId())
-            .inputItems(pipeNormalFluid, TungstenSteel, 2)
+            .inputItems(PIPE_NORMAL.get(UEV), 2)
             .inputItems(ring, HASTELLOY_E_20, 4)
             .inputItems(plateDouble, TungstenCarbide, 2)
             .inputItems(foil, TUNGSTEN_RHENIUM, 8)
@@ -154,10 +153,10 @@ public final class SpaceConstructionRecipes {
 
         ASSEMBLER_RECIPES.recipeBuilder(ORBITAL_DOCKING_PORT.getId())
             .inputItems(ORBITAL_DOCKING_FRAME, 2)
-            .inputItems(ELECTRIC_PISTON_UV, 2)
-            .inputItems(SENSOR_UV)
+            .inputItems(PISTON.get(UHV), 2)
+            .inputItems(SENSOR.get(UHV))
             .inputItems(OPTICAL_FIBER_PIPE, 2)
-            .inputItems(cableGtSingle, SCANDIUM_STARWEAVE, 2)
+            .inputItems(CABLE.get(UHV), 2)
             .inputFluids(SolderingAlloy, 2 * L)
             .outputItems(ORBITAL_DOCKING_PORT)
             .duration(360).EUt(VA[UV]).save(provider);
@@ -166,7 +165,7 @@ public final class SpaceConstructionRecipes {
             .inputItems(ORBITAL_DOCKING_FRAME)
             .inputItems(SHIELDING_GLASS)
             .inputItems(plate, Titanium, 4)
-            .inputItems(ELECTRIC_PISTON_ZPM, 2)
+            .inputItems(PISTON.get(ZPM), 2)
             .inputItems(ring, SiliconeRubber, 8)
             .inputFluids(FLUORORUBBER, 2 * L)
             .outputItems(AIRLOCK_DOOR)
@@ -175,7 +174,7 @@ public final class SpaceConstructionRecipes {
         WELDER_RECIPES.recipeBuilder(OUTPOST_GIRDER.getId())
             .inputItems(TITANIUM_SPAR)
             .inputItems(rod, TungstenSteel, 2)
-            .inputItems(bolt, TungstenSteel, 4)
+            .inputItems(bolt, IRIDIUM_ECLIPSE_STEEL, 4)
             .inputFluids(HASTELLOY_E_20, L / 2)
             .outputItems(OUTPOST_GIRDER)
             .duration(93).EUt(VA[LuV]).save(provider);
@@ -191,7 +190,7 @@ public final class SpaceConstructionRecipes {
 
         WELDER_RECIPES.recipeBuilder(THERMAL_CERAMIC_CASING.getId())
             .inputItems(frameGt, TungstenSteel)
-            .inputItems(plate, ZIRCONIA, 2)
+            .inputItems(HULL_PLATE.get(UIV), 2)
             .inputItems(foil, TUNGSTEN_RHENIUM, 2)
             .inputItems(bolt, TungstenSteel, 4)
             .inputFluids(HASTELLOY_E_20, L / 2)
@@ -209,10 +208,10 @@ public final class SpaceConstructionRecipes {
 
         ASSEMBLER_RECIPES.recipeBuilder(OUTPOST_DOCKING_PORT.getId())
             .inputItems(OUTPOST_DOCKING_FRAME, 2)
-            .inputItems(ELECTRIC_PISTON_UHV, 2)
-            .inputItems(SENSOR_UHV)
+            .inputItems(PISTON.get(UEV), 2)
+            .inputItems(SENSOR.get(UEV))
             .inputItems(OPTICAL_FIBER_PIPE, 2)
-            .inputItems(cableGtSingle, SCANDIUM_STARWEAVE, 4)
+            .inputItems(CABLE.get(UEV), 4)
             .inputFluids(SolderingAlloy, 3 * L)
             .outputItems(OUTPOST_DOCKING_PORT)
             .duration(450).EUt(VA[UHV]).save(provider);
@@ -258,7 +257,7 @@ public final class SpaceConstructionRecipes {
         ASSEMBLER_RECIPES.recipeBuilder(OBSERVATION_CONSOLE.getId())
             .inputItems(COVER_SCREEN)
             .inputItems(PANORAMA_GLASS)
-            .inputItems(CustomTags.UHV_CIRCUITS)
+            .inputItems(CIRCUIT.get(UHV))
             .inputItems(PRINTED_SMD_DIODE, 4)
             .inputItems(OPTICAL_INTERCONNECT_CHIP)
             .inputItems(wireFine, SILVER_ZIRCONIUM_COPPER, 8)
@@ -268,7 +267,7 @@ public final class SpaceConstructionRecipes {
 
         ASSEMBLER_RECIPES.recipeBuilder(OBSERVATION_CONSOLE_TRACKING.getId())
             .inputItems(OBSERVATION_CONSOLE)
-            .inputItems(SENSOR_UHV)
+            .inputItems(SENSOR.get(UHV))
             .inputItems(GRATING_COUPLER, 2)
             .inputFluids(NANOSILVER_PASTE, 125)
             .outputItems(OBSERVATION_CONSOLE_TRACKING)
@@ -276,7 +275,7 @@ public final class SpaceConstructionRecipes {
 
         ASSEMBLER_RECIPES.recipeBuilder(OBSERVATION_CONSOLE_PRESSURE.getId())
             .inputItems(OBSERVATION_CONSOLE)
-            .inputItems(SENSOR_UV)
+            .inputItems(SENSOR.get(UV))
             .inputItems(PIEZOELECTRIC_FILM, 4)
             .inputFluids(NANOSILVER_PASTE, 125)
             .outputItems(OBSERVATION_CONSOLE_PRESSURE)
@@ -284,7 +283,7 @@ public final class SpaceConstructionRecipes {
 
         ASSEMBLER_RECIPES.recipeBuilder(OBSERVATION_CONSOLE_POWER.getId())
             .inputItems(OBSERVATION_CONSOLE)
-            .inputItems(VOLTAGE_COIL_UHV)
+            .inputItems(VOLTAGE_COIL.get(UEV))
             .inputItems(PRINTED_SMD_RESISTOR, 8)
             .inputFluids(NANOSILVER_PASTE, 125)
             .outputItems(OBSERVATION_CONSOLE_POWER)
@@ -294,13 +293,14 @@ public final class SpaceConstructionRecipes {
             .inputItems(OBSERVATION_CONSOLE)
             .inputItems(MICROCHANNEL_COLD_PLATE)
             .inputItems(wireFine, Platinum, 8)
+            .inputItems(foil, TUNGSTEN_RHENIUM, 2)
             .inputFluids(NANOSILVER_PASTE, 125)
             .outputItems(OBSERVATION_CONSOLE_HEAT)
             .duration(270).EUt(VA[UV]).save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(OBSERVATION_CONSOLE_FLIGHT.getId())
             .inputItems(OBSERVATION_CONSOLE)
-            .inputItems(SENSOR_UHV)
+            .inputItems(SENSOR.get(UHV))
             .inputItems(FERROELECTRIC_MEMORY, 4)
             .inputItems(ACTIVE_PHOTONIC_CHIP, 2)
             .inputFluids(NANOSILVER_PASTE, 250)
@@ -317,8 +317,8 @@ public final class SpaceConstructionRecipes {
 
         ASSEMBLER_RECIPES.recipeBuilder(OBSERVATION_CONSOLE_DEPTH.getId())
             .inputItems(OBSERVATION_CONSOLE)
-            .inputItems(EMITTER_UV)
-            .inputItems(SENSOR_UV)
+            .inputItems(EMITTER.get(UHV))
+            .inputItems(SENSOR.get(UHV))
             .inputItems(PIEZOELECTRIC_FILM, 8)
             .inputFluids(NANOSILVER_PASTE, 125)
             .outputItems(OBSERVATION_CONSOLE_DEPTH)
@@ -328,6 +328,7 @@ public final class SpaceConstructionRecipes {
             .inputItems(OBSERVATION_CONSOLE)
             .inputItems(ACTIVE_PHOTONIC_CHIP, 2)
             .inputItems(PHASE_MATCHING_GRATING)
+            .inputItems(wireFine, MAGNETARIUM_STARWEAVE, 4)
             .inputFluids(NANOSILVER_PASTE, 250)
             .outputItems(OBSERVATION_CONSOLE_PHASE)
             .duration(360).EUt(VA[UHV]).save(provider);
@@ -347,7 +348,7 @@ public final class SpaceConstructionRecipes {
 
         SPOOLING_RECIPES.recipeBuilder(ACCELERATION_COIL.getId())
             .inputItems(ring, NaquadahAlloy, 2)
-            .inputItems(wireGtDouble, RutheniumTriniumAmericiumNeutronate, 2)
+            .inputItems(WIRE_QUAD.get(UEV))
             .inputItems(foil, MU_METAL, 4)
             .inputFluids(HASTELLOY_E_20, L)
             .outputItems(ACCELERATION_COIL)
@@ -356,8 +357,8 @@ public final class SpaceConstructionRecipes {
         ASSEMBLER_RECIPES.recipeBuilder(CAPTURE_FIELD.getId())
             .inputItems(ACCELERATION_COIL)
             .inputItems(OPTICAL_QUARTZ_GLASS)
-            .inputItems(FIELD_GENERATOR_UV)
-            .inputItems(EMITTER_UV, 2)
+            .inputItems(FIELD_GENERATOR.get(UHV))
+            .inputItems(EMITTER.get(UHV), 2)
             .inputItems(PRINTED_SMD_CAPACITOR, 8)
             .inputFluids(INDEX_MATCHING_GEL, 250)
             .outputItems(CAPTURE_FIELD)
@@ -391,14 +392,14 @@ public final class SpaceConstructionRecipes {
 
         SPOOLING_RECIPES.recipeBuilder(FLUX_COIL.getId())
             .inputItems(ring, HASTELLOY_E_20, 2)
-            .inputItems(wireGtDouble, SCANDIUM_STARWEAVE, 2)
+            .inputItems(WIRE_QUAD.get(UIV))
             .inputItems(foil, MAGNETARIUM, 4)
             .inputFluids(MU_METAL, L)
             .outputItems(FLUX_COIL)
             .duration(330).EUt(VA[UHV]).save(provider);
 
         WELDER_RECIPES.recipeBuilder(SOLAR_LINING.getId())
-            .inputItems(plate, ZIRCONIA, 2)
+            .inputItems(HULL_PLATE.get(UIV), 2)
             .inputItems(plate, TungstenCarbide)
             .inputItems(foil, TUNGSTEN_RHENIUM, 6)
             .inputItems(bolt, TungstenCarbide, 4)
@@ -408,7 +409,7 @@ public final class SpaceConstructionRecipes {
 
         ASSEMBLER_RECIPES.recipeBuilder(HELIOSTAT.getId())
             .inputItems(HIGH_REFLECTIVITY_MIRROR)
-            .inputItems(ELECTRIC_MOTOR_ZPM, 2)
+            .inputItems(MOTOR.get(ZPM), 2)
             .inputItems(ring, HASTELLOY_E_20, 2)
             .inputItems(foil, TUNGSTEN_RHENIUM, 2)
             .inputFluids(Indium, L / 2)
@@ -419,14 +420,15 @@ public final class SpaceConstructionRecipes {
             .inputItems(SOLAR_LINING, 2)
             .inputItems(COLLIMATING_LENS_BLOCK)
             .inputItems(ring, Osmiridium, 4)
+            .inputItems(COIL_HEATING.get(UIV), 2)
             .inputItems(foil, TUNGSTEN_RHENIUM, 8)
             .inputFluids(HASTELLOY_E_20, 2 * L)
             .outputItems(FURNACE_CORE)
             .duration(480).EUt(VA[UHV]).save(provider);
 
         WELDER_RECIPES.recipeBuilder(CORE_DRILL.getId())
-            .inputItems(rodLong, TungstenSteel, 4)
-            .inputItems(plateDouble, NaquadahAlloy, 2)
+            .inputItems(rodLong, IRIDIUM_ECLIPSE_STEEL, 4)
+            .inputItems(PLATE.get(UIV), 4)
             .inputItems(plate, TungstenCarbide, 4)
             .inputItems(bolt, TungstenCarbide, 8)
             .inputFluids(HASTELLOY_E_20, 3 * L)
@@ -434,7 +436,7 @@ public final class SpaceConstructionRecipes {
             .duration(480).EUt(VA[UHV]).save(provider);
 
         WELDER_RECIPES.recipeBuilder(MAGMA_CONDUIT.getId())
-            .inputItems(pipeNormalFluid, TungstenSteel, 2)
+            .inputItems(PIPE_NORMAL.get(UIV), 2)
             .inputItems(SOLAR_LINING)
             .inputItems(ring, HASTELLOY_E_20, 4)
             .inputItems(foil, TUNGSTEN_RHENIUM, 4)
@@ -446,7 +448,7 @@ public final class SpaceConstructionRecipes {
             .inputItems(OUTPOST_GIRDER, 2)
             .inputItems(ACCELERATION_COIL, 2)
             .inputItems(rodLong, Iridium, 2)
-            .inputItems(wireGtDouble, SCANDIUM_STARWEAVE, 4)
+            .inputItems(WIRE_QUAD.get(UIV), 2)
             .inputFluids(MU_METAL, 2 * L)
             .outputItems(ELECTROMAGNETIC_RAIL)
             .duration(420).EUt(VA[UHV]).save(provider);
@@ -455,7 +457,7 @@ public final class SpaceConstructionRecipes {
             .inputItems(plate, PEEK, 2)
             .inputItems(foil, NiobiumTitanium, 8)
             .inputItems(PRINTED_SMD_CAPACITOR, 16)
-            .inputItems(wireFine, MAGNETARIUM, 8)
+            .inputItems(wireFine, MAGNETARIUM_STARWEAVE, 8)
             .inputFluids(SolderingAlloy, L)
             .outputItems(PULSE_CAPACITOR)
             .duration(300).EUt(VA[UV]).save(provider);
@@ -464,43 +466,45 @@ public final class SpaceConstructionRecipes {
     private static void ground(RecipeOutput provider) {
         // The launch pad and both rocket tiers must be obtainable before any off-world sample.
         ASSEMBLY_LINE_RECIPES.recipeBuilder(LAUNCH_COMPLEX_CREW.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_FLIGHT)
             .inputItems(ENGINE_BELL, 2)
-            .inputItems(ELECTRIC_PUMP_UEV, 2)
-            .inputItems(SENSOR_UEV)
-            .inputItems(ROBOT_ARM_UEV)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(FRAME.get(UIV))
+            .inputItems(PUMP.get(UEV), 2)
+            .inputItems(SENSOR.get(UEV))
+            .inputItems(ROBOT_ARM.get(UEV))
+            .inputItems(CIRCUIT.get(UIV))
             .inputItems(FERROELECTRIC_MEMORY, 8)
-            .inputItems(cableGtSingle, SCANDIUM_STARWEAVE, 4)
+            .inputItems(CABLE.get(UIV), 4)
             .inputFluids(NANOSILVER_PASTE, 1000)
             .inputFluids(HASTELLOY_E_20, 4 * L)
             .outputItems(LAUNCH_COMPLEX_CREW)
             .duration(1500).EUt(VA[UEV]).save(provider);
 
         ASSEMBLY_LINE_RECIPES.recipeBuilder(MAGNETO_OPTIC_MODULATOR.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_PHASE)
             .inputItems(MAGNETIC_CONTROL_HATCH)
+            .inputItems(COIL_ELECTRIC.get(UIV), 2)
             .inputItems(COLD_FOCUS, 2)
             .inputItems(MAGNETIC_TUNNEL_JUNCTION_ARRAY, 8)
             .inputItems(ACTIVE_PHOTONIC_CHIP, 8)
-            .inputItems(FIELD_GENERATOR_UEV)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(FIELD_GENERATOR.get(UEV))
+            .inputItems(CIRCUIT.get(UIV))
             .inputFluids(NANOSILVER_PASTE, 1000)
             .inputFluids(INDEX_MATCHING_GEL, 1000)
             .outputItems(MAGNETO_OPTIC_MODULATOR)
             .duration(1200).EUt(VA[UEV]).save(provider);
 
         ASSEMBLY_LINE_RECIPES.recipeBuilder(COHERENT_UPLINK.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_TRACKING)
             .inputItems(ENERGY_CONTROL_CASING_MK2, 2)
             .inputItems(PHASED_ARRAY, 16)
-            .inputItems(EMITTER_UEV, 4)
+            .inputItems(EMITTER.get(UEV), 4)
             .inputItems(ACTIVE_PHOTONIC_CHIP, 16)
-            .inputItems(CustomTags.UIV_CIRCUITS, 2)
-            .inputItems(wireGtDouble, SCANDIUM_STARWEAVE, 8)
+            .inputItems(CIRCUIT.get(UIV), 2)
+            .inputItems(WIRE_QUAD.get(UIV), 4)
             .inputFluids(NANOSILVER_PASTE, 2000)
             .inputFluids(INDEX_MATCHING_GEL, 1000)
             .outputItems(COHERENT_UPLINK)
@@ -512,13 +516,14 @@ public final class SpaceConstructionRecipes {
 
     private static void station(RecipeOutput provider) {
         ASSEMBLY_LINE_RECIPES.recipeBuilder(STATION_CORE.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(ORBITAL_DOCKING_PORT, 2)
             .inputItems(OBSERVATION_CONSOLE_FLIGHT)
             .inputItems(ENERGY_CONTROL_CASING_MK2)
-            .inputItems(SENSOR_UEV, 2)
-            .inputItems(ELECTRIC_PUMP_UEV, 2)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(CABLE.get(UIV), 4)
+            .inputItems(SENSOR.get(UEV), 2)
+            .inputItems(PUMP.get(UEV), 2)
+            .inputItems(CIRCUIT.get(UIV))
             .inputItems(FERROELECTRIC_MEMORY, 8)
             .inputFluids(NANOSILVER_PASTE, 1000)
             .inputFluids(FLUORORUBBER, 4 * L)
@@ -529,48 +534,51 @@ public final class SpaceConstructionRecipes {
         junction(provider, ORBITAL_CORRIDOR, 2, false);
 
         ASSEMBLER_RECIPES.recipeBuilder(ORBITAL_RECEIVER.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_TRACKING)
             .inputItems(PHASED_ARRAY, 8)
+            .inputItems(WIRE_QUAD.get(UIV), 2)
             .inputItems(COLD_FOCUS, 2)
-            .inputItems(SENSOR_UEV, 2)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(SENSOR.get(UEV), 2)
+            .inputItems(CIRCUIT.get(UIV))
             .inputFluids(INDEX_MATCHING_GEL, 500)
             .outputItems(ORBITAL_RECEIVER)
             .duration(810).EUt(VA[UEV]).save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(INDUSTRIAL_HABITAT.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_PRESSURE)
             .inputItems(AIRLOCK_DOOR, 2)
-            .inputItems(ELECTRIC_PUMP_UEV, 2)
-            .inputItems(SENSOR_UHV)
-            .inputItems(CustomTags.UEV_CIRCUITS, 2)
+            .inputItems(PUMP.get(UEV), 2)
+            .inputItems(SENSOR.get(UEV))
+            .inputItems(CIRCUIT.get(UEV), 2)
             .inputFluids(FLUORORUBBER, 4 * L)
             .outputItems(INDUSTRIAL_HABITAT)
             .duration(750).EUt(VA[UHV]).save(provider);
 
+        // Keep capture equipment off the path to automated foil production. UIV motors consume the foil.
         ASSEMBLER_RECIPES.recipeBuilder(ORBITAL_CAPTURE_RING.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_FIELD)
             .inputItems(CAPTURE_FIELD, 4)
             .inputItems(COLD_FOCUS, 2)
-            .inputItems(FIELD_GENERATOR_UEV)
-            .inputItems(ROBOT_ARM_UEV, 2)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(FIELD_GENERATOR.get(UEV))
+            .inputItems(ROBOT_ARM.get(UIV), 2)
+            .inputItems(CIRCUIT.get(UIV))
             .inputFluids(INDEX_MATCHING_GEL, 1000)
             .outputItems(ORBITAL_CAPTURE_RING)
-            .duration(1020).EUt(VA[UEV]).save(provider);
+            .duration(1020).EUt(VA[UIV]).save(provider);
 
         ASSEMBLY_LINE_RECIPES.recipeBuilder(MICROGRAVITY_LAB.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_FIELD)
             .inputItems(CLEANROOM_LITHOGRAPHY_CASING, 4)
             .inputItems(PIEZO_FLEXURE_STAGE, 2)
+            .inputItems(VOLTAGE_COIL.get(UIV), 4)
             .inputItems(COLD_FOCUS)
-            .inputItems(SENSOR_UEV, 2)
-            .inputItems(ROBOT_ARM_UEV, 2)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(SENSOR.get(UEV), 2)
+            .inputItems(ROBOT_ARM.get(UEV), 2)
+            .inputItems(CIRCUIT.get(UIV))
             .inputFluids(NANOSILVER_PASTE, 1000)
             .inputFluids(INDEX_MATCHING_GEL, 500)
             .outputItems(MICROGRAVITY_LAB)
@@ -584,23 +592,25 @@ public final class SpaceConstructionRecipes {
             .duration(600).EUt(VA[UHV]).save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(SOLAR_WIND_SAIL.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_POWER)
             .inputItems(ION_COLLECTOR, 8)
-            .inputItems(ELECTRIC_PUMP_UEV, 2)
-            .inputItems(VOLTAGE_COIL_UEV, 2)
-            .inputItems(CustomTags.UEV_CIRCUITS)
+            .inputItems(CABLE.get(UEV), 4)
+            .inputItems(PUMP.get(UEV), 2)
+            .inputItems(VOLTAGE_COIL.get(UEV), 2)
+            .inputItems(CIRCUIT.get(UEV))
             .inputFluids(SolderingAlloy, 4 * L)
             .outputItems(SOLAR_WIND_SAIL)
             .duration(600).EUt(VA[UHV]).save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(RADIATOR_WING.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_HEAT)
             .inputItems(HEAT_RADIATOR, 4)
-            .inputItems(ELECTRIC_PUMP_UEV)
+            .inputItems(PIPE_LARGE.get(UEV), 2)
+            .inputItems(PUMP.get(UEV))
             .inputItems(MICROCHANNEL_COLD_PLATE, 4)
-            .inputItems(CustomTags.UEV_CIRCUITS)
+            .inputItems(CIRCUIT.get(UEV))
             .inputFluids(Indium, 2 * L)
             .outputItems(RADIATOR_WING)
             .duration(540).EUt(VA[UHV]).save(provider);
@@ -608,16 +618,17 @@ public final class SpaceConstructionRecipes {
 
     private static void outposts(RecipeOutput provider) {
         ASSEMBLY_LINE_RECIPES.recipeBuilder(OUTPOST_CORE.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OUTPOST_DOCKING_PORT, 2)
             .inputItems(OBSERVATION_CONSOLE_FLIGHT)
             .inputItems(ENERGY_CONTROL_CASING_MK2)
+            .inputItems(CABLE_DOUBLE.get(UIV), 4)
             .inputItems(STORM_ARMOR, 4)
-            .inputItems(SENSOR_UEV, 2)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(SENSOR.get(UEV), 2)
+            .inputItems(CIRCUIT.get(UIV))
             .inputItems(FERROELECTRIC_MEMORY, 8)
             .inputFluids(NANOSILVER_PASTE, 1000)
-            .inputFluids(HASTELLOY_E_20, 4 * L)
+            .inputFluids(IRIDIUM_ECLIPSE_STEEL, 4 * L)
             .outputItems(OUTPOST_CORE)
             .duration(1680).EUt(VA[UEV]).save(provider);
         junction(provider, OUTPOST_JUNCTION, 6, true);
@@ -627,88 +638,94 @@ public final class SpaceConstructionRecipes {
         ASSEMBLER_RECIPES.recipeBuilder(SHIELDED_HABITAT.getId())
             .inputItems(INDUSTRIAL_HABITAT)
             .inputItems(STORM_ARMOR, 8)
+            .inputItems(FRAME.get(UIV), 2)
             .inputItems(THERMAL_CERAMIC_CASING, 4)
-            .inputItems(FIELD_GENERATOR_UEV)
-            .inputItems(ELECTRIC_PUMP_UEV)
-            .inputItems(CustomTags.UEV_CIRCUITS, 2)
+            .inputItems(FIELD_GENERATOR.get(UEV))
+            .inputItems(PUMP.get(UEV))
+            .inputItems(CIRCUIT.get(UEV), 2)
             .inputFluids(FLUORORUBBER, 6 * L)
             .outputItems(SHIELDED_HABITAT)
             .duration(840).EUt(VA[UEV]).save(provider);
 
+        // A UIV field generator needs both planets. Let each outpost start with its own local sample.
         ASSEMBLER_RECIPES.recipeBuilder(FLUX_RESERVOIR.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_FIELD)
             .inputItems(FLUX_COIL, 8)
+            .inputItems(VOLTAGE_COIL.get(UIV), 8)
             .inputItems(MAGNETIC_CONTROL_HATCH)
             .inputItems(ICE_SPIRES, 4)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(CIRCUIT.get(UIV))
             .inputFluids(SUB_KELVIN_COOLANT, 1000)
             .outputItems(FLUX_RESERVOIR)
-            .duration(1020).EUt(VA[UEV]).save(provider);
+            .duration(1020).EUt(VA[UIV]).save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(PLUME_LAUNCHER.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_FIELD)
             .inputItems(FLUX_COIL, 4)
-            .inputItems(ELECTRIC_PUMP_UEV, 4)
-            .inputItems(EMITTER_UEV, 2)
+            .inputItems(PUMP.get(UIV), 4)
+            .inputItems(EMITTER.get(UIV), 2)
             .inputItems(ICE_SPIRES, 2)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(CIRCUIT.get(UIV))
             .inputFluids(MU_METAL, 4 * L)
             .outputItems(PLUME_LAUNCHER)
-            .duration(960).EUt(VA[UEV]).save(provider);
+            .duration(960).EUt(VA[UIV]).save(provider);
 
         ASSEMBLY_LINE_RECIPES.recipeBuilder(SOLAR_FURNACE.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_HEAT)
             .inputItems(FURNACE_CORE, 4)
             .inputItems(HELIOSTAT, 8)
             .inputItems(MANTLE_ORE, 4)
-            .inputItems(SENSOR_UEV, 2)
-            .inputItems(ELECTRIC_MOTOR_UEV, 4)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(SENSOR.get(UIV), 2)
+            .inputItems(MOTOR.get(UIV), 4)
+            .inputItems(CIRCUIT.get(UIV))
             .inputFluids(NANOSILVER_PASTE, 1000)
-            .inputFluids(HASTELLOY_E_20, 8 * L)
+            .inputFluids(IRIDIUM_ECLIPSE_STEEL, 8 * L)
             .outputItems(SOLAR_FURNACE)
-            .duration(1800).EUt(VA[UEV]).save(provider);
+            .duration(1800).EUt(VA[UIV]).save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(MANTLE_EXTRACTOR.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_DEPTH)
             .inputItems(CORE_DRILL, 4)
+            .inputItems(PISTON.get(UIV), 2)
             .inputItems(MAGMA_CONDUIT, 4)
-            .inputItems(ELECTRIC_MOTOR_UEV, 4)
-            .inputItems(ELECTRIC_PUMP_UEV, 2)
-            .inputItems(CustomTags.UIV_CIRCUITS)
-            .inputFluids(HASTELLOY_E_20, 6 * L)
+            .inputItems(MOTOR.get(UIV), 4)
+            .inputItems(PUMP.get(UIV), 2)
+            .inputItems(CIRCUIT.get(UIV))
+            .inputFluids(IRIDIUM_ECLIPSE_STEEL, 6 * L)
             .outputItems(MANTLE_EXTRACTOR)
-            .duration(1080).EUt(VA[UEV]).save(provider);
+            .duration(1080).EUt(VA[UIV]).save(provider);
 
         ASSEMBLY_LINE_RECIPES.recipeBuilder(MASS_DRIVER.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_POWER)
             .inputItems(ELECTROMAGNETIC_RAIL, 4)
             .inputItems(PULSE_CAPACITOR, 8)
-            .inputItems(ROBOT_ARM_UEV, 2)
-            .inputItems(FIELD_GENERATOR_UEV, 2)
+            .inputItems(CONVEYOR.get(UIV), 2)
+            .inputItems(ROBOT_ARM.get(UIV), 2)
+            .inputItems(FIELD_GENERATOR.get(UEV), 2)
             .inputItems(MANTLE_ORE, 4)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(CIRCUIT.get(UIV))
             .inputFluids(NANOSILVER_PASTE, 1000)
             .inputFluids(MU_METAL, 4 * L)
             .outputItems(MASS_DRIVER)
-            .duration(1560).EUt(VA[UEV]).save(provider);
+            .duration(1560).EUt(VA[UIV]).save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder(STELLAR_PUMP.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(OBSERVATION_CONSOLE_PHASE)
             .inputItems(FURNACE_CORE, 2)
             .inputItems(LASER_GAIN_ROD, 4)
-            .inputItems(EMITTER_UEV, 2)
+            .inputItems(COIL_HEATING_DOUBLE.get(UIV), 4)
+            .inputItems(EMITTER.get(UIV), 2)
             .inputItems(ACTIVE_PHOTONIC_CHIP, 8)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(CIRCUIT.get(UIV))
             .inputFluids(INDEX_MATCHING_GEL, 1000)
             .outputItems(STELLAR_PUMP)
-            .duration(1200).EUt(VA[UEV]).save(provider);
+            .duration(1200).EUt(VA[UIV]).save(provider);
     }
 
     private static void gate(
@@ -716,14 +733,15 @@ public final class SpaceConstructionRecipes {
         ItemLike sample, int samples, ItemLike stabilizer, int duration
     ) {
         ASSEMBLY_LINE_RECIPES.recipeBuilder(gate.getId())
-            .inputItems(HULL[UEV])
+            .inputItems(HULL.get(UIV))
             .inputItems(sample, samples)
             .inputItems(CAPTURE_FIELD, 2)
             .inputItems(stabilizer, 4)
-            .inputItems(FIELD_GENERATOR_UEV, 2)
-            .inputItems(SENSOR_UEV)
-            .inputItems(EMITTER_UEV)
-            .inputItems(CustomTags.UIV_CIRCUITS)
+            .inputItems(VOLTAGE_COIL.get(UIV), 2)
+            .inputItems(FIELD_GENERATOR.get(UEV), 2)
+            .inputItems(SENSOR.get(UEV))
+            .inputItems(EMITTER.get(UEV))
+            .inputItems(CIRCUIT.get(UIV))
             .inputFluids(NANOSILVER_PASTE, 1000)
             .inputFluids(SUB_KELVIN_COOLANT, gate == CELESTIAL_GATE ? 1000 : 2000)
             .outputItems(gate)
@@ -740,7 +758,8 @@ public final class SpaceConstructionRecipes {
             .inputItems(outpost ? OUTPOST_GIRDER : ORBITAL_TRUSS, ports)
             .inputItems(OBSERVATION_CONSOLE)
             .inputItems(OPTICAL_FIBER_PIPE, ports)
-            .inputItems(ports == 2 ? CustomTags.UHV_CIRCUITS : CustomTags.UEV_CIRCUITS)
+            .inputItems(CABLE.get(outpost ? UIV : UEV), ports)
+            .inputItems(CIRCUIT.get(ports == 2 ? UHV : UEV))
             .inputFluids(outpost ? HASTELLOY_E_20 : SolderingAlloy, ports * L / 2)
             .outputItems(machine)
             .duration((outpost ? 180 : 120) + ports * 60).EUt(VA[UHV]).save(provider);
